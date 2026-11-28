@@ -2,8 +2,10 @@ package br.edu.uepb.clinicalstudypb.estudos.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -32,11 +34,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -55,6 +60,11 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @ExtendWith(MockitoExtension.class)
 class VisitaParticipanteServiceTest {
+
+    enum Acao {
+        CONFIRMAR,
+        PEDIR_REAGENDAMENTO
+    }
 
     private static final ZoneId ZONA = ZoneId.of("America/Recife");
 
@@ -124,89 +134,104 @@ class VisitaParticipanteServiceTest {
         assertThat(visita.getPresencaConfirmadaEm()).isAfterOrEqualTo(primeira);
     }
 
-    @Test
-    void visitaDeOutraContaRetorna404SemBloqueioOuSalvamento() {
+    @ParameterizedTest
+    @MethodSource("acoes")
+    void visitaDeOutraContaRetorna404SemBloqueioOuSalvamento(Acao acao) {
         when(visitasAgendadas.buscarEstudoIdDaVisitaDoParticipante(40L, 5L))
                 .thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> servico.confirmarPresenca(40L, participante))
+        assertThatThrownBy(() -> executar(acao))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
 
-        verify(estudos, never()).bloquearPorId(org.mockito.ArgumentMatchers.any());
-        verify(visitasAgendadas, never()).findById(org.mockito.ArgumentMatchers.any());
+        verify(estudos, never()).bloquearPorId(any());
+        verify(visitasAgendadas, never()).findById(any());
+        verificarNadaGravado();
     }
 
-    @Test
-    void visitaInexistenteRetorna404() {
+    @ParameterizedTest
+    @MethodSource("acoes")
+    void visitaInexistenteRetorna404DepoisDoBloqueio(Acao acao) {
         when(visitasAgendadas.buscarEstudoIdDaVisitaDoParticipante(40L, 5L))
                 .thenReturn(Optional.of(10L));
         when(estudos.bloquearPorId(10L)).thenReturn(Optional.of(estudo));
         when(visitasAgendadas.findById(40L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> servico.confirmarPresenca(40L, participante))
+        assertThatThrownBy(() -> executar(acao))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
+
+        verificarNadaGravado();
     }
 
-    @Test
-    void perfilDiferenteENuloRecebemAcessoNegadoSemInteracao() {
+    @ParameterizedTest
+    @MethodSource("acoes")
+    void perfilDiferenteENuloRecebemAcessoNegadoSemInteracao(Acao acao) {
         Usuario coordenador = new Usuario(
                 "Coordenador", "coord@teste.com", "senha", PerfilUsuario.COORDENADOR);
         UsuarioAutenticado autenticado = new UsuarioAutenticado(coordenador);
 
-        assertThatThrownBy(() -> servico.confirmarPresenca(40L, autenticado))
+        assertThatThrownBy(() -> executar(acao, autenticado))
                 .isInstanceOf(AccessDeniedException.class);
-        assertThatThrownBy(() -> servico.confirmarPresenca(40L, null))
+        assertThatThrownBy(() -> executar(acao, null))
                 .isInstanceOf(AccessDeniedException.class);
         verifyNoInteractions(estudos, visitasAgendadas, solicitacoesReagendamento);
     }
 
-    @Test
-    void participacaoRetiradaRejeita() {
+    @ParameterizedTest
+    @MethodSource("acoes")
+    void participacaoRetiradaRejeita(Acao acao) {
         participacao.registrarRetirada(
                 "Retirada", Instant.now(), estudo.getResponsavel());
         prepararVinculos();
 
-        assertCodigo(() -> servico.confirmarPresenca(40L, participante),
-                "PARTICIPACAO_INVALIDA");
+        assertCodigo(() -> executar(acao), "PARTICIPACAO_INVALIDA");
+        verificarNadaGravado();
     }
 
     @ParameterizedTest
-    @EnumSource(value = EstadoEstudo.class,
-            mode = EnumSource.Mode.EXCLUDE,
-            names = {"RECRUTAMENTO", "EXECUCAO"})
-    void estudoForaDosEstadosPermitidosRejeita(EstadoEstudo estado) {
+    @MethodSource("acoesEEstadosEstudoInvalidos")
+    void estudoForaDosEstadosPermitidosRejeita(Acao acao, EstadoEstudo estado) {
         ReflectionTestUtils.setField(estudo, "estado", estado);
         prepararVinculos();
 
-        assertCodigo(() -> servico.confirmarPresenca(40L, participante),
-                "ESTADO_ESTUDO_INVALIDO");
+        assertCodigo(() -> executar(acao), "ESTADO_ESTUDO_INVALIDO");
+        verificarNadaGravado();
     }
 
     @ParameterizedTest
-    @EnumSource(value = SituacaoVisita.class, names = {"AGENDADA"}, mode = EnumSource.Mode.EXCLUDE)
-    void visitaNaoAgendadaRejeita(SituacaoVisita situacao) {
+    @MethodSource("acoesESituacoesVisitaInvalidas")
+    void visitaNaoAgendadaRejeita(Acao acao, SituacaoVisita situacao) {
         visita.registrarSituacao(situacao, null, estudo.getResponsavel(), Instant.now());
         prepararVinculos();
 
-        assertCodigo(() -> servico.confirmarPresenca(40L, participante),
-                "TRANSICAO_VISITA_INVALIDA");
+        assertCodigo(() -> executar(acao), "TRANSICAO_VISITA_INVALIDA");
+        verificarNadaGravado();
     }
 
-    @Test
-    void visitaPassadaHojeOuOntemRejeita() {
-        ReflectionTestUtils.setField(visita, "dataHora", Instant.now().minusSeconds(60));
+    @ParameterizedTest
+    @MethodSource("acoesEInstantesPassados")
+    void visitaPassadaHojeOuOntemRejeita(Acao acao, Instant dataHora) {
+        ReflectionTestUtils.setField(visita, "dataHora", dataHora);
         prepararVinculos();
-        assertCodigo(() -> servico.confirmarPresenca(40L, participante),
-                "TRANSICAO_VISITA_INVALIDA");
+        assertCodigo(() -> executar(acao), "TRANSICAO_VISITA_INVALIDA");
+        verificarNadaGravado();
     }
 
-    @Test
-    void bloqueiaEstudoAntesDeRelerVisita() {
+    @ParameterizedTest
+    @MethodSource("acoes")
+    void bloqueiaEstudoAntesDeRelerVisita(Acao acao) {
         prepararVinculos();
+        if (acao == Acao.PEDIR_REAGENDAMENTO) {
+            when(solicitacoesReagendamento.saveAndFlush(any(SolicitacaoReagendamento.class)))
+                    .thenAnswer(invocacao -> {
+                        SolicitacaoReagendamento pedido = invocacao.getArgument(0);
+                        ReflectionTestUtils.setField(pedido, "id", 60L);
+                        return pedido;
+                    });
+        }
 
-        servico.confirmarPresenca(40L, participante);
+        executar(acao);
 
         InOrder ordem = inOrder(estudos, visitasAgendadas);
         ordem.verify(visitasAgendadas).buscarEstudoIdDaVisitaDoParticipante(40L, 5L);
@@ -266,17 +291,9 @@ class VisitaParticipanteServiceTest {
     }
 
     @Test
-    void datasInvalidasRejeitamNoPedidoAntesDaChecagemDePendente() {
+    void dataNulaRejeitaNoPedidoAntesDaChecagemDePendente() {
         prepararVinculos();
 
-        assertCodigo(() -> servico.pedirReagendamento(
-                        40L,
-                        new PedidoReagendamentoEntrada(
-                                LocalDate.now(ZONA).minusDays(1)
-                                        .atStartOfDay(ZONA).toInstant(),
-                                null),
-                        participante),
-                "DATA_VISITA_INVALIDA");
         assertCodigo(() -> servico.pedirReagendamento(
                         40L,
                         new PedidoReagendamentoEntrada(null, null),
@@ -288,6 +305,63 @@ class VisitaParticipanteServiceTest {
                 org.mockito.ArgumentMatchers.any());
         verify(solicitacoesReagendamento, never()).saveAndFlush(
                 org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void participacaoRetiradaVenceEstadoEVisitaInvalidosNoPedido() {
+        participacao.registrarRetirada(
+                "Retirada", Instant.now(), estudo.getResponsavel());
+        ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.PLANEJAMENTO);
+        ReflectionTestUtils.setField(visita, "dataHora", Instant.now().minusSeconds(60));
+        prepararVinculos();
+
+        assertCodigo(() -> servico.pedirReagendamento(
+                        40L,
+                        new PedidoReagendamentoEntrada(dataDesejadaInvalida(), null),
+                        participante),
+                "PARTICIPACAO_INVALIDA");
+        verificarNadaGravado();
+    }
+
+    @Test
+    void estadoInvalidoVenceDataInvalidaNoPedido() {
+        ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.PLANEJAMENTO);
+        prepararVinculos();
+
+        assertCodigo(() -> servico.pedirReagendamento(
+                        40L,
+                        new PedidoReagendamentoEntrada(dataDesejadaInvalida(), null),
+                        participante),
+                "ESTADO_ESTUDO_INVALIDO");
+        verificarNadaGravado();
+    }
+
+    @Test
+    void visitaPassadaVenceDataInvalidaNoPedido() {
+        ReflectionTestUtils.setField(visita, "dataHora", Instant.now().minusSeconds(60));
+        prepararVinculos();
+
+        assertCodigo(() -> servico.pedirReagendamento(
+                        40L,
+                        new PedidoReagendamentoEntrada(dataDesejadaInvalida(), null),
+                        participante),
+                "TRANSICAO_VISITA_INVALIDA");
+        verificarNadaGravado();
+    }
+
+    @Test
+    void dataInvalidaVencePedidoPendenteNoPedido() {
+        prepararVinculos();
+
+        assertCodigo(() -> servico.pedirReagendamento(
+                        40L,
+                        new PedidoReagendamentoEntrada(dataDesejadaInvalida(), null),
+                        participante),
+                "DATA_VISITA_INVALIDA");
+
+        verify(solicitacoesReagendamento, never())
+                .existsByVisitaAgendadaIdAndSituacao(any(), any());
+        verificarNadaGravado();
     }
 
     @Test
@@ -319,6 +393,64 @@ class VisitaParticipanteServiceTest {
                 .thenReturn(Optional.of(10L));
         when(estudos.bloquearPorId(10L)).thenReturn(Optional.of(estudo));
         when(visitasAgendadas.findById(40L)).thenReturn(Optional.of(visita));
+    }
+
+    private void executar(Acao acao) {
+        executar(acao, participante);
+    }
+
+    private void executar(Acao acao, UsuarioAutenticado autenticado) {
+        if (acao == Acao.CONFIRMAR) {
+            servico.confirmarPresenca(40L, autenticado);
+        } else {
+            servico.pedirReagendamento(
+                    40L,
+                    new PedidoReagendamentoEntrada(dataDesejadaValida(), null),
+                    autenticado);
+        }
+    }
+
+    private void verificarNadaGravado() {
+        assertThat(visita.getPresencaConfirmadaEm()).isNull();
+        verify(solicitacoesReagendamento, never()).saveAndFlush(any());
+    }
+
+    private Instant dataDesejadaValida() {
+        return LocalDate.now(ZONA).plusDays(3)
+                .atTime(14, 0).atZone(ZONA).toInstant();
+    }
+
+    private Instant dataDesejadaInvalida() {
+        return LocalDate.now(ZONA).minusDays(1)
+                .atStartOfDay(ZONA).toInstant();
+    }
+
+    static Stream<Arguments> acoes() {
+        return Stream.of(Acao.values()).map(Arguments::of);
+    }
+
+    static Stream<Arguments> acoesEEstadosEstudoInvalidos() {
+        return Stream.of(Acao.values())
+                .flatMap(acao -> Stream.of(EstadoEstudo.values())
+                        .filter(estado -> estado != EstadoEstudo.RECRUTAMENTO
+                                && estado != EstadoEstudo.EXECUCAO)
+                        .map(estado -> Arguments.of(acao, estado)));
+    }
+
+    static Stream<Arguments> acoesESituacoesVisitaInvalidas() {
+        return Stream.of(Acao.values())
+                .flatMap(acao -> Stream.of(SituacaoVisita.values())
+                        .filter(situacao -> situacao != SituacaoVisita.AGENDADA)
+                        .map(situacao -> Arguments.of(acao, situacao)));
+    }
+
+    static Stream<Arguments> acoesEInstantesPassados() {
+        return Stream.of(Acao.values())
+                .flatMap(acao -> Stream.of(
+                                Instant.now().minusSeconds(60),
+                                LocalDate.now(ZONA).minusDays(1)
+                                        .atStartOfDay(ZONA).toInstant())
+                        .map(dataHora -> Arguments.of(acao, dataHora)));
     }
 
     private void assertCodigo(Runnable acao, String codigo) {
