@@ -1,10 +1,12 @@
+
 package br.edu.uepb.clinicalstudypb.estudos.repository;
 
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoReagendamento;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Collection;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,10 +15,10 @@ import org.springframework.data.repository.query.Param;
 /**
  * Repositório responsável pelos pedidos de reagendamento de visitas.
  *
- * <p>As consultas por estudo, usadas na listagem do coordenador e na contagem do RF07,
- * são acrescentadas pelas tasks que as utilizam.</p>
+ * <p>Disponibiliza consultas dos pedidos por visita, participação e estudo.</p>
+ *
  * @author Georis
- * @version 1.1
+ * @version 1.2
  * @since 26/11/2026
  */
 public interface SolicitacaoReagendamentoRepository
@@ -65,4 +67,55 @@ public interface SolicitacaoReagendamentoRepository
      */
     List<SolicitacaoReagendamento> findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
             Long participacaoId, SituacaoSolicitacao situacao);
+
+    /**
+     * Lista os pedidos de reagendamento de um estudo.
+     *
+     * @param estudoId identificador do estudo
+     * @return pedidos do mais recente para o mais antigo
+     * @since 1.2
+     */
+    @EntityGraph(attributePaths = {
+            "visitaAgendada",
+            "visitaAgendada.visitaPrevista",
+            "visitaAgendada.participacao",
+            "visitaAgendada.participacao.participante"
+    })
+    List<SolicitacaoReagendamento>
+            findByVisitaAgendada_Participacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(
+                    Long estudoId);
+
+    /**
+     * Lista os pedidos de reagendamento de um estudo pela situação.
+     *
+     * @param estudoId identificador do estudo
+     * @param situacao situação procurada
+     * @return pedidos do mais recente para o mais antigo
+     * @since 1.2
+     */
+    @EntityGraph(attributePaths = {
+            "visitaAgendada",
+            "visitaAgendada.visitaPrevista",
+            "visitaAgendada.participacao",
+            "visitaAgendada.participacao.participante"
+    })
+    List<SolicitacaoReagendamento>
+            findByVisitaAgendada_Participacao_Estudo_IdAndSituacaoOrderBySolicitadaEmDescIdDesc(
+                    Long estudoId, SituacaoSolicitacao situacao);
+
+    /**
+     * Busca um pedido de reagendamento vinculado ao estudo informado.
+     *
+     * @param id identificador do pedido
+     * @param estudoId identificador do estudo
+     * @return pedido encontrado, se pertencer ao estudo
+     * @since 1.2
+     */
+    @Query("""
+            SELECT s FROM SolicitacaoReagendamento s
+            WHERE s.id = :id
+              AND s.visitaAgendada.participacao.estudo.id = :estudoId
+            """)
+    Optional<SolicitacaoReagendamento> buscarPorIdEEstudoId(
+            @Param("id") Long id, @Param("estudoId") Long estudoId);
 }
