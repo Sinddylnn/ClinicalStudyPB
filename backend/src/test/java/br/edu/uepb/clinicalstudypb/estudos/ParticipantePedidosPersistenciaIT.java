@@ -7,9 +7,16 @@ import br.edu.uepb.clinicalstudypb.compartilhado.erro.ConflitoException;
 import br.edu.uepb.clinicalstudypb.compartilhado.erro.RegraNegocioException;
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.estudos.api.PedidoReagendamentoEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.api.PedidoRetiradaEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.api.RetiradaEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
+import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoRetirada;
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.service.ParticipanteConsultaService;
+import br.edu.uepb.clinicalstudypb.estudos.service.RetiradaParticipanteService;
+import br.edu.uepb.clinicalstudypb.estudos.service.SolicitacaoRetiradaService;
 import br.edu.uepb.clinicalstudypb.estudos.service.VisitaParticipanteService;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
@@ -50,7 +57,10 @@ class ParticipantePedidosPersistenciaIT {
     @Autowired private VisitaParticipanteService visitasParticipante;
     @Autowired private VisitaAgendadaRepository visitasAgendadas;
     @Autowired private SolicitacaoReagendamentoRepository reagendamentos;
+    @Autowired private SolicitacaoRetiradaRepository solicitacoesRetirada;
     @Autowired private ParticipanteConsultaService consultasParticipante;
+    @Autowired private SolicitacaoRetiradaService pedidosRetirada;
+    @Autowired private RetiradaParticipanteService retiradas;
     @Autowired private EntityManager entidades;
 
     @DynamicPropertySource
@@ -311,6 +321,69 @@ class ParticipantePedidosPersistenciaIT {
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .satisfies(erro -> assertThat(nomeDaRestricao(erro))
                         .isEqualTo("uk_solicitacoes_reagendamento_pendente"));
+    }
+
+    @Test
+    void pedidoVoluntarioConcluiRetiradaCancelaVisitasEImpedeNovoPedido() {
+        Cenario cenario = criarCenario();
+        Long estudoId = cenario.participacao().getEstudo().getId();
+        Long visitaId = cenario.visita().getId();
+        var pedido = pedidosRetirada.pedir(
+                estudoId,
+                new PedidoRetiradaEntrada("Mudança de cidade"),
+                new UsuarioAutenticado(cenario.participante()));
+        assertThat(pedido.situacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+
+        assertThatThrownBy(() -> pedidosRetirada.pedir(
+                estudoId, null, new UsuarioAutenticado(cenario.participante())))
+                .isInstanceOf(ConflitoException.class)
+                .satisfies(erro -> assertThat(((ConflitoException) erro).getCodigo())
+                        .isEqualTo("SOLICITACAO_JA_PENDENTE"));
+
+        var resposta = retiradas.concluirSolicitacao(
+                estudoId, pedido.id(), new UsuarioAutenticado(cenario.coordenador()));
+        assertThat(resposta.situacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        entidades.flush();
+        entidades.clear();
+
+        Participacao participacao = entidades.find(
+                Participacao.class, cenario.participacao().getId());
+        VisitaAgendada visita = entidades.find(VisitaAgendada.class, visitaId);
+        SolicitacaoRetirada persistido =
+                entidades.find(SolicitacaoRetirada.class, pedido.id());
+        assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
+        assertThat(visita.getSituacao()).isEqualTo(SituacaoVisita.CANCELADA);
+        assertThat(persistido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(persistido.getRespondidaPor()).isNotNull();
+        assertThat(persistido.getEncerradaEm()).isNotNull();
+
+        assertThatThrownBy(() -> pedidosRetirada.pedir(
+                estudoId, null, new UsuarioAutenticado(cenario.participante())))
+                .isInstanceOfSatisfying(RegraNegocioException.class,
+                        erro -> assertThat(erro.getCodigo()).isEqualTo("PARTICIPACAO_INVALIDA"));
+    }
+
+    @Test
+    void retiradaDiretaConcluiPedidoPendente() {
+        Cenario cenario = criarCenario();
+        Long estudoId = cenario.participacao().getEstudo().getId();
+        var pedido = pedidosRetirada.pedir(
+                estudoId, new PedidoRetiradaEntrada("Motivo"),
+                new UsuarioAutenticado(cenario.participante()));
+
+        retiradas.registrar(
+                estudoId,
+                cenario.participacao().getId(),
+                new RetiradaEntrada("Retirada direta"),
+                new UsuarioAutenticado(cenario.coordenador()));
+        entidades.flush();
+        entidades.clear();
+
+        SolicitacaoRetirada persistido =
+                entidades.find(SolicitacaoRetirada.class, pedido.id());
+        assertThat(persistido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(persistido.getRespondidaPor()).isNotNull();
+        assertThat(persistido.getEncerradaEm()).isNotNull();
     }
 
     // procura na cadeia a violação do Hibernate; a causa raiz é o erro do driver, não ela

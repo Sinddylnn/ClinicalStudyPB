@@ -21,6 +21,7 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.CorrecaoVisitaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ResultadoAtividadeRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -79,6 +80,8 @@ class DocumentacaoApiTest {
     private ResultadoAtividadeRepository resultadoAtividadeRepository;
     @MockitoBean
     private SolicitacaoReagendamentoRepository solicitacaoReagendamentoRepository;
+    @MockitoBean
+    private SolicitacaoRetiradaRepository solicitacaoRetiradaRepository;
 
     /**
      * Confere rotas, DTOs e mecanismos de acesso publicados no contrato real.
@@ -574,6 +577,48 @@ class DocumentacaoApiTest {
             assertThat(operacao.path("responses").has("400")).isTrue();
             assertThat(operacao.path("responses").has("404")).isTrue();
         }
+    }
+
+    @Test
+    void documentaRotasEPedidosDeRetiradaVoluntaria() throws Exception {
+        JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode rotas = contrato.path("paths");
+        String rotaParticipante =
+                "/participante/estudos/{estudoId}/retirada-solicitacoes";
+        String rotaCoordenador = "/estudos/{estudoId}/solicitacoes-retirada";
+        String rotaConclusao = rotaCoordenador + "/{solicitacaoId}/conclusao";
+
+        JsonNode pedidoParticipante = rotas.path(rotaParticipante).path("post");
+        JsonNode listagem = rotas.path(rotaCoordenador).path("get");
+        JsonNode conclusao = rotas.path(rotaConclusao).path("post");
+        assertThat(pedidoParticipante.isMissingNode()).isFalse();
+        assertThat(listagem.isMissingNode()).isFalse();
+        assertThat(conclusao.isMissingNode()).isFalse();
+
+        for (JsonNode operacao : new JsonNode[]{pedidoParticipante, listagem, conclusao}) {
+            assertThat(operacao.path("security").toString()).contains("sessao");
+        }
+        assertThat(pedidoParticipante.path("parameters").toString()).contains("TokenCsrf");
+        assertThat(listagem.path("parameters").toString()).doesNotContain("TokenCsrf");
+        assertThat(conclusao.path("parameters").toString()).contains("TokenCsrf");
+
+        for (String codigo : new String[]{"201", "400", "401", "403", "404", "409"}) {
+            assertThat(pedidoParticipante.path("responses").has(codigo))
+                    .as("POST do participante documenta HTTP %s", codigo).isTrue();
+        }
+        for (String codigo : new String[]{"200", "400", "401", "403", "404"}) {
+            assertThat(listagem.path("responses").has(codigo))
+                    .as("GET do coordenador documenta HTTP %s", codigo).isTrue();
+            assertThat(conclusao.path("responses").has(codigo))
+                    .as("POST de conclusão documenta HTTP %s", codigo).isTrue();
+        }
+
+        JsonNode schemas = contrato.path("components").path("schemas");
+        assertThat(schemas.has("SolicitacaoRetiradaParticipanteResposta")).isTrue();
+        assertThat(schemas.has("SolicitacaoRetiradaResposta")).isTrue();
+        assertThat(schemas.path("SolicitacaoRetiradaParticipanteResposta")
+                .path("properties").has("respondidaPorId")).isFalse();
     }
 
     /**

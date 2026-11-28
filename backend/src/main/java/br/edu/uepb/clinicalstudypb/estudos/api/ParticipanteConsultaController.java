@@ -61,7 +61,7 @@ public class ParticipanteConsultaController {
     @GetMapping("/estudos")
     @Operation(summary = "Listar estudos do participante",
             description = "Retorna os estudos em que a conta está incluída, inclusive os retirados, "
-                    + "identificados por situacaoParticipacao RETIRADA.")
+                    + "identificados por situacaoParticipacao RETIRADA, e solicitacoesRetirada.")
     @ApiResponse(responseCode = "200", description = "Estudos da conta; pode ser lista vazia.")
     public List<ParticipanteEstudoResposta> listarEstudos(
             @Parameter(hidden = true) @AuthenticationPrincipal UsuarioAutenticado autenticado) {

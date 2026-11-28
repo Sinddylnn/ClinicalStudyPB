@@ -4,6 +4,7 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.EstudoRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ProtocoloRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ResultadoAtividadeRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.CriterioRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaPrevistaRepository;
@@ -91,6 +92,8 @@ class TratadorErrosApiTest {
     private ResultadoAtividadeRepository resultadoAtividadeRepository;
     @MockitoBean
     private SolicitacaoReagendamentoRepository solicitacaoReagendamentoRepository;
+    @MockitoBean
+    private SolicitacaoRetiradaRepository solicitacaoRetiradaRepository;
 
     @Autowired
     private MockMvc mockMvc;

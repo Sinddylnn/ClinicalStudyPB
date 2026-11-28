@@ -2,7 +2,10 @@ package br.edu.uepb.clinicalstudypb.estudos.repository;
 
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoRetirada;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,11 +14,9 @@ import org.springframework.data.repository.query.Param;
 /**
  * Repositório responsável pelos pedidos de retirada voluntária.
  *
- * <p>As consultas por estudo, usadas na listagem do coordenador e na contagem do RF07,
- * são acrescentadas pelas tasks que as utilizam.</p>
  * @author Georis
- * @version 1.1
- * @since 26/11/2026
+ * @version 1.2
+ * @since 28/11/2026
  */
 public interface SolicitacaoRetiradaRepository
         extends JpaRepository<SolicitacaoRetirada, Long> {
@@ -43,4 +44,22 @@ public interface SolicitacaoRetiradaRepository
             """)
     Optional<SolicitacaoRetirada> buscarPendentePorParticipacao(
             @Param("participacaoId") Long participacaoId);
+
+    List<SolicitacaoRetirada> findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(
+            Collection<Long> participacaoIds);
+
+    @EntityGraph(attributePaths = {"participacao", "participacao.participante"})
+    List<SolicitacaoRetirada> findByParticipacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(
+            Long estudoId);
+
+    @EntityGraph(attributePaths = {"participacao", "participacao.participante"})
+    List<SolicitacaoRetirada> findByParticipacao_Estudo_IdAndSituacaoOrderBySolicitadaEmDescIdDesc(
+            Long estudoId, SituacaoSolicitacao situacao);
+
+    @Query("""
+            SELECT s FROM SolicitacaoRetirada s
+            WHERE s.id = :id AND s.participacao.estudo.id = :estudoId
+            """)
+    Optional<SolicitacaoRetirada> buscarPorIdEEstudoId(
+            @Param("id") Long id, @Param("estudoId") Long estudoId);
 }

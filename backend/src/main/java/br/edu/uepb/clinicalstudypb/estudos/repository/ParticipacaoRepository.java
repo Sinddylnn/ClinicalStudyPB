@@ -4,7 +4,10 @@ import br.edu.uepb.clinicalstudypb.estudos.Participacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 // <-------------------HISTÓRICO DE INCLUSÕES------------------->
 /**
@@ -42,6 +45,22 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
     boolean existsByEstudoIdAndParticipanteId(Long estudoId, Long participanteId);
 
     boolean existsByParticipanteId(Long participanteId);
+
+    /**
+     * Identifica a participação da conta no estudo, sem carregá-la na sessão.
+     *
+     * @param estudoId identificador do estudo
+     * @param participanteId identificador da conta participante
+     * @return identificador da participação, ou resultado vazio
+     * @since 1.2
+     */
+    @Query("""
+            SELECT p.id FROM Participacao p
+            WHERE p.estudo.id = :estudoId AND p.participante.id = :participanteId
+            """)
+    Optional<Long> buscarIdDaParticipacaoDoParticipante(
+            @Param("estudoId") Long estudoId,
+            @Param("participanteId") Long participanteId);
 
     /** Lista as participações de um estudo, incluindo as retiradas. */
     List<Participacao> findByEstudoIdOrderByIdAsc(Long estudoId);
