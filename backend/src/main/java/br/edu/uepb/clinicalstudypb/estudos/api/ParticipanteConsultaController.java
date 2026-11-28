@@ -80,7 +80,9 @@ public class ParticipanteConsultaController {
     @GetMapping("/visitas/proximas")
     @Operation(summary = "Listar próximas visitas do participante",
             description = "Retorna visitas AGENDADA de hoje em diante, em ordem crescente de data, "
-                    + "sem motivos nem resultados. estudoId é opcional e validado contra as participações.")
+                    + "a visita não traz motivo, justificativa nem resultados, mas inclui "
+                    + "presencaConfirmadaEm e solicitacoesReagendamento. "
+                    + "estudoId é opcional e validado contra as participações.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Próximas visitas; pode ser lista vazia."),
         @ApiResponse(responseCode = "400", description = "Parâmetro estudoId inválido.",
@@ -107,7 +109,9 @@ public class ParticipanteConsultaController {
     @GetMapping("/visitas/historico")
     @Operation(summary = "Listar histórico de comparecimento do participante",
             description = "Retorna visitas REALIZADA, AUSENTE e CANCELADA, da mais recente para a mais antiga, "
-                    + "sem motivos, justificativas nem resultados. estudoId é opcional e validado contra as participações.")
+                    + "a visita não traz motivo, justificativa nem resultados, mas inclui "
+                    + "presencaConfirmadaEm e solicitacoesReagendamento. "
+                    + "estudoId é opcional e validado contra as participações.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Histórico; pode ser lista vazia."),
         @ApiResponse(responseCode = "400", description = "Parâmetro estudoId inválido.",

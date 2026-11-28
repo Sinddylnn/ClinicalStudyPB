@@ -545,7 +545,7 @@ Este endpoint não exige CSRF, pois não modifica dados. O histórico completo d
 
 ## Rotas do aplicativo (RF17 e RF18: implementadas)
 
-Estas consultas se baseiam na sessão e não recebem identificador de participante na URL: a conta vem do cookie de sessão. Exigem perfil `PARTICIPANTE`, são somente leitura e não exigem CSRF. O participante só acessa os próprios dados.
+Estas consultas se baseiam na sessão e não recebem identificador de participante na URL: a conta vem do cookie de sessão. Os `GET` exigem perfil `PARTICIPANTE`, são somente leitura e não exigem CSRF. As ações `POST` do RF19 exigem CSRF. O participante só acessa os próprios dados.
 
 | Método | Caminho | Conteúdo |
 |---|---|---|
@@ -620,7 +620,7 @@ O pedido não altera `dataHora` nem `presencaConfirmadaEm` da visita. A data des
 
 Nas consultas `GET /participante/visitas/proximas` e `GET /participante/visitas/historico`, cada visita inclui `presencaConfirmadaEm` e `solicitacoesReagendamento`. Os pedidos são ordenados do mais recente para o mais antigo e incluem pedidos encerrados. A lista fica vazia quando não há pedidos. As respostas nunca incluem `respondidaPor` ou `respondidaPorId`.
 
-O app não recebe resultados, motivos, justificativas, correções nem dados de quem registrou. Participante retirado continua vendo o estudo com `situacaoParticipacao` igual a `RETIRADA`; suas visitas pendentes foram canceladas na retirada e aparecem no histórico como `CANCELADA`.
+Da visita, o app não recebe resultados, motivo de cancelamento ou ausência, justificativas de correção nem dados de quem registrou. Em `solicitacoesReagendamento`, o participante recebe `motivo`, informado por ele no pedido, e `justificativaRecusa`, informada pelo coordenador ao recusar. `respondidaPor` nunca é devolvido. Participante retirado continua vendo o estudo com `situacaoParticipacao` igual a `RETIRADA`; suas visitas pendentes foram canceladas na retirada e aparecem no histórico como `CANCELADA`.
 
 | HTTP | Situação |
 |---|---|

@@ -8,7 +8,9 @@ import java.util.List;
 /**
  * Representa uma visita agendada exibida ao participante.
  *
- * <p>Não inclui motivo, resultados nem quem registrou.</p>
+ * <p>Não inclui o motivo da visita, resultados nem quem registrou. Os pedidos de
+ * reagendamento trazem o motivo informado pelo participante e a justificativa da recusa,
+ * mas nunca quem respondeu.</p>
  *
  * @param visitaAgendadaId identificador da visita agendada
  * @param estudoId identificador do estudo

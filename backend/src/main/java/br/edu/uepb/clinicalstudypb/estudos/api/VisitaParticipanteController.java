@@ -103,11 +103,13 @@ public class VisitaParticipanteController {
                 content = @Content(schema = @Schema(
                         implementation = SolicitacaoReagendamentoParticipanteResposta.class))),
         @ApiResponse(responseCode = "400",
-                description = "Participação, estudo, visita ou data inválida.",
+                description = "PARTICIPACAO_INVALIDA, ESTADO_ESTUDO_INVALIDO, "
+                        + "TRANSICAO_VISITA_INVALIDA, DATA_VISITA_INVALIDA ou VALIDACAO_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404", description = "Visita fora da conta autenticada.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
-        @ApiResponse(responseCode = "409", description = "Já existe pedido pendente.",
+        @ApiResponse(responseCode = "409",
+                description = "SOLICITACAO_JA_PENDENTE: já existe pedido de reagendamento pendente para a visita.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
     public SolicitacaoReagendamentoParticipanteResposta reagendar(
