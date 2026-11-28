@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.times;
 
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.estudos.EstadoEstudo;
@@ -14,10 +15,14 @@ import br.edu.uepb.clinicalstudypb.estudos.Estudo;
 import br.edu.uepb.clinicalstudypb.estudos.Participacao;
 import br.edu.uepb.clinicalstudypb.estudos.Protocolo;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
+import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoVisita;
+import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoReagendamento;
 import br.edu.uepb.clinicalstudypb.estudos.VisitaAgendada;
 import br.edu.uepb.clinicalstudypb.estudos.VisitaPrevista;
+import br.edu.uepb.clinicalstudypb.estudos.api.SolicitacaoReagendamentoParticipanteResposta;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
@@ -25,6 +30,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,10 +60,12 @@ class ParticipanteConsultaServiceTest {
 
     @Mock private ParticipacaoRepository participacoes;
     @Mock private VisitaAgendadaRepository visitasAgendadas;
+    @Mock private SolicitacaoReagendamentoRepository solicitacoesReagendamento;
 
     @InjectMocks private ParticipanteConsultaService servico;
 
     private UsuarioAutenticado participante;
+    private Usuario coordenador;
     private Participacao ativa;
     private Participacao retirada;
     private VisitaPrevista prevista;
@@ -68,7 +76,7 @@ class ParticipanteConsultaServiceTest {
     void preparar() {
         LocalDate hoje = LocalDate.now(ZONA);
 
-        Usuario coordenador = new Usuario("Coordenador", "coord@teste.com",
+        coordenador = new Usuario("Coordenador", "coord@teste.com",
                 "senha", PerfilUsuario.COORDENADOR);
         ReflectionTestUtils.setField(coordenador, "id", 1L);
 
@@ -167,6 +175,7 @@ class ParticipanteConsultaServiceTest {
         assertThat(servico.listarProximasVisitas(null, participante)).isEmpty();
 
         verifyNoInteractions(visitasAgendadas);
+        verifyNoInteractions(solicitacoesReagendamento);
     }
 
     @Test
@@ -178,6 +187,7 @@ class ParticipanteConsultaServiceTest {
                         erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
 
         verifyNoInteractions(visitasAgendadas);
+        verifyNoInteractions(solicitacoesReagendamento);
     }
 
     // <-------------------HISTÓRICO (RF18)------------------->
@@ -201,6 +211,151 @@ class ParticipanteConsultaServiceTest {
         assertThat(resposta.get(0).getClass().getRecordComponents())
                 .extracting(componente -> componente.getName())
                 .doesNotContain("motivo", "justificativa", "registradoPorId");
+    }
+
+    @Test
+    void proximasAgrupaPedidosOrdenadosSemMisturarVisitasEIncluiEstadosEncerrados() {
+        when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
+                .thenReturn(List.of(ativa));
+        VisitaAgendada primeira = visita(40L, ativa, Instant.now().plus(2, ChronoUnit.DAYS));
+        VisitaAgendada comPedidoProprio = visita(42L, ativa, Instant.now().plus(3, ChronoUnit.DAYS));
+        VisitaAgendada semPedidos = visita(43L, ativa, Instant.now().plus(4, ChronoUnit.DAYS));
+        Instant confirmada = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        primeira.confirmarPresenca(confirmada);
+        List<SolicitacaoReagendamento> pedidos =
+                pedidosComTodosOsEstados(primeira, comPedidoProprio);
+        when(visitasAgendadas.buscarProximasDasParticipacoes(
+                eq(List.of(20L)), eq(SituacaoVisita.AGENDADA), any(Instant.class)))
+                .thenReturn(List.of(primeira, comPedidoProprio, semPedidos));
+        when(solicitacoesReagendamento
+                .findByVisitaAgendadaIdInOrderBySolicitadaEmDescIdDesc(List.of(40L, 42L, 43L)))
+                .thenReturn(pedidos);
+
+        var resposta = servico.listarProximasVisitas(10L, participante);
+
+        assertThat(resposta).hasSize(3);
+        assertThat(resposta.get(0).presencaConfirmadaEm()).isEqualTo(confirmada);
+        assertThat(resposta.get(1).presencaConfirmadaEm()).isNull();
+        assertThat(resposta.get(2).presencaConfirmadaEm()).isNull();
+        assertThat(resposta.get(0).solicitacoesReagendamento())
+                .extracting(SolicitacaoReagendamentoParticipanteResposta::id)
+                .containsExactly(104L, 103L, 102L, 101L);
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(0).situacao())
+                .isEqualTo(SituacaoSolicitacao.PENDENTE);
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(0).motivo())
+                .isEqualTo("Motivo 104");
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(0).dataHoraAprovada())
+                .isNull();
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(0).justificativaRecusa())
+                .isNull();
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(0).encerradaEm())
+                .isNull();
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(1).situacao())
+                .isEqualTo(SituacaoSolicitacao.CANCELADA);
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(1).encerradaEm())
+                .isNotNull();
+        var aprovada = resposta.get(0).solicitacoesReagendamento().get(2);
+        assertThat(aprovada.situacao()).isEqualTo(SituacaoSolicitacao.APROVADA);
+        assertThat(aprovada.dataHoraAprovada()).isNotNull();
+        assertThat(aprovada.encerradaEm()).isNotNull();
+        var recusada = resposta.get(0).solicitacoesReagendamento().get(3);
+        assertThat(recusada.situacao()).isEqualTo(SituacaoSolicitacao.RECUSADA);
+        assertThat(recusada.justificativaRecusa()).isEqualTo("Agenda indisponível");
+        assertThat(recusada.dataHoraAprovada()).isNull();
+        assertThat(resposta.get(1).solicitacoesReagendamento())
+                .extracting(SolicitacaoReagendamentoParticipanteResposta::id)
+                .containsExactly(201L);
+        assertThat(resposta.get(2).solicitacoesReagendamento()).isEmpty();
+
+        ArgumentCaptor<Collection<Long>> visitaIds = ArgumentCaptor.captor();
+        verify(solicitacoesReagendamento, times(1))
+                .findByVisitaAgendadaIdInOrderBySolicitadaEmDescIdDesc(visitaIds.capture());
+        assertThat(visitaIds.getValue()).containsExactly(40L, 42L, 43L);
+        assertThat(SolicitacaoReagendamentoParticipanteResposta.class.getRecordComponents())
+                .extracting(componente -> componente.getName())
+                .doesNotContain("respondidaPor", "respondidaPorId");
+    }
+
+    @Test
+    void historicoAgrupaPedidosOrdenadosSemMisturarVisitasEIncluiEstadosEncerrados() {
+        when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
+                .thenReturn(List.of(ativa));
+        VisitaAgendada primeira = visita(40L, ativa, Instant.now().minus(2, ChronoUnit.DAYS));
+        primeira.registrarSituacao(
+                SituacaoVisita.AUSENTE, "Motivo interno", coordenador, Instant.now());
+        VisitaAgendada comPedidoProprio = visita(42L, ativa, Instant.now().minus(3, ChronoUnit.DAYS));
+        comPedidoProprio.registrarSituacao(
+                SituacaoVisita.REALIZADA, null, coordenador, Instant.now());
+        VisitaAgendada semPedidos = visita(43L, ativa, Instant.now().minus(4, ChronoUnit.DAYS));
+        semPedidos.registrarSituacao(
+                SituacaoVisita.CANCELADA, "Outro motivo", coordenador, Instant.now());
+        Instant confirmada = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        primeira.confirmarPresenca(confirmada);
+        List<SolicitacaoReagendamento> pedidos =
+                pedidosComTodosOsEstados(primeira, comPedidoProprio);
+        when(visitasAgendadas.buscarHistoricoDasParticipacoes(
+                eq(List.of(20L)),
+                eq(List.of(SituacaoVisita.REALIZADA, SituacaoVisita.AUSENTE, SituacaoVisita.CANCELADA))))
+                .thenReturn(List.of(primeira, comPedidoProprio, semPedidos));
+        when(solicitacoesReagendamento
+                .findByVisitaAgendadaIdInOrderBySolicitadaEmDescIdDesc(List.of(40L, 42L, 43L)))
+                .thenReturn(pedidos);
+
+        var resposta = servico.listarHistorico(10L, participante);
+
+        assertThat(resposta).hasSize(3);
+        assertThat(resposta.get(0).presencaConfirmadaEm()).isEqualTo(confirmada);
+        assertThat(resposta.get(1).presencaConfirmadaEm()).isNull();
+        assertThat(resposta.get(2).presencaConfirmadaEm()).isNull();
+        assertThat(resposta.get(0).solicitacoesReagendamento())
+                .extracting(SolicitacaoReagendamentoParticipanteResposta::id)
+                .containsExactly(104L, 103L, 102L, 101L);
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(0).situacao())
+                .isEqualTo(SituacaoSolicitacao.PENDENTE);
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(0).motivo())
+                .isEqualTo("Motivo 104");
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(1).situacao())
+                .isEqualTo(SituacaoSolicitacao.CANCELADA);
+        assertThat(resposta.get(0).solicitacoesReagendamento().get(1).encerradaEm())
+                .isNotNull();
+        var aprovada = resposta.get(0).solicitacoesReagendamento().get(2);
+        assertThat(aprovada.situacao()).isEqualTo(SituacaoSolicitacao.APROVADA);
+        assertThat(aprovada.dataHoraAprovada()).isNotNull();
+        assertThat(aprovada.encerradaEm()).isNotNull();
+        var recusada = resposta.get(0).solicitacoesReagendamento().get(3);
+        assertThat(recusada.situacao()).isEqualTo(SituacaoSolicitacao.RECUSADA);
+        assertThat(recusada.justificativaRecusa()).isEqualTo("Agenda indisponível");
+        assertThat(recusada.dataHoraAprovada()).isNull();
+        assertThat(resposta.get(1).solicitacoesReagendamento())
+                .extracting(SolicitacaoReagendamentoParticipanteResposta::id)
+                .containsExactly(201L);
+        assertThat(resposta.get(2).solicitacoesReagendamento()).isEmpty();
+
+        ArgumentCaptor<Collection<Long>> visitaIds = ArgumentCaptor.captor();
+        verify(solicitacoesReagendamento, times(1))
+                .findByVisitaAgendadaIdInOrderBySolicitadaEmDescIdDesc(visitaIds.capture());
+        assertThat(visitaIds.getValue()).containsExactly(40L, 42L, 43L);
+        assertThat(SolicitacaoReagendamentoParticipanteResposta.class.getRecordComponents())
+                .extracting(componente -> componente.getName())
+                .doesNotContain("respondidaPor", "respondidaPorId");
+    }
+
+    @Test
+    void consultasSemVisitasNaoConsultamPedidos() {
+        when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
+                .thenReturn(List.of(ativa));
+        when(visitasAgendadas.buscarProximasDasParticipacoes(
+                eq(List.of(20L)), eq(SituacaoVisita.AGENDADA), any(Instant.class)))
+                .thenReturn(List.of());
+        when(visitasAgendadas.buscarHistoricoDasParticipacoes(
+                eq(List.of(20L)),
+                eq(List.of(SituacaoVisita.REALIZADA, SituacaoVisita.AUSENTE, SituacaoVisita.CANCELADA))))
+                .thenReturn(List.of());
+
+        assertThat(servico.listarProximasVisitas(null, participante)).isEmpty();
+        assertThat(servico.listarHistorico(null, participante)).isEmpty();
+
+        verifyNoInteractions(solicitacoesReagendamento);
     }
 
     @Test
@@ -230,7 +385,7 @@ class ParticipanteConsultaServiceTest {
         assertThatThrownBy(() -> servico.listarHistorico(null, outro))
                 .isInstanceOf(AccessDeniedException.class);
 
-        verifyNoInteractions(participacoes, visitasAgendadas);
+        verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
     @Test
@@ -238,7 +393,7 @@ class ParticipanteConsultaServiceTest {
         assertThatThrownBy(() -> servico.listarEstudos(null))
                 .isInstanceOf(AccessDeniedException.class);
 
-        verifyNoInteractions(participacoes, visitasAgendadas);
+        verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
     // <-------------------APOIO AOS CENÁRIOS------------------->
@@ -247,5 +402,37 @@ class ParticipanteConsultaServiceTest {
         VisitaAgendada visita = new VisitaAgendada(participacao, prevista, dataHora);
         ReflectionTestUtils.setField(visita, "id", id);
         return visita;
+    }
+
+    private List<SolicitacaoReagendamento> pedidosComTodosOsEstados(
+            VisitaAgendada visita, VisitaAgendada outraVisita) {
+        Instant base = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        SolicitacaoReagendamento recusada = pedido(visita, 101L, base.minusSeconds(14_400));
+        recusada.recusar(coordenador, "Agenda indisponível", base.minusSeconds(13_800));
+
+        SolicitacaoReagendamento aprovada = pedido(visita, 102L, base.minusSeconds(10_800));
+        aprovada.aprovar(
+                coordenador,
+                base.plusSeconds(86_400),
+                base.minusSeconds(10_200));
+
+        SolicitacaoReagendamento cancelada = pedido(visita, 103L, base.minusSeconds(7_200));
+        cancelada.cancelar(base.minusSeconds(6_600));
+
+        SolicitacaoReagendamento pendente = pedido(visita, 104L, base.minusSeconds(3_600));
+        SolicitacaoReagendamento outroPedido =
+                pedido(outraVisita, 201L, base.minusSeconds(20_000));
+        return List.of(pendente, cancelada, aprovada, recusada, outroPedido);
+    }
+
+    private SolicitacaoReagendamento pedido(
+            VisitaAgendada visita, Long id, Instant solicitadaEm) {
+        SolicitacaoReagendamento pedido = new SolicitacaoReagendamento(
+                visita,
+                visita.getDataHora().plus(5, ChronoUnit.DAYS),
+                "Motivo " + id,
+                solicitadaEm);
+        ReflectionTestUtils.setField(pedido, "id", id);
+        return pedido;
     }
 }
