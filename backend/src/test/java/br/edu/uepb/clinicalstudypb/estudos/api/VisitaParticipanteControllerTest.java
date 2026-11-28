@@ -25,10 +25,13 @@ import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -36,6 +39,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.server.ResponseStatusException;
 
 // <-------------------CONTRATO HTTP DAS VISITAS DO PARTICIPANTE------------------->
@@ -146,14 +150,31 @@ class VisitaParticipanteControllerTest {
         verify(visitas, never()).pedirReagendamento(any(), any(), any());
     }
 
-    @Test
-    void semCsrfRecebe403() throws Exception {
-        mvc.perform(post(CONFIRMACAO)
-                        .with(user(new UsuarioAutenticado(participante))))
+    @ParameterizedTest
+    @MethodSource("rotasPost")
+    void csrfAusenteRecebe403(String rota, boolean reagendamento) throws Exception {
+        MockHttpServletRequestBuilder requisicao = requisicao(rota, reagendamento)
+                .with(user(new UsuarioAutenticado(participante)));
+
+        mvc.perform(requisicao)
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("CSRF_INVALIDO"));
 
-        verify(visitas, never()).confirmarPresenca(any(), any());
+        verificarOperacaoNaoExecutada(reagendamento);
+    }
+
+    @ParameterizedTest
+    @MethodSource("rotasPost")
+    void csrfInvalidoRecebe403(String rota, boolean reagendamento) throws Exception {
+        MockHttpServletRequestBuilder requisicao = requisicao(rota, reagendamento)
+                .with(user(new UsuarioAutenticado(participante)))
+                .with(csrf().useInvalidToken());
+
+        mvc.perform(requisicao)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("CSRF_INVALIDO"));
+
+        verificarOperacaoNaoExecutada(reagendamento);
     }
 
     @Test
@@ -234,5 +255,29 @@ class VisitaParticipanteControllerTest {
                 "senha-ficticia", perfil);
         ReflectionTestUtils.setField(usuario, "id", id);
         return usuario;
+    }
+
+    private static Stream<Arguments> rotasPost() {
+        return Stream.of(
+                Arguments.of(CONFIRMACAO, false),
+                Arguments.of(REAGENDAMENTO, true));
+    }
+
+    private MockHttpServletRequestBuilder requisicao(String rota, boolean reagendamento) {
+        MockHttpServletRequestBuilder requisicao = post(rota);
+        if (reagendamento) {
+            requisicao.contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"dataHoraDesejada\":\"2026-12-03T14:00:00-03:00\","
+                            + "\"motivo\":\"Consulta médica\"}");
+        }
+        return requisicao;
+    }
+
+    private void verificarOperacaoNaoExecutada(boolean reagendamento) {
+        if (reagendamento) {
+            verify(visitas, never()).pedirReagendamento(any(), any(), any());
+        } else {
+            verify(visitas, never()).confirmarPresenca(any(), any());
+        }
     }
 }

@@ -9,6 +9,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.nullValue;
 
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.ConfiguracaoSeguranca;
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.RespostaErroSeguranca;
@@ -91,18 +92,26 @@ class ParticipanteConsultaControllerTest {
     @Test
     void participanteConsultaProximasVisitasSemExporMotivo() throws Exception {
         Instant confirmada = Instant.parse("2026-11-20T12:30:00Z");
-        SolicitacaoReagendamentoParticipanteResposta pedido =
+        SolicitacaoReagendamentoParticipanteResposta pedidoAprovado =
                 new SolicitacaoReagendamentoParticipanteResposta(
-                        601L, SituacaoSolicitacao.PENDENTE,
+                        601L, SituacaoSolicitacao.APROVADA,
                         Instant.parse("2026-11-20T13:30:00Z"),
                         Instant.parse("2026-11-22T13:30:00Z"),
                         "Consulta", Instant.parse("2026-11-20T12:30:00Z"),
+                        Instant.parse("2026-11-21T13:30:00Z"), null,
+                        Instant.parse("2026-11-20T14:30:00Z"));
+        SolicitacaoReagendamentoParticipanteResposta pedidoPendente =
+                new SolicitacaoReagendamentoParticipanteResposta(
+                        602L, SituacaoSolicitacao.PENDENTE,
+                        Instant.parse("2026-11-20T13:30:00Z"),
+                        Instant.parse("2026-11-23T13:30:00Z"),
+                        "Compromisso de trabalho", Instant.parse("2026-11-20T13:30:00Z"),
                         null, null, null);
         when(consultas.listarProximasVisitas(eq(null), any(UsuarioAutenticado.class)))
                 .thenReturn(List.of(new ProximaVisitaParticipanteResposta(
                         501L, 30L, "Estudo", "Visita inicial",
                         Instant.parse("2026-11-20T13:30:00Z"),
-                        confirmada, List.of(pedido))));
+                        confirmada, List.of(pedidoAprovado, pedidoPendente))));
 
         mvc.perform(get("/participante/visitas/proximas")
                         .with(user(new UsuarioAutenticado(participante))))
@@ -115,28 +124,85 @@ class ParticipanteConsultaControllerTest {
                 .andExpect(jsonPath("$[0].presencaConfirmadaEm").value(
                         "2026-11-20T12:30:00Z"))
                 .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].situacao")
-                        .value("PENDENTE"))
+                        .value("APROVADA"))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].motivo")
+                        .value("Consulta"))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].dataHoraAprovada")
+                        .value("2026-11-21T13:30:00Z"))
                 .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].respondidaPor")
                         .doesNotExist())
                 .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].respondidaPorId")
+                        .doesNotExist())
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[1].situacao")
+                        .value("PENDENTE"))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[1].respondidaPor")
+                        .doesNotExist())
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[1].respondidaPorId")
                         .doesNotExist());
     }
 
     @Test
     void participanteConsultaHistoricoFiltrandoPorEstudoSemExporDadosInternos() throws Exception {
-        when(consultas.listarHistorico(eq(30L), any(UsuarioAutenticado.class)))
-                .thenReturn(List.of(new HistoricoVisitaParticipanteResposta(
-                        499L, 30L, "Estudo", "Visita anterior",
+        Instant confirmada = Instant.parse("2026-11-09T12:30:00Z");
+        SolicitacaoReagendamentoParticipanteResposta recusada =
+                new SolicitacaoReagendamentoParticipanteResposta(
+                        701L, SituacaoSolicitacao.RECUSADA,
                         Instant.parse("2026-11-10T13:30:00Z"),
-                        SituacaoVisita.AUSENTE, null, List.of())));
+                        Instant.parse("2026-11-12T13:30:00Z"),
+                        "Consulta médica", Instant.parse("2026-11-08T12:30:00Z"),
+                        null, "Não há disponibilidade nesse horário.",
+                        Instant.parse("2026-11-08T14:30:00Z"));
+        SolicitacaoReagendamentoParticipanteResposta cancelada =
+                new SolicitacaoReagendamentoParticipanteResposta(
+                        702L, SituacaoSolicitacao.CANCELADA,
+                        Instant.parse("2026-11-10T13:30:00Z"),
+                        Instant.parse("2026-11-13T13:30:00Z"),
+                        null, Instant.parse("2026-11-07T12:30:00Z"),
+                        null, null, Instant.parse("2026-11-07T14:30:00Z"));
+        when(consultas.listarHistorico(eq(30L), any(UsuarioAutenticado.class)))
+                .thenReturn(List.of(
+                        new HistoricoVisitaParticipanteResposta(
+                                499L, 30L, "Estudo", "Visita anterior",
+                                Instant.parse("2026-11-10T13:30:00Z"),
+                                SituacaoVisita.AUSENTE,
+                                confirmada, List.of(recusada, cancelada)),
+                        new HistoricoVisitaParticipanteResposta(
+                                498L, 30L, "Estudo", "Visita cancelada",
+                                Instant.parse("2026-11-09T13:30:00Z"),
+                                SituacaoVisita.CANCELADA, null, List.of())));
 
         mvc.perform(get("/participante/visitas/historico").param("estudoId", "30")
                         .with(user(new UsuarioAutenticado(participante))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].situacao").value("AUSENTE"))
+                .andExpect(jsonPath("$[0].presencaConfirmadaEm")
+                        .value("2026-11-09T12:30:00Z"))
                 .andExpect(jsonPath("$[0].resultados").doesNotExist())
                 .andExpect(jsonPath("$[0].motivo").doesNotExist())
-                .andExpect(jsonPath("$[0].registradoPor").doesNotExist());
+                .andExpect(jsonPath("$[0].registradoPor").doesNotExist())
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].situacao")
+                        .value("RECUSADA"))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].justificativaRecusa")
+                        .value("Não há disponibilidade nesse horário."))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].dataHoraAprovada")
+                        .value(nullValue()))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].encerradaEm")
+                        .value("2026-11-08T14:30:00Z"))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].respondidaPor")
+                        .doesNotExist())
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[0].respondidaPorId")
+                        .doesNotExist())
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[1].situacao")
+                        .value("CANCELADA"))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[1].encerradaEm")
+                        .value("2026-11-07T14:30:00Z"))
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[1].respondidaPor")
+                        .doesNotExist())
+                .andExpect(jsonPath("$[0].solicitacoesReagendamento[1].respondidaPorId")
+                        .doesNotExist())
+                .andExpect(jsonPath("$[1].solicitacoesReagendamento").isArray())
+                .andExpect(jsonPath("$[1].solicitacoesReagendamento").isEmpty())
+                .andExpect(jsonPath("$[1].presencaConfirmadaEm").value(nullValue()));
 
         verify(consultas).listarHistorico(eq(30L), any(UsuarioAutenticado.class));
     }
