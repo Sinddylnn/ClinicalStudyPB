@@ -295,6 +295,14 @@ public SecurityFilterChain securityFilterChain(
                     )
                     .hasAnyRole("PESQUISADOR", "COORDENADOR")
 
+                    // Pedidos de reagendamento (RF19)
+                    .requestMatchers(HttpMethod.GET, "/estudos/*/solicitacoes-reagendamento")
+                    .hasRole("COORDENADOR")
+                    .requestMatchers(HttpMethod.POST,
+                            "/estudos/*/solicitacoes-reagendamento/*/aprovacao",
+                            "/estudos/*/solicitacoes-reagendamento/*/recusa")
+                    .hasRole("COORDENADOR")
+
                     // Pedidos de retirada voluntária (RF20)
                     .requestMatchers(HttpMethod.GET, "/estudos/*/solicitacoes-retirada")
                     .hasRole("COORDENADOR")
