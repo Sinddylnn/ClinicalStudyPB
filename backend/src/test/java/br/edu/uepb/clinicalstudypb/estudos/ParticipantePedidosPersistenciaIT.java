@@ -9,6 +9,7 @@ import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.estudos.api.PedidoReagendamentoEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
+import br.edu.uepb.clinicalstudypb.estudos.service.ParticipanteConsultaService;
 import br.edu.uepb.clinicalstudypb.estudos.service.VisitaParticipanteService;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
@@ -16,6 +17,8 @@ import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
@@ -47,6 +50,7 @@ class ParticipantePedidosPersistenciaIT {
     @Autowired private VisitaParticipanteService visitasParticipante;
     @Autowired private VisitaAgendadaRepository visitasAgendadas;
     @Autowired private SolicitacaoReagendamentoRepository reagendamentos;
+    @Autowired private ParticipanteConsultaService consultasParticipante;
     @Autowired private EntityManager entidades;
 
     @DynamicPropertySource
@@ -105,7 +109,7 @@ class ParticipantePedidosPersistenciaIT {
         entidades.clear();
 
         SolicitacaoReagendamento pedido = reagendamentos
-                .findAll().stream().findFirst().orElseThrow();
+                .buscarPendentePorVisita(visita.getId()).orElseThrow();
         assertThat(pedido.getSituacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
         assertThat(pedido.getDataHoraOriginal()).isEqualTo(visita.getDataHora());
         assertThat(pedido.getDataHoraDesejada()).isEqualTo(desejada);
@@ -137,7 +141,120 @@ class ParticipantePedidosPersistenciaIT {
         entidades.flush();
         entidades.clear();
 
-        assertThat(reagendamentos.findAll()).hasSize(2);
+        assertThat(reagendamentos
+                .findByVisitaAgendadaIdInOrderBySolicitadaEmDescIdDesc(
+                        List.of(visita.getId())))
+                .hasSize(2);
+    }
+
+    @Test
+    void consultasPersistidasIsolamContaEMapeiamPedidosPorVisita() {
+        Cenario cenario = criarCenario();
+        Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant confirmadaEm = agora.minusSeconds(30);
+        Instant solicitadaMaisAntiga = agora.minusSeconds(7200);
+        Instant solicitadaMaisRecente = agora.minusSeconds(3600);
+        Instant encerradaRecusada = agora.minusSeconds(1800);
+        Instant encerradaCancelada = agora.minusSeconds(900);
+
+        VisitaAgendada futura = cenario.visita();
+        futura.confirmarPresenca(confirmadaEm);
+        VisitaPrevista previstaSemPedido = new VisitaPrevista(
+                cenario.visita().getVisitaPrevista().getProtocolo(),
+                "Visita sem pedido", null, 2);
+        entidades.persist(previstaSemPedido);
+        VisitaAgendada futuraSemPedido = new VisitaAgendada(
+                cenario.participacao(),
+                previstaSemPedido,
+                LocalDate.now(ZONA).plusDays(3).atTime(14, 0).atZone(ZONA).toInstant());
+        entidades.persist(futuraSemPedido);
+
+        VisitaAgendada realizada = new VisitaAgendada(
+                cenario.participacao(),
+                futura.getVisitaPrevista(),
+                LocalDate.now(ZONA).minusDays(2).atTime(14, 0).atZone(ZONA).toInstant());
+        realizada.registrarSituacao(
+                SituacaoVisita.REALIZADA, null, cenario.coordenador(), agora);
+        entidades.persist(realizada);
+
+        Usuario outroParticipante = conta(PerfilUsuario.PARTICIPANTE);
+        Participacao participacaoDeOutro =
+                new Participacao(cenario.visita().getParticipacao().getEstudo(),
+                        outroParticipante, agora);
+        entidades.persist(participacaoDeOutro);
+        VisitaAgendada visitaDeOutro = new VisitaAgendada(
+                participacaoDeOutro,
+                futura.getVisitaPrevista(),
+                LocalDate.now(ZONA).plusDays(4).atTime(14, 0).atZone(ZONA).toInstant());
+        entidades.persist(visitaDeOutro);
+
+        SolicitacaoReagendamento recusada = new SolicitacaoReagendamento(
+                futura, futura.getDataHora().plusSeconds(3600),
+                "Consulta médica", solicitadaMaisAntiga);
+        recusada.recusar(
+                cenario.coordenador(), "Não há disponibilidade",
+                encerradaRecusada);
+        entidades.persist(recusada);
+        entidades.persist(new SolicitacaoReagendamento(
+                futura, futura.getDataHora().plusSeconds(7200),
+                "Compromisso de trabalho", solicitadaMaisRecente));
+        SolicitacaoReagendamento cancelada = new SolicitacaoReagendamento(
+                realizada, realizada.getDataHora().plusSeconds(3600),
+                null, solicitadaMaisAntiga);
+        cancelada.cancelar(encerradaCancelada);
+        entidades.persist(cancelada);
+        entidades.persist(new SolicitacaoReagendamento(
+                visitaDeOutro, visitaDeOutro.getDataHora().plusSeconds(3600),
+                "Pedido de outra conta", solicitadaMaisRecente));
+        entidades.flush();
+        Long estudoId = cenario.participacao().getEstudo().getId();
+        Long visitaFuturaId = futura.getId();
+        Long visitaSemPedidoId = futuraSemPedido.getId();
+        Long visitaRealizadaId = realizada.getId();
+        entidades.clear();
+
+        UsuarioAutenticado autenticado =
+                new UsuarioAutenticado(cenario.participante());
+        var proximas = consultasParticipante.listarProximasVisitas(estudoId, autenticado);
+        var historico = consultasParticipante.listarHistorico(estudoId, autenticado);
+
+        assertThat(proximas)
+                .extracting(resposta -> resposta.visitaAgendadaId())
+                .containsExactly(visitaFuturaId, visitaSemPedidoId);
+        var respostaFutura = proximas.get(0);
+        assertThat(respostaFutura.presencaConfirmadaEm()).isEqualTo(confirmadaEm);
+        assertThat(respostaFutura.solicitacoesReagendamento())
+                .extracting(resposta -> resposta.situacao())
+                .containsExactly(SituacaoSolicitacao.PENDENTE, SituacaoSolicitacao.RECUSADA);
+        assertThat(respostaFutura.solicitacoesReagendamento().get(0).motivo())
+                .isEqualTo("Compromisso de trabalho");
+        assertThat(respostaFutura.solicitacoesReagendamento().get(1).motivo())
+                .isEqualTo("Consulta médica");
+        assertThat(respostaFutura.solicitacoesReagendamento().get(1).justificativaRecusa())
+                .isEqualTo("Não há disponibilidade");
+        assertThat(respostaFutura.solicitacoesReagendamento().get(1).encerradaEm())
+                .isEqualTo(encerradaRecusada);
+        assertThat(proximas.get(1).solicitacoesReagendamento()).isEmpty();
+        assertThat(proximas.get(1).presencaConfirmadaEm()).isNull();
+
+        assertThat(historico).hasSize(1);
+        assertThat(historico.get(0).visitaAgendadaId()).isEqualTo(visitaRealizadaId);
+        assertThat(historico.get(0).solicitacoesReagendamento())
+                .extracting(resposta -> resposta.situacao())
+                .containsExactly(SituacaoSolicitacao.CANCELADA);
+        assertThat(historico.get(0).solicitacoesReagendamento().get(0).encerradaEm())
+                .isEqualTo(encerradaCancelada);
+        SolicitacaoReagendamento pedidoCancelado = reagendamentos
+                .findByVisitaAgendadaIdInOrderBySolicitadaEmDescIdDesc(
+                        List.of(visitaRealizadaId))
+                .get(0);
+        assertThat(pedidoCancelado.getRespondidaPor()).isNull();
+        assertThat(proximas).noneMatch(resposta ->
+                resposta.solicitacoesReagendamento().stream()
+                        .anyMatch(pedido -> "Pedido de outra conta".equals(pedido.motivo())));
+        assertThat(historico).noneMatch(resposta ->
+                resposta.solicitacoesReagendamento().stream()
+                        .anyMatch(pedido -> "Pedido de outra conta".equals(pedido.motivo())));
     }
 
     @Test
