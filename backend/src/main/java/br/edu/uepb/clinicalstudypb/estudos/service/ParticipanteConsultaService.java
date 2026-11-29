@@ -9,8 +9,10 @@ import br.edu.uepb.clinicalstudypb.estudos.api.HistoricoVisitaParticipanteRespos
 import br.edu.uepb.clinicalstudypb.estudos.api.ParticipanteEstudoResposta;
 import br.edu.uepb.clinicalstudypb.estudos.api.ProximaVisitaParticipanteResposta;
 import br.edu.uepb.clinicalstudypb.estudos.api.SolicitacaoReagendamentoParticipanteResposta;
+import br.edu.uepb.clinicalstudypb.estudos.api.SolicitacaoRetiradaParticipanteResposta;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import java.time.Instant;
@@ -34,8 +36,8 @@ import org.springframework.web.server.ResponseStatusException;
  * opcional de estudo é validado contra essas participações.</p>
  *
  * @author Georis
- * @version 1.0
- * @since 17/11/2026
+ * @version 1.1
+ * @since 28/11/2026
  */
 @Service
 public class ParticipanteConsultaService {
@@ -49,6 +51,7 @@ public class ParticipanteConsultaService {
     private final ParticipacaoRepository participacoes;
     private final VisitaAgendadaRepository visitasAgendadas;
     private final SolicitacaoReagendamentoRepository solicitacoesReagendamento;
+    private final SolicitacaoRetiradaRepository solicitacoesRetirada;
 
     /**
      * Recebe os repositórios usados nas consultas.
@@ -56,14 +59,17 @@ public class ParticipanteConsultaService {
      * @param participacoes repositório de participações
      * @param visitasAgendadas repositório de visitas agendadas
      * @param solicitacoesReagendamento repositório de pedidos de reagendamento
+     * @param solicitacoesRetirada repositório de pedidos de retirada
      */
     public ParticipanteConsultaService(
             ParticipacaoRepository participacoes,
             VisitaAgendadaRepository visitasAgendadas,
-            SolicitacaoReagendamentoRepository solicitacoesReagendamento) {
+            SolicitacaoReagendamentoRepository solicitacoesReagendamento,
+            SolicitacaoRetiradaRepository solicitacoesRetirada) {
         this.participacoes = participacoes;
         this.visitasAgendadas = visitasAgendadas;
         this.solicitacoesReagendamento = solicitacoesReagendamento;
+        this.solicitacoesRetirada = solicitacoesRetirada;
     }
 
     // <-------------------ESTUDOS DO PARTICIPANTE (RF17)------------------->
@@ -79,9 +85,26 @@ public class ParticipanteConsultaService {
     public List<ParticipanteEstudoResposta> listarEstudos(UsuarioAutenticado autenticado) {
         exigirParticipante(autenticado);
 
-        return participacoes.findByParticipanteIdOrderByIdAsc(autenticado.getId())
-                .stream()
-                .map(ParticipanteEstudoResposta::de)
+        List<Participacao> minhas =
+                participacoes.findByParticipanteIdOrderByIdAsc(autenticado.getId());
+        if (minhas.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> ids = minhas.stream().map(Participacao::getId).toList();
+        Map<Long, List<SolicitacaoRetiradaParticipanteResposta>> pedidos =
+                solicitacoesRetirada.findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(ids)
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                pedido -> pedido.getParticipacao().getId(),
+                                Collectors.mapping(
+                                        SolicitacaoRetiradaParticipanteResposta::de,
+                                        Collectors.toList())));
+
+        return minhas.stream()
+                .map(participacao -> ParticipanteEstudoResposta.de(
+                        participacao,
+                        pedidos.getOrDefault(participacao.getId(), List.of())))
                 .toList();
     }
 

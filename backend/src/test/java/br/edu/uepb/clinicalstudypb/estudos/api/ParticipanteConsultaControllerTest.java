@@ -79,12 +79,15 @@ class ParticipanteConsultaControllerTest {
         when(consultas.listarEstudos(any(UsuarioAutenticado.class)))
                 .thenReturn(List.of(new ParticipanteEstudoResposta(30L, "Estudo", "Objetivo",
                         EstadoEstudo.EXECUCAO, LocalDate.parse("2026-11-01"),
-                        LocalDate.parse("2026-12-01"), SituacaoParticipacao.RETIRADA)));
+                        LocalDate.parse("2026-12-01"), SituacaoParticipacao.RETIRADA,
+                        List.of())));
 
         mvc.perform(get("/participante/estudos").with(user(new UsuarioAutenticado(participante))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].estudoId").value(30))
                 .andExpect(jsonPath("$[0].situacaoParticipacao").value("RETIRADA"))
+                .andExpect(jsonPath("$[0].solicitacoesRetirada").isArray())
+                .andExpect(jsonPath("$[0].solicitacoesRetirada").isEmpty())
                 .andExpect(jsonPath("$[0].limiteParticipantes").doesNotExist())
                 .andExpect(jsonPath("$[0].responsavel").doesNotExist());
     }

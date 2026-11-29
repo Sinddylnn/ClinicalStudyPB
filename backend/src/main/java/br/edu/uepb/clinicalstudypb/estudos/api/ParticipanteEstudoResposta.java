@@ -4,6 +4,7 @@ import br.edu.uepb.clinicalstudypb.estudos.EstadoEstudo;
 import br.edu.uepb.clinicalstudypb.estudos.Participacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
 import java.time.LocalDate;
+import java.util.List;
 
 // <-------------------ESTUDO VISTO PELO PARTICIPANTE------------------->
 /**
@@ -18,9 +19,10 @@ import java.time.LocalDate;
  * @param dataInicio data prevista de início
  * @param dataFim data prevista de término
  * @param situacaoParticipacao situação da participação no estudo
+ * @param solicitacoesRetirada pedidos de retirada, do mais recente para o mais antigo
  * @author Georis
- * @version 1.0
- * @since 17/11/2026
+ * @version 1.1
+ * @since 28/11/2026
  */
 public record ParticipanteEstudoResposta(
         Long estudoId,
@@ -29,16 +31,20 @@ public record ParticipanteEstudoResposta(
         EstadoEstudo estado,
         LocalDate dataInicio,
         LocalDate dataFim,
-        SituacaoParticipacao situacaoParticipacao
+        SituacaoParticipacao situacaoParticipacao,
+        List<SolicitacaoRetiradaParticipanteResposta> solicitacoesRetirada
 ) {
 
     /**
      * Converte uma participação nos dados exibidos no aplicativo.
      *
      * @param participacao participação da conta autenticada
-     * @return estudo com a situação da participação
+     * @param solicitacoesRetirada pedidos de retirada da participação, do mais recente para o mais antigo
+     * @return estudo com a situação da participação e os pedidos de retirada
      */
-    public static ParticipanteEstudoResposta de(Participacao participacao) {
+    public static ParticipanteEstudoResposta de(
+            Participacao participacao,
+            List<SolicitacaoRetiradaParticipanteResposta> solicitacoesRetirada) {
         return new ParticipanteEstudoResposta(
                 participacao.getEstudo().getId(),
                 participacao.getEstudo().getTitulo(),
@@ -46,7 +52,8 @@ public record ParticipanteEstudoResposta(
                 participacao.getEstudo().getEstado(),
                 participacao.getEstudo().getDataInicio(),
                 participacao.getEstudo().getDataFim(),
-                participacao.getSituacao()
+                participacao.getSituacao(),
+                solicitacoesRetirada
         );
     }
 }

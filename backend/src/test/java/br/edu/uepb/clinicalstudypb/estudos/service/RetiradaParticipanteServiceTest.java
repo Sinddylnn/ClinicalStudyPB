@@ -35,13 +35,18 @@ import br.edu.uepb.clinicalstudypb.estudos.Estudo;
 import br.edu.uepb.clinicalstudypb.estudos.Participacao;
 import br.edu.uepb.clinicalstudypb.estudos.Protocolo;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
+import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoVisita;
+import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoRetirada;
 import br.edu.uepb.clinicalstudypb.estudos.VisitaAgendada;
 import br.edu.uepb.clinicalstudypb.estudos.VisitaPrevista;
 import br.edu.uepb.clinicalstudypb.estudos.api.RetiradaEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.api.RetiradaResposta;
+import br.edu.uepb.clinicalstudypb.estudos.api.SolicitacaoRetiradaResposta;
 import br.edu.uepb.clinicalstudypb.estudos.repository.EstudoRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
@@ -60,6 +65,8 @@ class RetiradaParticipanteServiceTest {
     @Mock private EstudoRepository estudos;
     @Mock private ParticipacaoRepository participacoes;
     @Mock private VisitaAgendadaRepository visitasAgendadas;
+    @Mock private SolicitacaoRetiradaRepository solicitacoesRetirada;
+    @Mock private SolicitacaoReagendamentoRepository solicitacoesReagendamento;
 
     @InjectMocks private RetiradaParticipanteService servico;
 
@@ -107,6 +114,10 @@ class RetiradaParticipanteServiceTest {
         prepararVinculos();
         when(visitasAgendadas.findByParticipacao_IdAndSituacao(
                 20L, SituacaoVisita.AGENDADA)).thenReturn(List.of());
+        when(solicitacoesReagendamento
+                .findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
+                        20L, br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao.PENDENTE))
+                .thenReturn(List.of());
         when(participacoes.save(participacao)).thenReturn(participacao);
 
         RetiradaResposta resposta = servico.registrar(
@@ -130,6 +141,10 @@ class RetiradaParticipanteServiceTest {
         VisitaAgendada pendente = visita(40L, agora.plus(2, ChronoUnit.DAYS));
         when(visitasAgendadas.findByParticipacao_IdAndSituacao(
                 20L, SituacaoVisita.AGENDADA)).thenReturn(List.of(pendente));
+        when(solicitacoesReagendamento
+                .findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
+                        20L, br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao.PENDENTE))
+                .thenReturn(List.of());
         when(participacoes.save(participacao)).thenReturn(participacao);
 
         servico.registrar(10L, 20L, new RetiradaEntrada("Motivo"), coordenador);
@@ -143,12 +158,195 @@ class RetiradaParticipanteServiceTest {
         verify(visitasAgendadas).saveAll(List.of(pendente));
     }
 
+    @Test
+    void conclusaoDoPedidoUsaMotivoDoPedidoERegistraRetiradaCompleta() {
+        SolicitacaoRetirada pedido = prepararConclusao("Mudança de cidade");
+        Instant agora = Instant.now();
+        VisitaAgendada finalizada = visita(39L, agora.minus(2, ChronoUnit.DAYS));
+        finalizada.registrarSituacao(
+                SituacaoVisita.REALIZADA, null, usuarioCoordenador, agora);
+        VisitaAgendada pendente = visita(40L, agora.plus(2, ChronoUnit.DAYS));
+        when(visitasAgendadas.findByParticipacao_IdAndSituacao(
+                20L, SituacaoVisita.AGENDADA)).thenReturn(List.of(pendente));
+        when(solicitacoesReagendamento
+                .findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
+                        20L, SituacaoSolicitacao.PENDENTE)).thenReturn(List.of());
+        when(participacoes.save(participacao)).thenReturn(participacao);
+
+        SolicitacaoRetiradaResposta resposta =
+                servico.concluirSolicitacao(10L, 70L, coordenador);
+
+        assertThat(resposta.situacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(resposta.respondidaPorId()).isEqualTo(1L);
+        assertThat(resposta.encerradaEm()).isNotNull();
+        assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
+        assertThat(participacao.getMotivoRetirada()).isEqualTo("Mudança de cidade");
+        assertThat(participacao.getRetiradaPor()).isSameAs(usuarioCoordenador);
+        assertThat(pendente.getSituacao()).isEqualTo(SituacaoVisita.CANCELADA);
+        assertThat(pendente.getMotivo()).isEqualTo("Retirada do participante");
+        assertThat(finalizada.getSituacao()).isEqualTo(SituacaoVisita.REALIZADA);
+        assertThat(pedido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(pedido.getRespondidaPor()).isSameAs(usuarioCoordenador);
+        assertThat(pedido.getEncerradaEm()).isNotNull();
+        verify(visitasAgendadas).saveAll(List.of(pendente));
+        verify(participacoes).save(participacao);
+    }
+
+    @Test
+    void conclusaoSemMotivoUsaTextoAutomaticoDoRf20() {
+        prepararConclusao(null);
+        when(visitasAgendadas.findByParticipacao_IdAndSituacao(
+                20L, SituacaoVisita.AGENDADA)).thenReturn(List.of());
+        when(solicitacoesReagendamento
+                .findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
+                        20L, SituacaoSolicitacao.PENDENTE)).thenReturn(List.of());
+        when(participacoes.save(participacao)).thenReturn(participacao);
+
+        servico.concluirSolicitacao(10L, 70L, coordenador);
+
+        assertThat(participacao.getMotivoRetirada())
+                .isEqualTo("Retirada voluntária solicitada pelo participante");
+    }
+
+    @Test
+    void conclusaoCancelaPedidosDeReagendamentoPendenteConformeModelagem() {
+        prepararConclusao(null);
+        when(visitasAgendadas.findByParticipacao_IdAndSituacao(
+                20L, SituacaoVisita.AGENDADA)).thenReturn(List.of());
+        var reagendamento = new br.edu.uepb.clinicalstudypb.estudos.SolicitacaoReagendamento(
+                visita(50L, Instant.now().plus(3, ChronoUnit.DAYS)),
+                Instant.now().plus(4, ChronoUnit.DAYS), null, Instant.now());
+        when(solicitacoesReagendamento
+                .findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
+                        20L, SituacaoSolicitacao.PENDENTE)).thenReturn(List.of(reagendamento));
+        when(participacoes.save(participacao)).thenReturn(participacao);
+
+        servico.concluirSolicitacao(10L, 70L, coordenador);
+
+        assertThat(reagendamento.getSituacao()).isEqualTo(SituacaoSolicitacao.CANCELADA);
+        assertThat(reagendamento.getRespondidaPor()).isNull();
+        assertThat(reagendamento.getEncerradaEm()).isNotNull();
+    }
+
+    @Test
+    void perfilNaoCoordenadorNaoAcessaRepositoriosNaConclusao() {
+        UsuarioAutenticado outro = new UsuarioAutenticado(new Usuario(
+                "Participante", "outro@teste.com", "senha", PerfilUsuario.PARTICIPANTE));
+
+        assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, outro))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verifyNoInteractions(estudos, participacoes, visitasAgendadas,
+                solicitacoesRetirada, solicitacoesReagendamento);
+    }
+
+    @Test
+    void pedidoDeOutroEstudoRecebe404() {
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        when(solicitacoesRetirada.buscarPorIdEEstudoId(70L, 10L))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, coordenador))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
+
+        verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
+    }
+
+    @Test
+    void coordenadorNaoVinculadoRecebe404NaConclusao() {
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, coordenador))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
+
+        verifyNoInteractions(solicitacoesRetirada, participacoes, visitasAgendadas,
+                solicitacoesReagendamento);
+    }
+
+    @Test
+    void pedidoJaConcluidoNaoAlteraParticipacao() {
+        SolicitacaoRetirada pedido = prepararConclusao(null);
+        pedido.concluir(usuarioCoordenador, Instant.now());
+
+        assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, coordenador))
+                .isInstanceOfSatisfying(RegraNegocioException.class,
+                        erro -> assertThat(erro.getCodigo())
+                                .isEqualTo("SOLICITACAO_NAO_PENDENTE"));
+
+        assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.ATIVA);
+        verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
+    }
+
+    @Test
+    void conclusaoComParticipacaoJaRetiradaNaoAlteraPedidoVisitasNemReagendamentos() {
+        SolicitacaoRetirada pedido = prepararConclusao("Mudança de cidade");
+        participacao.registrarRetirada(
+                "Retirada anterior",
+                Instant.now().minus(1, ChronoUnit.DAYS),
+                usuarioCoordenador);
+
+        assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, coordenador))
+                .isInstanceOfSatisfying(RegraNegocioException.class,
+                        erro -> assertThat(erro.getCodigo())
+                                .isEqualTo("PARTICIPACAO_JA_RETIRADA"));
+
+        assertThat(pedido.getSituacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+        assertThat(pedido.getRespondidaPor()).isNull();
+        assertThat(pedido.getEncerradaEm()).isNull();
+        assertThat(participacao.getMotivoRetirada()).isEqualTo("Retirada anterior");
+        verifyNoInteractions(visitasAgendadas, solicitacoesReagendamento);
+        verify(participacoes, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "ENCERRADO"})
+    void estudoEmEstadoInvalidoImpedeConclusao(EstadoEstudo estado) {
+        ReflectionTestUtils.setField(estudo, "estado", estado);
+        prepararConclusao(null);
+
+        assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, coordenador))
+                .isInstanceOfSatisfying(RegraNegocioException.class,
+                        erro -> assertThat(erro.getCodigo())
+                                .isEqualTo("ESTADO_ESTUDO_INVALIDO"));
+
+        assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.ATIVA);
+        verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
+    }
+
+    @Test
+    void retiradaDiretaConcluiPedidoPendente() {
+        prepararVinculos();
+        SolicitacaoRetirada pedido = pedido("Motivo");
+        when(visitasAgendadas.findByParticipacao_IdAndSituacao(
+                20L, SituacaoVisita.AGENDADA)).thenReturn(List.of());
+        when(solicitacoesReagendamento
+                .findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
+                        20L, SituacaoSolicitacao.PENDENTE)).thenReturn(List.of());
+        when(solicitacoesRetirada.buscarPendentePorParticipacao(20L))
+                .thenReturn(Optional.of(pedido));
+        when(participacoes.save(participacao)).thenReturn(participacao);
+
+        servico.registrar(10L, 20L, new RetiradaEntrada("Retirada"), coordenador);
+
+        assertThat(pedido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(pedido.getRespondidaPor()).isSameAs(usuarioCoordenador);
+        assertThat(pedido.getEncerradaEm()).isNotNull();
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {1, 500})
     void aceitaMotivoNosLimitesPermitidos(int tamanho) {
         prepararVinculos();
         when(visitasAgendadas.findByParticipacao_IdAndSituacao(
                 20L, SituacaoVisita.AGENDADA)).thenReturn(List.of());
+        when(solicitacoesReagendamento
+                .findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
+                        20L, br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao.PENDENTE))
+                .thenReturn(List.of());
         when(participacoes.save(participacao)).thenReturn(participacao);
 
         RetiradaResposta resposta = servico.registrar(
@@ -302,6 +500,22 @@ class RetiradaParticipanteServiceTest {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
                 .thenReturn(Optional.of(estudo));
         when(participacoes.findById(20L)).thenReturn(Optional.of(participacao));
+    }
+
+    private SolicitacaoRetirada prepararConclusao(String motivo) {
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        SolicitacaoRetirada pedido = pedido(motivo);
+        when(solicitacoesRetirada.buscarPorIdEEstudoId(70L, 10L))
+                .thenReturn(Optional.of(pedido));
+        return pedido;
+    }
+
+    private SolicitacaoRetirada pedido(String motivo) {
+        SolicitacaoRetirada pedido = new SolicitacaoRetirada(
+                participacao, motivo, Instant.now());
+        ReflectionTestUtils.setField(pedido, "id", 70L);
+        return pedido;
     }
 
     private VisitaAgendada visita(Long id, Instant dataHora) {

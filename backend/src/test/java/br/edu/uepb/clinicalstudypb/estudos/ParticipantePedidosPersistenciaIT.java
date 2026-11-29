@@ -7,9 +7,16 @@ import br.edu.uepb.clinicalstudypb.compartilhado.erro.ConflitoException;
 import br.edu.uepb.clinicalstudypb.compartilhado.erro.RegraNegocioException;
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.estudos.api.PedidoReagendamentoEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.api.PedidoRetiradaEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.api.RetiradaEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
+import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoRetirada;
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.service.ParticipanteConsultaService;
+import br.edu.uepb.clinicalstudypb.estudos.service.RetiradaParticipanteService;
+import br.edu.uepb.clinicalstudypb.estudos.service.SolicitacaoRetiradaService;
 import br.edu.uepb.clinicalstudypb.estudos.service.VisitaParticipanteService;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
@@ -50,7 +57,10 @@ class ParticipantePedidosPersistenciaIT {
     @Autowired private VisitaParticipanteService visitasParticipante;
     @Autowired private VisitaAgendadaRepository visitasAgendadas;
     @Autowired private SolicitacaoReagendamentoRepository reagendamentos;
+    @Autowired private SolicitacaoRetiradaRepository solicitacoesRetirada;
     @Autowired private ParticipanteConsultaService consultasParticipante;
+    @Autowired private SolicitacaoRetiradaService pedidosRetirada;
+    @Autowired private RetiradaParticipanteService retiradas;
     @Autowired private EntityManager entidades;
 
     @DynamicPropertySource
@@ -311,6 +321,203 @@ class ParticipantePedidosPersistenciaIT {
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .satisfies(erro -> assertThat(nomeDaRestricao(erro))
                         .isEqualTo("uk_solicitacoes_reagendamento_pendente"));
+    }
+
+    @Test
+    void pedidoVoluntarioConcluiRetiradaCancelaVisitasEReagendamentosEImpedeNovoPedido() {
+        Cenario cenario = criarCenario();
+        Long estudoId = cenario.participacao().getEstudo().getId();
+        Long visitaId = cenario.visita().getId();
+        PedidosDeReagendamento criados = criarReagendamentos(cenario);
+        var pedido = pedidosRetirada.pedir(
+                estudoId,
+                new PedidoRetiradaEntrada("Mudança de cidade"),
+                new UsuarioAutenticado(cenario.participante()));
+        assertThat(pedido.situacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+
+        assertThatThrownBy(() -> pedidosRetirada.pedir(
+                estudoId, null, new UsuarioAutenticado(cenario.participante())))
+                .isInstanceOf(ConflitoException.class)
+                .satisfies(erro -> assertThat(((ConflitoException) erro).getCodigo())
+                        .isEqualTo("SOLICITACAO_JA_PENDENTE"));
+
+        var resposta = retiradas.concluirSolicitacao(
+                estudoId, pedido.id(), new UsuarioAutenticado(cenario.coordenador()));
+        assertThat(resposta.situacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        entidades.flush();
+        entidades.clear();
+
+        Participacao participacao = entidades.find(
+                Participacao.class, cenario.participacao().getId());
+        VisitaAgendada visita = entidades.find(VisitaAgendada.class, visitaId);
+        SolicitacaoRetirada persistido =
+                entidades.find(SolicitacaoRetirada.class, pedido.id());
+        assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
+        assertThat(visita.getSituacao()).isEqualTo(SituacaoVisita.CANCELADA);
+        assertThat(persistido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(persistido.getRespondidaPor()).isNotNull();
+        assertThat(persistido.getEncerradaEm()).isNotNull();
+        conferirReagendamentosAposRetirada(criados);
+
+        assertThatThrownBy(() -> pedidosRetirada.pedir(
+                estudoId, null, new UsuarioAutenticado(cenario.participante())))
+                .isInstanceOfSatisfying(RegraNegocioException.class,
+                        erro -> assertThat(erro.getCodigo()).isEqualTo("PARTICIPACAO_INVALIDA"));
+    }
+
+    @Test
+    void retiradaDiretaConcluiPedidoPendenteECancelaReagendamentos() {
+        Cenario cenario = criarCenario();
+        Long estudoId = cenario.participacao().getEstudo().getId();
+        PedidosDeReagendamento criados = criarReagendamentos(cenario);
+        var pedido = pedidosRetirada.pedir(
+                estudoId, new PedidoRetiradaEntrada("Motivo"),
+                new UsuarioAutenticado(cenario.participante()));
+
+        retiradas.registrar(
+                estudoId,
+                cenario.participacao().getId(),
+                new RetiradaEntrada("Retirada direta"),
+                new UsuarioAutenticado(cenario.coordenador()));
+        entidades.flush();
+        entidades.clear();
+
+        SolicitacaoRetirada persistido =
+                entidades.find(SolicitacaoRetirada.class, pedido.id());
+        assertThat(persistido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(persistido.getRespondidaPor()).isNotNull();
+        assertThat(persistido.getEncerradaEm()).isNotNull();
+        conferirReagendamentosAposRetirada(criados);
+    }
+
+    @Test
+    void consultasDeRetiradaIsolamEstudosEParticipantesEMapeiamPedidosConcluidos() {
+        Cenario primeiro = criarCenario();
+        Cenario segundo = criarCenario();
+        Estudo estudoPrimeiro = primeiro.participacao().getEstudo();
+        Long estudoPrimeiroId = estudoPrimeiro.getId();
+        Long estudoSegundoId = segundo.participacao().getEstudo().getId();
+        Long participacaoPrimeiraId = primeiro.participacao().getId();
+
+        // outro participante no mesmo estudo do primeiro cenário
+        Usuario outroParticipante = conta(PerfilUsuario.PARTICIPANTE);
+        Participacao outraParticipacao =
+                new Participacao(estudoPrimeiro, outroParticipante, Instant.now());
+        entidades.persist(outraParticipacao);
+
+        Instant base = Instant.now().minus(1, ChronoUnit.HOURS);
+        SolicitacaoRetirada concluido =
+                new SolicitacaoRetirada(primeiro.participacao(), "Primeiro pedido", base);
+        entidades.persist(concluido);
+        concluido.concluir(primeiro.coordenador(), base.plusSeconds(60));
+        // o índice parcial só admite um pendente por participação: grava a conclusão antes
+        entidades.flush();
+        SolicitacaoRetirada pendente = new SolicitacaoRetirada(
+                primeiro.participacao(), "Segundo pedido", base.plusSeconds(120));
+        entidades.persist(pendente);
+        SolicitacaoRetirada deOutroParticipante =
+                new SolicitacaoRetirada(outraParticipacao, null, base.plusSeconds(90));
+        entidades.persist(deOutroParticipante);
+        SolicitacaoRetirada deOutroEstudo = new SolicitacaoRetirada(
+                segundo.participacao(), "Outro estudo", base.plusSeconds(30));
+        entidades.persist(deOutroEstudo);
+        Long concluidoId = concluido.getId();
+        Long pendenteId = pendente.getId();
+        Long outroParticipanteId = deOutroParticipante.getId();
+        Long outroEstudoId = deOutroEstudo.getId();
+        entidades.flush();
+        entidades.clear();
+
+        // consulta do participante: só os próprios pedidos, no estudo certo, do mais recente ao mais antigo
+        var meusEstudos = consultasParticipante.listarEstudos(
+                new UsuarioAutenticado(primeiro.participante()));
+        assertThat(meusEstudos).hasSize(1);
+        assertThat(meusEstudos.get(0).estudoId()).isEqualTo(estudoPrimeiroId);
+        List<String> motivos = meusEstudos.get(0).solicitacoesRetirada().stream()
+                .map(pedido -> pedido.motivo()).toList();
+        List<SituacaoSolicitacao> situacoes = meusEstudos.get(0).solicitacoesRetirada().stream()
+                .map(pedido -> pedido.situacao()).toList();
+        assertThat(motivos).containsExactly("Segundo pedido", "Primeiro pedido");
+        assertThat(situacoes).containsExactly(
+                SituacaoSolicitacao.PENDENTE, SituacaoSolicitacao.CONCLUIDA);
+
+        // listagem do coordenador: todos os pedidos do estudo, sem os de outro estudo
+        List<SolicitacaoRetirada> doEstudo = solicitacoesRetirada
+                .findByParticipacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(estudoPrimeiroId);
+        assertThat(idsDos(doEstudo))
+                .containsExactly(pendenteId, outroParticipanteId, concluidoId);
+        List<Long> participantes = doEstudo.stream()
+                .map(pedido -> pedido.getParticipacao().getParticipante().getId()).toList();
+        assertThat(participantes).containsExactly(
+                primeiro.participante().getId(),
+                outroParticipante.getId(),
+                primeiro.participante().getId());
+
+        // filtros por situação, inclusive os pedidos concluídos
+        assertThat(idsDos(solicitacoesRetirada
+                .findByParticipacao_Estudo_IdAndSituacaoOrderBySolicitadaEmDescIdDesc(
+                        estudoPrimeiroId, SituacaoSolicitacao.PENDENTE)))
+                .containsExactly(pendenteId, outroParticipanteId);
+        List<SolicitacaoRetirada> concluidos = solicitacoesRetirada
+                .findByParticipacao_Estudo_IdAndSituacaoOrderBySolicitadaEmDescIdDesc(
+                        estudoPrimeiroId, SituacaoSolicitacao.CONCLUIDA);
+        assertThat(idsDos(concluidos)).containsExactly(concluidoId);
+        assertThat(concluidos.get(0).getRespondidaPor().getId())
+                .isEqualTo(primeiro.coordenador().getId());
+        assertThat(concluidos.get(0).getEncerradaEm()).isNotNull();
+
+        // isolamento entre estudos
+        assertThat(idsDos(solicitacoesRetirada
+                .findByParticipacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(estudoSegundoId)))
+                .containsExactly(outroEstudoId);
+        assertThat(solicitacoesRetirada.buscarPorIdEEstudoId(concluidoId, estudoPrimeiroId))
+                .isPresent();
+        assertThat(solicitacoesRetirada.buscarPorIdEEstudoId(concluidoId, estudoSegundoId))
+                .isEmpty();
+
+        // o pedido pendente é buscado por participação
+        assertThat(solicitacoesRetirada.buscarPendentePorParticipacao(participacaoPrimeiraId)
+                .map(pedido -> pedido.getId()).orElseThrow()).isEqualTo(pendenteId);
+    }
+
+    // cria um pedido de reagendamento já recusado e outro pendente na mesma visita
+    private PedidosDeReagendamento criarReagendamentos(Cenario cenario) {
+        VisitaAgendada visita = cenario.visita();
+        Instant base = Instant.now().minus(1, ChronoUnit.HOURS);
+        SolicitacaoReagendamento recusado = new SolicitacaoReagendamento(
+                visita, visita.getDataHora().plusSeconds(3600), "Pedido antigo", base);
+        entidades.persist(recusado);
+        recusado.recusar(cenario.coordenador(), "Sem disponibilidade", base.plusSeconds(60));
+        // o índice parcial só admite um pendente por visita: grava a recusa antes do próximo pedido
+        entidades.flush();
+        SolicitacaoReagendamento pendente = new SolicitacaoReagendamento(
+                visita, visita.getDataHora().plusSeconds(7200), "Pedido atual",
+                base.plusSeconds(120));
+        entidades.persist(pendente);
+        entidades.flush();
+        return new PedidosDeReagendamento(recusado.getId(), pendente.getId());
+    }
+
+    // chamar depois de flush() e clear(): o pendente vira CANCELADA e o recusado fica intacto
+    private void conferirReagendamentosAposRetirada(PedidosDeReagendamento criados) {
+        SolicitacaoReagendamento cancelado =
+                entidades.find(SolicitacaoReagendamento.class, criados.pendenteId());
+        assertThat(cancelado.getSituacao()).isEqualTo(SituacaoSolicitacao.CANCELADA);
+        assertThat(cancelado.getEncerradaEm()).isNotNull();
+        assertThat(cancelado.getRespondidaPor()).isNull();
+
+        SolicitacaoReagendamento preservado =
+                entidades.find(SolicitacaoReagendamento.class, criados.recusadoId());
+        assertThat(preservado.getSituacao()).isEqualTo(SituacaoSolicitacao.RECUSADA);
+        assertThat(preservado.getJustificativaRecusa()).isEqualTo("Sem disponibilidade");
+        assertThat(preservado.getRespondidaPor()).isNotNull();
+    }
+
+    private static List<Long> idsDos(List<SolicitacaoRetirada> pedidos) {
+        return pedidos.stream().map(pedido -> pedido.getId()).toList();
+    }
+
+    private record PedidosDeReagendamento(Long recusadoId, Long pendenteId) {
     }
 
     // procura na cadeia a violação do Hibernate; a causa raiz é o erro do driver, não ela

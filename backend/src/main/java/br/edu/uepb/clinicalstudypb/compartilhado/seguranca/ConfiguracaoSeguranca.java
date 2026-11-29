@@ -295,6 +295,12 @@ public SecurityFilterChain securityFilterChain(
                     )
                     .hasAnyRole("PESQUISADOR", "COORDENADOR")
 
+                    // Pedidos de retirada voluntária (RF20)
+                    .requestMatchers(HttpMethod.GET, "/estudos/*/solicitacoes-retirada")
+                    .hasRole("COORDENADOR")
+                    .requestMatchers(HttpMethod.POST, "/estudos/*/solicitacoes-retirada/*/conclusao")
+                    .hasRole("COORDENADOR")
+
                     // Histórico completo de visitas e avaliações (RF15)
                     .requestMatchers(
                             HttpMethod.GET,
@@ -381,7 +387,8 @@ public SecurityFilterChain securityFilterChain(
                     .requestMatchers(
                             HttpMethod.POST,
                             "/participante/visitas/*/confirmacao",
-                            "/participante/visitas/*/reagendamentos"
+                            "/participante/visitas/*/reagendamentos",
+                            "/participante/estudos/*/retirada-solicitacoes"
                     )
                     .hasRole("PARTICIPANTE")
 

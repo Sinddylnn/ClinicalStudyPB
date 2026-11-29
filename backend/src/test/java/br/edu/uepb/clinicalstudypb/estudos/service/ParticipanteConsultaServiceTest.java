@@ -18,11 +18,13 @@ import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoVisita;
 import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoReagendamento;
+import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoRetirada;
 import br.edu.uepb.clinicalstudypb.estudos.VisitaAgendada;
 import br.edu.uepb.clinicalstudypb.estudos.VisitaPrevista;
 import br.edu.uepb.clinicalstudypb.estudos.api.SolicitacaoReagendamentoParticipanteResposta;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
@@ -61,6 +63,7 @@ class ParticipanteConsultaServiceTest {
     @Mock private ParticipacaoRepository participacoes;
     @Mock private VisitaAgendadaRepository visitasAgendadas;
     @Mock private SolicitacaoReagendamentoRepository solicitacoesReagendamento;
+    @Mock private SolicitacaoRetiradaRepository solicitacoesRetirada;
 
     @InjectMocks private ParticipanteConsultaService servico;
 
@@ -109,6 +112,8 @@ class ParticipanteConsultaServiceTest {
     void listaEstudosDaContaInclusiveOsRetirados() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
                 .thenReturn(List.of(ativa, retirada));
+        when(solicitacoesRetirada.findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(
+                List.of(20L, 21L))).thenReturn(List.of());
 
         var resposta = servico.listarEstudos(participante);
 
@@ -126,6 +131,50 @@ class ParticipanteConsultaServiceTest {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L)).thenReturn(List.of());
 
         assertThat(servico.listarEstudos(participante)).isEmpty();
+        verifyNoInteractions(solicitacoesRetirada);
+    }
+
+    @Test
+    void estudosIncluemPedidosDeRetiradaRecentesEEncerrados() {
+        when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
+                .thenReturn(List.of(ativa));
+        Instant agora = Instant.now();
+        SolicitacaoRetirada recente =
+                new SolicitacaoRetirada(ativa, "Motivo recente", agora);
+        org.springframework.test.util.ReflectionTestUtils.setField(recente, "id", 42L);
+        SolicitacaoRetirada encerrada =
+                new SolicitacaoRetirada(ativa, null, agora.minusSeconds(60));
+        encerrada.concluir(coordenador, agora);
+        org.springframework.test.util.ReflectionTestUtils.setField(encerrada, "id", 41L);
+        when(solicitacoesRetirada.findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(
+                List.of(20L))).thenReturn(List.of(recente, encerrada));
+
+        var resposta = servico.listarEstudos(participante);
+
+        assertThat(resposta.get(0).solicitacoesRetirada())
+                .extracting(pedido -> pedido.id())
+                .containsExactly(42L, 41L);
+        assertThat(resposta.get(0).solicitacoesRetirada().get(0).situacao())
+                .isEqualTo(SituacaoSolicitacao.PENDENTE);
+        assertThat(resposta.get(0).solicitacoesRetirada().get(1).situacao())
+                .isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(resposta.get(0).solicitacoesRetirada().get(1).encerradaEm())
+                .isEqualTo(agora);
+        assertThat(resposta.get(0).solicitacoesRetirada().get(0).toString())
+                .doesNotContain("respondidaPor");
+        verify(solicitacoesRetirada)
+                .findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(List.of(20L));
+    }
+
+    @Test
+    void estudoSemPedidosDeRetiradaDevolveListaVazia() {
+        when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
+                .thenReturn(List.of(ativa));
+        when(solicitacoesRetirada.findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(
+                List.of(20L))).thenReturn(List.of());
+
+        assertThat(servico.listarEstudos(participante).get(0).solicitacoesRetirada())
+                .isEmpty();
     }
 
     // <-------------------PRÓXIMAS VISITAS (RF18)------------------->
