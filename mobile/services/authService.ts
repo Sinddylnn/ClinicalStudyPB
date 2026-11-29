@@ -106,3 +106,20 @@ async function fetchComTimeout(
     clearTimeout(limite);
   }
 }
+
+// POST autenticado: busca o token CSRF e o envia no cabeçalho.
+// Um 401 volta o app ao login, como em requisitar.
+export async function requisitarAlteracao(
+  caminho: string,
+  init: RequestInit = {}
+): Promise<Response> {
+  const csrf = await obterCsrf();
+  return requisitar(caminho, {
+    ...init,
+    method: init.method ?? 'POST',
+    headers: {
+      ...(init.headers as Record<string, string>),
+      [csrf.headerName]: csrf.token,
+    },
+  });
+}
