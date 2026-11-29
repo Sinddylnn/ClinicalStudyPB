@@ -821,4 +821,112 @@ class DocumentacaoApiTest {
         assertThat(resposta.path("visitasPendentes").path("description").asText())
                 .contains("AGENDADA", "data passada");
     }
+
+    // <-------------------CONTRATO DOS PEDIDOS DE REAGENDAMENTO (RF19)------------------->
+    /**
+     * Confere as rotas, os schemas e os mecanismos de acesso dos pedidos de reagendamento.
+     *
+     * @throws Exception se a consulta ou a leitura do contrato falhar
+     * @since 1.0
+     */
+    @Test
+    void documentaRespostaAosPedidosDeReagendamento() throws Exception {
+        JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode rotas = contrato.path("paths");
+        String base = "/estudos/{estudoId}/solicitacoes-reagendamento";
+        JsonNode listagem = rotas.path(base).path("get");
+        JsonNode aprovacao = rotas.path(base + "/{solicitacaoId}/aprovacao").path("post");
+        JsonNode recusa = rotas.path(base + "/{solicitacaoId}/recusa").path("post");
+
+        for (JsonNode operacao : new JsonNode[]{listagem, aprovacao, recusa}) {
+            assertThat(operacao.isMissingNode()).isFalse();
+            assertThat(operacao.path("security").path(0).has("sessao")).isTrue();
+            for (String codigo : new String[]{"200", "400", "401", "403", "404"}) {
+                assertThat(operacao.path("responses").has(codigo))
+                        .as("Resposta HTTP %s", codigo).isTrue();
+            }
+            for (String codigo : new String[]{"400", "401", "403", "404"}) {
+                assertThat(operacao.path("responses").path(codigo).path("content")
+                        .path("*/*").path("schema").path("$ref").asText())
+                        .as("Schema de erro HTTP %s", codigo).endsWith("/ErroApi");
+            }
+        }
+
+        assertThat(listagem.path("parameters").toString()).doesNotContain("TokenCsrf");
+        assertThat(listagem.has("requestBody")).isFalse();
+        assertThat(listagem.path("responses").path("403").path("description").asText())
+                .contains("Perfil sem permissão").doesNotContain("CSRF");
+        assertThat(listagem.path("responses").path("400").path("description").asText())
+                .contains("REQUISICAO_INVALIDA");
+        boolean temFiltroSituacao = false;
+        for (JsonNode parametro : listagem.path("parameters")) {
+            if ("situacao".equals(parametro.path("name").asText())) {
+                temFiltroSituacao = true;
+                assertThat(parametro.path("in").asText()).isEqualTo("query");
+                assertThat(parametro.path("required").asBoolean()).isFalse();
+                assertThat(parametro.path("description").asText()).contains("CONCLUIDA", "lista vazia");
+            }
+        }
+        assertThat(temFiltroSituacao).as("Filtro opcional de situação").isTrue();
+
+        JsonNode respostaLista = listagem.path("responses").path("200")
+                .path("content").path("*/*").path("schema");
+        assertThat(respostaLista.path("type").asText()).isEqualTo("array");
+        assertThat(respostaLista.path("items").path("$ref").asText())
+                .endsWith("/SolicitacaoReagendamentoResposta");
+
+        for (JsonNode operacao : new JsonNode[]{aprovacao, recusa}) {
+            assertThat(operacao.path("parameters").toString())
+                    .contains("estudoId", "solicitacaoId", "TokenCsrf");
+            assertThat(operacao.path("requestBody").path("required").asBoolean()).isTrue();
+            assertThat(operacao.path("responses").path("200").path("content")
+                    .path("*/*").path("schema").path("$ref").asText())
+                    .endsWith("/SolicitacaoReagendamentoResposta");
+            assertThat(operacao.path("responses").path("400").path("description").asText())
+                    .contains("SOLICITACAO_NAO_PENDENTE", "PARTICIPACAO_INVALIDA",
+                            "ESTADO_ESTUDO_INVALIDO", "TRANSICAO_VISITA_INVALIDA",
+                            "REQUISICAO_INVALIDA");
+            assertThat(operacao.path("responses").path("403").path("description").asText())
+                    .contains("CSRF");
+        }
+
+        assertThat(aprovacao.path("requestBody").path("content").path("application/json")
+                .path("schema").path("$ref").asText()).endsWith("/AprovacaoReagendamentoEntrada");
+        assertThat(recusa.path("requestBody").path("content").path("application/json")
+                .path("schema").path("$ref").asText()).endsWith("/RecusaReagendamentoEntrada");
+        assertThat(aprovacao.path("responses").path("400").path("description").asText())
+                .contains("DATA_VISITA_INVALIDA", "VALIDACAO_INVALIDA");
+        assertThat(recusa.path("responses").path("400").path("description").asText())
+                .contains("JUSTIFICATIVA_RECUSA_INVALIDA");
+
+        JsonNode schemas = contrato.path("components").path("schemas");
+        JsonNode entradaAprovacao = schemas.path("AprovacaoReagendamentoEntrada");
+        assertThat(entradaAprovacao.path("properties").size()).isEqualTo(1);
+        assertThat(entradaAprovacao.path("required").toString()).contains("dataHoraAprovada");
+        assertThat(entradaAprovacao.path("properties").path("dataHoraAprovada")
+                .path("format").asText()).isEqualTo("date-time");
+        JsonNode entradaRecusa = schemas.path("RecusaReagendamentoEntrada");
+        assertThat(entradaRecusa.path("properties").size()).isEqualTo(1);
+        assertThat(entradaRecusa.path("required").toString()).contains("justificativaRecusa");
+        assertThat(entradaRecusa.path("properties").path("justificativaRecusa")
+                .path("type").asText()).isEqualTo("string");
+
+        JsonNode campos = schemas.path("SolicitacaoReagendamentoResposta").path("properties");
+        String[] esperados = {"id", "visitaAgendadaId", "visitaPrevistaId", "visitaNome",
+                "participacaoId", "participanteId", "participanteNome", "dataHoraOriginal",
+                "dataHoraDesejada", "motivo", "situacao", "solicitadaEm", "respondidaPorId",
+                "encerradaEm", "dataHoraAprovada", "justificativaRecusa"};
+        assertThat(campos.size()).isEqualTo(esperados.length);
+        for (String campo : esperados) {
+            assertThat(campos.has(campo)).as("Campo do pedido: %s", campo).isTrue();
+        }
+
+        JsonNode camposParticipante = schemas.path("SolicitacaoReagendamentoParticipanteResposta")
+                .path("properties");
+        assertThat(camposParticipante.has("situacao")).isTrue();
+        assertThat(camposParticipante.has("dataHoraAprovada")).isTrue();
+        assertThat(camposParticipante.has("justificativaRecusa")).isTrue();
+        assertThat(camposParticipante.has("respondidaPorId")).isFalse();
+    }
 }

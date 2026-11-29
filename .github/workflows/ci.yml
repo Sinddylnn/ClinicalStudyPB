@@ -60,6 +60,9 @@ jobs:
       # Os testes de persistência (*IT) não entram na execução padrão do Maven: rodam explicitamente,
       # contra o PostgreSQL do job. A cobertura dele é somada à dos demais testes.
       - name: Testes de persistência (PostgreSQL real)
+        env:
+          SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "4"
+          SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "1"
         run: ./mvnw -B test "-Dtest=*IT"
 
       - name: Build, testes e cobertura
