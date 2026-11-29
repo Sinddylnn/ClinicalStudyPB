@@ -2,6 +2,9 @@ package br.edu.uepb.clinicalstudypb.estudos;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import br.edu.uepb.clinicalstudypb.compartilhado.erro.RegraNegocioException;
+import br.edu.uepb.clinicalstudypb.estudos.api.RetiradaEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.service.RetiradaParticipanteService;
 import br.edu.uepb.clinicalstudypb.compartilhado.erro.ConflitoException;
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.estudos.api.PedidoReagendamentoEntrada;
@@ -54,12 +57,14 @@ class ParticipantePedidosConcorrenciaIT {
 
     @Autowired private VisitaParticipanteService visitasParticipante;
     @Autowired private SolicitacaoRetiradaService pedidosRetirada;
+    @Autowired private RetiradaParticipanteService retiradas;
     @Autowired private EntityManager entidades;
     @Autowired private PlatformTransactionManager gerenteDeTransacao;
 
     private TransactionTemplate transacao;
     private CenarioIds ids;
     private UsuarioAutenticado autenticado;
+    private UsuarioAutenticado autenticadoCoordenador;
     private ExecutorService executor;
 
     @DynamicPropertySource
@@ -119,6 +124,7 @@ class ParticipantePedidosConcorrenciaIT {
             entidades.persist(visita);
             ids.visitaId = visita.getId();
             autenticado = new UsuarioAutenticado(participante);
+            autenticadoCoordenador = new UsuarioAutenticado(coordenador);
             entidades.flush();
             return null;
         });
@@ -293,6 +299,59 @@ class ParticipantePedidosConcorrenciaIT {
                         .setParameter("situacao", SituacaoSolicitacao.PENDENTE)
                         .getSingleResult()));
         assertThat(contagens).containsExactly(1L, 1L);
+    }
+
+    @Test
+    void pedidoERetiradaDiretaSimultaneosNaoDeixamPedidoPendenteEmParticipacaoRetirada()
+            throws Exception {
+        CyclicBarrier barreira = new CyclicBarrier(2);
+        executor = Executors.newFixedThreadPool(2);
+        Future<?> pedido = executor.submit(() -> {
+            barreira.await(30, TimeUnit.SECONDS);
+            pedidosRetirada.pedir(
+                    ids.estudoId, new PedidoRetiradaEntrada(null), autenticado);
+            return null;
+        });
+        Future<?> retirada = executor.submit(() -> {
+            barreira.await(30, TimeUnit.SECONDS);
+            retiradas.registrar(
+                    ids.estudoId,
+                    ids.participacaoId,
+                    new RetiradaEntrada("Retirada direta"),
+                    autenticadoCoordenador);
+            return null;
+        });
+
+        List<Throwable> inesperados = new ArrayList<>();
+        try {
+            // a retirada direta sempre conclui; o pedido é aceito (e concluído por ela)
+            // ou rejeitado com PARTICIPACAO_INVALIDA, conforme a ordem em que o bloqueio é obtido
+            retirada.get(60, TimeUnit.SECONDS);
+            try {
+                pedido.get(60, TimeUnit.SECONDS);
+            } catch (ExecutionException erro) {
+                if (!(erro.getCause() instanceof RegraNegocioException regra)
+                        || !"PARTICIPACAO_INVALIDA".equals(regra.getCodigo())) {
+                    inesperados.add(erro.getCause());
+                }
+            }
+        } finally {
+            encerrarExecutor();
+        }
+
+        assertThat(inesperados).isEmpty();
+        Long pendentes = transacao.execute(status -> entidades.createQuery(
+                        "select count(s) from SolicitacaoRetirada s "
+                                + "where s.participacao.id = :participacaoId "
+                                + "and s.situacao = :situacao",
+                        Long.class)
+                .setParameter("participacaoId", ids.participacaoId)
+                .setParameter("situacao", SituacaoSolicitacao.PENDENTE)
+                .getSingleResult());
+        SituacaoParticipacao situacao = transacao.execute(status ->
+                entidades.find(Participacao.class, ids.participacaoId).getSituacao());
+        assertThat(pendentes).isZero();
+        assertThat(situacao).isEqualTo(SituacaoParticipacao.RETIRADA);
     }
 
     private Usuario conta(PerfilUsuario perfil) {

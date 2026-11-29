@@ -281,6 +281,27 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    @Test
+    void conclusaoComParticipacaoJaRetiradaNaoAlteraPedidoVisitasNemReagendamentos() {
+        SolicitacaoRetirada pedido = prepararConclusao("Mudança de cidade");
+        participacao.registrarRetirada(
+                "Retirada anterior",
+                Instant.now().minus(1, ChronoUnit.DAYS),
+                usuarioCoordenador);
+
+        assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, coordenador))
+                .isInstanceOfSatisfying(RegraNegocioException.class,
+                        erro -> assertThat(erro.getCodigo())
+                                .isEqualTo("PARTICIPACAO_JA_RETIRADA"));
+
+        assertThat(pedido.getSituacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+        assertThat(pedido.getRespondidaPor()).isNull();
+        assertThat(pedido.getEncerradaEm()).isNull();
+        assertThat(participacao.getMotivoRetirada()).isEqualTo("Retirada anterior");
+        verifyNoInteractions(visitasAgendadas, solicitacoesReagendamento);
+        verify(participacoes, never()).save(any());
+    }
+
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "ENCERRADO"})
     void estudoEmEstadoInvalidoImpedeConclusao(EstadoEstudo estado) {

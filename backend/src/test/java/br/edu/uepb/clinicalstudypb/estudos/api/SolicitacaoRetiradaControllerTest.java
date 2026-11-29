@@ -29,10 +29,12 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -141,6 +143,48 @@ class SolicitacaoRetiradaControllerTest {
                         .with(user(autenticado)).with(csrf()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
+    }
+
+    @Test
+    void semSessaoRecebe401NasDuasRotas() throws Exception {
+        mvc.perform(get(ROTA)).andExpect(status().isUnauthorized());
+        mvc.perform(post(ROTA + "/701/conclusao").with(csrf()))
+                .andExpect(status().isUnauthorized());
+
+        verify(solicitacoes, never()).listar(any(), any(), any());
+        verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
+    }
+
+    @Test
+    void filtroDeSituacaoInvalidoRetorna400() throws Exception {
+        mvc.perform(get(ROTA).param("situacao", "INEXISTENTE").with(user(autenticado)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
+
+        verify(solicitacoes, never()).listar(any(), any(), any());
+    }
+
+    @Test
+    void coordenadorSemVinculoNaListagemRecebe404() throws Exception {
+        when(solicitacoes.listar(eq(30L), any(), any(UsuarioAutenticado.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Estudo não encontrado."));
+
+        mvc.perform(get(ROTA).with(user(autenticado)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ESTADO_ESTUDO_INVALIDO", "PARTICIPACAO_JA_RETIRADA"})
+    void regrasDeNegocioDaConclusaoRetornam400ComCodigo(String codigo) throws Exception {
+        when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
+                .thenThrow(new RegraNegocioException(codigo, "Conclusão não permitida."));
+
+        mvc.perform(post(ROTA + "/701/conclusao")
+                        .with(user(autenticado)).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value(codigo));
     }
 
     private SolicitacaoRetiradaResposta resposta(SituacaoSolicitacao situacao) {
