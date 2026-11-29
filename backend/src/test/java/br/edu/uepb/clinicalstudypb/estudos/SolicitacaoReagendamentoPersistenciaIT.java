@@ -256,7 +256,96 @@ class SolicitacaoReagendamentoPersistenciaIT {
                         erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
     }
 
+    @Test
+    void listagemIgnoraPedidoComProtocoloDeOutroEstudo() {
+        Cenario cenario = criarCenario();
+        Long validoId = pedir(cenario);
+        Long invalidoId = criarPedidoComProtocoloDeOutroEstudo(cenario);
+
+        Long estudoId = cenario.estudo().getId();
+        assertThat(pedidos.findById(invalidoId)).isPresent();
+        assertThat(respostas.listar(estudoId, null, coordenador(cenario)))
+                .extracting(SolicitacaoReagendamentoResposta::id)
+                .containsExactly(validoId);
+        assertThat(respostas.listar(estudoId, SituacaoSolicitacao.PENDENTE, coordenador(cenario)))
+                .extracting(SolicitacaoReagendamentoResposta::id)
+                .containsExactly(validoId);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void rejeitaRespostaAoPedidoComProtocoloDeOutroEstudo(boolean aprovar) {
+        Cenario cenario = criarCenario();
+        Long pedidoId = criarPedidoComProtocoloDeOutroEstudo(cenario);
+        SolicitacaoReagendamento pedido = pedidos.findById(pedidoId).orElseThrow();
+        Long visitaId = pedido.getVisitaAgendada().getId();
+        Long previstaId = pedido.getVisitaAgendada().getVisitaPrevista().getId();
+        Instant original = pedido.getDataHoraOriginal();
+        Instant desejada = pedido.getDataHoraDesejada();
+        Instant confirmacao = pedido.getVisitaAgendada().getPresencaConfirmadaEm();
+        recarregar();
+
+        assertThatThrownBy(() -> {
+            if (aprovar) {
+                respostas.aprovar(cenario.estudo().getId(), pedidoId,
+                        new AprovacaoReagendamentoEntrada(original.plusSeconds(7200)),
+                        coordenador(cenario));
+            } else {
+                respostas.recusar(cenario.estudo().getId(), pedidoId,
+                        new RecusaReagendamentoEntrada("Sem disponibilidade"), coordenador(cenario));
+            }
+        }).isInstanceOfSatisfying(ResponseStatusException.class,
+                erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
+
+        recarregar();
+
+        SolicitacaoReagendamento persistido = pedidos.findById(pedidoId).orElseThrow();
+        VisitaAgendada visita = visitas.findById(visitaId).orElseThrow();
+        assertThat(persistido.getSituacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+        assertThat(persistido.getRespondidaPor()).isNull();
+        assertThat(persistido.getEncerradaEm()).isNull();
+        assertThat(persistido.getDataHoraAprovada()).isNull();
+        assertThat(persistido.getJustificativaRecusa()).isNull();
+        assertThat(persistido.getDataHoraOriginal()).isEqualTo(original);
+        assertThat(persistido.getDataHoraDesejada()).isEqualTo(desejada);
+        assertThat(persistido.getVisitaAgendada().getId()).isEqualTo(visitaId);
+        assertThat(visita.getVisitaPrevista().getId()).isEqualTo(previstaId);
+        assertThat(visita.getDataHora()).isEqualTo(original);
+        assertThat(visita.getSituacao()).isEqualTo(SituacaoVisita.AGENDADA);
+        assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmacao);
+    }
+
+    @Test
+    void filtroConcluidaRetornaListaVazia() {
+        Cenario cenario = criarCenario();
+        pedir(cenario);
+
+        assertThat(respostas.listar(cenario.estudo().getId(),
+                SituacaoSolicitacao.CONCLUIDA, coordenador(cenario))).isEmpty();
+    }
+
     // <-------------------MÉTODOS AUXILIARES------------------->
+
+    private Long criarPedidoComProtocoloDeOutroEstudo(Cenario cenario) {
+        Cenario outro = criarCenario();
+
+        // As chaves estrangeiras permitem o vínculo cruzado; não usamos a API
+        // de agendamento, que já valida o protocolo do estudo.
+        Participacao participacao = entidades.getReference(
+                Participacao.class, cenario.participacao().getId());
+        VisitaPrevista prevista = outro.visita().getVisitaPrevista();
+        Instant original = cenario.visita().getDataHora();
+        VisitaAgendada visita = new VisitaAgendada(participacao, prevista, original);
+        visita.confirmarPresenca(Instant.now().truncatedTo(ChronoUnit.SECONDS));
+        entidades.persist(visita);
+
+        SolicitacaoReagendamento pedido = new SolicitacaoReagendamento(
+                visita, original.plusSeconds(3600), null, Instant.now());
+        entidades.persist(pedido);
+        recarregar();
+
+        return pedido.getId();
+    }
 
     private Long pedir(Cenario cenario) {
         recarregar();

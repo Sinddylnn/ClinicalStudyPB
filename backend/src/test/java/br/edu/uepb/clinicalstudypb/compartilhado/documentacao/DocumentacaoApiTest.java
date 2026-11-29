@@ -855,12 +855,17 @@ class DocumentacaoApiTest {
 
         assertThat(listagem.path("parameters").toString()).doesNotContain("TokenCsrf");
         assertThat(listagem.has("requestBody")).isFalse();
+        assertThat(listagem.path("responses").path("403").path("description").asText())
+                .contains("Perfil sem permissão").doesNotContain("CSRF");
+        assertThat(listagem.path("responses").path("400").path("description").asText())
+                .contains("REQUISICAO_INVALIDA");
         boolean temFiltroSituacao = false;
         for (JsonNode parametro : listagem.path("parameters")) {
             if ("situacao".equals(parametro.path("name").asText())) {
                 temFiltroSituacao = true;
                 assertThat(parametro.path("in").asText()).isEqualTo("query");
                 assertThat(parametro.path("required").asBoolean()).isFalse();
+                assertThat(parametro.path("description").asText()).contains("CONCLUIDA", "lista vazia");
             }
         }
         assertThat(temFiltroSituacao).as("Filtro opcional de situação").isTrue();
@@ -880,7 +885,10 @@ class DocumentacaoApiTest {
                     .endsWith("/SolicitacaoReagendamentoResposta");
             assertThat(operacao.path("responses").path("400").path("description").asText())
                     .contains("SOLICITACAO_NAO_PENDENTE", "PARTICIPACAO_INVALIDA",
-                            "ESTADO_ESTUDO_INVALIDO", "TRANSICAO_VISITA_INVALIDA");
+                            "ESTADO_ESTUDO_INVALIDO", "TRANSICAO_VISITA_INVALIDA",
+                            "REQUISICAO_INVALIDA");
+            assertThat(operacao.path("responses").path("403").path("description").asText())
+                    .contains("CSRF");
         }
 
         assertThat(aprovacao.path("requestBody").path("content").path("application/json")

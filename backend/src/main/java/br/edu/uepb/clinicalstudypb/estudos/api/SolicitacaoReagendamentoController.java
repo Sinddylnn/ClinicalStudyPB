@@ -38,8 +38,6 @@ import org.springframework.web.bind.annotation.RestController;
 @SecurityRequirement(name = "sessao")
 @ApiResponses({
     @ApiResponse(responseCode = "401", description = "Sessão ausente, expirada ou conta desativada.",
-            content = @Content(schema = @Schema(implementation = ErroApi.class))),
-    @ApiResponse(responseCode = "403", description = "Perfil sem permissão ou CSRF inválido.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
 })
 public class SolicitacaoReagendamentoController {
@@ -75,7 +73,9 @@ public class SolicitacaoReagendamentoController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Pedidos de reagendamento."),
         @ApiResponse(responseCode = "400",
-                description = "Valor inválido para o filtro situacao.",
+                description = "REQUISICAO_INVALIDA: filtro situacao ou identificador inválido.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "403", description = "Perfil sem permissão.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
                 description = "Estudo fora do vínculo do coordenador.",
@@ -83,7 +83,8 @@ public class SolicitacaoReagendamentoController {
     })
     public List<SolicitacaoReagendamentoResposta> listar(
             @PathVariable Long estudoId,
-            @Parameter(description = "Filtra pela situação atual do pedido.")
+            @Parameter(description = "Filtra pela situação atual do pedido. CONCLUIDA pertence "
+                    + "ao fluxo de retirada e retorna uma lista vazia.")
             @RequestParam(required = false) SituacaoSolicitacao situacao,
             @Parameter(hidden = true)
             @AuthenticationPrincipal UsuarioAutenticado autenticado) {
@@ -117,7 +118,9 @@ public class SolicitacaoReagendamentoController {
         @ApiResponse(responseCode = "400",
                 description = "SOLICITACAO_NAO_PENDENTE, PARTICIPACAO_INVALIDA, "
                         + "ESTADO_ESTUDO_INVALIDO, TRANSICAO_VISITA_INVALIDA, "
-                        + "DATA_VISITA_INVALIDA ou VALIDACAO_INVALIDA.",
+                        + "DATA_VISITA_INVALIDA, VALIDACAO_INVALIDA ou REQUISICAO_INVALIDA.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "403", description = "Perfil sem permissão ou CSRF inválido.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
                 description = "Estudo ou pedido fora do vínculo da rota.",
@@ -159,8 +162,10 @@ public class SolicitacaoReagendamentoController {
                         implementation = SolicitacaoReagendamentoResposta.class))),
         @ApiResponse(responseCode = "400",
                 description = "SOLICITACAO_NAO_PENDENTE, PARTICIPACAO_INVALIDA, "
-                        + "ESTADO_ESTUDO_INVALIDO, TRANSICAO_VISITA_INVALIDA "
-                        + "ou JUSTIFICATIVA_RECUSA_INVALIDA.",
+                        + "ESTADO_ESTUDO_INVALIDO, TRANSICAO_VISITA_INVALIDA, "
+                        + "JUSTIFICATIVA_RECUSA_INVALIDA ou REQUISICAO_INVALIDA.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "403", description = "Perfil sem permissão ou CSRF inválido.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
                 description = "Estudo ou pedido fora do vínculo da rota.",

@@ -486,7 +486,7 @@ A retirada direta conclui o pedido de retirada `PENDENTE` da participação, se 
 
 ### Pedidos de reagendamento no coordenador (RF19, task #4060)
 
-As três operações são exclusivas do **coordenador vinculado ao estudo**. O pesquisador, o participante e o administrador recebem `403`. Um coordenador sem vínculo com o estudo recebe `404`. Para responder, o pedido também deve pertencer ao estudo informado na URL.
+As três operações são exclusivas do **coordenador vinculado ao estudo**. O pesquisador, o participante e o administrador recebem `403`. Um coordenador sem vínculo com o estudo recebe `404`. A listagem e as respostas exigem que tanto o estudo da participação quanto o estudo do protocolo da visita prevista correspondam ao estudo informado na URL. Pedidos com vínculo inconsistente não aparecem na listagem e não podem ser respondidos (`404`).
 
 #### Listar pedidos
 

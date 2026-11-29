@@ -69,7 +69,7 @@ public interface SolicitacaoReagendamentoRepository
             Long participacaoId, SituacaoSolicitacao situacao);
 
     /**
-     * Lista os pedidos de reagendamento de um estudo.
+     * Lista os pedidos com participação e protocolo vinculados ao mesmo estudo.
      *
      * @param estudoId identificador do estudo
      * @return pedidos do mais recente para o mais antigo
@@ -81,12 +81,18 @@ public interface SolicitacaoReagendamentoRepository
             "visitaAgendada.participacao",
             "visitaAgendada.participacao.participante"
     })
+    @Query("""
+            SELECT s FROM SolicitacaoReagendamento s
+            WHERE s.visitaAgendada.participacao.estudo.id = :estudoId
+              AND s.visitaAgendada.visitaPrevista.protocolo.estudo.id = :estudoId
+            ORDER BY s.solicitadaEm DESC, s.id DESC
+            """)
     List<SolicitacaoReagendamento>
             findByVisitaAgendada_Participacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(
-                    Long estudoId);
+                    @Param("estudoId") Long estudoId);
 
     /**
-     * Lista os pedidos de reagendamento de um estudo pela situação.
+     * Lista os pedidos de um estudo pela situação, conferindo também o protocolo.
      *
      * @param estudoId identificador do estudo
      * @param situacao situação procurada
@@ -99,12 +105,19 @@ public interface SolicitacaoReagendamentoRepository
             "visitaAgendada.participacao",
             "visitaAgendada.participacao.participante"
     })
+    @Query("""
+            SELECT s FROM SolicitacaoReagendamento s
+            WHERE s.visitaAgendada.participacao.estudo.id = :estudoId
+              AND s.visitaAgendada.visitaPrevista.protocolo.estudo.id = :estudoId
+              AND s.situacao = :situacao
+            ORDER BY s.solicitadaEm DESC, s.id DESC
+            """)
     List<SolicitacaoReagendamento>
             findByVisitaAgendada_Participacao_Estudo_IdAndSituacaoOrderBySolicitadaEmDescIdDesc(
-                    Long estudoId, SituacaoSolicitacao situacao);
+                    @Param("estudoId") Long estudoId, @Param("situacao") SituacaoSolicitacao situacao);
 
     /**
-     * Busca um pedido de reagendamento vinculado ao estudo informado.
+     * Busca um pedido cujo estudo da participação e do protocolo coincide com o informado.
      *
      * @param id identificador do pedido
      * @param estudoId identificador do estudo
@@ -115,6 +128,7 @@ public interface SolicitacaoReagendamentoRepository
             SELECT s FROM SolicitacaoReagendamento s
             WHERE s.id = :id
               AND s.visitaAgendada.participacao.estudo.id = :estudoId
+              AND s.visitaAgendada.visitaPrevista.protocolo.estudo.id = :estudoId
             """)
     Optional<SolicitacaoReagendamento> buscarPorIdEEstudoId(
             @Param("id") Long id, @Param("estudoId") Long estudoId);
