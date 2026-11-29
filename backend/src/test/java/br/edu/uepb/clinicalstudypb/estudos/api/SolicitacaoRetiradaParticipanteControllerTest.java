@@ -22,8 +22,10 @@ import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
 import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
+import br.edu.uepb.clinicalstudypb.compartilhado.erro.RegraNegocioException;
 import java.time.Instant;
 import java.util.Optional;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -153,6 +155,48 @@ class SolicitacaoRetiradaParticipanteControllerTest {
         mvc.perform(post(ROTA).with(user(new UsuarioAutenticado(participante))).with(csrf()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("SOLICITACAO_JA_PENDENTE"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"PARTICIPACAO_INVALIDA", "ESTADO_ESTUDO_INVALIDO"})
+    void regrasDeNegocioDoPedidoRetornam400ComCodigo(String codigo) throws Exception {
+        when(solicitacoes.pedir(eq(30L), isNull(), any(UsuarioAutenticado.class)))
+                .thenThrow(new RegraNegocioException(codigo, "Pedido não permitido."));
+
+        mvc.perform(post(ROTA).with(user(new UsuarioAutenticado(participante))).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value(codigo));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 500})
+    void aceitaMotivoNosLimitesDeUmE500Caracteres(int tamanho) throws Exception {
+        String motivo = "x".repeat(tamanho);
+        when(solicitacoes.pedir(eq(30L), any(PedidoRetiradaEntrada.class),
+                any(UsuarioAutenticado.class))).thenReturn(resposta(motivo));
+
+        mvc.perform(post(ROTA).with(user(new UsuarioAutenticado(participante))).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"" + motivo + "\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.motivo").value(motivo));
+    }
+
+    @Test
+    void espacosDasPontasNaoContamNoLimiteDe500Caracteres() throws Exception {
+        String motivo = "x".repeat(500);
+        when(solicitacoes.pedir(eq(30L), any(PedidoRetiradaEntrada.class),
+                any(UsuarioAutenticado.class))).thenReturn(resposta(motivo));
+
+        mvc.perform(post(ROTA).with(user(new UsuarioAutenticado(participante))).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"   " + motivo + "   \"}"))
+                .andExpect(status().isCreated());
+
+        verify(solicitacoes).pedir(eq(30L),
+                org.mockito.ArgumentMatchers.argThat(entrada ->
+                        entrada != null && motivo.equals(entrada.motivo())),
+                any(UsuarioAutenticado.class));
     }
 
     private SolicitacaoRetiradaParticipanteResposta resposta(String motivo) {

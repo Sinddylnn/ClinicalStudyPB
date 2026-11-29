@@ -97,7 +97,8 @@ public class SolicitacaoRetiradaController {
     @Operation(
             summary = "Concluir pedido de retirada",
             description = "Usa a mesma retirada do RF16, retirando a participação e cancelando visitas "
-                    + "AGENDADA na mesma transação. Não existe recusa do pedido.",
+                    + "AGENDADA e pedidos de reagendamento PENDENTE da participação na mesma transação. "
+                    + "Não existe recusa do pedido.",
             parameters = @Parameter(ref = "#/components/parameters/TokenCsrf")
     )
     @ApiResponses({

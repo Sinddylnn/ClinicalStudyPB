@@ -897,7 +897,8 @@ Resposta `200`:
 ]
 ```
 
-Para efetivar o pedido, o coordenador envia `POST /estudos/{estudoId}/solicitacoes-retirada/{solicitacaoId}/conclusao`, com sessão e CSRF válidos, sem corpo. A operação usa a retirada do RF16. Na mesma transação, o backend verifica o vínculo do coordenador, se o pedido pertence ao estudo da rota, se está `PENDENTE` e se o estudo está em `RECRUTAMENTO` ou `EXECUCAO`; então marca a participação como `RETIRADA`, cancela as visitas `AGENDADA`, conclui o pedido e registra o coordenador e o instante de encerramento. Se o pedido não tiver motivo, `motivoRetirada` recebe "Retirada voluntária solicitada pelo participante". Não existe recusa.
+Para efetivar o pedido, o coordenador envia `POST /estudos/{estudoId}/solicitacoes-retirada/{solicitacaoId}/conclusao`, com sessão e CSRF válidos, sem corpo. 
+A operação usa a retirada do RF16. Na mesma transação, o backend verifica o vínculo do coordenador, se o pedido pertence ao estudo da rota, se está `PENDENTE` e se o estudo está em `RECRUTAMENTO` ou `EXECUCAO`; então marca a participação como `RETIRADA`, cancela as visitas `AGENDADA`, cancela os pedidos de reagendamento `PENDENTE` da participação (situação `CANCELADA`, sem responsável), conclui o pedido e registra o coordenador e o instante de encerramento. Se o pedido não tiver motivo, `motivoRetirada` recebe "Retirada voluntária solicitada pelo participante". Não existe recusa.
 
 Resposta `200`:
 

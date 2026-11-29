@@ -39,7 +39,8 @@ public record ParticipanteEstudoResposta(
      * Converte uma participação nos dados exibidos no aplicativo.
      *
      * @param participacao participação da conta autenticada
-     * @return estudo com a situação da participação
+     * @param solicitacoesRetirada pedidos de retirada da participação, do mais recente para o mais antigo
+     * @return estudo com a situação da participação e os pedidos de retirada
      */
     public static ParticipanteEstudoResposta de(
             Participacao participacao,
