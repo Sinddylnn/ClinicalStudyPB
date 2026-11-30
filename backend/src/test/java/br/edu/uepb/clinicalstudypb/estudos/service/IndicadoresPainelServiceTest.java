@@ -106,6 +106,60 @@ class IndicadoresPainelServiceTest {
         verify(estudos).findByIdAndCoordenadorId(10L, 2L);
     }
 
+    /** Confere a identificação, o estado e as contagens compartilhadas com o relatório. */
+    @Test
+    void pesquisadorConsultaDadosDoPainel() {
+        when(estudos.findByIdAndResponsavelId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+
+        estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
+        estudo.alterarEstado(EstadoEstudo.EXECUCAO, null);
+        prepararContagens(4L);
+
+        var dados = servico.consultarDados(
+                10L, new UsuarioAutenticado(pesquisador));
+
+        assertThat(dados.titulo()).isEqualTo("Estudo A");
+        assertThat(dados.estado()).isEqualTo(EstadoEstudo.EXECUCAO);
+        assertThat(dados.indicadores()).isEqualTo(
+                new IndicadoresPainelResposta(10L, 8, 5, 3, 2, 7, 4));
+    }
+
+    /** Permite ao coordenador vinculado consultar os dados de um estudo encerrado. */
+    @Test
+    void coordenadorConsultaDadosDeEstudoEncerrado() {
+        estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
+        estudo.alterarEstado(EstadoEstudo.EXECUCAO, null);
+        estudo.alterarEstado(EstadoEstudo.ENCERRADO, null);
+
+        when(estudos.findByIdAndCoordenadorId(10L, 2L))
+                .thenReturn(Optional.of(estudo));
+        prepararContagens(0L);
+
+        var dados = servico.consultarDados(
+                10L, new UsuarioAutenticado(coordenador));
+
+        assertThat(dados.titulo()).isEqualTo("Estudo A");
+        assertThat(dados.estado()).isEqualTo(EstadoEstudo.ENCERRADO);
+        assertThat(dados.indicadores()).isEqualTo(
+                new IndicadoresPainelResposta(10L, 8, 5, 3, 2, 7, 0));
+    }
+
+    /** Impede a consulta direta dos dados por coordenador sem vínculo. */
+    @Test
+    void coordenadorSemVinculoNaoConsultaDadosDoPainel() {
+        when(estudos.findByIdAndCoordenadorId(10L, 2L))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servico.consultarDados(
+                10L, new UsuarioAutenticado(coordenador)))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        erro -> assertThat(erro.getStatusCode())
+                                .isEqualTo(HttpStatus.NOT_FOUND));
+
+        verifyNoInteractions(candidatos, participacoes, visitas);
+    }
+
     /** Retorna zero para todos os indicadores de um estudo sem registros. */
     @Test
     void estudoSemRegistrosRetornaContagensZeradas() {

@@ -1,0 +1,134 @@
+package br.edu.uepb.clinicalstudypb.estudos.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
+import br.edu.uepb.clinicalstudypb.estudos.EstadoEstudo;
+import br.edu.uepb.clinicalstudypb.estudos.api.IndicadoresPainelResposta;
+import br.edu.uepb.clinicalstudypb.estudos.service.IndicadoresPainelService.DadosPainel;
+import java.io.IOException;
+import java.time.Instant;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Testa a geração do PDF e o reaproveitamento das regras de acesso do painel.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 30/11/2026
+ */
+@ExtendWith(MockitoExtension.class)
+class RelatorioEstudoServiceTest {
+
+    @Mock private IndicadoresPainelService painel;
+    @Mock private UsuarioAutenticado autenticado;
+    @InjectMocks private RelatorioEstudoService servico;
+
+    /** Confere o conteúdo real do PDF, incluindo acentos e todas as contagens. */
+    @Test
+    void geraPdfComDadosDoPainel() throws IOException {
+        when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
+                "Avaliação clínica de coração", EstadoEstudo.EXECUCAO,
+                new IndicadoresPainelResposta(10L, 8, 5, 3, 2, 7, 4)));
+
+        Instant antes = Instant.now();
+        String texto = extrairTexto(servico.gerar(10L, autenticado));
+        Instant depois = Instant.now();
+
+        assertThat(texto).contains("ClinicalStudyPB - Relatório do estudo",
+                "Identificador do estudo: 10", "Título: Avaliação clínica de coração",
+                "Estado: EXECUCAO", "Total de candidatos: 8", "Total de incluídos: 5",
+                "Participantes ativos: 3", "Participantes retirados: 2",
+                "Visitas realizadas: 7", "Visitas pendentes: 4");
+        String prefixo = "Data de geração (UTC): ";
+        String linhaData = texto.lines().filter(linha -> linha.startsWith(prefixo))
+                .findFirst().orElseThrow();
+        Instant data = Instant.parse(linhaData.substring(prefixo.length()).strip());
+        assertThat(data).isBetween(antes, depois);
+        verify(painel).consultarDados(10L, autenticado);
+    }
+
+    /** Confere o relatório de estudo encerrado sem registros. */
+    @Test
+    void geraPdfComIndicadoresZerados() throws IOException {
+        when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
+                "Estudo encerrado", EstadoEstudo.ENCERRADO,
+                new IndicadoresPainelResposta(10L, 0, 0, 0, 0, 0, 0)));
+
+        assertThat(extrairTexto(servico.gerar(10L, autenticado))).contains(
+                "Estado: ENCERRADO", "Total de candidatos: 0", "Total de incluídos: 0",
+                "Participantes ativos: 0", "Participantes retirados: 0",
+                "Visitas realizadas: 0", "Visitas pendentes: 0");
+    }
+
+    /** Confere que o título com 150 caracteres não perde conteúdo. */
+    @Test
+    void preservaTituloLongo() throws IOException {
+        String titulo = "W".repeat(150);
+        when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
+                titulo, EstadoEstudo.PLANEJAMENTO,
+                new IndicadoresPainelResposta(10L, 0, 0, 0, 0, 0, 0)));
+
+        String texto = extrairTexto(servico.gerar(10L, autenticado));
+        assertThat(texto.replaceAll("\\s+", "")).contains("Título:" + titulo);
+    }
+
+    /** Confere que caracteres fora da fonte não impedem a geração do arquivo. */
+    @Test
+    void representaCaractereNaoSuportado() throws IOException {
+        when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
+                "Estudo 🧪", EstadoEstudo.RECRUTAMENTO,
+                new IndicadoresPainelResposta(10L, 0, 0, 0, 0, 0, 0)));
+
+        assertThat(extrairTexto(servico.gerar(10L, autenticado)))
+                .contains("Título: Estudo [U+1F9EA]");
+    }
+
+    /** Preserva a recusa de acesso por perfil. */
+    @Test
+    void propagaAcessoNegado() {
+        when(painel.consultarDados(10L, autenticado))
+                .thenThrow(new AccessDeniedException("Acesso negado"));
+
+        assertThatThrownBy(() -> servico.gerar(10L, autenticado))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    /** Preserva o 404 de estudo inexistente ou fora do vínculo. */
+    @Test
+    void propagaEstudoNaoEncontrado() {
+        when(painel.consultarDados(10L, autenticado))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        assertThatThrownBy(() -> servico.gerar(10L, autenticado))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    /**
+     * Abre o PDF gerado e extrai seu texto.
+     *
+     * @param pdf conteúdo do documento
+     * @return texto extraído
+     * @throws IOException quando o arquivo não puder ser lido
+     */
+    private String extrairTexto(byte[] pdf) throws IOException {
+        try (PDDocument documento = Loader.loadPDF(pdf)) {
+            assertThat(documento.getNumberOfPages()).isPositive();
+            return new PDFTextStripper().getText(documento);
+        }
+    }
+}

@@ -822,6 +822,42 @@ class DocumentacaoApiTest {
                 .contains("AGENDADA", "data passada");
     }
 
+    /**
+     * Confere a publicação do relatório PDF do estudo (RF22).
+     *
+     * @throws Exception se a consulta ou a leitura do contrato falhar
+     * @since 1.0
+     */
+    @Test
+    void documentaRelatorioDoEstudo() throws Exception {
+        JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+
+        JsonNode operacao = contrato.path("paths")
+                .path("/estudos/{estudoId}/relatorio").path("get");
+        assertThat(operacao.isMissingNode()).isFalse();
+        assertThat(operacao.path("security").path(0).has("sessao")).isTrue();
+        assertThat(operacao.path("parameters").toString())
+                .contains("estudoId").doesNotContain("TokenCsrf");
+        assertThat(operacao.has("requestBody")).isFalse();
+        assertThat(operacao.path("description").asText())
+                .containsIgnoringCase("pesquisador").containsIgnoringCase("coordenador");
+
+        JsonNode respostas = operacao.path("responses");
+        JsonNode sucesso = respostas.path("200");
+        JsonNode pdf = sucesso.path("content").path("application/pdf").path("schema");
+        assertThat(pdf.path("type").asText()).isEqualTo("string");
+        assertThat(pdf.path("format").asText()).isEqualTo("binary");
+        assertThat(sucesso.path("headers").has("Content-Disposition")).isTrue();
+
+        for (String codigo : new String[]{"400", "401", "403", "404", "500"}) {
+            assertThat(respostas.path(codigo).path("content").path("application/json")
+                    .path("schema").path("$ref").asText())
+                    .as("Schema de erro HTTP %s", codigo).endsWith("/ErroApi");
+        }
+    }
+
     // <-------------------CONTRATO DOS PEDIDOS DE REAGENDAMENTO (RF19)------------------->
     /**
      * Confere as rotas, os schemas e os mecanismos de acesso dos pedidos de reagendamento.
