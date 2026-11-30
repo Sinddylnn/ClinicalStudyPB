@@ -23,7 +23,7 @@ apresentadas como se todos os seus detalhes estivessem expressos no enunciado.
 | D08: detalhar campos e respostas do cadastro | Autenticação, usuários, cadastro/listagem de estudos e atribuição de coordenador têm contrato publicado no OpenAPI |
 | D09: coordenador registra avaliação, consentimento e inclusão; API verifica elegibilidade, aceite e vagas | Cadastro, avaliação, consentimento com histórico e inclusão implementados. O RF11 reconfere respostas, aceite, conta, duplicidade e limite na mesma transação |
 | D10: coordenador registra visitas, avaliações e retirada e responde às solicitações do app | Previsto para acompanhamento; confirmação de presença não comprova comparecimento |
-| D11: relatório filtrado por estudo e exportado em PDF | Sem decisão de CSV nesta versão; implementação futura |
+| D11: relatório filtrado por estudo e exportado em PDF | Implementado na RF22 (task #4062), com as contagens e permissões da RF21; sem exportação CSV |
 | D12: registrar alterações e permitir consulta pelo administrador, sem editar/apagar o log pela interface | Auditoria permanece no backlog; não foi adicionada à task de autenticação ou à publicação OpenAPI |
 | D13: configurações por arquivos/variáveis; ações do participante limitadas aos fluxos previstos | Não adicionar questionários clínicos nem funcionalidades que não foram combinadas |
 
@@ -256,3 +256,17 @@ A validação foi realizada no dispositivo físico. O comportamento no emulador 
 O resultado fornece a validação técnica necessária para a implementação do login, logout e controle de perfil participante nas próximas tasks de Horlan.
 
 O procedimento, os resultados detalhados e as capturas estão documentados em [Validação da sessão no aplicativo mobile](../releases/release2/evidencias/mobile/roteiro-rf02-validacao-sessao.md).
+
+## 30/11/2026 - Relatório PDF do estudo (AB#4062)
+
+A RF22 disponibiliza `GET /estudos/{estudoId}/relatorio` ao pesquisador
+responsável e ao coordenador vinculado. A geração utiliza Apache PDFBox 3.0.8
+em memória e reaproveita a consulta de dados do painel, sem duplicar regras
+de acesso ou de contagem. O documento apresenta o identificador, título,
+estado, data de geração em UTC e indicadores agregados do estudo.
+
+Não houve alterações no modelo de persistência nem novas migrações.
+O download utiliza `application/pdf`, `Content-Disposition` e
+`Cache-Control: no-store`. A configuração CORS expõe o cabeçalho de download
+às origens autorizadas. O contrato está em
+[Painel de indicadores e relatório](api/painel-de-indicadores.md).

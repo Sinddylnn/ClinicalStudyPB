@@ -8,8 +8,8 @@ requisições. O **springdoc 3.1.1** lê os controllers e DTOs Java para gerar o
 Essa é uma entrega da task **3191: Publicar OpenAPI e documentar decisões e versões**.
 O contrato cobre autenticação, gestão de usuários e estudos, recrutamento,
 configuração de protocolos e acompanhamento de participantes, incluindo visitas,
-resultados, retirada, histórico, consultas do aplicativo e painel de
-indicadores. As operações descritas correspondem aos controllers implementados.
+resultados, retirada, histórico, consultas do aplicativo, painel de
+indicadores e relatório PDF. As operações descritas correspondem aos controllers implementados.
 
 ## Abrir a documentação
 
@@ -236,6 +236,7 @@ códigos e o fluxo por `curl` estão em [autenticação](autenticacao.md).
 | `estudos/api/EstudoController.java` | Descreve cadastro, listagem, opções e atribuição de coordenadores |
 | `estudos/api/VisitaAgendadaController.java`, `ResultadoAtividadeController.java`, `ParticipacaoConsultaController.java`, `RetiradaParticipanteController.java`, `HistoricoParticipacaoController.java` e `ParticipanteConsultaController.java` | Descrevem visitas, resultados, participações, retirada, histórico e consultas do participante |
 | `estudos/api/IndicadoresPainelController.java` | Descreve a consulta dos indicadores do painel de um estudo (RF21) |
+| `estudos/api/RelatorioEstudoController.java` | Descreve a geração e o download do relatório PDF de um estudo (RF22) |
 | DTOs em `usuarios/api`, `estudos/api` e `compartilhado/erro/ErroApi.java` | Explicam os campos que entram e saem da API |
 | `compartilhado/seguranca/ConfiguracaoSeguranca.java` | Permite consultar os arquivos da documentação sem liberar as operações protegidas |
 | `application.properties` | Configura a página Swagger e a geração das respostas documentadas |
@@ -414,3 +415,19 @@ vinculado ao estudo. Exige sessão autenticada, mas não exige CSRF.
 
 As regras de contagem, o exemplo JSON e os códigos de erro estão em
 [Painel de indicadores](painel-de-indicadores.md).
+
+## Relatório do estudo, RF22
+
+A geração do relatório (`GET /estudos/{estudoId}/relatorio`) foi implementada
+no backend na task #4062. A operação reutiliza a consulta autorizada do painel
+(RF21), incluindo a identificação, o estado e as seis contagens do estudo,
+além da data de geração em UTC.
+
+A resposta `200` contém um arquivo binário `application/pdf` e o cabeçalho
+`Content-Disposition` para download. O OpenAPI descreve o conteúdo com
+schema `string` de formato `binary`. Os erros `400`, `401`, `403`, `404` e
+`500` utilizam o schema `ErroApi` em `application/json`. A operação exige
+sessão do pesquisador responsável ou coordenador vinculado, sem token CSRF.
+
+O contrato, os cabeçalhos e as orientações para a web estão em
+[Painel de indicadores e relatório](painel-de-indicadores.md).
