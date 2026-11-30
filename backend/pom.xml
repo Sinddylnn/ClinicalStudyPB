@@ -21,6 +21,7 @@
     <properties>
         <java.version>21</java.version>
         <springdoc.version>3.1.1</springdoc.version>
+        <pdfbox.version>3.0.8</pdfbox.version>
 
         <!-- Cobertura de testes: mínimo de 80% das linhas do código de negócio (pacotes *.service), conforme a professora -->
         <jacoco.version>0.8.13</jacoco.version>
@@ -73,6 +74,13 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
+        <!-- Geração de relatórios em PDF -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
         </dependency>
 
         <!-- Testes da API sem precisar iniciar banco ou abrir uma porta real -->

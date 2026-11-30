@@ -1,0 +1,204 @@
+package br.edu.uepb.clinicalstudypb.estudos.api;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import br.edu.uepb.clinicalstudypb.compartilhado.erro.RegraNegocioException;
+import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.ConfiguracaoSeguranca;
+import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.RespostaErroSeguranca;
+import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
+import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
+import br.edu.uepb.clinicalstudypb.estudos.service.RetiradaParticipanteService;
+import br.edu.uepb.clinicalstudypb.estudos.service.SolicitacaoRetiradaService;
+import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
+import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
+import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
+import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
+
+// <-------------------CONTRATO HTTP DOS PEDIDOS DE RETIRADA DO COORDENADOR------------------->
+/**
+ * Testa as rotas do coordenador para consultar e concluir pedidos de retirada.
+ *
+ * @author Georis
+ * @version 1.0
+ * @since 28/11/2026
+ */
+@WebMvcTest(SolicitacaoRetiradaController.class)
+@Import({
+        ConfiguracaoSeguranca.class,
+        RespostaErroSeguranca.class,
+        AutenticacaoService.class
+})
+class SolicitacaoRetiradaControllerTest {
+
+    private static final String ROTA =
+            "/estudos/30/solicitacoes-retirada";
+
+    @Autowired private MockMvc mvc;
+    @MockitoBean private UsuarioRepository usuarios;
+    @MockitoBean private SolicitacaoRetiradaService solicitacoes;
+    @MockitoBean private RetiradaParticipanteService retiradas;
+    private Usuario coordenador;
+    private UsuarioAutenticado autenticado;
+
+    @BeforeEach
+    void preparar() {
+        coordenador = conta(5L, PerfilUsuario.COORDENADOR);
+        autenticado = new UsuarioAutenticado(coordenador);
+        when(usuarios.findById(5L)).thenReturn(Optional.of(coordenador));
+    }
+
+    @Test
+    void coordenadorListaComEsemFiltro() throws Exception {
+        when(solicitacoes.listar(eq(30L), any(), any(UsuarioAutenticado.class)))
+                .thenReturn(List.of(resposta(SituacaoSolicitacao.PENDENTE)));
+
+        mvc.perform(get(ROTA).with(user(autenticado)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].participanteId").value(9))
+                .andExpect(jsonPath("$[0].participanteNome").value("Participante Fictício"));
+        mvc.perform(get(ROTA).param("situacao", "PENDENTE").with(user(autenticado)))
+                .andExpect(status().isOk());
+
+        verify(solicitacoes).listar(eq(30L), eq(null), any(UsuarioAutenticado.class));
+        verify(solicitacoes).listar(eq(30L), eq(SituacaoSolicitacao.PENDENTE),
+                any(UsuarioAutenticado.class));
+    }
+
+    @Test
+    void coordenadorConcluiPedido() throws Exception {
+        when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
+                .thenReturn(resposta(SituacaoSolicitacao.CONCLUIDA));
+
+        mvc.perform(post(ROTA + "/701/conclusao")
+                        .with(user(autenticado)).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.situacao").value("CONCLUIDA"));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = PerfilUsuario.class,
+            names = {"PARTICIPANTE", "PESQUISADOR", "ADMINISTRADOR"})
+    void outrosPerfisRecebem403NasRotas(PerfilUsuario perfil) throws Exception {
+        Usuario outro = conta(50L, perfil);
+        when(usuarios.findById(50L)).thenReturn(Optional.of(outro));
+
+        mvc.perform(get(ROTA).with(user(new UsuarioAutenticado(outro))))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(ROTA + "/701/conclusao")
+                        .with(user(new UsuarioAutenticado(outro))).with(csrf()))
+                .andExpect(status().isForbidden());
+
+        verify(solicitacoes, never()).listar(any(), any(), any());
+        verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
+    }
+
+    @Test
+    void csrfAusenteRecebe403() throws Exception {
+        mvc.perform(post(ROTA + "/701/conclusao").with(user(autenticado)))
+                .andExpect(status().isForbidden());
+        verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
+    }
+
+    @Test
+    void pedidoNaoPendenteRetorna400ERecursoForaDoVinculoRetorna404() throws Exception {
+        when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
+                .thenThrow(new RegraNegocioException(
+                        "SOLICITACAO_NAO_PENDENTE", "O pedido já foi concluído."));
+        mvc.perform(post(ROTA + "/701/conclusao")
+                        .with(user(autenticado)).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("SOLICITACAO_NAO_PENDENTE"));
+
+        when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Pedido de retirada não encontrado."));
+        mvc.perform(post(ROTA + "/701/conclusao")
+                        .with(user(autenticado)).with(csrf()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
+    }
+
+    @Test
+    void semSessaoRecebe401NasDuasRotas() throws Exception {
+        mvc.perform(get(ROTA)).andExpect(status().isUnauthorized());
+        mvc.perform(post(ROTA + "/701/conclusao").with(csrf()))
+                .andExpect(status().isUnauthorized());
+
+        verify(solicitacoes, never()).listar(any(), any(), any());
+        verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
+    }
+
+    @Test
+    void filtroDeSituacaoInvalidoRetorna400() throws Exception {
+        mvc.perform(get(ROTA).param("situacao", "INEXISTENTE").with(user(autenticado)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
+
+        verify(solicitacoes, never()).listar(any(), any(), any());
+    }
+
+    @Test
+    void coordenadorSemVinculoNaListagemRecebe404() throws Exception {
+        when(solicitacoes.listar(eq(30L), any(), any(UsuarioAutenticado.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Estudo não encontrado."));
+
+        mvc.perform(get(ROTA).with(user(autenticado)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ESTADO_ESTUDO_INVALIDO", "PARTICIPACAO_JA_RETIRADA"})
+    void regrasDeNegocioDaConclusaoRetornam400ComCodigo(String codigo) throws Exception {
+        when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
+                .thenThrow(new RegraNegocioException(codigo, "Conclusão não permitida."));
+
+        mvc.perform(post(ROTA + "/701/conclusao")
+                        .with(user(autenticado)).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value(codigo));
+    }
+
+    private SolicitacaoRetiradaResposta resposta(SituacaoSolicitacao situacao) {
+        return new SolicitacaoRetiradaResposta(
+                701L, 120L, 9L, "Participante Fictício", "Mudança de cidade",
+                situacao, Instant.now(), situacao == SituacaoSolicitacao.PENDENTE ? null : 5L,
+                situacao == SituacaoSolicitacao.PENDENTE ? null : Instant.now());
+    }
+
+    private Usuario conta(Long id, PerfilUsuario perfil) {
+        Usuario usuario = new Usuario(
+                perfil == PerfilUsuario.COORDENADOR ? "Coordenador" : "Participante Fictício",
+                "usuario" + id + "@teste.com", "senha-ficticia", perfil);
+        ReflectionTestUtils.setField(usuario, "id", id);
+        return usuario;
+    }
+}

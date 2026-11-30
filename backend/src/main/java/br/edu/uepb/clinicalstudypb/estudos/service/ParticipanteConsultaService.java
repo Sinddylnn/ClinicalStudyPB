@@ -3,17 +3,25 @@ package br.edu.uepb.clinicalstudypb.estudos.service;
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.estudos.Participacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoVisita;
+import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoReagendamento;
+import br.edu.uepb.clinicalstudypb.estudos.VisitaAgendada;
 import br.edu.uepb.clinicalstudypb.estudos.api.HistoricoVisitaParticipanteResposta;
 import br.edu.uepb.clinicalstudypb.estudos.api.ParticipanteEstudoResposta;
 import br.edu.uepb.clinicalstudypb.estudos.api.ProximaVisitaParticipanteResposta;
+import br.edu.uepb.clinicalstudypb.estudos.api.SolicitacaoReagendamentoParticipanteResposta;
+import br.edu.uepb.clinicalstudypb.estudos.api.SolicitacaoRetiradaParticipanteResposta;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -28,8 +36,8 @@ import org.springframework.web.server.ResponseStatusException;
  * opcional de estudo é validado contra essas participações.</p>
  *
  * @author Georis
- * @version 1.0
- * @since 17/11/2026
+ * @version 1.1
+ * @since 28/11/2026
  */
 @Service
 public class ParticipanteConsultaService {
@@ -42,18 +50,26 @@ public class ParticipanteConsultaService {
 
     private final ParticipacaoRepository participacoes;
     private final VisitaAgendadaRepository visitasAgendadas;
+    private final SolicitacaoReagendamentoRepository solicitacoesReagendamento;
+    private final SolicitacaoRetiradaRepository solicitacoesRetirada;
 
     /**
      * Recebe os repositórios usados nas consultas.
      *
      * @param participacoes repositório de participações
      * @param visitasAgendadas repositório de visitas agendadas
+     * @param solicitacoesReagendamento repositório de pedidos de reagendamento
+     * @param solicitacoesRetirada repositório de pedidos de retirada
      */
     public ParticipanteConsultaService(
             ParticipacaoRepository participacoes,
-            VisitaAgendadaRepository visitasAgendadas) {
+            VisitaAgendadaRepository visitasAgendadas,
+            SolicitacaoReagendamentoRepository solicitacoesReagendamento,
+            SolicitacaoRetiradaRepository solicitacoesRetirada) {
         this.participacoes = participacoes;
         this.visitasAgendadas = visitasAgendadas;
+        this.solicitacoesReagendamento = solicitacoesReagendamento;
+        this.solicitacoesRetirada = solicitacoesRetirada;
     }
 
     // <-------------------ESTUDOS DO PARTICIPANTE (RF17)------------------->
@@ -69,9 +85,26 @@ public class ParticipanteConsultaService {
     public List<ParticipanteEstudoResposta> listarEstudos(UsuarioAutenticado autenticado) {
         exigirParticipante(autenticado);
 
-        return participacoes.findByParticipanteIdOrderByIdAsc(autenticado.getId())
-                .stream()
-                .map(ParticipanteEstudoResposta::de)
+        List<Participacao> minhas =
+                participacoes.findByParticipanteIdOrderByIdAsc(autenticado.getId());
+        if (minhas.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> ids = minhas.stream().map(Participacao::getId).toList();
+        Map<Long, List<SolicitacaoRetiradaParticipanteResposta>> pedidos =
+                solicitacoesRetirada.findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(ids)
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                pedido -> pedido.getParticipacao().getId(),
+                                Collectors.mapping(
+                                        SolicitacaoRetiradaParticipanteResposta::de,
+                                        Collectors.toList())));
+
+        return minhas.stream()
+                .map(participacao -> ParticipanteEstudoResposta.de(
+                        participacao,
+                        pedidos.getOrDefault(participacao.getId(), List.of())))
                 .toList();
     }
 
@@ -96,10 +129,18 @@ public class ParticipanteConsultaService {
         }
 
         Instant inicioHoje = LocalDate.now(ZONA).atStartOfDay(ZONA).toInstant();
-        return visitasAgendadas
-                .buscarProximasDasParticipacoes(ids, SituacaoVisita.AGENDADA, inicioHoje)
-                .stream()
-                .map(ProximaVisitaParticipanteResposta::de)
+        List<VisitaAgendada> visitas = visitasAgendadas
+                .buscarProximasDasParticipacoes(
+                        ids, SituacaoVisita.AGENDADA, inicioHoje);
+        Map<Long, List<SolicitacaoReagendamentoParticipanteResposta>> pedidos =
+                agruparPedidos(visitas);
+
+        return visitas.stream()
+                .map(visita -> ProximaVisitaParticipanteResposta.de(
+                        visita,
+                        pedidos.getOrDefault(
+                                visita.getId(),
+                                List.of())))
                 .toList();
     }
 
@@ -123,10 +164,17 @@ public class ParticipanteConsultaService {
             return List.of();
         }
 
-        return visitasAgendadas
-                .buscarHistoricoDasParticipacoes(ids, SITUACOES_HISTORICO)
-                .stream()
-                .map(HistoricoVisitaParticipanteResposta::de)
+        List<VisitaAgendada> visitas = visitasAgendadas
+                .buscarHistoricoDasParticipacoes(ids, SITUACOES_HISTORICO);
+        Map<Long, List<SolicitacaoReagendamentoParticipanteResposta>> pedidos =
+                agruparPedidos(visitas);
+
+        return visitas.stream()
+                .map(visita -> HistoricoVisitaParticipanteResposta.de(
+                        visita,
+                        pedidos.getOrDefault(
+                                visita.getId(),
+                                List.of())))
                 .toList();
     }
 
@@ -156,6 +204,25 @@ public class ParticipanteConsultaService {
         }
 
         return minhas.stream().map(Participacao::getId).toList();
+    }
+
+    private Map<Long, List<SolicitacaoReagendamentoParticipanteResposta>>
+            agruparPedidos(List<VisitaAgendada> visitas) {
+        if (visitas.isEmpty()) {
+            return Map.of();
+        }
+
+        List<Long> visitaIds = visitas.stream()
+                .map(VisitaAgendada::getId)
+                .toList();
+        return solicitacoesReagendamento
+                .findByVisitaAgendadaIdInOrderBySolicitadaEmDescIdDesc(visitaIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        pedido -> pedido.getVisitaAgendada().getId(),
+                        Collectors.mapping(
+                                SolicitacaoReagendamentoParticipanteResposta::de,
+                                Collectors.toList())));
     }
 
     /**

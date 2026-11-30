@@ -1,8 +1,8 @@
-# Contrato de acompanhamento de participantes (RF12 a RF18)
+# Contrato de acompanhamento de participantes (RF12 a RF20)
 
-> **Estado em 20/11/2026:** agendamento e reagendamento (RF12, task #3964), registro e correção de visitas (RF13, task #3965), resultados de atividades (RF14, task #3958), retirada de participante (RF16, task #3957) e consultas do aplicativo (RF17 e RF18, task #3951) implementadas. A consulta de histórico completo de gestão (RF15, task #3959) está implementada no backend. Também foram adicionadas as consultas individuais de visita agendada e de resultados da visita para a tela web de acompanhamento.
+> **Estado em 28/11/2026:** agendamento e reagendamento (RF12, task #3964), registro e correção de visitas (RF13, task #3965), resultados de atividades (RF14, task #3958), retirada de participante (RF16, task #3957), consultas do aplicativo (RF17 e RF18, task #3951), ações do participante para confirmar presença e pedir reagendamento (RF19, task #4056), listagem e resposta aos pedidos de reagendamento pelo coordenador (RF19, task #4060) e pedido de retirada voluntária e conclusão pelo RF16 (RF20, task #4057) implementadas. A consulta de histórico completo de gestão (RF15, task #3959) está implementada no backend. Também foram adicionadas as consultas individuais de visita agendada e de resultados da visita para a tela web de acompanhamento.
 
-Este documento reúne os contratos de acompanhamento dos RF12 a RF18. A web e o aplicativo utilizam a mesma API e os mesmos dados persistidos.
+Este documento reúne os contratos de acompanhamento dos RF12 a RF20. A web e o aplicativo utilizam a mesma API e os mesmos dados persistidos.
 
 A modelagem do domínio está em [RF12 a RF18](../modelagem/RF12-RF18.md). A documentação geral sobre Swagger e OpenAPI está em [OpenAPI](openapi.md).
 
@@ -36,9 +36,15 @@ As respostas de erro usam o formato já adotado pelo projeto:
 | Registrar e editar resultados | Coordenador vinculado ao estudo |
 | Consultar resultados de uma visita | Coordenador vinculado ao estudo, somente leitura |
 | Registrar retirada | Coordenador vinculado ao estudo |
+| Pedir retirada voluntária | Participante autenticado, somente nas próprias participações |
+| Listar e concluir pedidos de retirada | Coordenador vinculado ao estudo |
+| Pedir, listar ou concluir pedidos de retirada | Pesquisador ou administrador, não permitido |
 | Consultar histórico completo | Pesquisador responsável ou coordenador vinculado |
 | Listar as participações do estudo | Pesquisador responsável ou coordenador vinculado, somente leitura |
 | Consultar estudos, próximas visitas e comparecimento no app | Participante autenticado, apenas para seus próprios dados, implementado |
+| Confirmar presença e pedir reagendamento no app | Participante autenticado, apenas nas próprias participações |
+| Confirmar presença e pedir reagendamento no app | Coordenador, pesquisador ou administrador, não permitido |
+| Listar, aprovar e recusar pedidos de reagendamento | Coordenador vinculado ao estudo |
 | Acessar estas operações | Administrador, não permitido |
 
 
@@ -60,6 +66,11 @@ Todos os caminhos de gestão começam com `/estudos/{estudoId}`. As operações 
 | POST | `/estudos/{estudoId}/participacoes/{participacaoId}/visitas/{visitaAgendadaId}/resultados` | Registrar resultado de uma atividade prevista | `201` |
 | PUT | `/estudos/{estudoId}/participacoes/{participacaoId}/visitas/{visitaAgendadaId}/resultados/{resultadoId}` | Editar resultado existente | `200` |
 | POST | `/estudos/{estudoId}/participacoes/{participacaoId}/retirada` | Registrar retirada | `200` |
+| GET | `/estudos/{estudoId}/solicitacoes-reagendamento` | Listar pedidos de reagendamento, com filtro opcional por situação | `200` |
+| POST | `/estudos/{estudoId}/solicitacoes-reagendamento/{solicitacaoId}/aprovacao` | Aprovar pedido e alterar a data da visita | `200` |
+| POST | `/estudos/{estudoId}/solicitacoes-reagendamento/{solicitacaoId}/recusa` | Recusar pedido com justificativa | `200` |
+| GET | `/estudos/{estudoId}/solicitacoes-retirada` | Listar pedidos de retirada, com filtro opcional por situação | `200` |
+| POST | `/estudos/{estudoId}/solicitacoes-retirada/{solicitacaoId}/conclusao` | Concluir pedido pela retirada do RF16 | `200` |
 | GET | `/estudos/{estudoId}/participacoes/{participacaoId}/historico` | Consultar histórico completo | `200` |
 
 Já implementadas na task 3964 (PR #41): `GET /estudos/{estudoId}/participacoes`, `POST .../visitas` e `PUT .../visitas/{visitaAgendadaId}`.
@@ -471,7 +482,145 @@ Resposta `200`:
 | `403` | Acesso negado | Perfil sem permissão ou CSRF ausente ou inválido |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo ou participação inexistente ou fora do vínculo da rota |
 
-Os pedidos pendentes de reagendamento ligados às visitas canceladas serão cancelados quando o RF19 existir, na Sprint 4. A solicitação de retirada pelo app (RF20) não processa a retirada; o coordenador a conclui por esta operação.
+A retirada direta conclui o pedido de retirada `PENDENTE` da participação, se houver. Quando a retirada vem de um pedido sem motivo, `motivoRetirada` recebe o texto automático "Retirada voluntária solicitada pelo participante". Na mesma transação, os pedidos de reagendamento `PENDENTE` da participação são cancelados, sem responsável.
+
+### Pedidos de reagendamento no coordenador (RF19, task #4060)
+
+As três operações são exclusivas do **coordenador vinculado ao estudo**. O pesquisador, o participante e o administrador recebem `403`. Um coordenador sem vínculo com o estudo recebe `404`. A listagem e as respostas exigem que tanto o estudo da participação quanto o estudo do protocolo da visita prevista correspondam ao estudo informado na URL. Pedidos com vínculo inconsistente não aparecem na listagem e não podem ser respondidos (`404`).
+
+#### Listar pedidos
+
+`GET /estudos/{estudoId}/solicitacoes-reagendamento`
+
+O parâmetro de consulta `situacao` é opcional. Sem filtro, a consulta retorna todos os pedidos do estudo, inclusive os encerrados. Para exibir apenas os pendentes, usar `?situacao=PENDENTE`. As situações do reagendamento são `PENDENTE`, `APROVADA`, `RECUSADA` e `CANCELADA`.
+
+O filtro usa o enum compartilhado `SituacaoSolicitacao`. Na implementação atual, `CONCLUIDA` também é aceito como valor do filtro, mas pertence ao fluxo de retirada (RF20) e não corresponde a pedidos de reagendamento. Nesse caso, a lista é vazia. Valores que não pertencem ao enum retornam `400` com `REQUISICAO_INVALIDA`.
+
+A lista é ordenada por `solicitadaEm` decrescente e, em caso de empate, por `id` decrescente. A consulta não altera dados, não exige CSRF e retorna `200` com `[]` quando não há pedidos correspondentes. As restrições de estado do estudo, da participação e da visita aplicadas às respostas não impedem a leitura dos pedidos existentes.
+
+Exemplo de resposta `200`:
+
+```json
+[
+  {
+    "id": 601,
+    "visitaAgendadaId": 501,
+    "visitaPrevistaId": 18,
+    "visitaNome": "Visita inicial",
+    "participacaoId": 120,
+    "participanteId": 45,
+    "participanteNome": "Ana Participante",
+    "dataHoraOriginal": "2026-11-29T13:30:00Z",
+    "dataHoraDesejada": "2026-12-03T17:00:00Z",
+    "motivo": "Consulta médica no mesmo horário",
+    "situacao": "PENDENTE",
+    "solicitadaEm": "2026-11-28T13:30:00Z",
+    "respondidaPorId": null,
+    "encerradaEm": null,
+    "dataHoraAprovada": null,
+    "justificativaRecusa": null
+  }
+]
+```
+
+#### Aprovar pedido
+
+`POST /estudos/{estudoId}/solicitacoes-reagendamento/{solicitacaoId}/aprovacao`
+
+Requisição com sessão e CSRF válidos:
+
+```json
+{
+  "dataHoraAprovada": "2026-12-04T14:00:00-03:00"
+}
+```
+
+A data aprovada é obrigatória e pode ser diferente da data desejada pelo participante. Segue a regra de data do RF12: o dia deve ser igual ou posterior a hoje e estar dentro do período do estudo, considerando o fuso `America/Recife`.
+
+O pedido passa para `APROVADA`, com `dataHoraAprovada`, `respondidaPorId` e `encerradaEm` preenchidos. Na mesma transação, o backend altera `dataHora` da visita existente e limpa `presencaConfirmadaEm`, permitindo que o participante confirme a presença para o novo horário. O ID da visita, a visita prevista e a situação `AGENDADA` permanecem os mesmos. `dataHoraOriginal` e `dataHoraDesejada` do pedido são preservadas.
+
+Resposta `200`:
+
+```json
+{
+  "id": 601,
+  "visitaAgendadaId": 501,
+  "visitaPrevistaId": 18,
+  "visitaNome": "Visita inicial",
+  "participacaoId": 120,
+  "participanteId": 45,
+  "participanteNome": "Ana Participante",
+  "dataHoraOriginal": "2026-11-29T13:30:00Z",
+  "dataHoraDesejada": "2026-12-03T17:00:00Z",
+  "motivo": "Consulta médica no mesmo horário",
+  "situacao": "APROVADA",
+  "solicitadaEm": "2026-11-28T13:30:00Z",
+  "respondidaPorId": 12,
+  "encerradaEm": "2026-11-28T15:00:00Z",
+  "dataHoraAprovada": "2026-12-04T17:00:00Z",
+  "justificativaRecusa": null
+}
+```
+
+#### Recusar pedido
+
+`POST /estudos/{estudoId}/solicitacoes-reagendamento/{solicitacaoId}/recusa`
+
+Requisição com sessão e CSRF válidos:
+
+```json
+{
+  "justificativaRecusa": "Sem disponibilidade no horário solicitado"
+}
+```
+
+A justificativa é obrigatória e deve ter de 1 a 500 caracteres depois de remover os espaços das pontas. A recusa encerra o pedido como `RECUSADA`, registra a justificativa, o coordenador e o instante de encerramento. Não altera a data, a situação nem a confirmação de presença da visita. `dataHoraAprovada` permanece `null`.
+
+Resposta `200` (alternativa à aprovação do exemplo anterior):
+
+```json
+{
+  "id": 601,
+  "visitaAgendadaId": 501,
+  "visitaPrevistaId": 18,
+  "visitaNome": "Visita inicial",
+  "participacaoId": 120,
+  "participanteId": 45,
+  "participanteNome": "Ana Participante",
+  "dataHoraOriginal": "2026-11-29T13:30:00Z",
+  "dataHoraDesejada": "2026-12-03T17:00:00Z",
+  "motivo": "Consulta médica no mesmo horário",
+  "situacao": "RECUSADA",
+  "solicitadaEm": "2026-11-28T13:30:00Z",
+  "respondidaPorId": 12,
+  "encerradaEm": "2026-11-28T15:00:00Z",
+  "dataHoraAprovada": null,
+  "justificativaRecusa": "Sem disponibilidade no horário solicitado"
+}
+```
+
+#### Regras comuns e erros
+
+Para aprovar ou recusar, o pedido precisa estar `PENDENTE`, a visita precisa estar `AGENDADA`, a participação precisa estar `ATIVA` e o estudo precisa estar em `RECRUTAMENTO` ou `EXECUCAO`. Um pedido encerrado não pode ser respondido novamente. Após uma aprovação ou recusa, o participante pode fazer outro pedido para a mesma visita, desde que continue atendendo às regras de criação do pedido.
+
+| HTTP | Código / retorno | Quando ocorre |
+|---|---|---|
+| `200` | Lista ou pedido atualizado | Consulta, aprovação ou recusa concluída |
+| `400` | `REQUISICAO_INVALIDA` | Filtro inválido ou corpo JSON ausente/malformado/incompatível com o tipo esperado |
+| `400` | `VALIDACAO_INVALIDA` | `dataHoraAprovada` ausente ou nula |
+| `400` | `SOLICITACAO_NAO_PENDENTE` | Pedido já aprovado, recusado ou cancelado |
+| `400` | `PARTICIPACAO_INVALIDA` | Participação não está `ATIVA` |
+| `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de `RECRUTAMENTO` ou `EXECUCAO` |
+| `400` | `TRANSICAO_VISITA_INVALIDA` | Visita não está `AGENDADA` |
+| `400` | `DATA_VISITA_INVALIDA` | Dia aprovado anterior a hoje ou fora do período do estudo |
+| `400` | `JUSTIFICATIVA_RECUSA_INVALIDA` | Justificativa ausente, nula, em branco ou com mais de 500 caracteres após remover os espaços das pontas |
+| `401` | `AUTENTICACAO_NECESSARIA` | Sessão ausente ou inválida |
+| `403` | `ACESSO_NEGADO` / `CSRF_INVALIDO` | Perfil sem permissão ou CSRF ausente/inválido nas operações de escrita |
+| `404` | `RECURSO_NAO_ENCONTRADO` | Estudo inexistente ou sem vínculo com o coordenador, ou pedido inexistente ou fora do estudo da rota |
+
+A aprovação e a recusa bloqueiam o estudo antes de consultar e validar o pedido. Se duas respostas concorrerem para o mesmo pedido, apenas uma é efetivada e a outra retorna `400` com `SOLICITACAO_NAO_PENDENTE`. Se a retirada do participante ocorrer primeiro, o pedido pendente é cancelado e não pode mais ser respondido. Se a resposta ocorrer primeiro, ela é preservada e a retirada cancela a visita ainda `AGENDADA`, conforme RF16. Não são criadas visitas duplicadas.
+
+O aplicativo recebe a resposta pelas consultas de próximas visitas e histórico, no campo `solicitacoesReagendamento`, quando a visita se enquadra nos filtros dessas consultas. A representação do participante continua sem `respondidaPor` e `respondidaPorId`.
 
 ### Consultar histórico completo (RF15: implementado)
 
@@ -543,7 +692,7 @@ Este endpoint não exige CSRF, pois não modifica dados. O histórico completo d
 
 ## Rotas do aplicativo (RF17 e RF18: implementadas)
 
-Estas consultas se baseiam na sessão e não recebem identificador de participante na URL: a conta vem do cookie de sessão. Exigem perfil `PARTICIPANTE`, são somente leitura e não exigem CSRF. O participante só acessa os próprios dados.
+Estas consultas se baseiam na sessão e não recebem identificador de participante na URL: a conta vem do cookie de sessão. Os `GET` exigem perfil `PARTICIPANTE`, são somente leitura e não exigem CSRF. As ações `POST` do RF19 exigem CSRF. O participante só acessa os próprios dados.
 
 | Método | Caminho | Conteúdo |
 |---|---|---|
@@ -555,7 +704,70 @@ Nas duas consultas de visitas, `estudoId` é um parâmetro de consulta opcional 
 
 Uma visita `AGENDADA` cuja data já passou continua pendente: não aparece nas próximas nem no histórico até o coordenador registrá-la.
 
-O app não recebe resultados, motivos, justificativas, correções nem dados de quem registrou. Participante retirado continua vendo o estudo com `situacaoParticipacao` igual a `RETIRADA`; suas visitas pendentes foram canceladas na retirada e aparecem no histórico como `CANCELADA`.
+### Confirmar presença e pedir reagendamento (RF19)
+
+`POST /participante/visitas/{visitaId}/confirmacao`
+
+Perfil permitido: `PARTICIPANTE`, somente para uma visita da própria participação. Exige CSRF no cabeçalho `X-CSRF-TOKEN`. O corpo da requisição fica vazio. A confirmação não registra a visita como realizada nem altera sua situação ou data.
+
+Resposta `200`:
+
+```json
+{
+  "visitaAgendadaId": 501,
+  "estudoId": 30,
+  "tituloEstudo": "Estudo de acompanhamento",
+  "nomeVisita": "Visita inicial",
+  "dataHora": "2026-11-29T13:30:00Z",
+  "situacao": "AGENDADA",
+  "presencaConfirmadaEm": "2026-11-28T13:30:00Z"
+}
+```
+
+`POST /participante/visitas/{visitaId}/reagendamentos`
+
+Perfil permitido: `PARTICIPANTE`, somente para uma visita da própria participação. Exige CSRF no cabeçalho `X-CSRF-TOKEN`.
+
+Requisição:
+
+```json
+{
+  "dataHoraDesejada": "2026-12-03T14:00:00-03:00",
+  "motivo": "Consulta médica no mesmo horário"
+}
+```
+
+Resposta `201`:
+
+```json
+{
+  "id": 601,
+  "situacao": "PENDENTE",
+  "dataHoraOriginal": "2026-11-29T13:30:00Z",
+  "dataHoraDesejada": "2026-12-03T17:00:00Z",
+  "motivo": "Consulta médica no mesmo horário",
+  "solicitadaEm": "2026-11-28T13:30:00Z",
+  "dataHoraAprovada": null,
+  "justificativaRecusa": null,
+  "encerradaEm": null
+}
+```
+
+O pedido não altera `dataHora` nem `presencaConfirmadaEm` da visita. A data desejada segue a regra do RF12 no fuso `America/Recife`, inclusive hoje e os limites `dataInicio` e `dataFim` do estudo. O motivo é opcional e pode ter até 500 caracteres depois da retirada dos espaços das pontas.
+
+| HTTP | Código | Situação |
+|---|---|---|
+| `400` | `PARTICIPACAO_INVALIDA` | Participação retirada |
+| `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de recrutamento ou execução |
+| `400` | `TRANSICAO_VISITA_INVALIDA` | Visita não está `AGENDADA` ou já passou |
+| `400` | `DATA_VISITA_INVALIDA` | Data desejada anterior a hoje ou fora do período do estudo |
+| `400` | `VALIDACAO_INVALIDA` | Data desejada ausente ou motivo com mais de 500 caracteres |
+| `404` | `RECURSO_NAO_ENCONTRADO` | Visita fora da conta autenticada |
+| `409` | `SOLICITACAO_JA_PENDENTE` | Já existe pedido pendente para a visita |
+
+Nas consultas `GET /participante/visitas/proximas` e `GET /participante/visitas/historico`, cada visita inclui `presencaConfirmadaEm` e `solicitacoesReagendamento`. Os pedidos são ordenados do mais recente para o mais antigo e incluem pedidos encerrados. A lista fica vazia quando não há pedidos. As respostas nunca incluem `respondidaPor` ou `respondidaPorId`.
+
+Da visita, o app não recebe resultados, motivo de cancelamento ou ausência, justificativas de correção nem dados de quem registrou. Em `solicitacoesReagendamento`, o participante recebe `motivo`, informado por ele no pedido, e `justificativaRecusa`, informada pelo coordenador ao recusar. `respondidaPor` nunca é devolvido. Participante retirado continua vendo o estudo com `situacaoParticipacao` igual a `RETIRADA`; suas visitas pendentes foram canceladas na retirada e aparecem no histórico como `CANCELADA`.
 
 | HTTP | Situação |
 |---|---|
@@ -576,10 +788,21 @@ Exemplo de `GET /participante/estudos`:
     "estado": "EXECUCAO",
     "dataInicio": "2026-11-01",
     "dataFim": "2026-12-01",
-    "situacaoParticipacao": "ATIVA"
+    "situacaoParticipacao": "ATIVA",
+    "solicitacoesRetirada": [
+      {
+        "id": 701,
+        "situacao": "PENDENTE",
+        "motivo": "Mudança de cidade",
+        "solicitadaEm": "2026-11-28T13:30:00Z",
+        "encerradaEm": null
+      }
+    ]
   }
 ]
 ```
+
+`solicitacoesRetirada` contém os pedidos da participação, do mais recente ao mais antigo, incluindo os encerrados. Cada item contém `id`, `situacao`, `motivo`, `solicitadaEm` e `encerradaEm`; a lista fica vazia quando não há pedidos. O app nunca recebe `respondidaPor` nem `respondidaPorId`.
 
 Exemplo de `GET /participante/visitas/proximas`:
 
@@ -590,7 +813,9 @@ Exemplo de `GET /participante/visitas/proximas`:
     "estudoId": 30,
     "tituloEstudo": "Estudo de acompanhamento",
     "nomeVisita": "Visita inicial",
-    "dataHora": "2027-02-20T13:30:00Z"
+    "dataHora": "2027-02-20T13:30:00Z",
+    "presencaConfirmadaEm": "2026-11-28T13:30:00Z",
+    "solicitacoesReagendamento": []
   }
 ]
 ```
@@ -605,10 +830,103 @@ Exemplo de `GET /participante/visitas/historico`:
     "tituloEstudo": "Estudo de acompanhamento",
     "nomeVisita": "Visita anterior",
     "dataHora": "2026-11-10T13:30:00Z",
-    "situacao": "REALIZADA"
+    "situacao": "REALIZADA",
+    "presencaConfirmadaEm": "2026-11-09T13:30:00Z",
+    "solicitacoesReagendamento": []
   }
 ]
 ```
+
+### Pedir retirada voluntária (RF20)
+
+`POST /participante/estudos/{estudoId}/retirada-solicitacoes`
+
+Perfil permitido: `PARTICIPANTE`, somente para uma participação da própria conta. Exige CSRF no cabeçalho `X-CSRF-TOKEN`. O corpo é opcional, assim como o campo `motivo`; ausência de corpo, `{}` ou motivo só com espaços representam um pedido sem justificativa.
+
+Requisição:
+
+```json
+{
+  "motivo": "Mudança de cidade"
+}
+```
+
+Resposta `201`:
+
+```json
+{
+  "id": 701,
+  "situacao": "PENDENTE",
+  "motivo": "Mudança de cidade",
+  "solicitadaEm": "2026-11-28T13:30:00Z",
+  "encerradaEm": null
+}
+```
+
+O pedido não efetiva a retirada. A participação precisa estar `ATIVA`, o estudo precisa estar em `RECRUTAMENTO` ou `EXECUCAO`, e não pode haver outro pedido `PENDENTE` para a participação. O motivo informado pode ter até 500 caracteres depois de remover os espaços das pontas.
+
+| HTTP | Código | Situação |
+|---|---|---|
+| `400` | `PARTICIPACAO_INVALIDA` | Participação não está `ATIVA` |
+| `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de recrutamento ou execução |
+| `400` | `VALIDACAO_INVALIDA` | Motivo acima de 500 caracteres, com erro de campo em `errosCampos` |
+| `401` | Não autenticado | Sessão ausente ou inválida |
+| `403` | Acesso negado | Perfil sem permissão ou CSRF ausente ou inválido |
+| `404` | `RECURSO_NAO_ENCONTRADO` | Estudo sem participação da conta autenticada |
+| `409` | `SOLICITACAO_JA_PENDENTE` | Já existe pedido pendente para a participação |
+
+### Pedidos de retirada no coordenador (RF20)
+
+O coordenador vinculado lista os pedidos do estudo em `GET /estudos/{estudoId}/solicitacoes-retirada`. O parâmetro `situacao` é opcional e aceita uma situação de `SituacaoSolicitacao`; um valor inválido retorna `400`. A lista é ordenada da solicitação mais recente para a mais antiga e inclui os dados da participação e do participante.
+
+Resposta `200`:
+
+```json
+[
+  {
+    "id": 701,
+    "participacaoId": 120,
+    "participanteId": 9,
+    "participanteNome": "Participante Fictício",
+    "motivo": "Mudança de cidade",
+    "situacao": "PENDENTE",
+    "solicitadaEm": "2026-11-28T13:30:00Z",
+    "respondidaPorId": null,
+    "encerradaEm": null
+  }
+]
+```
+
+Para efetivar o pedido, o coordenador envia `POST /estudos/{estudoId}/solicitacoes-retirada/{solicitacaoId}/conclusao`, com sessão e CSRF válidos, sem corpo. 
+A operação usa a retirada do RF16. Na mesma transação, o backend verifica o vínculo do coordenador, se o pedido pertence ao estudo da rota, se está `PENDENTE` e se o estudo está em `RECRUTAMENTO` ou `EXECUCAO`; então marca a participação como `RETIRADA`, cancela as visitas `AGENDADA`, cancela os pedidos de reagendamento `PENDENTE` da participação (situação `CANCELADA`, sem responsável), conclui o pedido e registra o coordenador e o instante de encerramento. Se o pedido não tiver motivo, `motivoRetirada` recebe "Retirada voluntária solicitada pelo participante". Não existe recusa.
+
+Resposta `200`:
+
+```json
+{
+  "id": 701,
+  "participacaoId": 120,
+  "participanteId": 9,
+  "participanteNome": "Participante Fictício",
+  "motivo": "Mudança de cidade",
+  "situacao": "CONCLUIDA",
+  "solicitadaEm": "2026-11-28T13:30:00Z",
+  "respondidaPorId": 12,
+  "encerradaEm": "2026-11-28T15:00:00Z"
+}
+```
+
+| HTTP | Código | Situação |
+|---|---|---|
+| `400` | `REQUISICAO_INVALIDA` | Valor inválido no filtro `situacao` |
+| `400` | `SOLICITACAO_NAO_PENDENTE` | Pedido já foi concluído |
+| `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de recrutamento ou execução |
+| `400` | `PARTICIPACAO_JA_RETIRADA` | Participação já está retirada |
+| `401` | Não autenticado | Sessão ausente ou inválida |
+| `403` | Acesso negado | Perfil sem permissão ou CSRF ausente ou inválido |
+| `404` | `RECURSO_NAO_ENCONTRADO` | Coordenador não vinculado, ou pedido não pertence ao estudo da rota |
+
+Decisões de contrato desta task: a resposta do coordenador inclui `participanteId` e `participanteNome`; o corpo do pedido do participante é opcional.
 
 ## Códigos de erro
 
@@ -619,6 +937,8 @@ Os códigos das operações de RF12 a RF18 seguem os cenários de teste e a mode
 | `400` | `PARTICIPACAO_INVALIDA` | Participação retirada ou incompatível com a operação |
 | `400` | `PARTICIPACAO_JA_RETIRADA` | Tentativa de retirar novamente uma participação já retirada |
 | `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de recrutamento ou execução para escrita |
+| `400` | `SOLICITACAO_NAO_PENDENTE` | Responder pedido de reagendamento ou concluir pedido de retirada que não está pendente |
+| `400` | `JUSTIFICATIVA_RECUSA_INVALIDA` | Justificativa de recusa ausente, vazia ou acima de 500 caracteres após remover os espaços das pontas |
 | `400` | `DATA_VISITA_INVALIDA` | Data anterior ao permitido ou fora do período do estudo |
 | `400` | `TRANSICAO_VISITA_INVALIDA` | Registro/reagendamento fora de `AGENDADA`, correção entre situações finais inválida ou realização/ausência antes do dia agendado |
 | `400` | `CORRECAO_BLOQUEADA` | Correção impedida por resultados já vinculados à visita |
@@ -630,6 +950,7 @@ Os códigos das operações de RF12 a RF18 seguem os cenários de teste e a mode
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo, participação, visita ou resultado não existe ou está fora do vínculo autorizado |
 | `409` | `VISITA_JA_AGENDADA` | Já existe visita agendada para a mesma participação e visita prevista |
 | `409` | `RESULTADO_JA_REGISTRADO` | Já existe resultado para a mesma visita e atividade |
+| `409` | `SOLICITACAO_JA_PENDENTE` | Já existe pedido pendente de reagendamento ou retirada |
 
 
 ## Conferência ao concluir os requisitos restantes
@@ -643,3 +964,5 @@ Para novas rotas e ajustes de contrato:
 5. Atualizar [OpenAPI](openapi.md) e os testes do contrato, quando necessário.
 
 As rotas de RF12 a RF18 estão implementadas no backend, incluindo o histórico completo de gestão (RF15, task #3959) e as consultas individuais de visita e de resultados. As anotações OpenAPI das duas novas operações estão no código; a conferência do documento gerado em `/v3/api-docs` e a integração das telas web são etapas independentes.
+
+A revisão consolidada do contrato RF19 ao RF22 será feita na task #4059. Este documento registra o contrato implementado do RF19 nas tasks #4056 e #4060 e do RF20 na task #4057.
