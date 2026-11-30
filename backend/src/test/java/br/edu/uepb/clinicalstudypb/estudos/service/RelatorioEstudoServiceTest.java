@@ -11,6 +11,12 @@ import br.edu.uepb.clinicalstudypb.estudos.api.IndicadoresPainelResposta;
 import br.edu.uepb.clinicalstudypb.estudos.service.IndicadoresPainelService.DadosPainel;
 import java.io.IOException;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -50,14 +56,18 @@ class RelatorioEstudoServiceTest {
 
         assertThat(texto).contains("ClinicalStudyPB - Relatório do estudo",
                 "Identificador do estudo: 10", "Título: Avaliação clínica de coração",
-                "Estado: EXECUCAO", "Total de candidatos: 8", "Total de incluídos: 5",
+                "Estado: Execução", "Total de candidatos: 8", "Total de incluídos: 5",
                 "Participantes ativos: 3", "Participantes retirados: 2",
                 "Visitas realizadas: 7", "Visitas pendentes: 4");
-        String prefixo = "Data de geração (UTC): ";
+        String prefixo = "Data de geração: ";
         String linhaData = texto.lines().filter(linha -> linha.startsWith(prefixo))
                 .findFirst().orElseThrow();
-        Instant data = Instant.parse(linhaData.substring(prefixo.length()).strip());
-        assertThat(data).isBetween(antes, depois);
+        var formato = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm '(UTC)'", Locale.ROOT)
+                .withResolverStyle(ResolverStyle.STRICT);
+        Instant data = LocalDateTime.parse(linhaData.substring(prefixo.length()).strip(), formato)
+                .toInstant(ZoneOffset.UTC);
+        assertThat(data).isBetween(antes.truncatedTo(ChronoUnit.MINUTES),
+                depois.truncatedTo(ChronoUnit.MINUTES));
         verify(painel).consultarDados(10L, autenticado);
     }
 
@@ -69,7 +79,7 @@ class RelatorioEstudoServiceTest {
                 new IndicadoresPainelResposta(10L, 0, 0, 0, 0, 0, 0)));
 
         assertThat(extrairTexto(servico.gerar(10L, autenticado))).contains(
-                "Estado: ENCERRADO", "Total de candidatos: 0", "Total de incluídos: 0",
+                "Estado: Encerrado", "Total de candidatos: 0", "Total de incluídos: 0",
                 "Participantes ativos: 0", "Participantes retirados: 0",
                 "Visitas realizadas: 0", "Visitas pendentes: 0");
     }
@@ -84,6 +94,7 @@ class RelatorioEstudoServiceTest {
 
         String texto = extrairTexto(servico.gerar(10L, autenticado));
         assertThat(texto.replaceAll("\\s+", "")).contains("Título:" + titulo);
+        assertThat(texto).contains("Estado: Planejamento");
     }
 
     /** Confere que caracteres fora da fonte não impedem a geração do arquivo. */
@@ -94,7 +105,7 @@ class RelatorioEstudoServiceTest {
                 new IndicadoresPainelResposta(10L, 0, 0, 0, 0, 0, 0)));
 
         assertThat(extrairTexto(servico.gerar(10L, autenticado)))
-                .contains("Título: Estudo [U+1F9EA]");
+                .contains("Título: Estudo [U+1F9EA]", "Estado: Recrutamento");
     }
 
     /** Preserva a recusa de acesso por perfil. */

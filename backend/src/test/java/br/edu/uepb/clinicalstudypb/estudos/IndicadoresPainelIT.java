@@ -11,7 +11,12 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.UUID;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -210,35 +215,35 @@ class IndicadoresPainelIT {
     /** Confere o relatório do pesquisador com as mesmas contagens do painel. */
     @Test
     void pesquisadorBaixaRelatorioDoEstudo() throws Exception {
-        conferirRelatorio(pesquisador, estudoId, "Estudo do painel", EstadoEstudo.EXECUCAO,
+        conferirRelatorio(pesquisador, estudoId, "Estudo do painel", "Execução",
                 3, 2, 1, 1, 1, 2);
     }
 
     /** Confere o relatório do coordenador vinculado. */
     @Test
     void coordenadorBaixaRelatorioDoEstudo() throws Exception {
-        conferirRelatorio(coordenador, estudoId, "Estudo do painel", EstadoEstudo.EXECUCAO,
+        conferirRelatorio(coordenador, estudoId, "Estudo do painel", "Execução",
                 3, 2, 1, 1, 1, 2);
     }
 
     /** Confere que os registros de outros estudos não entram no relatório. */
     @Test
     void relatorioDeOutroEstudoPossuiContagensIndependentes() throws Exception {
-        conferirRelatorio(outroCoordenador, outroEstudoId, "Outro estudo", EstadoEstudo.EXECUCAO,
+        conferirRelatorio(outroCoordenador, outroEstudoId, "Outro estudo", "Execução",
                 1, 1, 1, 0, 1, 1);
     }
 
     /** Confere a geração do PDF de um estudo sem registros. */
     @Test
     void relatorioDeEstudoSemRegistrosRetornaZeros() throws Exception {
-        conferirRelatorio(pesquisador, estudoVazioId, "Estudo sem registros", EstadoEstudo.PLANEJAMENTO,
+        conferirRelatorio(pesquisador, estudoVazioId, "Estudo sem registros", "Planejamento",
                 0, 0, 0, 0, 0, 0);
     }
 
     /** Confere que o coordenador vinculado pode consultar um estudo encerrado. */
     @Test
     void coordenadorBaixaRelatorioDeEstudoEncerrado() throws Exception {
-        conferirRelatorio(coordenador, estudoEncerradoId, "Estudo encerrado", EstadoEstudo.ENCERRADO,
+        conferirRelatorio(coordenador, estudoEncerradoId, "Estudo encerrado", "Encerrado",
                 0, 0, 0, 0, 0, 0);
     }
 
@@ -280,7 +285,7 @@ class IndicadoresPainelIT {
     }
 
     private void conferirRelatorio(UsuarioAutenticado usuario, Long id, String titulo,
-            EstadoEstudo estado, int candidatos, int incluidos, int ativos, int retirados,
+            String estado, int candidatos, int incluidos, int ativos, int retirados,
             int realizadas, int pendentes) throws Exception {
         conferirIndicadores(usuario, id, candidatos, incluidos, ativos, retirados, realizadas, pendentes);
 
@@ -304,18 +309,22 @@ class IndicadoresPainelIT {
                     "ClinicalStudyPB - Relatório do estudo",
                     "Identificador do estudo: " + id,
                     "Título: " + titulo,
-                    "Estado: " + estado.name(),
+                    "Estado: " + estado,
                     "Total de candidatos: " + candidatos,
                     "Total de incluídos: " + incluidos,
                     "Participantes ativos: " + ativos,
                     "Participantes retirados: " + retirados,
                     "Visitas realizadas: " + realizadas,
                     "Visitas pendentes: " + pendentes);
-            String prefixo = "Data de geração (UTC): ";
+            String prefixo = "Data de geração: ";
             String linhaData = linhas.stream().filter(linha -> linha.startsWith(prefixo))
                     .findFirst().orElseThrow();
-            Instant data = Instant.parse(linhaData.substring(prefixo.length()));
-            assertThat(data).isBetween(antes, depois);
+            var formato = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm '(UTC)'", Locale.ROOT)
+                    .withResolverStyle(ResolverStyle.STRICT);
+            Instant data = LocalDateTime.parse(linhaData.substring(prefixo.length()), formato)
+                    .toInstant(ZoneOffset.UTC);
+            assertThat(data).isBetween(antes.truncatedTo(ChronoUnit.MINUTES),
+                    depois.truncatedTo(ChronoUnit.MINUTES));
         }
     }
 
