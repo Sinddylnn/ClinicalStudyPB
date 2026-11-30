@@ -132,7 +132,8 @@ function Cartao({
 }) {
   const agendada = visita.situacao === 'AGENDADA';
   const confirmada = agendada && !!visita.presencaConfirmadaEm;
-  const podeConfirmar = comAcoes && agendada && !confirmada && ehFutura(visita.dataHora);
+  const futura = agendada && ehFutura(visita.dataHora);
+  const podeConfirmar = comAcoes && futura && !confirmada;
 
   const s = confirmada
     ? CONFIRMADA
@@ -158,7 +159,7 @@ function Cartao({
         <Text style={styles.rowText}>{formatarDataHora(visita.dataHora, comSemana)}</Text>
       </View>
 
-      {comAcoes && (
+      {comAcoes && futura && (
         <>
           {podeConfirmar && (
             <Pressable
@@ -340,7 +341,7 @@ export default function VisitasScreen() {
             <Cartao
               key={`${visita.id}-${i}`}
               visita={visita}
-              comAcoes={aba === 'PROXIMAS' && i === 0}
+              comAcoes={aba === 'PROXIMAS'}
               comSemana={aba === 'PROXIMAS'}
               confirmando={confirmandoId === visita.id}
               aoConfirmar={() => confirmar(visita)}

@@ -78,13 +78,16 @@ describe('Tela de visitas do participante', () => {
     expect(screen.getAllByText('Agendada')).toHaveLength(2);
   });
 
-  it('exibe os botões só na primeira visita', async () => {
-    proximasMock.mockResolvedValue([{ ...PROXIMA_1, dataHora: FUTURA }, PROXIMA_2]);
+    it('exibe os botões em todas as próximas visitas futuras', async () => {
+    proximasMock.mockResolvedValue([
+      { ...PROXIMA_1, dataHora: FUTURA },
+      { ...PROXIMA_2, dataHora: FUTURA },
+    ]);
     await render(<VisitasScreen />);
 
     await screen.findByText('Visita 2 • Acompanhamento');
-    expect(screen.getAllByText('Confirmar presença')).toHaveLength(1);
-    expect(screen.getAllByText('Pedir reagendamento')).toHaveLength(1);
+    expect(screen.getAllByText('Confirmar presença')).toHaveLength(2);
+    expect(screen.getAllByText('Pedir reagendamento')).toHaveLength(2);
   });
 
   it('converte o horário para America/Recife sem mudar o dia', async () => {
@@ -231,5 +234,25 @@ describe('Confirmação de presença', () => {
     await fireEvent.press(await screen.findByTestId('botao-confirmar-presenca'));
 
     expect(await screen.findByText(mensagem)).toBeTruthy();
+  });
+
+    it('mostra o botão só na visita ainda não confirmada quando há duas', async () => {
+    proximasMock.mockResolvedValue([
+      { ...FUTURA_AGENDADA, presencaConfirmadaEm: new Date().toISOString() },
+      { ...PROXIMA_2, dataHora: FUTURA, presencaConfirmadaEm: null },
+    ]);
+    await render(<VisitasScreen />);
+
+    expect(await screen.findByText('Confirmada')).toBeTruthy();
+    expect(screen.getByText('Agendada')).toBeTruthy();
+    expect(screen.getAllByTestId('botao-confirmar-presenca')).toHaveLength(1);
+  });
+
+  it('não mostra nenhum botão de ação em visita que já passou', async () => {
+    proximasMock.mockResolvedValue([{ ...FUTURA_AGENDADA, dataHora: PASSADA }]);
+    await render(<VisitasScreen />);
+
+    await screen.findByText('Visita 2 • Acompanhamento');
+    expect(screen.queryByText('Pedir reagendamento')).toBeNull();
   });
 });
