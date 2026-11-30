@@ -1,7 +1,8 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import VisitasScreen from '../../app/(tabs)/visitas';
 import {
+  confirmarPresenca,
   listarHistoricoVisitas,
   listarProximasVisitas,
 } from '../../services/participanteService';
@@ -24,10 +25,12 @@ jest.mock('expo-router', () => {
 jest.mock('../../services/participanteService', () => ({
   listarProximasVisitas: jest.fn(),
   listarHistoricoVisitas: jest.fn(),
+  confirmarPresenca: jest.fn(),
 }));
 
 const proximasMock = listarProximasVisitas as jest.MockedFunction<typeof listarProximasVisitas>;
 const historicoMock = listarHistoricoVisitas as jest.MockedFunction<typeof listarHistoricoVisitas>;
+const confirmarMock = confirmarPresenca as jest.MockedFunction<typeof confirmarPresenca>;
 
 const PROXIMA_1: VisitaParticipante = {
   id: 10,
@@ -52,6 +55,11 @@ const HISTORICO: VisitaParticipante[] = [
   { id: 4, estudoTitulo: 'Piloto de hábitos alimentares', titulo: 'Visita 1 • Inicial', dataHora: '2026-10-14T17:00:00Z', situacao: 'REALIZADA' },
 ];
 
+// Datas relativas a agora: o teste não depende do dia em que roda
+const UM_DIA = 24 * 60 * 60 * 1000;
+const FUTURA = new Date(Date.now() + 3 * UM_DIA).toISOString();
+const PASSADA = new Date(Date.now() - UM_DIA).toISOString();
+
 describe('Tela de visitas do participante', () => {
   beforeEach(() => {
     proximasMock.mockReset();
@@ -70,8 +78,8 @@ describe('Tela de visitas do participante', () => {
     expect(screen.getAllByText('Agendada')).toHaveLength(2);
   });
 
-  it('exibe os botões sem ação só na primeira visita', async () => {
-    proximasMock.mockResolvedValue([PROXIMA_1, PROXIMA_2]);
+  it('exibe os botões só na primeira visita', async () => {
+    proximasMock.mockResolvedValue([{ ...PROXIMA_1, dataHora: FUTURA }, PROXIMA_2]);
     await render(<VisitasScreen />);
 
     await screen.findByText('Visita 2 • Acompanhamento');
@@ -135,5 +143,93 @@ describe('Tela de visitas do participante', () => {
     await render(<VisitasScreen />);
 
     expect(await screen.findByText('Carregando suas visitas...')).toBeTruthy();
+  });
+});
+
+describe('Confirmação de presença', () => {
+  const FUTURA_AGENDADA: VisitaParticipante = {
+    ...PROXIMA_1,
+    dataHora: FUTURA,
+    presencaConfirmadaEm: null,
+  };
+
+  beforeEach(() => {
+    proximasMock.mockReset();
+    historicoMock.mockReset();
+    confirmarMock.mockReset();
+    historicoMock.mockResolvedValue([]);
+    confirmarMock.mockResolvedValue(undefined);
+  });
+
+  it('mostra o botão Confirmar presença na próxima visita futura', async () => {
+    proximasMock.mockResolvedValue([FUTURA_AGENDADA]);
+    await render(<VisitasScreen />);
+
+    expect(await screen.findByTestId('botao-confirmar-presenca')).toBeTruthy();
+    expect(screen.getByText('Agendada')).toBeTruthy();
+  });
+
+  it('não mostra o botão quando a visita já passou', async () => {
+    proximasMock.mockResolvedValue([{ ...FUTURA_AGENDADA, dataHora: PASSADA }]);
+    await render(<VisitasScreen />);
+
+    await screen.findByText('Visita 2 • Acompanhamento');
+    expect(screen.queryByTestId('botao-confirmar-presenca')).toBeNull();
+  });
+
+  it('confirma a presença e troca a pílula Agendada por Confirmada', async () => {
+    proximasMock
+      .mockResolvedValueOnce([FUTURA_AGENDADA])
+      .mockResolvedValueOnce([
+        { ...FUTURA_AGENDADA, presencaConfirmadaEm: new Date().toISOString() },
+      ]);
+    await render(<VisitasScreen />);
+
+    await fireEvent.press(await screen.findByTestId('botao-confirmar-presenca'));
+
+    await waitFor(() => expect(confirmarMock).toHaveBeenCalledWith(10));
+    expect(await screen.findByText('Confirmada')).toBeTruthy();
+    expect(screen.queryByText('Agendada')).toBeNull();
+    expect(screen.queryByTestId('botao-confirmar-presenca')).toBeNull();
+    expect(screen.getByText('Pedir reagendamento')).toBeTruthy();
+  });
+
+  it('mostra Confirmada, sem o botão, quando a visita já vem confirmada', async () => {
+    proximasMock.mockResolvedValue([
+      { ...FUTURA_AGENDADA, presencaConfirmadaEm: new Date().toISOString() },
+    ]);
+    await render(<VisitasScreen />);
+
+    expect(await screen.findByText('Confirmada')).toBeTruthy();
+    expect(screen.queryByTestId('botao-confirmar-presenca')).toBeNull();
+  });
+
+  it('mostra o aviso e mantém a visita Agendada quando a confirmação falha', async () => {
+    proximasMock.mockResolvedValue([FUTURA_AGENDADA]);
+    confirmarMock.mockRejectedValue(new Error('falha'));
+    await render(<VisitasScreen />);
+
+    await fireEvent.press(await screen.findByTestId('botao-confirmar-presenca'));
+
+    expect(
+      await screen.findByText('Não foi possível confirmar a presença. Tente novamente.')
+    ).toBeTruthy();
+    expect(screen.getByText('Agendada')).toBeTruthy();
+    expect(screen.getByTestId('botao-confirmar-presenca')).toBeTruthy();
+  });
+
+  it.each<[string | undefined, number, string]>([
+    ['PARTICIPACAO_INVALIDA', 400, 'Sua participação neste estudo não está ativa.'],
+    ['ESTADO_ESTUDO_INVALIDO', 400, 'Este estudo não está em andamento.'],
+    ['TRANSICAO_VISITA_INVALIDA', 400, 'Esta visita não pode mais ser confirmada.'],
+    [undefined, 404, 'Esta visita não está mais disponível.'],
+  ])('mostra a mensagem do erro %s (status %s) da confirmação', async (codigo, status, mensagem) => {
+    proximasMock.mockResolvedValue([FUTURA_AGENDADA]);
+    confirmarMock.mockRejectedValue(Object.assign(new Error('falha'), { status, codigo }));
+    await render(<VisitasScreen />);
+
+    await fireEvent.press(await screen.findByTestId('botao-confirmar-presenca'));
+
+    expect(await screen.findByText(mensagem)).toBeTruthy();
   });
 });
