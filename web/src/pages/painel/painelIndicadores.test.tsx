@@ -28,8 +28,8 @@ const SONO: Estudo = { ...HABITOS, id: 5, titulo: 'Sono e rotina', estado: 'EXEC
 
 const PAINEL_HABITOS: PainelEstudo = {
   estudoId: 3,
-  candidatosCadastrados: 8,
-  participantesIncluidos: 5,
+  totalCandidatos: 8,
+  totalIncluidos: 5,
   participantesAtivos: 4,
   participantesRetirados: 1,
   visitasRealizadas: 6,
@@ -38,8 +38,8 @@ const PAINEL_HABITOS: PainelEstudo = {
 
 const PAINEL_SONO: PainelEstudo = {
   estudoId: 5,
-  candidatosCadastrados: 1234,
-  participantesIncluidos: 1,
+  totalCandidatos: 1234,
+  totalIncluidos: 1,
   participantesAtivos: 0,
   participantesRetirados: 1,
   visitasRealizadas: 0,

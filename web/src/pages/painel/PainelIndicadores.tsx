@@ -50,14 +50,14 @@ function indicadoresRecrutamento(painel: PainelEstudo, estudo: Estudo): Indicado
   return [
     {
       rotulo: 'Candidatos cadastrados',
-      valor: painel.candidatosCadastrados,
+      valor: painel.totalCandidatos,
       detalhe: 'Registrados no recrutamento',
       icone: 'usuarioMais',
     },
     {
       rotulo: 'Participantes incluídos',
-      valor: painel.participantesIncluidos,
-      detalhe: textoVagas(painel.participantesIncluidos, estudo.limiteParticipantes),
+      valor: painel.totalIncluidos,
+      detalhe: textoVagas(painel.totalIncluidos, estudo.limiteParticipantes),
       icone: 'usuarios',
       destaque: true,
     },

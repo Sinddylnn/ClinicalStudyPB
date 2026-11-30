@@ -27,8 +27,8 @@ function simularBackend(rotas: Record<string, Resposta>) {
 
 const PAINEL: PainelEstudo = {
   estudoId: 3,
-  candidatosCadastrados: 8,
-  participantesIncluidos: 5,
+  totalCandidatos: 8,
+  totalIncluidos: 5,
   participantesAtivos: 4,
   participantesRetirados: 1,
   visitasRealizadas: 6,
@@ -37,8 +37,8 @@ const PAINEL: PainelEstudo = {
 
 // <-------------------SERVIÇO REAL------------------->
 describe('servicoPainelApi', () => {
-  it('consulta GET /estudos/{estudoId}/painel e devolve as contagens', async () => {
-    const chamadas = simularBackend({ 'GET /estudos/3/painel': { status: 200, data: PAINEL } });
+  it('consulta GET /estudos/{estudoId}/indicadores e devolve as contagens', async () => {
+    const chamadas = simularBackend({ 'GET /estudos/3/indicadores': { status: 200, data: PAINEL } });
 
     await expect(servicoPainelApi.consultar(3)).resolves.toEqual(PAINEL);
     expect(chamadas).toHaveLength(1);
@@ -46,7 +46,7 @@ describe('servicoPainelApi', () => {
 
   it('repassa o 404 do estudo fora do vínculo como ErroRequisicao', async () => {
     simularBackend({
-      'GET /estudos/9/painel': {
+      'GET /estudos/9/indicadores': {
         status: 404,
         data: { codigo: 'RECURSO_NAO_ENCONTRADO', mensagem: 'Estudo não encontrado.' },
       },
@@ -99,8 +99,8 @@ describe('criarServicoPainelSimulado', () => {
 
     expect(painel).toMatchObject({
       estudoId: 3,
-      candidatosCadastrados: 6,
-      participantesIncluidos: 3,
+      totalCandidatos: 6,
+      totalIncluidos: 3,
       participantesAtivos: 2,
       participantesRetirados: 1,
     });
@@ -129,8 +129,8 @@ describe('criarServicoPainelSimulado', () => {
 
     await expect(criarServicoPainelSimulado(servicoCandidatos, servicoAcompanhamento).consultar(1)).resolves.toEqual({
       estudoId: 1,
-      candidatosCadastrados: 0,
-      participantesIncluidos: 0,
+      totalCandidatos: 0,
+      totalIncluidos: 0,
       participantesAtivos: 0,
       participantesRetirados: 0,
       visitasRealizadas: 0,
@@ -141,7 +141,7 @@ describe('criarServicoPainelSimulado', () => {
   it('usa os dados simulados das outras telas e responde 404 para estudo inexistente', async () => {
     const painel = await servicoPainelSimulado.consultar(3);
     expect(painel.estudoId).toBe(3);
-    expect(painel.participantesIncluidos).toBe(painel.participantesAtivos + painel.participantesRetirados);
+    expect(painel.totalIncluidos).toBe(painel.participantesAtivos + painel.participantesRetirados);
 
     await expect(servicoPainelSimulado.consultar(999)).rejects.toMatchObject({ status: 404 });
   });

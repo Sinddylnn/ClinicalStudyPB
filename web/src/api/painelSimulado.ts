@@ -24,8 +24,8 @@ export function criarServicoPainelSimulado(
 
       return {
         estudoId,
-        candidatosCadastrados: listaCandidatos.length,
-        participantesIncluidos: participacoes.length,
+        totalCandidatos: listaCandidatos.length,
+        totalIncluidos: participacoes.length,
         participantesAtivos: participacoes.filter((p) => p.situacao === 'ATIVA').length,
         participantesRetirados: participacoes.filter((p) => p.situacao === 'RETIRADA').length,
         visitasRealizadas: visitas.filter((v) => v.situacao === 'REALIZADA').length,
