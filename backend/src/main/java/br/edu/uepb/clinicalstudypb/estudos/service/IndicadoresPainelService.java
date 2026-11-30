@@ -1,6 +1,7 @@
 package br.edu.uepb.clinicalstudypb.estudos.service;
 
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
+import br.edu.uepb.clinicalstudypb.estudos.EstadoEstudo;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoVisita;
 import br.edu.uepb.clinicalstudypb.estudos.api.IndicadoresPainelResposta;
@@ -64,6 +65,23 @@ public class IndicadoresPainelService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public IndicadoresPainelResposta consultar(
             Long estudoId, UsuarioAutenticado autenticado) {
+        return consultarDados(estudoId, autenticado).indicadores();
+    }
+
+    /**
+     * Consulta a identificação, o estado e os indicadores do estudo em uma mesma
+     * leitura, respeitando as permissões do painel.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado
+     * @return dados do estudo e indicadores utilizados no painel e no relatório
+     * @throws AccessDeniedException quando o perfil não permite a consulta
+     * @throws ResponseStatusException quando o estudo não existe ou não está vinculado
+     * @since 1.0
+     */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public DadosPainel consultarDados(
+            Long estudoId, UsuarioAutenticado autenticado) {
 
         if (autenticado == null) {
             throw new AccessDeniedException(
@@ -79,10 +97,10 @@ public class IndicadoresPainelService {
                     "Apenas o pesquisador responsável e o coordenador vinculado podem consultar os indicadores.");
         };
 
-        estudoPermitido.orElseThrow(() -> new ResponseStatusException(
+        var estudo = estudoPermitido.orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Estudo não encontrado."));
 
-        return new IndicadoresPainelResposta(
+        var indicadores = new IndicadoresPainelResposta(
                 estudoId,
                 candidatos.countByEstudoId(estudoId),
                 participacoes.countByEstudoId(estudoId),
@@ -95,5 +113,23 @@ public class IndicadoresPainelService {
                 visitas.countByParticipacao_Estudo_IdAndSituacao(
                         estudoId, SituacaoVisita.AGENDADA)
         );
+
+        return new DadosPainel(estudo.getTitulo(), estudo.getEstado(), indicadores);
+    }
+
+    /**
+     * Reúne os dados do estudo e as contagens para o painel e o relatório.
+     *
+     * @param titulo título do estudo
+     * @param estado estado atual do estudo
+     * @param indicadores contagens do painel, incluindo o identificador do estudo
+     * @author Luiz
+     * @version 1.0
+     * @since 30/11/2026
+     */
+    public record DadosPainel(
+            String titulo,
+            EstadoEstudo estado,
+            IndicadoresPainelResposta indicadores) {
     }
 }

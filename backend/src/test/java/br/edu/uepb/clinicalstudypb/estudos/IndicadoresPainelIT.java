@@ -11,8 +11,15 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.UUID;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -21,6 +28,8 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -32,11 +41,13 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Confere a consulta completa do painel (RF21) com PostgreSQL real.
+ * Confere o painel (RF21) e o relatório PDF (RF22) com PostgreSQL real.
  * Os dados são preparados em um schema exclusivo e descartável.
  *
  * @author Luiz
@@ -53,6 +64,7 @@ class IndicadoresPainelIT {
     private static final String SCHEMA = "teste_painel_"
             + UUID.randomUUID().toString().replace("-", "");
     private static final String URL = "/estudos/{estudoId}/indicadores";
+    private static final String URL_RELATORIO = "/estudos/{estudoId}/relatorio";
 
     @Autowired private EntityManager entidades;
     @Autowired private PlatformTransactionManager transacoes;
@@ -65,6 +77,7 @@ class IndicadoresPainelIT {
     private Long estudoId;
     private Long outroEstudoId;
     private Long estudoVazioId;
+    private Long estudoEncerradoId;
 
     /**
      * Configura um schema independente no banco exclusivo de testes.
@@ -111,6 +124,8 @@ class IndicadoresPainelIT {
             Estudo estudo = estudo("Estudo do painel", responsavel, vinculado);
             Estudo externo = estudo("Outro estudo", responsavelExterno, coordenadorExterno);
             Estudo vazio = estudo("Estudo sem registros", responsavel, vinculado);
+            Estudo encerrado = estudo("Estudo encerrado", responsavel, vinculado);
+            encerrado.alterarEstado(EstadoEstudo.ENCERRADO, "Encerramento antecipado");
 
             estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
             estudo.alterarEstado(EstadoEstudo.EXECUCAO, null);
@@ -155,6 +170,7 @@ class IndicadoresPainelIT {
             estudoId = estudo.getId();
             outroEstudoId = externo.getId();
             estudoVazioId = vazio.getId();
+            estudoEncerradoId = encerrado.getId();
             pesquisador = new UsuarioAutenticado(responsavel);
             coordenador = new UsuarioAutenticado(vinculado);
             outroPesquisador = new UsuarioAutenticado(responsavelExterno);
@@ -196,6 +212,51 @@ class IndicadoresPainelIT {
         }
     }
 
+    /** Confere o relatório do pesquisador com as mesmas contagens do painel. */
+    @Test
+    void pesquisadorBaixaRelatorioDoEstudo() throws Exception {
+        conferirRelatorio(pesquisador, estudoId, "Estudo do painel", "Execução",
+                3, 2, 1, 1, 1, 2);
+    }
+
+    /** Confere o relatório do coordenador vinculado. */
+    @Test
+    void coordenadorBaixaRelatorioDoEstudo() throws Exception {
+        conferirRelatorio(coordenador, estudoId, "Estudo do painel", "Execução",
+                3, 2, 1, 1, 1, 2);
+    }
+
+    /** Confere que os registros de outros estudos não entram no relatório. */
+    @Test
+    void relatorioDeOutroEstudoPossuiContagensIndependentes() throws Exception {
+        conferirRelatorio(outroCoordenador, outroEstudoId, "Outro estudo", "Execução",
+                1, 1, 1, 0, 1, 1);
+    }
+
+    /** Confere a geração do PDF de um estudo sem registros. */
+    @Test
+    void relatorioDeEstudoSemRegistrosRetornaZeros() throws Exception {
+        conferirRelatorio(pesquisador, estudoVazioId, "Estudo sem registros", "Planejamento",
+                0, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere que o coordenador vinculado pode consultar um estudo encerrado. */
+    @Test
+    void coordenadorBaixaRelatorioDeEstudoEncerrado() throws Exception {
+        conferirRelatorio(coordenador, estudoEncerradoId, "Estudo encerrado", "Encerrado",
+                0, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere que usuários sem vínculo e estudos inexistentes não retornam PDF. */
+    @Test
+    void relatorioNaoDisponibilizaEstudoInacessivel() throws Exception {
+        for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{outroPesquisador, outroCoordenador}) {
+            conferirRelatorioNaoEncontrado(usuario, estudoId);
+        }
+        conferirRelatorioNaoEncontrado(pesquisador, Long.MAX_VALUE);
+        conferirRelatorioNaoEncontrado(coordenador, Long.MAX_VALUE);
+    }
+
     /** Remove apenas o schema temporário criado por esta classe. */
     @AfterAll
     static void removerSchema() throws SQLException {
@@ -221,6 +282,59 @@ class IndicadoresPainelIT {
                 .andExpect(jsonPath("$.participantesRetirados").value(retirados))
                 .andExpect(jsonPath("$.visitasRealizadas").value(realizadas))
                 .andExpect(jsonPath("$.visitasPendentes").value(pendentes));
+    }
+
+    private void conferirRelatorio(UsuarioAutenticado usuario, Long id, String titulo,
+            String estado, int candidatos, int incluidos, int ativos, int retirados,
+            int realizadas, int pendentes) throws Exception {
+        conferirIndicadores(usuario, id, candidatos, incluidos, ativos, retirados, realizadas, pendentes);
+
+        Instant antes = Instant.now();
+        byte[] arquivo = mvc.perform(get(URL_RELATORIO, id).with(user(usuario))
+                        .accept(MediaType.APPLICATION_PDF, MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PDF))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"relatorio-estudo-" + id + ".pdf\""))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL,
+                        org.hamcrest.Matchers.containsString("no-store")))
+                .andReturn().getResponse().getContentAsByteArray();
+        Instant depois = Instant.now();
+
+        try (var documento = Loader.loadPDF(arquivo)) {
+            assertThat(documento.getNumberOfPages()).isPositive();
+            String texto = new PDFTextStripper().getText(documento);
+            var linhas = texto.lines().map(String::strip).toList();
+            assertThat(linhas).contains(
+                    "ClinicalStudyPB - Relatório do estudo",
+                    "Identificador do estudo: " + id,
+                    "Título: " + titulo,
+                    "Estado: " + estado,
+                    "Total de candidatos: " + candidatos,
+                    "Total de incluídos: " + incluidos,
+                    "Participantes ativos: " + ativos,
+                    "Participantes retirados: " + retirados,
+                    "Visitas realizadas: " + realizadas,
+                    "Visitas pendentes: " + pendentes);
+            String prefixo = "Data de geração: ";
+            String linhaData = linhas.stream().filter(linha -> linha.startsWith(prefixo))
+                    .findFirst().orElseThrow();
+            var formato = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm '(UTC)'", Locale.ROOT)
+                    .withResolverStyle(ResolverStyle.STRICT);
+            Instant data = LocalDateTime.parse(linhaData.substring(prefixo.length()), formato)
+                    .toInstant(ZoneOffset.UTC);
+            assertThat(data).isBetween(antes.truncatedTo(ChronoUnit.MINUTES),
+                    depois.truncatedTo(ChronoUnit.MINUTES));
+        }
+    }
+
+    private void conferirRelatorioNaoEncontrado(UsuarioAutenticado usuario, Long id) throws Exception {
+        mvc.perform(get(URL_RELATORIO, id).with(user(usuario))
+                        .accept(MediaType.APPLICATION_PDF, MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(header().doesNotExist(HttpHeaders.CONTENT_DISPOSITION))
+                .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
     }
 
     private Usuario conta(PerfilUsuario perfil) {
