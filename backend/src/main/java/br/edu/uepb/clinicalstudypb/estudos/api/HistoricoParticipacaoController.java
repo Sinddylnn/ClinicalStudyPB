@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Disponibiliza a consulta do histórico completo de uma participação.
  *
- * @author Georis
+ * @author Luiz
  * @version 1.1
  * @since 29/11/2026
  */

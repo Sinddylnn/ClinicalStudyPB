@@ -43,7 +43,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
  * Gerencia agendamento, reagendamento, registro, correção
  * e consulta de visitas e participações dos estudos.
  *
- * @author Georis
+ * @author Luiz
  * @version 1.1
  * @since 29/11/2026
  */

@@ -29,7 +29,7 @@ import jakarta.validation.Valid;
  * Disponibiliza os endpoints de consulta, agendamento, reagendamento
  * e registro da situação das visitas.
  *
- * @author Georis
+ * @author Luiz
  * @version 1.1
  * @since 29/11/2026
  */

@@ -33,7 +33,7 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Consulta o histórico completo de visitas e retirada de uma participação.
  *
- * @author Georis
+ * @author Luiz
  * @version 1.1
  * @since 29/11/2026
  */

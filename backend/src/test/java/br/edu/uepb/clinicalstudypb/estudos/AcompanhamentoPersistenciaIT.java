@@ -307,7 +307,7 @@ class AcompanhamentoPersistenciaIT {
      */
     @Test
     void retiradaCancelaSomenteVisitasAgendadasEPreservaHistorico() {
-        Instant agora = Instant.now();
+        Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Usuario participante = conta(PerfilUsuario.PARTICIPANTE);
         Usuario coordenador = conta(PerfilUsuario.COORDENADOR);
         Estudo estudo = new Estudo("Estudo de retirada", "Objetivo fictício", coordenador,
@@ -402,9 +402,10 @@ class AcompanhamentoPersistenciaIT {
 
     @Test
     void reagendarLimpaConfirmacaoPersistida() {
-        CenarioPedidos cenario = cenarioDePedidos(Instant.now());
+        CenarioPedidos cenario = cenarioDePedidos(
+                Instant.now().truncatedTo(ChronoUnit.SECONDS));
         Long visitaId = cenario.visita().getId();
-        Instant confirmadaEm = Instant.now();
+        Instant confirmadaEm = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         cenario.visita().confirmarPresenca(confirmadaEm);
         entidades.flush();
         entidades.clear();
@@ -802,7 +803,7 @@ class AcompanhamentoPersistenciaIT {
      */
     @Test
     void consultasDoParticipanteFiltramPorContaSituacaoEData() {
-        Instant agora = Instant.now();
+        Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Usuario coordenador = conta(PerfilUsuario.COORDENADOR);
         Usuario participante = conta(PerfilUsuario.PARTICIPANTE);
         Usuario outroParticipante = conta(PerfilUsuario.PARTICIPANTE);
@@ -1037,7 +1038,7 @@ class AcompanhamentoPersistenciaIT {
      */
     @Test
     void contabilizaIndicadoresDoPainelPorEstudo() {
-        Instant agora = Instant.now();
+        Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
         Usuario coordenador = conta(PerfilUsuario.COORDENADOR);
 

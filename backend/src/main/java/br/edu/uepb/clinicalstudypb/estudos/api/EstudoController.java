@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Pesquisadores consultam seus próprios estudos e coordenadores podem
  * consultar somente os estudos aos quais estão vinculados.</p>
  *
- * @author Georis
+ * @author Luiz
  * @version 1.1
  * @since 29/11/2026
  */

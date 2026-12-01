@@ -39,7 +39,7 @@ import org.springframework.http.HttpStatus;
  * Pesquisadores consultam apenas seus próprios estudos, enquanto coordenadores
  * consultam somente os estudos aos quais estão vinculados.</p>
  *
- * @author Georis
+ * @author Luiz
  * @version 1.1
  * @since 29/11/2026
  */

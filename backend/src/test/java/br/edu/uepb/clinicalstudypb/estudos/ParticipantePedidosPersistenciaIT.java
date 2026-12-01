@@ -114,7 +114,7 @@ class ParticipantePedidosPersistenciaIT {
     void gravaPedidoPendenteImpedeSegundoERespostaPermiteNovoPedido() {
         Cenario cenario = criarCenario();
         VisitaAgendada visita = cenario.visita();
-        visita.confirmarPresenca(Instant.now());
+        visita.confirmarPresenca(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.flush();
         entidades.clear();
 
@@ -149,7 +149,7 @@ class ParticipantePedidosPersistenciaIT {
         pedido.recusar(
                 cenario.coordenador(),
                 "Não há disponibilidade nesse horário",
-                Instant.now());
+                Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.flush();
         entidades.clear();
 
@@ -296,9 +296,10 @@ class ParticipantePedidosPersistenciaIT {
                         erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
 
         cenario.participacao().registrarRetirada(
-                "Retirada", Instant.now(), cenario.coordenador());
+                "Retirada", Instant.now().truncatedTo(ChronoUnit.SECONDS), cenario.coordenador());
         cenario.visita().registrarSituacao(
-                SituacaoVisita.CANCELADA, "Cancelada", cenario.coordenador(), Instant.now());
+                SituacaoVisita.CANCELADA, "Cancelada", cenario.coordenador(),
+                Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.flush();
         entidades.clear();
 
@@ -317,13 +318,13 @@ class ParticipantePedidosPersistenciaIT {
                 cenario.visita(),
                 cenario.visita().getDataHora().plusSeconds(3600),
                 null,
-                Instant.now()));
+                Instant.now().truncatedTo(ChronoUnit.SECONDS)));
 
         SolicitacaoReagendamento segundo = new SolicitacaoReagendamento(
                 cenario.visita(),
                 cenario.visita().getDataHora().plusSeconds(7200),
                 null,
-                Instant.now());
+                Instant.now().truncatedTo(ChronoUnit.SECONDS));
 
         // O INSERT ocorre dentro do saveAndFlush (IDENTITY), por isso a chamada fica no lambda
         assertThatThrownBy(() -> reagendamentos.saveAndFlush(segundo))
@@ -412,7 +413,8 @@ class ParticipantePedidosPersistenciaIT {
         // outro participante no mesmo estudo do primeiro cenário
         Usuario outroParticipante = conta(PerfilUsuario.PARTICIPANTE);
         Participacao outraParticipacao =
-                new Participacao(estudoPrimeiro, outroParticipante, Instant.now());
+                new Participacao(estudoPrimeiro, outroParticipante,
+                        Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.persist(outraParticipacao);
 
         Instant base = Instant.now().minus(1, ChronoUnit.HOURS);
@@ -443,8 +445,7 @@ class ParticipantePedidosPersistenciaIT {
                 new UsuarioAutenticado(primeiro.participante()));
         assertThat(meusEstudos).hasSize(1);
         assertThat(meusEstudos.get(0).estudoId()).isEqualTo(estudoPrimeiroId);
-        assertThat(meusEstudos.get(0).dataInclusao())
-                .isEqualTo(dataInclusao.truncatedTo(ChronoUnit.MICROS));
+        assertThat(meusEstudos.get(0).dataInclusao()).isEqualTo(dataInclusao);
         List<String> motivos = meusEstudos.get(0).solicitacoesRetirada().stream()
                 .map(pedido -> pedido.motivo()).toList();
         List<SituacaoSolicitacao> situacoes = meusEstudos.get(0).solicitacoesRetirada().stream()
@@ -501,7 +502,7 @@ class ParticipantePedidosPersistenciaIT {
                 new SolicitacaoReagendamento(
                         cenario.visita(),
                         cenario.visita().getDataHora().plus(1, ChronoUnit.DAYS),
-                        "Compromisso", Instant.now()));
+                        "Compromisso", Instant.now().truncatedTo(ChronoUnit.SECONDS)));
         UsuarioAutenticado pesquisador = new UsuarioAutenticado(cenario.pesquisador());
 
         assertThatThrownBy(() -> estudos.alterarEstado(
@@ -685,7 +686,8 @@ class ParticipantePedidosPersistenciaIT {
         entidades.persist(prevista);
 
         Participacao participacao =
-                new Participacao(estudo, participante, Instant.now());
+                new Participacao(estudo, participante,
+                        Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.persist(participacao);
 
         VisitaAgendada visita = new VisitaAgendada(
