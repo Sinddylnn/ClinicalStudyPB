@@ -257,6 +257,26 @@ O resultado fornece a validação técnica necessária para a implementação do
 
 O procedimento, os resultados detalhados e as capturas estão documentados em [Validação da sessão no aplicativo mobile](../releases/release2/evidencias/mobile/roteiro-rf02-validacao-sessao.md).
 
+## 29/11/2026 - Ajuste das regras do acompanhamento aos pedidos do participante (task 4058)
+
+O RF12 limpa `presencaConfirmadaEm` quando a data da visita muda, tanto no
+reagendamento pela web quanto na aprovação de pedido. A confirmação vale apenas
+para a data confirmada, e a visita permanece `AGENDADA`.
+
+No RF13, registrar uma situação final cancela o pedido de reagendamento pendente
+da visita (D-B), sem responsável e com `encerradaEm`. Isso permite resolver um
+pedido que não pode mais ser aprovado e evita que ele bloqueie o encerramento.
+
+O RF07 bloqueia o encerramento com `SOLICITACOES_PENDENTES` e verifica solicitações
+antes de visitas `AGENDADA` (D-L), pois um pedido de reagendamento pendente sempre
+implica uma visita agendada. A resposta informa as quantidades de pedidos de
+reagendamento e retirada.
+
+`GET /participante/estudos` passa a incluir `dataInclusao` como `Instant`,
+inclusive para participações retiradas. O backend também expõe
+`presencaConfirmadaEm` ao coordenador em `VisitaAgendadaResposta` e no item
+`VISITA` do histórico (D-M), para a web mostrar a confirmação na lista e no histórico.
+
 ## 30/11/2026 - Relatório PDF do estudo (AB#4062)
 
 A RF22 disponibiliza `GET /estudos/{estudoId}/relatorio` ao pesquisador

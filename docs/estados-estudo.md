@@ -33,7 +33,7 @@ O estado é obrigatório. A justificativa tem até 500 caracteres, desconsideran
 |---|---|---|
 | Planejamento | Recrutamento | Coordenador atribuído e protocolo completo. |
 | Recrutamento | Execução | Pelo menos uma participação registrada. |
-| Execução | Encerrado | Na Release 1 não existem módulos de visitas agendadas e solicitações. Quando forem implementados na Release 2, suas pendências deverão ser consultadas antes de permitir esta mudança. |
+| Execução | Encerrado | Bloqueado enquanto houver solicitações pendentes de reagendamento ou retirada (`SOLICITACOES_PENDENTES`). Sem solicitações pendentes, também é bloqueado enquanto houver visita `AGENDADA` (`VISITAS_PENDENTES`). As solicitações são verificadas antes das visitas. |
 | Planejamento | Encerrado | Nenhuma participação e justificativa válida. |
 | Recrutamento | Encerrado | Nenhuma participação e justificativa válida. |
 
