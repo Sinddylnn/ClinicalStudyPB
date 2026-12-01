@@ -44,8 +44,8 @@ import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
  * e consulta de visitas e participações dos estudos.
  *
  * @author Luiz
- * @version 1.1
- * @since 29/11/2026
+ * @version 1.2
+ * @since 01/12/2026
  */
 @Service
 public class VisitaAgendadaService {
@@ -227,6 +227,9 @@ public class VisitaAgendadaService {
                         v.getParticipacao().getId(), participacaoId))
                 .filter(v -> Objects.equals(
                         v.getParticipacao().getEstudo().getId(), estudoId))
+                .filter(v -> Objects.equals(
+                        v.getVisitaPrevista().getProtocolo()
+                                .getEstudo().getId(), estudoId))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Visita agendada não encontrada."));

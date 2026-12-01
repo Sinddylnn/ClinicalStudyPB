@@ -50,8 +50,8 @@ import org.springframework.web.server.ResponseStatusException;
  * Confere confirmação e pedidos de reagendamento no PostgreSQL real.
  *
  * @author Georis
- * @version 1.1
- * @since 29/11/2026
+ * @version 1.2
+ * @since 01/12/2026
  */
 @SpringBootTest
 @Transactional
@@ -562,6 +562,68 @@ class ParticipantePedidosPersistenciaIT {
                 estudo.getId(),
                 new AlteracaoEstadoEntrada(EstadoEstudo.ENCERRADO, null),
                 pesquisador).estado()).isEqualTo(EstadoEstudo.ENCERRADO);
+    }
+
+    @Test
+    void pendenciasDeOutroEstudoEPedidosEncerradosNaoBloqueiamEncerramento() {
+        Cenario cenario = criarCenario();
+        Cenario outroCenario = criarCenario();
+        Estudo estudo = cenario.participacao().getEstudo();
+        Estudo outroEstudo = outroCenario.participacao().getEstudo();
+        ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.EXECUCAO);
+        ReflectionTestUtils.setField(outroEstudo, "estado", EstadoEstudo.EXECUCAO);
+
+        Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        cenario.visita().registrarSituacao(
+                SituacaoVisita.CANCELADA,
+                "Cancelada para o teste de encerramento",
+                cenario.coordenador(),
+                agora);
+        SolicitacaoReagendamento reagendamentoEncerrado =
+                new SolicitacaoReagendamento(
+                        cenario.visita(),
+                        cenario.visita().getDataHora().plus(1, ChronoUnit.DAYS),
+                        null,
+                        agora);
+        entidades.persist(reagendamentoEncerrado);
+        reagendamentoEncerrado.cancelar(agora.plusSeconds(60));
+
+        var retiradaEncerrada = pedidosRetirada.pedir(
+                estudo.getId(),
+                new PedidoRetiradaEntrada("Pedido concluído"),
+                new UsuarioAutenticado(cenario.participante()));
+        retiradas.concluirSolicitacao(
+                estudo.getId(),
+                retiradaEncerrada.id(),
+                new UsuarioAutenticado(cenario.coordenador()));
+
+        pedidosRetirada.pedir(
+                outroEstudo.getId(),
+                new PedidoRetiradaEntrada("Pedido de outro estudo"),
+                new UsuarioAutenticado(outroCenario.participante()));
+        reagendamentos.saveAndFlush(new SolicitacaoReagendamento(
+                outroCenario.visita(),
+                outroCenario.visita().getDataHora().plus(1, ChronoUnit.DAYS),
+                "Pedido de outro estudo",
+                agora));
+        entidades.flush();
+        entidades.clear();
+
+        assertThat(estudos.alterarEstado(
+                estudo.getId(),
+                new AlteracaoEstadoEntrada(EstadoEstudo.ENCERRADO, null),
+                new UsuarioAutenticado(cenario.pesquisador())).estado())
+                .isEqualTo(EstadoEstudo.ENCERRADO);
+        assertThat(solicitacoesRetirada.countByParticipacao_Estudo_IdAndSituacao(
+                estudo.getId(), SituacaoSolicitacao.PENDENTE)).isZero();
+        assertThat(reagendamentos
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        estudo.getId(), SituacaoSolicitacao.PENDENTE)).isZero();
+        assertThat(solicitacoesRetirada.countByParticipacao_Estudo_IdAndSituacao(
+                outroEstudo.getId(), SituacaoSolicitacao.PENDENTE)).isEqualTo(1);
+        assertThat(reagendamentos
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        outroEstudo.getId(), SituacaoSolicitacao.PENDENTE)).isEqualTo(1);
     }
 
     @Test

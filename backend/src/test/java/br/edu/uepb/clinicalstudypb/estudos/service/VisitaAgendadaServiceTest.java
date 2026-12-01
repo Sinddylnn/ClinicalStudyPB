@@ -67,8 +67,8 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
  * correção e consulta de visitas dos participantes.
  *
  * @author Georis
- * @version 1.1
- * @since 29/11/2026
+ * @version 1.2
+ * @since 01/12/2026
  */
 @ExtendWith(MockitoExtension.class)
 class VisitaAgendadaServiceTest {
@@ -2112,6 +2112,46 @@ class VisitaAgendadaServiceTest {
                         erro -> assertThat(erro.getStatusCode().value())
                                 .isEqualTo(404));
 
+        verify(visitasAgendadas, never())
+                .save(any(VisitaAgendada.class));
+    }
+
+    /**
+     * Verifica se o reagendamento rejeita visita prevista vinculada a outro estudo.
+     *
+     * @since 1.2
+     */
+    @Test
+    void impedeReagendamentoComVisitaPrevistaDeOutroEstudo() {
+        Estudo outroEstudo = mock(Estudo.class);
+        Protocolo outroProtocolo = mock(Protocolo.class);
+        VisitaPrevista outraVisitaPrevista = mock(VisitaPrevista.class);
+        Instant confirmadaEm = Instant.parse("2026-11-29T12:00:00Z");
+        VisitaAgendada visita = new VisitaAgendada(
+                participacao, outraVisitaPrevista, dataVisita);
+        ReflectionTestUtils.setField(visita, "id", 40L);
+        visita.confirmarPresenca(confirmadaEm);
+
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        when(visitasAgendadas.findById(40L))
+                .thenReturn(Optional.of(visita));
+        when(outraVisitaPrevista.getProtocolo()).thenReturn(outroProtocolo);
+        when(outroProtocolo.getEstudo()).thenReturn(outroEstudo);
+        when(outroEstudo.getId()).thenReturn(99L);
+
+        assertThatThrownBy(() -> servico.reagendar(
+                10L, 20L, 40L,
+                new VisitaAgendadaReagendamentoEntrada(
+                        dataVisita.plus(1, ChronoUnit.DAYS)),
+                coordenador))
+                .isInstanceOfSatisfying(
+                        ResponseStatusException.class,
+                        erro -> assertThat(erro.getStatusCode().value())
+                                .isEqualTo(404));
+
+        assertThat(visita.getDataHora()).isEqualTo(dataVisita);
+        assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmadaEm);
         verify(visitasAgendadas, never())
                 .save(any(VisitaAgendada.class));
     }
