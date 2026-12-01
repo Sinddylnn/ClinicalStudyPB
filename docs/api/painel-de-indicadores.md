@@ -72,8 +72,8 @@ e as contagens são obtidos em uma transação de leitura com isolamento
 ### Conteúdo do relatório
 
 - Identificador e título do estudo.
-- Estado atual do estudo.
-- Data e hora de geração em UTC (formato ISO 8601).
+- Estado atual do estudo em linguagem legível: Planejamento, Recrutamento, Execução ou Encerrado.
+- Data e hora de geração em UTC no formato `dd/MM/aaaa HH:mm (UTC)` (ex.: `30/11/2026 13:14 (UTC)`).
 - Total de candidatos e de incluídos, participantes ativos e retirados.
 - Visitas realizadas e pendentes, conforme as regras da RF21.
 

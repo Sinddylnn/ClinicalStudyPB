@@ -7,8 +7,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.text.Normalizer;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -34,6 +37,10 @@ public class RelatorioEstudoService {
     private static final float TAMANHO_FONTE = 12;
     private static final float ALTURA_LINHA = 18;
 
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter
+            .ofPattern("dd/MM/uuuu HH:mm '(UTC)'", Locale.ROOT)
+            .withZone(ZoneOffset.UTC);
+
     private final IndicadoresPainelService painel;
 
     /**
@@ -47,7 +54,7 @@ public class RelatorioEstudoService {
 
     /**
      * Consulta os dados autorizados e gera o relatório em memória.
-     * A data de geração é apresentada em UTC.
+     * A data de geração é apresentada em UTC no formato dia/mês/ano hora:minuto.
      *
      * @param estudoId identificador do estudo
      * @param autenticado usuário autenticado
@@ -105,8 +112,14 @@ public class RelatorioEstudoService {
         List<String> linhas = new ArrayList<>();
         linhas.add("Identificador do estudo: " + indicadores.estudoId());
         linhas.addAll(quebrarLinhas("Título: " + textoCompativel(dados.titulo(), fonte), fonte, largura));
-        linhas.add("Estado: " + dados.estado().name());
-        linhas.add("Data de geração (UTC): " + geradoEm);
+        String estado = switch (dados.estado()) {
+            case PLANEJAMENTO -> "Planejamento";
+            case RECRUTAMENTO -> "Recrutamento";
+            case EXECUCAO -> "Execução";
+            case ENCERRADO -> "Encerrado";
+        };
+        linhas.add("Estado: " + estado);
+        linhas.add("Data de geração: " + FORMATO_DATA.format(geradoEm));
         linhas.add("");
         linhas.add("Recrutamento e participantes");
         linhas.add("Total de candidatos: " + indicadores.totalCandidatos());
