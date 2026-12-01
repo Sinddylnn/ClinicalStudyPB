@@ -46,9 +46,9 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Testa o histórico completo de uma participação e as permissões de consulta.
  *
- * @author Luiz
- * @version 1.0
- * @since 18/11/2026
+ * @author Georis
+ * @version 1.1
+ * @since 29/11/2026
  */
 @ExtendWith(MockitoExtension.class)
 class HistoricoParticipacaoServiceTest {
@@ -96,6 +96,8 @@ class HistoricoParticipacaoServiceTest {
                 Instant.parse("2026-11-15T12:00:00Z"), coordenador);
 
         VisitaAgendada antiga = visita(40L, "2026-11-10T13:00:00Z");
+        Instant presencaConfirmadaEm = Instant.parse("2026-11-09T12:00:00Z");
+        antiga.confirmarPresenca(presencaConfirmadaEm);
         antiga.registrarSituacao(SituacaoVisita.REALIZADA, null,
                 coordenador, Instant.parse("2026-11-10T14:00:00Z"));
         VisitaAgendada futura = visita(41L, "2026-11-20T13:00:00Z");
@@ -134,6 +136,7 @@ class HistoricoParticipacaoServiceTest {
         assertThat(itemVisita.registradoPorId()).isEqualTo(2L);
         assertThat(itemVisita.registradoPorNome()).isEqualTo("Coordenador");
         assertThat(itemVisita.registradoEm()).isEqualTo(Instant.parse("2026-11-10T14:00:00Z"));
+        assertThat(itemVisita.presencaConfirmadaEm()).isEqualTo(presencaConfirmadaEm);
         assertThat(itemVisita.resultados()).hasSize(1);
         assertThat(itemVisita.resultados().get(0).atividadePrevistaId()).isEqualTo(50L);
         assertThat(itemVisita.resultados().get(0).descricaoAtividade()).isEqualTo("Avaliação inicial");
@@ -183,6 +186,7 @@ class HistoricoParticipacaoServiceTest {
         assertThat(item.registradoPorId()).isNull();
         assertThat(item.registradoPorNome()).isNull();
         assertThat(item.registradoEm()).isNull();
+        assertThat(item.presencaConfirmadaEm()).isNull();
         assertThat(item.resultados()).isEmpty();
         assertThat(item.correcoes()).isEmpty();
     }

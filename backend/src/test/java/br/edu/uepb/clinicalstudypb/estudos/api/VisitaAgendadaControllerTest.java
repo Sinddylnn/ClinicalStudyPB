@@ -46,9 +46,9 @@ import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
  * Testa os endpoints de consulta, agendamento, reagendamento,
  * registro e correção de visitas, incluindo validações e permissões.
  *
- * @author Luiz
- * @version 1.0
- * @since 13/11/2026
+ * @author Georis
+ * @version 1.1
+ * @since 29/11/2026
  */
 @WebMvcTest(VisitaAgendadaController.class)
 @Import({
@@ -99,7 +99,8 @@ class VisitaAgendadaControllerTest {
         VisitaAgendadaResposta resposta = new VisitaAgendadaResposta(
                 40L, 20L, 30L, "Visita inicial",
                 Instant.parse("2026-12-01T14:00:00Z"),
-                SituacaoVisita.AGENDADA, null, null, null);
+                SituacaoVisita.AGENDADA, null, null, null,
+                Instant.parse("2026-11-30T12:00:00Z"));
 
         when(visitas.consultarVisita(
                 eq(10L), eq(20L), eq(40L),
@@ -113,11 +114,29 @@ class VisitaAgendadaControllerTest {
                 .andExpect(jsonPath("$.participacaoId").value(20))
                 .andExpect(jsonPath("$.visitaPrevistaId").value(30))
                 .andExpect(jsonPath("$.nomeVisita").value("Visita inicial"))
-                .andExpect(jsonPath("$.situacao").value("AGENDADA"));
+                .andExpect(jsonPath("$.situacao").value("AGENDADA"))
+                .andExpect(jsonPath("$.presencaConfirmadaEm")
+                        .value("2026-11-30T12:00:00Z"));
 
         verify(visitas).consultarVisita(
                 eq(10L), eq(20L), eq(40L),
                 any(UsuarioAutenticado.class));
+    }
+
+    @Test
+    void visitaSemConfirmacaoIncluiCampoNuloNoJson() throws Exception {
+        VisitaAgendadaResposta resposta = new VisitaAgendadaResposta(
+                40L, 20L, 30L, "Visita inicial",
+                Instant.parse("2026-12-01T14:00:00Z"),
+                SituacaoVisita.AGENDADA, null, null, null, null);
+        when(visitas.consultarVisita(
+                eq(10L), eq(20L), eq(40L), any(UsuarioAutenticado.class)))
+                .thenReturn(resposta);
+
+        mvc.perform(get("/estudos/10/participacoes/20/visitas/40")
+                        .with(user(new UsuarioAutenticado(coordenador))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.presencaConfirmadaEm").value(org.hamcrest.Matchers.nullValue()));
     }
 
     /**

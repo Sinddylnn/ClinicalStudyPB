@@ -37,9 +37,9 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Testa a segurança e o contrato HTTP do histórico completo da participação.
  *
- * @author Luiz
- * @version 1.0
- * @since 19/11/2026
+ * @author Georis
+ * @version 1.1
+ * @since 29/11/2026
  */
 @WebMvcTest(HistoricoParticipacaoController.class)
 @Import({
@@ -76,6 +76,7 @@ class HistoricoParticipacaoControllerTest {
                 Instant.parse("2026-11-15T13:30:00Z"),
                 SituacaoVisita.REALIZADA, null, 1L, "Responsável pelo registro",
                 Instant.parse("2026-11-15T14:00:00Z"),
+                Instant.parse("2026-11-14T12:00:00Z"),
                 List.of(new ResultadoHistoricoResposta(31L, "Avaliação inicial", "Resultado fictício")),
                 List.of(new CorrecaoVisitaResposta(
                         901L, 501L, SituacaoVisita.AUSENTE, SituacaoVisita.REALIZADA,
@@ -101,6 +102,8 @@ class HistoricoParticipacaoControllerTest {
                 .andExpect(jsonPath("$.itens[0].situacao").value("REALIZADA"))
                 .andExpect(jsonPath("$.itens[0].registradoPorId").value(1))
                 .andExpect(jsonPath("$.itens[0].registradoPorNome").value("Responsável pelo registro"))
+                .andExpect(jsonPath("$.itens[0].presencaConfirmadaEm")
+                        .value("2026-11-14T12:00:00Z"))
                 .andExpect(jsonPath("$.itens[0].resultados[0].atividadePrevistaId").value(31))
                 .andExpect(jsonPath("$.itens[0].resultados[0].descricaoAtividade").value("Avaliação inicial"))
                 .andExpect(jsonPath("$.itens[0].resultados[0].texto").value("Resultado fictício"))
@@ -122,6 +125,24 @@ class HistoricoParticipacaoControllerTest {
                 .andExpect(jsonPath("$.itens[1].retiradaPorNome").value("Responsável pela retirada"));
 
         verify(historico).consultar(eq(10L), eq(20L), any(UsuarioAutenticado.class));
+    }
+
+    @Test
+    void visitaSemConfirmacaoIncluiCampoNuloNoHistoricoJson() throws Exception {
+        Usuario coordenador = conta(1L, PerfilUsuario.COORDENADOR);
+        when(usuarios.findById(1L)).thenReturn(Optional.of(coordenador));
+        var visita = new ItemHistoricoVisitaResposta(
+                "VISITA", 501L, "Visita inicial",
+                Instant.parse("2026-11-15T13:30:00Z"),
+                SituacaoVisita.AGENDADA, null, null,
+                Instant.parse("2026-11-15T14:00:00Z"), List.of(), List.of());
+        when(historico.consultar(eq(10L), eq(20L), any(UsuarioAutenticado.class)))
+                .thenReturn(new HistoricoParticipacaoResposta(20L, List.of(visita)));
+
+        mvc.perform(get(URL).with(user(new UsuarioAutenticado(coordenador))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens[0].presencaConfirmadaEm")
+                        .value(org.hamcrest.Matchers.nullValue()));
     }
 
     /**

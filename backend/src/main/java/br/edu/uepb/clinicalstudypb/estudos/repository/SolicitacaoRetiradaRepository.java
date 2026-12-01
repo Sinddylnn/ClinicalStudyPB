@@ -15,8 +15,8 @@ import org.springframework.data.repository.query.Param;
  * Repositório responsável pelos pedidos de retirada voluntária.
  *
  * @author Georis
- * @version 1.2
- * @since 28/11/2026
+ * @version 1.3
+ * @since 29/11/2026
  */
 public interface SolicitacaoRetiradaRepository
         extends JpaRepository<SolicitacaoRetirada, Long> {
@@ -29,6 +29,16 @@ public interface SolicitacaoRetiradaRepository
      * @return se existe ao menos um pedido nessa situação
      */
     boolean existsByParticipacaoIdAndSituacao(Long participacaoId, SituacaoSolicitacao situacao);
+
+    /**
+     * Conta pedidos de retirada do estudo na situação informada.
+     *
+     * @param estudoId identificador do estudo
+     * @param situacao situação dos pedidos
+     * @return quantidade de pedidos encontrados
+     * @since 1.3
+     */
+    long countByParticipacao_Estudo_IdAndSituacao(Long estudoId, SituacaoSolicitacao situacao);
 
     /**
      * Busca o pedido pendente da participação; o índice único parcial garante no máximo um

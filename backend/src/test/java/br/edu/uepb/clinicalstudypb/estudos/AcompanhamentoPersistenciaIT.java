@@ -41,8 +41,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@code CLINICALSTUDYPB_TEST_DB_USER} e {@code CLINICALSTUDYPB_TEST_DB_PASSWORD}.</p>
  *
  * @author Georis
- * @version 1.4
- * @since 26/11/2026
+ * @version 1.5
+ * @since 29/11/2026
  */
 @SpringBootTest
 @Transactional
@@ -398,6 +398,26 @@ class AcompanhamentoPersistenciaIT {
 
         assertThat(entidades.find(VisitaAgendada.class, visita.getId())
                 .getPresencaConfirmadaEm()).isNull();
+    }
+
+    @Test
+    void reagendarLimpaConfirmacaoPersistida() {
+        CenarioPedidos cenario = cenarioDePedidos(Instant.now());
+        Long visitaId = cenario.visita().getId();
+        Instant confirmadaEm = Instant.now();
+        cenario.visita().confirmarPresenca(confirmadaEm);
+        entidades.flush();
+        entidades.clear();
+
+        VisitaAgendada visita = entidades.find(VisitaAgendada.class, visitaId);
+        visita.reagendar(visita.getDataHora().plus(1, ChronoUnit.DAYS));
+        entidades.flush();
+        entidades.clear();
+
+        VisitaAgendada reagendada = entidades.find(VisitaAgendada.class, visitaId);
+        assertThat(reagendada.getId()).isEqualTo(visitaId);
+        assertThat(reagendada.getSituacao()).isEqualTo(SituacaoVisita.AGENDADA);
+        assertThat(reagendada.getPresencaConfirmadaEm()).isNull();
     }
 
     /**

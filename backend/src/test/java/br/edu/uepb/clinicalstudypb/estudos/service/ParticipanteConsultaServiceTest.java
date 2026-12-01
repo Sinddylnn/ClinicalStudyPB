@@ -52,8 +52,8 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa o filtro pela conta da sessão, o vínculo do estudo e os dados devolvidos ao aplicativo.
  *
  * @author Georis
- * @version 1.0
- * @since 17/11/2026
+ * @version 1.1
+ * @since 29/11/2026
  */
 @ExtendWith(MockitoExtension.class)
 class ParticipanteConsultaServiceTest {
@@ -122,8 +122,10 @@ class ParticipanteConsultaServiceTest {
         assertThat(resposta.get(0).titulo()).isEqualTo("Estudo A");
         assertThat(resposta.get(0).estado()).isEqualTo(EstadoEstudo.PLANEJAMENTO);
         assertThat(resposta.get(0).situacaoParticipacao()).isEqualTo(SituacaoParticipacao.ATIVA);
+        assertThat(resposta.get(0).dataInclusao()).isEqualTo(ativa.getDataInclusao());
         assertThat(resposta.get(1).estudoId()).isEqualTo(11L);
         assertThat(resposta.get(1).situacaoParticipacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
+        assertThat(resposta.get(1).dataInclusao()).isEqualTo(retirada.getDataInclusao());
     }
 
     @Test

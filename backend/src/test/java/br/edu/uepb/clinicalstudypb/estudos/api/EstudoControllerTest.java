@@ -18,7 +18,10 @@ import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
 import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
+import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Comparator;
@@ -66,8 +69,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>Os testes de persistência ficam separados para usar PostgreSQL real.</p>
  *
  * @author Georis
- * @version 1.0
- * @since 25/10/2026
+ * @version 1.1
+ * @since 29/11/2026
  */
 @WebMvcTest(EstudoController.class)
 @Import({ConfiguracaoSeguranca.class, RespostaErroSeguranca.class,
@@ -79,6 +82,8 @@ class EstudoControllerTest {
     @MockitoBean private VisitaPrevistaRepository visitaPrevistaRepository;
     @MockitoBean private ParticipacaoRepository participacaoRepository;
     @MockitoBean private VisitaAgendadaRepository visitasAgendadasRepository;
+    @MockitoBean private SolicitacaoReagendamentoRepository solicitacoesReagendamentoRepository;
+    @MockitoBean private SolicitacaoRetiradaRepository solicitacoesRetiradaRepository;
 
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper json;
@@ -714,6 +719,95 @@ class EstudoControllerTest {
 
         assertThat(registros.get(10L).getEstado())
                 .isEqualTo(EstadoEstudo.EXECUCAO);
+    }
+
+    @Test
+    void impedeEncerramentoComPedidoDeReagendamentoPendente() throws Exception {
+        ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.EXECUCAO);
+        when(solicitacoesReagendamentoRepository
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE))
+                .thenReturn(2L);
+
+        mvc.perform(como(1, patch("/estudos/10/estado"))
+                        .content("{\"estado\":\"ENCERRADO\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("SOLICITACOES_PENDENTES"))
+                .andExpect(jsonPath("$.mensagem").value(
+                        "O estudo possui 2 pedido(s) de reagendamento e 0 pedido(s) de retirada pendente(s)."));
+
+        verify(solicitacoesReagendamentoRepository)
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE);
+        assertThat(registros.get(10L).getEstado()).isEqualTo(EstadoEstudo.EXECUCAO);
+    }
+
+    @Test
+    void impedeEncerramentoComPedidoDeRetiradaPendente() throws Exception {
+        ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.EXECUCAO);
+        when(solicitacoesRetiradaRepository
+                .countByParticipacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE))
+                .thenReturn(1L);
+
+        mvc.perform(como(1, patch("/estudos/10/estado"))
+                        .content("{\"estado\":\"ENCERRADO\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("SOLICITACOES_PENDENTES"))
+                .andExpect(jsonPath("$.mensagem").value(
+                        "O estudo possui 0 pedido(s) de reagendamento e 1 pedido(s) de retirada pendente(s)."));
+
+        verify(solicitacoesRetiradaRepository)
+                .countByParticipacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE);
+        assertThat(registros.get(10L).getEstado()).isEqualTo(EstadoEstudo.EXECUCAO);
+    }
+
+    @Test
+    void mensagemDeSolicitacoesPendentesIncluiAsDuasQuantidades() throws Exception {
+        ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.EXECUCAO);
+        when(solicitacoesReagendamentoRepository
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE))
+                .thenReturn(2L);
+        when(solicitacoesRetiradaRepository
+                .countByParticipacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE))
+                .thenReturn(3L);
+
+        mvc.perform(como(1, patch("/estudos/10/estado"))
+                        .content("{\"estado\":\"ENCERRADO\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("SOLICITACOES_PENDENTES"))
+                .andExpect(jsonPath("$.mensagem").value(
+                        "O estudo possui 2 pedido(s) de reagendamento e 3 pedido(s) de retirada pendente(s)."));
+
+        verify(solicitacoesReagendamentoRepository)
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE);
+        verify(solicitacoesRetiradaRepository)
+                .countByParticipacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE);
+    }
+
+    @Test
+    void solicitacoesPendentesSaoVerificadasAntesDasVisitas() throws Exception {
+        ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.EXECUCAO);
+        when(solicitacoesReagendamentoRepository
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        10L, SituacaoSolicitacao.PENDENTE))
+                .thenReturn(1L);
+        when(visitasAgendadasRepository
+                .countByParticipacao_Estudo_IdAndSituacao(10L, SituacaoVisita.AGENDADA))
+                .thenReturn(1L);
+
+        mvc.perform(como(1, patch("/estudos/10/estado"))
+                        .content("{\"estado\":\"ENCERRADO\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("SOLICITACOES_PENDENTES"));
+
+        verify(visitasAgendadasRepository, never())
+                .countByParticipacao_Estudo_IdAndSituacao(10L, SituacaoVisita.AGENDADA);
     }
 
     /**

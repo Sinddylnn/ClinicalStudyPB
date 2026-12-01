@@ -33,9 +33,9 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Consulta o histórico completo de visitas e retirada de uma participação.
  *
- * @author Luiz
- * @version 1.0
- * @since 18/11/2026
+ * @author Georis
+ * @version 1.1
+ * @since 29/11/2026
  */
 @Service
 public class HistoricoParticipacaoService {
@@ -130,6 +130,7 @@ public class HistoricoParticipacaoService {
                     registradoPor == null ? null : registradoPor.getId(),
                     registradoPor == null ? null : registradoPor.getNome(),
                     visita.getRegistradoEm(),
+                    visita.getPresencaConfirmadaEm(),
                     resultadosPorVisita.getOrDefault(visita.getId(), List.of()),
                     correcoesPorVisita.getOrDefault(visita.getId(), List.of())
             ));

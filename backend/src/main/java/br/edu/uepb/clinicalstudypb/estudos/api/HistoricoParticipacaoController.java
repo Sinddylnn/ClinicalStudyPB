@@ -20,9 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Disponibiliza a consulta do histórico completo de uma participação.
  *
- * @author Luiz
- * @version 1.0
- * @since 18/11/2026
+ * @author Georis
+ * @version 1.1
+ * @since 29/11/2026
  */
 @RestController
 @RequestMapping("/estudos/{estudoId}/participacoes/{participacaoId}/historico")
@@ -55,6 +55,7 @@ public class HistoricoParticipacaoController {
             summary = "Consultar histórico completo de uma participação",
             description = "Consulta permitida ao pesquisador responsável ou ao coordenador vinculado ao estudo. "
                     + "Inclui visitas, resultados, correções e eventual retirada em ordem cronológica. "
+                    + "Cada item VISITA inclui presencaConfirmadaEm, null quando não há confirmação para a data atual. "
                     + "Permite consultar estudos encerrados e participações retiradas."
     )
     @ApiResponses({

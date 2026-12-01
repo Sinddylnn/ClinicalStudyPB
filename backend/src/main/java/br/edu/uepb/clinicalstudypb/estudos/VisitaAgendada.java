@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Objects;
 
 // <-------------------VISITA AGENDADA DO PARTICIPANTE------------------->
 /**
@@ -21,8 +22,8 @@ import java.time.Instant;
  * <p>A confirmação de presença (RF19) guarda apenas a data em que o participante confirmou;
  * a visita continua {@code AGENDADA} e só vira {@code REALIZADA} pelo registro do coordenador.</p>
  * @author Georis
- * @version 1.1
- * @since 25/11/2026
+ * @version 1.2
+ * @since 29/11/2026
  */
 @Entity
 @Table(name = "visitas_agendadas")
@@ -122,6 +123,10 @@ public class VisitaAgendada {
      * @param dataHora nova data e hora, previamente validada pelo serviço
      */
     public void reagendar(Instant dataHora) {
+        if (!Objects.equals(this.dataHora, dataHora)) {
+            // A confirmação vale somente para a data confirmada
+            limparConfirmacaoPresenca();
+        }
         this.dataHora = dataHora;
     }
 

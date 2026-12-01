@@ -18,8 +18,8 @@ import org.springframework.data.repository.query.Param;
  * <p>Disponibiliza consultas dos pedidos por visita, participação e estudo.</p>
  *
  * @author Georis
- * @version 1.2
- * @since 26/11/2026
+ * @version 1.3
+ * @since 29/11/2026
  */
 public interface SolicitacaoReagendamentoRepository
         extends JpaRepository<SolicitacaoReagendamento, Long> {
@@ -42,6 +42,17 @@ public interface SolicitacaoReagendamentoRepository
      * @return se existe ao menos um pedido nessa situação
      */
     boolean existsByVisitaAgendadaIdAndSituacao(Long visitaAgendadaId, SituacaoSolicitacao situacao);
+
+    /**
+     * Conta pedidos de reagendamento do estudo na situação informada.
+     *
+     * @param estudoId identificador do estudo
+     * @param situacao situação dos pedidos
+     * @return quantidade de pedidos encontrados
+     * @since 1.3
+     */
+    long countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+            Long estudoId, SituacaoSolicitacao situacao);
 
     /**
      * Busca o pedido pendente da visita; o índice único parcial garante no máximo um

@@ -40,7 +40,9 @@ import br.edu.uepb.clinicalstudypb.estudos.Estudo;
 import br.edu.uepb.clinicalstudypb.estudos.Participacao;
 import br.edu.uepb.clinicalstudypb.estudos.Protocolo;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
+import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoVisita;
+import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoReagendamento;
 import br.edu.uepb.clinicalstudypb.estudos.VisitaAgendada;
 import br.edu.uepb.clinicalstudypb.estudos.VisitaPrevista;
 import br.edu.uepb.clinicalstudypb.estudos.CorrecaoVisita;
@@ -56,6 +58,7 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaPrevistaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.CorrecaoVisitaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ResultadoAtividadeRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
 
@@ -63,9 +66,9 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
  * Testa as regras de agendamento, reagendamento, registro,
  * correção e consulta de visitas dos participantes.
  *
- * @author Luiz
- * @version 1.0
- * @since 13/11/2026
+ * @author Georis
+ * @version 1.1
+ * @since 29/11/2026
  */
 @ExtendWith(MockitoExtension.class)
 class VisitaAgendadaServiceTest {
@@ -87,6 +90,9 @@ class VisitaAgendadaServiceTest {
 
     @Mock
     private ResultadoAtividadeRepository resultados;
+
+    @Mock
+    private SolicitacaoReagendamentoRepository solicitacoes;
 
     @InjectMocks
     private VisitaAgendadaService servico;
@@ -1434,6 +1440,8 @@ class VisitaAgendadaServiceTest {
 
         visita.registrarSituacao(
                 SituacaoVisita.REALIZADA, null, responsavel, Instant.now());
+        Instant confirmada = Instant.now();
+        visita.confirmarPresenca(confirmada);
 
         ReflectionTestUtils.setField(visita, "id", 40L);
 
@@ -1450,6 +1458,7 @@ class VisitaAgendadaServiceTest {
                 coordenador))
                 .isInstanceOf(RegraNegocioException.class)
                 .hasMessageContaining("Apenas visitas agendadas");
+        assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmada);
 
         verify(visitasAgendadas, never())
                 .save(any(VisitaAgendada.class));
@@ -1565,9 +1574,10 @@ class VisitaAgendadaServiceTest {
      * @since 1.0
      */
     @Test
-    void reagendaVisitaComSucesso() {
+    void reagendaVisitaLimpaConfirmacaoDePresenca() {
         VisitaAgendada visita = new VisitaAgendada(
                 participacao, visitaPrevista, dataVisita);
+        visita.confirmarPresenca(Instant.now());
 
         ReflectionTestUtils.setField(visita, "id", 40L);
 
@@ -1589,10 +1599,162 @@ class VisitaAgendadaServiceTest {
 
         assertThat(resposta.dataHora()).isEqualTo(novaData);
         assertThat(resposta.situacao()).isEqualTo(SituacaoVisita.AGENDADA);
+        assertThat(resposta.id()).isEqualTo(40L);
+        assertThat(resposta.presencaConfirmadaEm()).isNull();
+        assertThat(visita.getPresencaConfirmadaEm()).isNull();
 
         verify(visitasAgendadas).save(visita);
     }
 
+    @Test
+    void reagendarParaAMesmaDataMantemConfirmacao() {
+        VisitaAgendada visita = new VisitaAgendada(
+                participacao, visitaPrevista, dataVisita);
+        Instant confirmada = Instant.now();
+        visita.confirmarPresenca(confirmada);
+        ReflectionTestUtils.setField(visita, "id", 40L);
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        when(visitasAgendadas.findById(40L)).thenReturn(Optional.of(visita));
+        when(visitasAgendadas.save(any(VisitaAgendada.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+
+        VisitaAgendadaResposta resposta = servico.reagendar(
+                10L, 20L, 40L,
+                new VisitaAgendadaReagendamentoEntrada(dataVisita),
+                coordenador);
+
+        assertThat(resposta.presencaConfirmadaEm()).isEqualTo(confirmada);
+        assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmada);
+    }
+
+    @Test
+    void reagendamentoComDataInvalidaMantemConfirmacao() {
+        VisitaAgendada visita = new VisitaAgendada(
+                participacao, visitaPrevista, dataVisita);
+        Instant confirmada = Instant.now();
+        visita.confirmarPresenca(confirmada);
+        ReflectionTestUtils.setField(visita, "id", 40L);
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        when(visitasAgendadas.findById(40L)).thenReturn(Optional.of(visita));
+
+        assertThatThrownBy(() -> servico.reagendar(
+                10L, 20L, 40L,
+                new VisitaAgendadaReagendamentoEntrada(
+                        Instant.now().minus(2, ChronoUnit.DAYS)),
+                coordenador))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessageContaining("fora do período permitido");
+        assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmada);
+        verify(visitasAgendadas, never()).save(any(VisitaAgendada.class));
+    }
+
+    @Test
+    void reagendamentoDeParticipacaoRetiradaMantemConfirmacao() {
+        VisitaAgendada visita = new VisitaAgendada(
+                participacao, visitaPrevista, dataVisita);
+        Instant confirmada = Instant.now();
+        visita.confirmarPresenca(confirmada);
+        ReflectionTestUtils.setField(visita, "id", 40L);
+        participacao.registrarRetirada("Retirada", Instant.now(), estudo.getCoordenador());
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        when(visitasAgendadas.findById(40L)).thenReturn(Optional.of(visita));
+
+        assertThatThrownBy(() -> servico.reagendar(
+                10L, 20L, 40L,
+                new VisitaAgendadaReagendamentoEntrada(dataVisita.plus(1, ChronoUnit.DAYS)),
+                coordenador))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessageContaining("participante retirado");
+        assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmada);
+        verify(visitasAgendadas, never()).save(any(VisitaAgendada.class));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SituacaoVisita.class, names = {"REALIZADA", "AUSENTE", "CANCELADA"})
+    void registrarSituacaoCancelaPedidoPendente(SituacaoVisita situacao) {
+        Instant dataRegistro = Instant.now();
+        Instant dataDaVisita = LocalDate.now(ZoneId.of("America/Recife"))
+                .minusDays(1).atTime(14, 0)
+                .atZone(ZoneId.of("America/Recife")).toInstant();
+        VisitaAgendada visita = new VisitaAgendada(
+                participacao, visitaPrevista, dataDaVisita);
+        ReflectionTestUtils.setField(visita, "id", 40L);
+        SolicitacaoReagendamento pedido = new SolicitacaoReagendamento(
+                visita, dataDaVisita.plus(1, ChronoUnit.DAYS), null, dataRegistro);
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        when(visitasAgendadas.findById(40L)).thenReturn(Optional.of(visita));
+        when(solicitacoes.buscarPendentePorVisita(40L)).thenReturn(Optional.of(pedido));
+        when(visitasAgendadas.save(any(VisitaAgendada.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+
+        var resposta = servico.registrarSituacao(
+                10L, 20L, 40L,
+                new VisitaAgendadaSituacaoEntrada(situacao,
+                        situacao == SituacaoVisita.CANCELADA ? "Motivo" : null),
+                coordenador);
+
+        assertThat(resposta.situacao()).isEqualTo(situacao);
+        assertThat(pedido.getSituacao()).isEqualTo(SituacaoSolicitacao.CANCELADA);
+        assertThat(pedido.getRespondidaPor()).isNull();
+        assertThat(pedido.getEncerradaEm()).isNotNull();
+    }
+
+    @Test
+    void registrarSituacaoSemPedidoPendenteFunciona() {
+        VisitaAgendada visita = new VisitaAgendada(
+                participacao, visitaPrevista,
+                LocalDate.now(ZoneId.of("America/Recife")).minusDays(1)
+                        .atTime(14, 0).atZone(ZoneId.of("America/Recife")).toInstant());
+        ReflectionTestUtils.setField(visita, "id", 40L);
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        when(visitasAgendadas.findById(40L)).thenReturn(Optional.of(visita));
+        when(solicitacoes.buscarPendentePorVisita(40L)).thenReturn(Optional.empty());
+        when(visitasAgendadas.save(any(VisitaAgendada.class)))
+                .thenAnswer(chamada -> chamada.getArgument(0));
+
+        assertThat(servico.registrarSituacao(
+                10L, 20L, 40L,
+                new VisitaAgendadaSituacaoEntrada(SituacaoVisita.REALIZADA, null),
+                coordenador).situacao()).isEqualTo(SituacaoVisita.REALIZADA);
+    }
+
+    @Test
+    void registroRejeitadoDeVisitaFinalizadaNaoConsultaPedidoPendente() {
+        VisitaAgendada visita = new VisitaAgendada(
+                participacao, visitaPrevista, dataVisita);
+        visita.registrarSituacao(SituacaoVisita.REALIZADA, null,
+                estudo.getCoordenador(), Instant.now());
+        ReflectionTestUtils.setField(visita, "id", 40L);
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        when(visitasAgendadas.findById(40L)).thenReturn(Optional.of(visita));
+
+        assertThatThrownBy(() -> servico.registrarSituacao(
+                10L, 20L, 40L,
+                new VisitaAgendadaSituacaoEntrada(SituacaoVisita.AUSENTE, null),
+                coordenador))
+                .isInstanceOf(RegraNegocioException.class);
+        verifyNoInteractions(solicitacoes);
+    }
+
+    @Test
+    void registroComEstadoDeEstudoInvalidoNaoConsultaPedidoPendente() {
+        ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.ENCERRADO);
+        when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
+                .thenReturn(Optional.of(estudo));
+        assertThatThrownBy(() -> servico.registrarSituacao(
+                10L, 20L, 40L,
+                new VisitaAgendadaSituacaoEntrada(SituacaoVisita.AUSENTE, null),
+                coordenador))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessageContaining("não permite registrar");
+        verifyNoInteractions(solicitacoes);
+    }
 
     /**
      * Verifica se o coordenador só pode agendar visitas em seus estudos.

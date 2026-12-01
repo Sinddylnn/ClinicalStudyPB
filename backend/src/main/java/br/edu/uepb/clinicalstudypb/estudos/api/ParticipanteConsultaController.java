@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
  * Expõe as consultas do participante, identificado pela sessão e sem id na URL.
  *
  * @author Georis
- * @version 1.0
- * @since 17/11/2026
+ * @version 1.1
+ * @since 29/11/2026
  */
 @RestController
 @RequestMapping("/participante")
@@ -61,7 +61,8 @@ public class ParticipanteConsultaController {
     @GetMapping("/estudos")
     @Operation(summary = "Listar estudos do participante",
             description = "Retorna os estudos em que a conta está incluída, inclusive os retirados, "
-                    + "identificados por situacaoParticipacao RETIRADA, e solicitacoesRetirada.")
+            + "identificados por situacaoParticipacao RETIRADA, com dataInclusao histórica, "
+            + "e solicitacoesRetirada.")
     @ApiResponse(responseCode = "200", description = "Estudos da conta; pode ser lista vazia.")
     public List<ParticipanteEstudoResposta> listarEstudos(
             @Parameter(hidden = true) @AuthenticationPrincipal UsuarioAutenticado autenticado) {

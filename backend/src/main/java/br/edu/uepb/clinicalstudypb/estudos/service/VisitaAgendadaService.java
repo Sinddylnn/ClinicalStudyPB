@@ -36,15 +36,16 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaPrevistaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.CorrecaoVisitaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ResultadoAtividadeRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 
 /**
  * Gerencia agendamento, reagendamento, registro, correção
  * e consulta de visitas e participações dos estudos.
  *
- * @author Luiz
- * @version 1.0
- * @since 13/11/2026
+ * @author Georis
+ * @version 1.1
+ * @since 29/11/2026
  */
 @Service
 public class VisitaAgendadaService {
@@ -55,6 +56,7 @@ public class VisitaAgendadaService {
     private final VisitaAgendadaRepository visitasAgendadas;
     private final CorrecaoVisitaRepository correcoes;
     private final ResultadoAtividadeRepository resultados;
+    private final SolicitacaoReagendamentoRepository solicitacoes;
     private static final ZoneId ZONA = ZoneId.of("America/Recife");
 
 
@@ -67,6 +69,7 @@ public class VisitaAgendadaService {
      * @param visitasAgendadas repositório de visitas agendadas
      * @param correcoes repositório de correções das visitas
      * @param resultados repositório de resultados das atividades
+     * @param solicitacoes repositório de pedidos de reagendamento
      */
     public VisitaAgendadaService(
             EstudoRepository estudos,
@@ -74,13 +77,15 @@ public class VisitaAgendadaService {
             VisitaPrevistaRepository visitasPrevistas,
             VisitaAgendadaRepository visitasAgendadas,
             CorrecaoVisitaRepository correcoes,
-            ResultadoAtividadeRepository resultados) {
+            ResultadoAtividadeRepository resultados,
+            SolicitacaoReagendamentoRepository solicitacoes) {
         this.estudos = estudos;
         this.participacoes = participacoes;
         this.visitasPrevistas = visitasPrevistas;
         this.visitasAgendadas = visitasAgendadas;
         this.correcoes = correcoes;
         this.resultados = resultados;
+        this.solicitacoes = solicitacoes;
     }
 
 
@@ -352,8 +357,11 @@ public class VisitaAgendadaService {
             }
         }
 
+        Instant agora = Instant.now();
         visita.registrarSituacao(
-                situacao, motivo, estudo.getCoordenador(), Instant.now());
+                situacao, motivo, estudo.getCoordenador(), agora);
+        solicitacoes.buscarPendentePorVisita(visitaAgendadaId)
+                .ifPresent(pedido -> pedido.cancelar(agora));
 
         return VisitaAgendadaResposta.de(
                 visitasAgendadas.save(visita));

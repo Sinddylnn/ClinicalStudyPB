@@ -3,6 +3,7 @@ package br.edu.uepb.clinicalstudypb.estudos.api;
 import br.edu.uepb.clinicalstudypb.estudos.EstadoEstudo;
 import br.edu.uepb.clinicalstudypb.estudos.Participacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -19,10 +20,11 @@ import java.util.List;
  * @param dataInicio data prevista de início
  * @param dataFim data prevista de término
  * @param situacaoParticipacao situação da participação no estudo
+ * @param dataInclusao instante em que a participação foi incluída no estudo
  * @param solicitacoesRetirada pedidos de retirada, do mais recente para o mais antigo
  * @author Georis
- * @version 1.1
- * @since 28/11/2026
+ * @version 1.2
+ * @since 29/11/2026
  */
 public record ParticipanteEstudoResposta(
         Long estudoId,
@@ -32,6 +34,7 @@ public record ParticipanteEstudoResposta(
         LocalDate dataInicio,
         LocalDate dataFim,
         SituacaoParticipacao situacaoParticipacao,
+        Instant dataInclusao,
         List<SolicitacaoRetiradaParticipanteResposta> solicitacoesRetirada
 ) {
 
@@ -53,6 +56,7 @@ public record ParticipanteEstudoResposta(
                 participacao.getEstudo().getDataInicio(),
                 participacao.getEstudo().getDataFim(),
                 participacao.getSituacao(),
+                participacao.getDataInclusao(),
                 solicitacoesRetirada
         );
     }

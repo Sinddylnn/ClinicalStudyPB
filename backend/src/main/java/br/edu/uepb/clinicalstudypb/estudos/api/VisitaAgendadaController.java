@@ -29,9 +29,9 @@ import jakarta.validation.Valid;
  * Disponibiliza os endpoints de consulta, agendamento, reagendamento
  * e registro da situação das visitas.
  *
- * @author Luiz
- * @version 1.0
- * @since 13/11/2026
+ * @author Georis
+ * @version 1.1
+ * @since 29/11/2026
  */
 @RestController
 @RequestMapping("/estudos/{estudoId}/participacoes/{participacaoId}/visitas")
@@ -68,7 +68,9 @@ public class VisitaAgendadaController {
         @ApiResponse(responseCode = "404", description = "Estudo, participação ou visita não encontrada")
     })
     @GetMapping("/{visitaAgendadaId}")
-    @Operation(summary = "Consultar visita agendada")
+    @Operation(summary = "Consultar visita agendada",
+            description = "A resposta inclui presencaConfirmadaEm, preenchido quando o participante confirmou "
+                    + "presença na data atual da visita.")
     public VisitaAgendadaResposta consultarVisita(
             @PathVariable Long estudoId,
             @PathVariable Long participacaoId,
@@ -96,7 +98,7 @@ public class VisitaAgendadaController {
      */
     @Parameter(ref = "#/components/parameters/TokenCsrf")
     @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Visita agendada com sucesso"),
+        @ApiResponse(responseCode = "201", description = "Visita agendada com sucesso; a resposta inclui presencaConfirmadaEm."),
         @ApiResponse(responseCode = "400",
                 description = "VALIDACAO_INVALIDA, ESTADO_ESTUDO_INVALIDO, PARTICIPACAO_INVALIDA ou DATA_VISITA_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -113,7 +115,8 @@ public class VisitaAgendadaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Agendar visita de participante")
+    @Operation(summary = "Agendar visita de participante",
+            description = "A resposta inclui presencaConfirmadaEm, inicialmente null.")
     public VisitaAgendadaResposta agendar(
             @PathVariable Long estudoId,
             @PathVariable Long participacaoId,
@@ -142,7 +145,8 @@ public class VisitaAgendadaController {
      */
     @Parameter(ref = "#/components/parameters/TokenCsrf")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Visita reagendada com sucesso"),
+        @ApiResponse(responseCode = "200",
+                description = "Visita reagendada com sucesso; presencaConfirmadaEm é limpa quando a data muda."),
         @ApiResponse(responseCode = "400",
                 description = "ESTADO_ESTUDO_INVALIDO, PARTICIPACAO_INVALIDA, TRANSICAO_VISITA_INVALIDA, "
                         + "DATA_VISITA_INVALIDA ou VALIDACAO_INVALIDA.",
@@ -157,7 +161,9 @@ public class VisitaAgendadaController {
 
     // Altera a data de uma visita agendada
     @PutMapping("/{visitaAgendadaId}")
-    @Operation(summary = "Reagendar visita de participante")
+    @Operation(summary = "Reagendar visita de participante",
+            description = "Quando a data muda, a confirmação de presença é limpa. "
+                    + "A visita permanece AGENDADA e mantém o mesmo ID.")
     public VisitaAgendadaResposta reagendar(
             @PathVariable Long estudoId,
             @PathVariable Long participacaoId,
@@ -189,7 +195,9 @@ public class VisitaAgendadaController {
      */
     @Parameter(ref = "#/components/parameters/TokenCsrf")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Situação registrada com sucesso"),
+        @ApiResponse(responseCode = "200",
+                description = "Situação registrada; a resposta inclui presencaConfirmadaEm. "
+                        + "O pedido de reagendamento pendente da visita passa a CANCELADA, sem responsável."),
         @ApiResponse(responseCode = "400",
                 description = "ESTADO_ESTUDO_INVALIDO, PARTICIPACAO_INVALIDA, TRANSICAO_VISITA_INVALIDA ou VALIDACAO_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -202,7 +210,9 @@ public class VisitaAgendadaController {
                 content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
     @PatchMapping("/{visitaAgendadaId}/situacao")
-    @Operation(summary = "Registrar situação de visita")
+    @Operation(summary = "Registrar situação de visita",
+            description = "Registra REALIZADA, AUSENTE ou CANCELADA e inclui presencaConfirmadaEm na resposta. "
+                    + "O pedido de reagendamento pendente da visita passa a CANCELADA, sem responsável.")
     public VisitaAgendadaResposta registrarSituacao(
             @PathVariable Long estudoId,
             @PathVariable Long participacaoId,
