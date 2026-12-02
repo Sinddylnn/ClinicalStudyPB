@@ -210,6 +210,40 @@ Se os dados de demonstração não aparecerem em um banco atualizado, verifique 
 
 As datas são relativas ao dia de aplicação da V13. Reiniciar o backend não renova as visitas nem desfaz alterações feitas durante os testes.
 
+### Recriar os dados de demonstração
+
+Após confirmar presença, solicitar reagendamento ou concluir a retirada, o cenário pode deixar de estar disponível para repetir os mesmos testes. Para restaurar os dados iniciais e recalcular as datas das visitas, utilize um ambiente Docker exclusivo para demonstração.
+
+Na raiz do repositório (onde está o `docker-compose.yml`), com a versão do backend que contém a V13, pare o ambiente de desenvolvimento local, caso esteja usando as mesmas portas, sem remover seus volumes:
+
+```powershell
+docker compose stop
+```
+
+Suba o ambiente de demonstração com um nome de projeto diferente:
+
+```powershell
+docker compose -p clinicalstudypb-demo up -d --build --wait
+```
+
+O projeto `clinicalstudypb-demo` terá seu próprio volume PostgreSQL. Quando precisar restaurar o cenário inicial, execute:
+
+```powershell
+docker compose -p clinicalstudypb-demo down -v
+docker compose -p clinicalstudypb-demo up -d --build --wait
+```
+
+**Atenção:** o comando `down -v` apaga todos os dados do banco desse ambiente de demonstração. Use-o apenas se os dados forem descartáveis. Não execute `docker compose down -v` no ambiente de desenvolvimento ou em um banco com dados que precisam ser preservados.
+
+Com o banco vazio, o Flyway aplica novamente as migrações, incluindo a V13. Entre novamente no aplicativo com a conta de demonstração e confira a participação ativa, a visita realizada e as duas visitas futuras. O endereço da API continua o mesmo se as portas configuradas forem mantidas.
+
+Ao terminar os testes, para voltar ao ambiente de desenvolvimento local sem apagar os dados de nenhum dos ambientes:
+
+```powershell
+docker compose -p clinicalstudypb-demo down
+docker compose up -d --wait
+```
+
 ### Roteiro de verificação
 
 | # | Ação | Resultado esperado |
