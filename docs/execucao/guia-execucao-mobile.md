@@ -202,6 +202,12 @@ Use a conta de participante de teste fornecida pela equipe:
 - **E-mail:** **participante@clinicalstudypb.test**
 - **Senha:** **Demo@123**
 
+Após a aplicação da migração V13 pelo backend, essa conta já possui uma participação ativa no **Estudo de Demonstração do Participante**. A carga inicial disponibiliza pela API uma visita realizada e duas visitas futuras, sem confirmação de presença, pedidos de reagendamento ou retirada.
+
+Para conferir os dados, consulte os estudos, as próximas visitas e o histórico na aplicação mobile quando essas telas estiverem integradas à API (RF17 e RF18). As visitas futuras permitem exercitar os fluxos do RF19, e a participação ativa permite solicitar retirada (RF20).
+
+As datas são relativas ao dia de aplicação da V13. Reiniciar o backend não renova as visitas nem desfaz alterações feitas durante os testes.
+
 ### Roteiro de verificação
 
 | # | Ação | Resultado esperado |

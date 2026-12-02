@@ -232,6 +232,10 @@ A configuração do Compose define `VITE_ESTUDOS_API=real`. Protocolo e recrutam
 
 Essas contas são exclusivas para demonstração local. A migração V4 cria os dados iniciais. A senha de login é diferente da senha de conexão com o PostgreSQL.
 
+A migração V13 também prepara o **Estudo de Demonstração do Participante**, em execução, com uma participação ativa para a conta de participante acima. A carga inclui uma visita realizada e duas visitas futuras, sem confirmações de presença ou solicitações pendentes inicialmente. Assim, é possível consultar os estudos e as visitas pela API sem cadastrar manualmente os dados de recrutamento e acompanhamento.
+
+As datas são calculadas no momento da aplicação da V13, no fuso `America/Recife`. Reiniciar o backend não renova as datas nem restaura os registros alterados durante os testes. Consulte o [guia de execução mobile](docs/execucao/guia-execucao-mobile.md) para usar a conta de demonstração.
+
 > As subseções seguintes descrevem como executar cada componente fora do Docker. No Linux, acrescente `sudo` aos comandos Docker se sua instalação exigir isso.
 
 ### Executar os componentes separadamente
