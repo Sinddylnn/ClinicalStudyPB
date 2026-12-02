@@ -3,6 +3,8 @@
 -- recrutamento concluído, histórico de comparecimento e próximas visitas.
 -- As datas são relativas ao dia da migração no fuso oficial do acompanhamento.
 -- O Flyway executa esta carga uma única vez por banco; as datas não são renovadas.
+-- Se alguma conta necessária não estiver disponível, a carga é ignorada sem
+-- alterar os usuários existentes ou impedir a inicialização do backend.
 
 DO $$
 DECLARE
@@ -20,21 +22,36 @@ DECLARE
     v_visita_final_id BIGINT;
     v_hoje DATE := (CURRENT_TIMESTAMP AT TIME ZONE 'America/Recife')::DATE;
 BEGIN
-    -- Localiza as contas pelos e-mails da V4, sem depender dos IDs gerados.
-    SELECT id INTO STRICT v_pesquisador_id
+    -- Localiza as contas ativas pelos e-mails e perfis da V4, sem depender dos IDs.
+    -- O índice único de e-mail normalizado garante no máximo um registro por consulta.
+    SELECT id INTO v_pesquisador_id
     FROM usuarios
     WHERE LOWER(BTRIM(email)) = 'pesquisador@clinicalstudypb.test'
-      AND perfil = 'PESQUISADOR';
+      AND perfil = 'PESQUISADOR'
+      AND ativo = TRUE;
 
-    SELECT id INTO STRICT v_coordenador_id
+    SELECT id INTO v_coordenador_id
     FROM usuarios
     WHERE LOWER(BTRIM(email)) = 'coordenador@clinicalstudypb.test'
-      AND perfil = 'COORDENADOR';
+      AND perfil = 'COORDENADOR'
+      AND ativo = TRUE;
 
-    SELECT id INTO STRICT v_participante_id
+    SELECT id INTO v_participante_id
     FROM usuarios
     WHERE LOWER(BTRIM(email)) = 'participante@clinicalstudypb.test'
-      AND perfil = 'PARTICIPANTE';
+      AND perfil = 'PARTICIPANTE'
+      AND ativo = TRUE;
+
+    -- Verifica todas as contas antes de inserir qualquer registro da carga.
+    -- Não recria, reativa ou altera credenciais de usuários existentes.
+    IF v_pesquisador_id IS NULL OR v_coordenador_id IS NULL OR v_participante_id IS NULL THEN
+        RAISE WARNING 'V13: carga de demonstração ignorada. Contas indisponíveis: %.',
+            CONCAT_WS(', ',
+                CASE WHEN v_pesquisador_id IS NULL THEN 'pesquisador' END,
+                CASE WHEN v_coordenador_id IS NULL THEN 'coordenador' END,
+                CASE WHEN v_participante_id IS NULL THEN 'participante' END);
+        RETURN;
+    END IF;
 
     -- Estudo próprio para não alterar os registros de demonstração da V4.
     INSERT INTO estudos (

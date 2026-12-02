@@ -202,9 +202,11 @@ Use a conta de participante de teste fornecida pela equipe:
 - **E-mail:** **participante@clinicalstudypb.test**
 - **Senha:** **Demo@123**
 
-Após a aplicação da migração V13 pelo backend, essa conta já possui uma participação ativa no **Estudo de Demonstração do Participante**. A carga inicial disponibiliza pela API uma visita realizada e duas visitas futuras, sem confirmação de presença, pedidos de reagendamento ou retirada.
+Quando as contas fictícias de pesquisador, coordenador e participante estão ativas e mantêm os e-mails e perfis esperados, a V13 prepara para essa conta uma participação ativa no **Estudo de Demonstração do Participante**. A carga inicial disponibiliza pela API uma visita realizada e duas visitas futuras, sem confirmação de presença, pedidos de reagendamento ou retirada.
 
-Para conferir os dados, consulte os estudos, as próximas visitas e o histórico na aplicação mobile quando essas telas estiverem integradas à API (RF17 e RF18). As visitas futuras permitem exercitar os fluxos do RF19, e a participação ativa permite solicitar retirada (RF20).
+Para conferir os dados, consulte os estudos, as próximas visitas e o histórico na aplicação mobile pelas telas integradas à API (RF17 e RF18). As visitas futuras permitem exercitar os fluxos do RF19, e a participação ativa permite solicitar retirada (RF20).
+
+Se os dados de demonstração não aparecerem em um banco atualizado, verifique se o log do backend contém o aviso `V13: carga de demonstração ignorada`. A carga é ignorada quando alguma das três contas necessárias está ausente, inativa ou com e-mail ou perfil incompatível. A migração não altera os usuários existentes e não é executada novamente após a regularização das contas. Para obter o cenário inicial, utilize um banco de demonstração separado e recém-criado, sem apagar volumes que contenham dados a preservar.
 
 As datas são relativas ao dia de aplicação da V13. Reiniciar o backend não renova as visitas nem desfaz alterações feitas durante os testes.
 

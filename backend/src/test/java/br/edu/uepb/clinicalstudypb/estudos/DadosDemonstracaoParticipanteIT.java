@@ -5,11 +5,15 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -48,6 +52,118 @@ class DadosDemonstracaoParticipanteIT {
     }
 
     /**
+     * Verifica que um e-mail de demonstração alterado não impede a migração.
+     *
+     * @param conta conta fictícia cujo e-mail será alterado
+     * @throws SQLException se a conexão ou consulta falhar
+     * @since 1.0
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"pesquisador", "coordenador", "participante"})
+    void ignoraCargaQuandoEmailDaContaFoiAlterado(String conta) throws SQLException {
+        verificarCargaIgnorada(conta, "email = '" + conta + ".alterado@clinicalstudypb.test'");
+    }
+
+    /**
+     * Verifica que a carga não utiliza nem reativa uma conta desativada.
+     *
+     * @param conta conta fictícia que será desativada
+     * @throws SQLException se a conexão ou consulta falhar
+     * @since 1.0
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"pesquisador", "coordenador", "participante"})
+    void ignoraCargaQuandoContaEstaDesativada(String conta) throws SQLException {
+        verificarCargaIgnorada(conta, "ativo = FALSE");
+    }
+
+    /**
+     * Verifica a contingência diante de um perfil incompatível persistido.
+     * A alteração direta no banco simula um estado excepcional, sem passar pelo service.
+     *
+     * @param conta conta fictícia que terá o perfil alterado
+     * @throws SQLException se a conexão ou consulta falhar
+     * @since 1.0
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"pesquisador", "coordenador", "participante"})
+    void ignoraCargaQuandoContaTemPerfilIncompativel(String conta) throws SQLException {
+        verificarCargaIgnorada(conta, "perfil = 'ADMINISTRADOR'");
+    }
+
+    /**
+     * Aplica a V13 sobre uma V12 com conta indisponível e verifica que a carga
+     * é ignorada integralmente, preservando os registros existentes.
+     *
+     * @param conta prefixo do e-mail da conta fictícia
+     * @param alteracao atribuição SQL definida pelos cenários de teste
+     * @throws SQLException se a conexão ou consulta falhar
+     * @since 1.0
+     */
+    private void verificarCargaIgnorada(String conta, String alteracao) throws SQLException {
+        String url = System.getenv("CLINICALSTUDYPB_TEST_DB_URL");
+        String usuario = System.getenv("CLINICALSTUDYPB_TEST_DB_USER");
+        String senha = System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD");
+        String schema = "teste_demo_" + UUID.randomUUID().toString().replace("-", "");
+
+        try (var conexao = DriverManager.getConnection(url, usuario, senha);
+             var sql = conexao.createStatement()) {
+            try {
+                Flyway.configure().dataSource(url, usuario, senha).schemas(schema).defaultSchema(schema)
+                        .target("12").load().migrate();
+                sql.execute("SET search_path TO " + schema);
+                assertThat(sql.executeUpdate("""
+                        INSERT INTO participacoes (estudo_id, participante_id, data_inclusao)
+                        SELECT e.id, u.id, CURRENT_TIMESTAMP
+                        FROM estudos e CROSS JOIN usuarios u
+                        WHERE e.titulo = 'Estudo de Acompanhamento Cardiovascular'
+                          AND u.email = 'participante@clinicalstudypb.test'
+                        """)).isEqualTo(1);
+
+                assertThat(sql.executeUpdate("UPDATE usuarios SET " + alteracao
+                        + " WHERE email = '" + conta + "@clinicalstudypb.test'")).isEqualTo(1);
+                Map<String, List<String>> registrosAnteriores = consultarRegistrosDaCarga(sql);
+
+                Flyway flyway = Flyway.configure().dataSource(url, usuario, senha)
+                        .schemas(schema).defaultSchema(schema).target("13").load();
+                flyway.migrate();
+                assertThat(contar(sql, "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '13' AND success"))
+                        .isEqualTo(1);
+                assertThat(consultarRegistrosDaCarga(sql)).isEqualTo(registrosAnteriores);
+                assertThat(contar(sql, "SELECT COUNT(*) FROM estudos "
+                        + "WHERE titulo = 'Estudo de Demonstração do Participante'")).isZero();
+
+                flyway.migrate();
+                assertThat(contar(sql, "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '13' AND success"))
+                        .isEqualTo(1);
+                assertThat(consultarRegistrosDaCarga(sql)).isEqualTo(registrosAnteriores);
+            } finally {
+                sql.execute("SET search_path TO public");
+                sql.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            }
+        }
+    }
+
+    /**
+     * Recupera os registros completos das tabelas utilizadas pela carga.
+     *
+     * @param sql comando JDBC do schema de testes
+     * @return registros ordenados por identificador, agrupados por tabela
+     * @throws SQLException se alguma consulta falhar
+     * @since 1.0
+     */
+    private Map<String, List<String>> consultarRegistrosDaCarga(Statement sql) throws SQLException {
+        Map<String, List<String>> registros = new LinkedHashMap<>();
+        for (String tabela : List.of("usuarios", "estudos", "protocolos", "criterios", "visitas_previstas",
+                "atividades_previstas", "candidatos", "avaliacoes_elegibilidade", "respostas_elegibilidade",
+                "consentimentos", "participacoes", "visitas_agendadas")) {
+            registros.put(tabela, consultarLinhas(sql, "SELECT row_to_json(r)::text FROM " + tabela
+                    + " r ORDER BY id"));
+        }
+        return registros;
+    }
+
+    /**
      * Prepara um schema descartável e verifica os dados após a migração.
      *
      * @param bancoExistente indica se a V12 deve ser aplicada antes da V13
@@ -80,7 +196,7 @@ class DadosDemonstracaoParticipanteIT {
                     estudosAnteriores = consultarLinhas(sql, "SELECT row_to_json(e)::text FROM estudos e ORDER BY id");
                     participacoesAnteriores = consultarLinhas(sql,
                             "SELECT row_to_json(p)::text FROM participacoes p ORDER BY id");
-                    usuariosAnteriores = consultarLinhas(sql, "SELECT email FROM usuarios ORDER BY id");
+                    usuariosAnteriores = consultarLinhas(sql, "SELECT row_to_json(u)::text FROM usuarios u ORDER BY id");
                 }
 
                 LocalDate antes = hojeNoBanco(sql);
@@ -103,7 +219,7 @@ class DadosDemonstracaoParticipanteIT {
                             + "WHERE estudo_id NOT IN (SELECT id FROM estudos "
                             + "WHERE titulo = 'Estudo de Demonstração do Participante') ORDER BY id"))
                             .isEqualTo(participacoesAnteriores);
-                    assertThat(consultarLinhas(sql, "SELECT email FROM usuarios ORDER BY id"))
+                    assertThat(consultarLinhas(sql, "SELECT row_to_json(u)::text FROM usuarios u ORDER BY id"))
                             .isEqualTo(usuariosAnteriores);
                     flyway.migrate();
                     conferirDemonstracao(sql, antes, depois);
@@ -151,7 +267,9 @@ class DadosDemonstracaoParticipanteIT {
                 WHERE u.email = 'participante@clinicalstudypb.test' AND u.perfil = 'PARTICIPANTE' AND u.ativo
                   AND e.titulo = 'Estudo de Demonstração do Participante' AND e.estado = 'EXECUCAO'
                   AND pesquisador.email = 'pesquisador@clinicalstudypb.test'
+                  AND pesquisador.perfil = 'PESQUISADOR' AND pesquisador.ativo
                   AND coordenador.email = 'coordenador@clinicalstudypb.test'
+                  AND coordenador.perfil = 'COORDENADOR' AND coordenador.ativo
                   AND p.situacao = 'ATIVA' AND p.data_retirada IS NULL
                   AND c.email = u.email AND c.elegibilidade = 'ELEGIVEL' AND c.consentimento = 'ACEITOU'
                   AND pr.sem_criterios_exclusao AND cr.tipo = 'INCLUSAO' AND r.resposta = 'ATENDIDO'
