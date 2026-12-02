@@ -105,7 +105,7 @@ class AcompanhamentoPersistenciaIT {
                 assertThat(inclusoes).isEqualTo(1);
 
                 Flyway.configure().dataSource(url, usuario, senha).schemas(schema).defaultSchema(schema)
-                        .load().migrate();
+                        .target("12").load().migrate();
                 sql.execute("SET search_path TO " + schema);
 
                 try (var versao = sql.executeQuery("""
