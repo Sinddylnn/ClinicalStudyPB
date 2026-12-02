@@ -1,6 +1,6 @@
 # Contrato de acompanhamento de participantes (RF12 a RF20)
 
-> **Estado em 28/11/2026:** agendamento e reagendamento (RF12, task #3964), registro e correção de visitas (RF13, task #3965), resultados de atividades (RF14, task #3958), retirada de participante (RF16, task #3957), consultas do aplicativo (RF17 e RF18, task #3951), ações do participante para confirmar presença e pedir reagendamento (RF19, task #4056), listagem e resposta aos pedidos de reagendamento pelo coordenador (RF19, task #4060) e pedido de retirada voluntária e conclusão pelo RF16 (RF20, task #4057) implementadas. A consulta de histórico completo de gestão (RF15, task #3959) está implementada no backend. Também foram adicionadas as consultas individuais de visita agendada e de resultados da visita para a tela web de acompanhamento.
+> **Estado em 29/11/2026:** agendamento e reagendamento (RF12, task #3964), registro e correção de visitas (RF13, task #3965), resultados de atividades (RF14, task #3958), retirada de participante (RF16, task #3957), consultas do aplicativo (RF17 e RF18, task #3951), ações do participante para confirmar presença e pedir reagendamento (RF19, task #4056), listagem e resposta aos pedidos de reagendamento pelo coordenador (RF19, task #4060) e pedido de retirada voluntária e conclusão pelo RF16 (RF20, task #4057) implementadas. A consulta de histórico completo de gestão (RF15, task #3959) está implementada no backend. A task #4058 ajustou as regras de reagendamento, registro da visita, encerramento e os campos retornados ao participante e ao coordenador.
 
 Este documento reúne os contratos de acompanhamento dos RF12 a RF20. A web e o aplicativo utilizam a mesma API e os mesmos dados persistidos.
 
@@ -137,9 +137,12 @@ Resposta `200` (exemplo ilustrativo):
   "situacao": "REALIZADA",
   "motivo": null,
   "registradoPorId": 12,
-  "registradoEm": "2026-11-15T14:00:00Z"
+  "registradoEm": "2026-11-15T14:00:00Z",
+  "presencaConfirmadaEm": null
 }
 ```
+
+`presencaConfirmadaEm` é preenchido quando o participante confirmou presença na data atual da visita; é `null` quando não houve confirmação ou depois de uma mudança de data.
 
 | HTTP | Código / retorno | Quando ocorre |
 |---|---|---|
@@ -184,9 +187,12 @@ Resposta `201`:
   "situacao": "AGENDADA",
   "motivo": null,
   "registradoPorId": null,
-  "registradoEm": null
+  "registradoEm": null,
+  "presencaConfirmadaEm": null
 }
 ```
+
+`presencaConfirmadaEm` é inicialmente `null` e passa a conter a data da confirmação quando o participante confirmar presença.
 
 ### Reagendar visita
 
@@ -200,7 +206,7 @@ Requisição:
 }
 ```
 
-Só é permitido alterar a data enquanto a visita estiver `AGENDADA`. O ID da visita e a visita prevista permanecem os mesmos. Resposta `200` com a representação atualizada da visita.
+Só é permitido alterar a data enquanto a visita estiver `AGENDADA`. Se a nova data for diferente da atual, a confirmação de presença é limpa porque vale somente para a data confirmada. A visita continua `AGENDADA`, com o mesmo ID e a mesma visita prevista. Resposta `200` com a representação atualizada da visita.
 
 Somente o coordenador vinculado reagenda, com o estudo em `RECRUTAMENTO` ou `EXECUCAO` e a participação `ATIVA`. A nova data segue as mesmas regras do agendamento. O pesquisador responsável recebe `403`.
 
@@ -214,6 +220,23 @@ Somente o coordenador vinculado reagenda, com o estudo em `RECRUTAMENTO` ou `EXE
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo fora do vínculo, ou visita que não pertence à participação ou ao estudo da rota |
 
 Não há `409` no reagendamento.
+
+Resposta `200`:
+
+```json
+{
+  "id": 501,
+  "participacaoId": 120,
+  "visitaPrevistaId": 18,
+  "nomeVisita": "Visita inicial",
+  "dataHora": "2026-11-16T13:30:00Z",
+  "situacao": "AGENDADA",
+  "motivo": null,
+  "registradoPorId": null,
+  "registradoEm": null,
+  "presencaConfirmadaEm": null
+}
+```
 
 
 ### Registrar situação da visita (RF13: implementado)
@@ -250,7 +273,24 @@ Somente o **coordenador vinculado ao estudo** pode registrar a situação. O est
 
 `REALIZADA` e `AUSENTE` são permitidas a partir do **dia agendado**, incluindo o próprio dia, considerando o fuso `America/Recife`. `CANCELADA` é permitida mesmo antes da data da visita, desde que tenha `motivo`. O motivo é opcional em `AUSENTE`, proibido em `REALIZADA` e tem limite de 500 caracteres quando informado. Uma situação final não pode ser registrada novamente pelo `PATCH`; para alterar uma situação final, utiliza-se a rota de correções.
 
-A resposta é `200 OK`, com a representação atualizada da visita, incluindo `situacao`, `motivo`, `registradoPorId` e `registradoEm`.
+A resposta é `200 OK`, com a representação atualizada da visita, incluindo `situacao`, `motivo`, `registradoPorId`, `registradoEm` e `presencaConfirmadaEm`. Quando há pedido de reagendamento `PENDENTE` para a visita, o backend o passa a `CANCELADA`, sem responsável, usando o mesmo instante do registro.
+
+Resposta `200`:
+
+```json
+{
+  "id": 501,
+  "participacaoId": 120,
+  "visitaPrevistaId": 18,
+  "nomeVisita": "Visita inicial",
+  "dataHora": "2026-11-15T13:30:00Z",
+  "situacao": "REALIZADA",
+  "motivo": null,
+  "registradoPorId": 12,
+  "registradoEm": "2026-11-15T14:00:00Z",
+  "presencaConfirmadaEm": "2026-11-14T12:00:00Z"
+}
+```
 
 | HTTP | Código / retorno | Quando ocorre |
 |---|---|---|
@@ -322,11 +362,11 @@ A resposta inclui `motivoAnterior` e `motivoNovo`, preservando os motivos antes 
 | `403` | Acesso negado | Perfil sem permissão ou CSRF ausente/inválido |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo, participação ou visita inexistente ou fora do vínculo da rota |
 
-### Encerramento de estudo com visitas pendentes (regra RF13)
+### Encerramento de estudo com pendências (regra RF07)
 
-Na transição `EXECUCAO` → `ENCERRADO`, o backend verifica as visitas do estudo com situação `AGENDADA`. Se houver pendências, bloqueia o encerramento com **HTTP `400` e código `VISITAS_PENDENTES`**. Visitas previstas no protocolo que ainda não foram agendadas não entram nessa contagem.
+Na transição `EXECUCAO` → `ENCERRADO`, o backend primeiro conta os pedidos pendentes de reagendamento e retirada. Se houver algum, bloqueia o encerramento com **HTTP `400` e código `SOLICITACOES_PENDENTES`**, com a mensagem `O estudo possui N pedido(s) de reagendamento e M pedido(s) de retirada pendente(s).`, incluindo sempre as duas quantidades.
 
-A mensagem informa a quantidade de visitas pendentes e os IDs dos participantes envolvidos, sem repetir participantes que tenham mais de uma visita pendente.
+Somente quando não há solicitações pendentes, o backend verifica as visitas `AGENDADA` e pode bloquear com **HTTP `400` e código `VISITAS_PENDENTES`**. A ordem é necessária porque um pedido de reagendamento pendente sempre implica uma visita `AGENDADA`; se as visitas fossem verificadas primeiro, `SOLICITACOES_PENDENTES` não apareceria nesse caso. Visitas previstas no protocolo que ainda não foram agendadas não entram na contagem. A mensagem de `VISITAS_PENDENTES` informa a quantidade e os IDs dos participantes envolvidos, sem repetir participantes.
 
 ### Consultar resultados da visita (RF14)
 
@@ -630,7 +670,7 @@ Consulta somente de leitura para o **pesquisador responsável pelo estudo** ou o
 
 A resposta `200` contém `participacaoId` e `itens`, uma lista de ocorrências ordenada da mais antiga para a mais recente. O tipo `VISITA` é posicionado pela `dataHora` agendada, e `RETIRADA`, quando presente, pela `dataRetirada`. Visitas ainda `AGENDADA` também são incluídas. Se a participação não tiver visitas nem retirada, `itens` é `[]`.
 
-Cada item possui o campo `tipo`, com os valores `VISITA` ou `RETIRADA`. No OpenAPI, o discriminador `tipo` identifica a variante correspondente. Cada visita contém a situação atual, o motivo (quando aplicável), `registradoPorId`, `registradoPorNome`, `registradoEm`, os resultados das atividades e as correções. Visitas ainda não registradas têm os três campos de registro nulos. Os resultados exibem `atividadePrevistaId`, `descricaoAtividade` e `texto`. As correções exibem as situações anterior e nova, a justificativa, `motivoAnterior`, `motivoNovo`, `corrigidaPorId`, `corrigidaPorNome` e `corrigidaEm`. O item de retirada informa `dataRetirada`, `motivo`, `retiradaPorId` e `retiradaPorNome`.
+Cada item possui o campo `tipo`, com os valores `VISITA` ou `RETIRADA`. No OpenAPI, o discriminador `tipo` identifica a variante correspondente. Cada visita contém a situação atual, o motivo (quando aplicável), `registradoPorId`, `registradoPorNome`, `registradoEm`, `presencaConfirmadaEm`, os resultados das atividades e as correções. `presencaConfirmadaEm` contém o instante da confirmação para a data atual da visita ou `null` quando não houve confirmação ou depois de uma mudança de data. Visitas ainda não registradas têm os três campos de registro nulos. Os resultados exibem `atividadePrevistaId`, `descricaoAtividade` e `texto`. As correções exibem as situações anterior e nova, a justificativa, `motivoAnterior`, `motivoNovo`, `corrigidaPorId`, `corrigidaPorNome` e `corrigidaEm`. O item de retirada informa `dataRetirada`, `motivo`, `retiradaPorId` e `retiradaPorNome`.
 
 Exemplo de resposta `200`:
 
@@ -648,6 +688,7 @@ Exemplo de resposta `200`:
       "registradoPorId": 12,
       "registradoPorNome": "Maria Coordenadora",
       "registradoEm": "2026-11-15T14:00:00Z",
+      "presencaConfirmadaEm": "2026-11-14T12:00:00Z",
       "resultados": [
         {
           "atividadePrevistaId": 31,
@@ -696,7 +737,7 @@ Estas consultas se baseiam na sessão e não recebem identificador de participan
 
 | Método | Caminho | Conteúdo |
 |---|---|---|
-| GET | `/participante/estudos` | Estudos em que está incluído, inclusive os retirados, em ordem crescente do id da participação |
+| GET | `/participante/estudos` | Estudos em que está incluído, inclusive os retirados, em ordem crescente do id da participação, com `dataInclusao` |
 | GET | `/participante/visitas/proximas` | Visitas `AGENDADA` com dia de hoje em diante (fuso `America/Recife`), em ordem crescente de data |
 | GET | `/participante/visitas/historico` | Visitas `REALIZADA`, `AUSENTE` e `CANCELADA`, da mais recente para a mais antiga |
 
@@ -789,6 +830,7 @@ Exemplo de `GET /participante/estudos`:
     "dataInicio": "2026-11-01",
     "dataFim": "2026-12-01",
     "situacaoParticipacao": "ATIVA",
+    "dataInclusao": "2026-11-10T12:00:00Z",
     "solicitacoesRetirada": [
       {
         "id": 701,
@@ -801,6 +843,8 @@ Exemplo de `GET /participante/estudos`:
   }
 ]
 ```
+
+`dataInclusao` é o instante em que a participação foi incluída no estudo. O campo é histórico e também permanece disponível quando `situacaoParticipacao` é `RETIRADA`.
 
 `solicitacoesRetirada` contém os pedidos da participação, do mais recente ao mais antigo, incluindo os encerrados. Cada item contém `id`, `situacao`, `motivo`, `solicitadaEm` e `encerradaEm`; a lista fica vazia quando não há pedidos. O app nunca recebe `respondidaPor` nem `respondidaPorId`.
 
@@ -944,7 +988,8 @@ Os códigos das operações de RF12 a RF18 seguem os cenários de teste e a mode
 | `400` | `CORRECAO_BLOQUEADA` | Correção impedida por resultados já vinculados à visita |
 | `400` | `RESULTADO_INVALIDO` | Visita não realizada ou atividade não pertence à visita prevista |
 | `400` | `VALIDACAO_INVALIDA` | Campo obrigatório ausente/vazio, acima do limite ou motivo incompatível com a situação |
-| `400` | `VISITAS_PENDENTES` | Estudo em execução não pode ser encerrado enquanto houver visita `AGENDADA` |
+| `400` | `SOLICITACOES_PENDENTES` | Estudo em execução não pode ser encerrado enquanto houver pedido pendente; a mensagem informa as quantidades de reagendamento e retirada |
+| `400` | `VISITAS_PENDENTES` | Depois de verificar solicitações, estudo em execução não pode ser encerrado enquanto houver visita `AGENDADA` |
 | `401` | Conforme autenticação existente | Sessão ausente, inválida ou expirada |
 | `403` | Conforme segurança existente | Perfil sem permissão ou CSRF ausente/inválido |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo, participação, visita ou resultado não existe ou está fora do vínculo autorizado |
@@ -963,6 +1008,6 @@ Para novas rotas e ajustes de contrato:
 4. Conferir se a seção de RF15 permanece coerente com os DTOs e testes.
 5. Atualizar [OpenAPI](openapi.md) e os testes do contrato, quando necessário.
 
-As rotas de RF12 a RF18 estão implementadas no backend, incluindo o histórico completo de gestão (RF15, task #3959) e as consultas individuais de visita e de resultados. As anotações OpenAPI das duas novas operações estão no código; a conferência do documento gerado em `/v3/api-docs` e a integração das telas web são etapas independentes.
+As rotas de RF12 a RF18 estão implementadas no backend, incluindo o histórico completo de gestão (RF15, task #3959) e as consultas individuais de visita e de resultados. As regras de acompanhamento desta documentação foram ajustadas na task #4058. As anotações OpenAPI das operações estão no código; a integração das telas web é uma etapa independente.
 
-A revisão consolidada do contrato RF19 ao RF22 será feita na task #4059. Este documento registra o contrato implementado do RF19 nas tasks #4056 e #4060 e do RF20 na task #4057.
+A revisão consolidada do contrato RF19 ao RF22 será feita na task #4059. Este documento registra o contrato implementado do RF19 nas tasks #4056 e #4060, do RF20 na task #4057 e os ajustes de regras da task #4058.

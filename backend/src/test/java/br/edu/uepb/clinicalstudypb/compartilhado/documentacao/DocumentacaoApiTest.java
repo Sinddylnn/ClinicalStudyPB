@@ -39,8 +39,8 @@ import br.edu.uepb.clinicalstudypb.recrutamento.repository.CandidatoRepository;
  * somente neste teste. A execução normal continua exigindo PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.0
- * @since 23/10/2026
+ * @version 1.1
+ * @since 29/11/2026
  */
 @SpringBootTest(properties = "spring.autoconfigure.exclude="
         + "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
@@ -577,6 +577,13 @@ class DocumentacaoApiTest {
             assertThat(operacao.path("responses").has("400")).isTrue();
             assertThat(operacao.path("responses").has("404")).isTrue();
         }
+        JsonNode estudos = contrato.path("components").path("schemas")
+                .path("ParticipanteEstudoResposta").path("properties");
+        assertThat(estudos.has("dataInclusao")).isTrue();
+
+        JsonNode encerramento = rotas.path("/estudos/{id}/estado").path("patch");
+        assertThat(encerramento.path("responses").path("400").path("description").asText())
+                .contains("VISITAS_PENDENTES", "SOLICITACOES_PENDENTES");
     }
 
     @Test
@@ -673,7 +680,7 @@ class DocumentacaoApiTest {
         JsonNode schemas = contrato.path("components").path("schemas");
         JsonNode camposVisita = schemas.path("VisitaAgendadaResposta").path("properties");
         for (String campo : new String[]{"id", "participacaoId", "visitaPrevistaId",
-                "nomeVisita", "dataHora", "situacao"}) {
+                "nomeVisita", "dataHora", "situacao", "presencaConfirmadaEm"}) {
             assertThat(camposVisita.has(campo)).as("Campo da visita: %s", campo).isTrue();
         }
 
@@ -735,7 +742,7 @@ class DocumentacaoApiTest {
         JsonNode visita = schemas.path("ItemHistoricoVisitaResposta").path("properties");
         for (String campo : new String[]{"tipo", "visitaAgendadaId", "nomeVisita", "dataHora",
                 "situacao", "motivo", "registradoPorId", "registradoPorNome", "registradoEm",
-                "resultados", "correcoes"}) {
+                "presencaConfirmadaEm", "resultados", "correcoes"}) {
             assertThat(visita.has(campo)).as("Campo da visita: %s", campo).isTrue();
         }
 

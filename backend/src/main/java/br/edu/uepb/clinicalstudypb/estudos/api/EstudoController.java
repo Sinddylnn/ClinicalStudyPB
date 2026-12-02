@@ -34,8 +34,8 @@ import org.springframework.web.bind.annotation.RestController;
  * consultar somente os estudos aos quais estão vinculados.</p>
  *
  * @author Luiz
- * @version 1.0
- * @since 25/10/2026
+ * @version 1.1
+ * @since 29/11/2026
  */
 @RestController
 @RequestMapping("/estudos")
@@ -186,13 +186,13 @@ public class EstudoController {
             description = "Exige pesquisador responsável e CSRF válido. Planejamento permite recrutamento "
                     + "com coordenador e protocolo completo. Recrutamento permite execução com pelo menos uma inclusão. "
                     + "Planejamento e recrutamento permitem encerramento sem inclusões e com justificativa. "
-                    + "Execução permite encerramento; as pendências de visitas agendadas e solicitações serão "
-                    + "incorporadas com seus módulos na Release 2. Não permite retorno, repetição ou reabertura.",
+                    + "Execução só permite encerramento sem solicitações pendentes nem visitas agendadas. "
+                    + "Solicitações pendentes são verificadas antes das visitas. Não permite retorno, repetição ou reabertura.",
             parameters = @Parameter(ref = "#/components/parameters/TokenCsrf"))
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Estado persistido; retorna o estudo atualizado."),
         @ApiResponse(responseCode = "400", description = "Transição inválida, justificativa inválida ou condição "
-                + "não atendida: coordenador, protocolo ou inclusões.",
+                + "não atendida: coordenador, protocolo, inclusões, VISITAS_PENDENTES ou SOLICITACOES_PENDENTES.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404", description = "Estudo inexistente ou de outro pesquisador.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class)))

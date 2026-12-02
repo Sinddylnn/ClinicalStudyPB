@@ -45,8 +45,8 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa permissões por perfil, sessão e o formato das respostas das rotas do aplicativo.
  *
  * @author Georis
- * @version 1.0
- * @since 17/11/2026
+ * @version 1.1
+ * @since 29/11/2026
  */
 @WebMvcTest(ParticipanteConsultaController.class)
 @Import({
@@ -80,12 +80,13 @@ class ParticipanteConsultaControllerTest {
                 .thenReturn(List.of(new ParticipanteEstudoResposta(30L, "Estudo", "Objetivo",
                         EstadoEstudo.EXECUCAO, LocalDate.parse("2026-11-01"),
                         LocalDate.parse("2026-12-01"), SituacaoParticipacao.RETIRADA,
-                        List.of())));
+                        Instant.parse("2026-11-10T12:00:00Z"), List.of())));
 
         mvc.perform(get("/participante/estudos").with(user(new UsuarioAutenticado(participante))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].estudoId").value(30))
                 .andExpect(jsonPath("$[0].situacaoParticipacao").value("RETIRADA"))
+                .andExpect(jsonPath("$[0].dataInclusao").value("2026-11-10T12:00:00Z"))
                 .andExpect(jsonPath("$[0].solicitacoesRetirada").isArray())
                 .andExpect(jsonPath("$[0].solicitacoesRetirada").isEmpty())
                 .andExpect(jsonPath("$[0].limiteParticipantes").doesNotExist())

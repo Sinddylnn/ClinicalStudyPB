@@ -7,6 +7,7 @@ import br.edu.uepb.clinicalstudypb.estudos.EstadoEstudo;
 import br.edu.uepb.clinicalstudypb.estudos.Protocolo;
 import br.edu.uepb.clinicalstudypb.estudos.TipoCriterio;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoVisita;
+import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import br.edu.uepb.clinicalstudypb.estudos.api.AlteracaoEstadoEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.api.EstudoCadastroEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.api.EstudoResposta;
@@ -17,6 +18,8 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.CriterioRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaPrevistaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaAgendadaRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
 import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
@@ -37,8 +40,8 @@ import org.springframework.http.HttpStatus;
  * consultam somente os estudos aos quais estão vinculados.</p>
  *
  * @author Luiz
- * @version 1.0
- * @since 25/10/2026
+ * @version 1.1
+ * @since 29/11/2026
  */
 @Service
 public class EstudoService {
@@ -50,6 +53,8 @@ public class EstudoService {
     private final VisitaPrevistaRepository visitas;
     private final ParticipacaoRepository participacoes;
     private final VisitaAgendadaRepository visitasAgendadas;
+    private final SolicitacaoReagendamentoRepository solicitacoesReagendamento;
+    private final SolicitacaoRetiradaRepository solicitacoesRetirada;
 
     /**
      * Recebe os repositórios utilizados na gestão dos estudos.
@@ -61,6 +66,8 @@ public class EstudoService {
      * @param visitas modelos de visita e suas pendências de configuração
      * @param participacoes inclusões históricas do estudo
      * @param visitasAgendadas repositório de visitas dos participantes
+     * @param solicitacoesReagendamento repositório de pedidos de reagendamento
+     * @param solicitacoesRetirada repositório de pedidos de retirada
      */
     public EstudoService(
             EstudoRepository estudos,
@@ -69,7 +76,9 @@ public class EstudoService {
             CriterioRepository criterios,
             VisitaPrevistaRepository visitas,
             ParticipacaoRepository participacoes,
-            VisitaAgendadaRepository visitasAgendadas) {
+            VisitaAgendadaRepository visitasAgendadas,
+            SolicitacaoReagendamentoRepository solicitacoesReagendamento,
+            SolicitacaoRetiradaRepository solicitacoesRetirada) {
         this.estudos = estudos;
         this.usuarios = usuarios;
         this.protocolos = protocolos;
@@ -77,6 +86,8 @@ public class EstudoService {
         this.visitas = visitas;
         this.participacoes = participacoes;
         this.visitasAgendadas = visitasAgendadas;
+        this.solicitacoesReagendamento = solicitacoesReagendamento;
+        this.solicitacoesRetirada = solicitacoesRetirada;
     }
 
     // <-------------------CADASTRO------------------->
@@ -295,12 +306,15 @@ public class EstudoService {
      *
      * <p>Antes da execução, impede o encerramento de estudos que já possuem
      * participantes incluídos, mesmo que tenham sido retirados. Durante a execução,
-     * impede o encerramento enquanto existirem visitas agendadas com situação
-     * {@link SituacaoVisita#AGENDADA}. Visitas previstas no protocolo não são pendências.</p>
+     * primeiro impede o encerramento enquanto existirem solicitações pendentes.
+     * Em seguida, durante a execução, impede o encerramento enquanto existirem visitas
+     * agendadas com situação {@link SituacaoVisita#AGENDADA}. Visitas previstas no
+     * protocolo não são pendências.</p>
      *
      * @param estudo estudo já bloqueado na transação
-     * @throws RegraNegocioException quando houver inclusões antes da execução
-     *         ou visitas agendadas pendentes durante a execução
+     * @throws RegraNegocioException quando houver inclusões antes da execução,
+     *         solicitações pendentes ou visitas agendadas durante a execução
+     * @since 1.1
      */
     private void validarEncerramento(Estudo estudo) {
         // Considera todo o histórico de inclusões, mesmo se houver retirada depois
@@ -310,6 +324,23 @@ public class EstudoService {
         }
 
         if (estudo.getEstado() == EstadoEstudo.EXECUCAO) {
+            long reagendamentosPendentes =
+                    solicitacoesReagendamento
+                            .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                                    estudo.getId(), SituacaoSolicitacao.PENDENTE);
+            long retiradasPendentes =
+                    solicitacoesRetirada.countByParticipacao_Estudo_IdAndSituacao(
+                            estudo.getId(), SituacaoSolicitacao.PENDENTE);
+
+            if (reagendamentosPendentes + retiradasPendentes > 0) {
+                throw new RegraNegocioException(
+                        "SOLICITACOES_PENDENTES",
+                        "O estudo possui " + reagendamentosPendentes
+                                + " pedido(s) de reagendamento e "
+                                + retiradasPendentes
+                                + " pedido(s) de retirada pendente(s).");
+            }
+
             long pendentes =
                     visitasAgendadas.countByParticipacao_Estudo_IdAndSituacao(
                             estudo.getId(), SituacaoVisita.AGENDADA);

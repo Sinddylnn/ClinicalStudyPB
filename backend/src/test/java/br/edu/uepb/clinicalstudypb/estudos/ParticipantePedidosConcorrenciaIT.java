@@ -3,12 +3,14 @@ package br.edu.uepb.clinicalstudypb.estudos;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import br.edu.uepb.clinicalstudypb.compartilhado.erro.RegraNegocioException;
+import br.edu.uepb.clinicalstudypb.estudos.api.AlteracaoEstadoEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.api.RetiradaEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.service.RetiradaParticipanteService;
 import br.edu.uepb.clinicalstudypb.compartilhado.erro.ConflitoException;
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.estudos.api.PedidoReagendamentoEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.api.PedidoRetiradaEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.service.EstudoService;
 import br.edu.uepb.clinicalstudypb.estudos.service.SolicitacaoRetiradaService;
 import br.edu.uepb.clinicalstudypb.estudos.service.VisitaParticipanteService;
 import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
@@ -44,8 +46,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Confere que o bloqueio do estudo serializa pedidos simultâneos no PostgreSQL.
  *
  * @author Georis
- * @version 1.0
- * @since 28/11/2026
+ * @version 1.1
+ * @since 01/12/2026
  */
 @SpringBootTest
 @EnabledIfEnvironmentVariable(named = "CLINICALSTUDYPB_TEST_DB_URL", matches = ".+")
@@ -58,6 +60,7 @@ class ParticipantePedidosConcorrenciaIT {
     @Autowired private VisitaParticipanteService visitasParticipante;
     @Autowired private SolicitacaoRetiradaService pedidosRetirada;
     @Autowired private RetiradaParticipanteService retiradas;
+    @Autowired private EstudoService estudos;
     @Autowired private EntityManager entidades;
     @Autowired private PlatformTransactionManager gerenteDeTransacao;
 
@@ -65,6 +68,7 @@ class ParticipantePedidosConcorrenciaIT {
     private CenarioIds ids;
     private UsuarioAutenticado autenticado;
     private UsuarioAutenticado autenticadoCoordenador;
+    private UsuarioAutenticado autenticadoPesquisador;
     private ExecutorService executor;
 
     @DynamicPropertySource
@@ -125,6 +129,7 @@ class ParticipantePedidosConcorrenciaIT {
             ids.visitaId = visita.getId();
             autenticado = new UsuarioAutenticado(participante);
             autenticadoCoordenador = new UsuarioAutenticado(coordenador);
+            autenticadoPesquisador = new UsuarioAutenticado(pesquisador);
             entidades.flush();
             return null;
         });
@@ -354,6 +359,90 @@ class ParticipantePedidosConcorrenciaIT {
         assertThat(situacao).isEqualTo(SituacaoParticipacao.RETIRADA);
     }
 
+    @Test
+    void pedidoDeRetiradaConcorrenteComEncerramentoNaoDeixaPedidoEmEstudoEncerrado()
+            throws Exception {
+        transacao.executeWithoutResult(status -> {
+            Estudo estudo = entidades.find(Estudo.class, ids.estudoId);
+            ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.EXECUCAO);
+            VisitaAgendada visita = entidades.find(VisitaAgendada.class, ids.visitaId);
+            Usuario coordenador = entidades.find(Usuario.class, ids.coordenadorId);
+            visita.registrarSituacao(
+                    SituacaoVisita.CANCELADA,
+                    "Cancelada para o teste de concorrência",
+                    coordenador,
+                    Instant.now());
+        });
+
+        CyclicBarrier barreira = new CyclicBarrier(2);
+        executor = Executors.newFixedThreadPool(2);
+        Future<String> pedido = executor.submit(() -> {
+            barreira.await(30, TimeUnit.SECONDS);
+            try {
+                pedidosRetirada.pedir(
+                        ids.estudoId,
+                        new PedidoRetiradaEntrada("Pedido concorrente"),
+                        autenticado);
+                return "PEDIDO_CRIADO";
+            } catch (RegraNegocioException erro) {
+                if ("ESTADO_ESTUDO_INVALIDO".equals(erro.getCodigo())) {
+                    return "PEDIDO_REJEITADO";
+                }
+                throw erro;
+            }
+        });
+        Future<String> encerramento = executor.submit(() -> {
+            barreira.await(30, TimeUnit.SECONDS);
+            try {
+                estudos.alterarEstado(
+                        ids.estudoId,
+                        new AlteracaoEstadoEntrada(EstadoEstudo.ENCERRADO, null),
+                        autenticadoPesquisador);
+                return "ESTUDO_ENCERRADO";
+            } catch (RegraNegocioException erro) {
+                if ("SOLICITACOES_PENDENTES".equals(erro.getCodigo())) {
+                    return "ENCERRAMENTO_BLOQUEADO";
+                }
+                throw erro;
+            }
+        });
+
+        String resultadoPedido;
+        String resultadoEncerramento;
+        try {
+            resultadoPedido = pedido.get(60, TimeUnit.SECONDS);
+            resultadoEncerramento = encerramento.get(60, TimeUnit.SECONDS);
+        } finally {
+            encerrarExecutor();
+        }
+
+        assertThat(
+                ("PEDIDO_CRIADO".equals(resultadoPedido)
+                        && "ENCERRAMENTO_BLOQUEADO".equals(resultadoEncerramento))
+                        || ("PEDIDO_REJEITADO".equals(resultadoPedido)
+                        && "ESTUDO_ENCERRADO".equals(resultadoEncerramento)))
+                .isTrue();
+
+        EstadoEContagem estadoFinal = transacao.execute(status -> {
+            Estudo estudo = entidades.find(Estudo.class, ids.estudoId);
+            Long pedidosPendentes = entidades.createQuery(
+                            "select count(s) from SolicitacaoRetirada s "
+                                    + "where s.participacao.estudo.id = :estudoId "
+                                    + "and s.situacao = :situacao",
+                            Long.class)
+                    .setParameter("estudoId", ids.estudoId)
+                    .setParameter("situacao", SituacaoSolicitacao.PENDENTE)
+                    .getSingleResult();
+            return new EstadoEContagem(estudo.getEstado(), pedidosPendentes);
+        });
+        if (estadoFinal.estado() == EstadoEstudo.ENCERRADO) {
+            assertThat(estadoFinal.pedidosPendentes()).isZero();
+        } else {
+            assertThat(estadoFinal.estado()).isEqualTo(EstadoEstudo.EXECUCAO);
+            assertThat(estadoFinal.pedidosPendentes()).isEqualTo(1L);
+        }
+    }
+
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Teste " + perfil,
@@ -392,5 +481,8 @@ class ParticipantePedidosConcorrenciaIT {
         private Long visitaPrevistaId;
         private Long participacaoId;
         private Long visitaId;
+    }
+
+    private record EstadoEContagem(EstadoEstudo estado, Long pedidosPendentes) {
     }
 }

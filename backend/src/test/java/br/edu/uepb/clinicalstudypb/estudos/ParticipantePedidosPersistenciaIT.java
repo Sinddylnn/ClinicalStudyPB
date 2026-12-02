@@ -9,6 +9,12 @@ import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.estudos.api.PedidoReagendamentoEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.api.PedidoRetiradaEntrada;
 import br.edu.uepb.clinicalstudypb.estudos.api.RetiradaEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.api.AlteracaoEstadoEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.api.VisitaAgendadaReagendamentoEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.api.VisitaAgendadaSituacaoEntrada;
+import br.edu.uepb.clinicalstudypb.estudos.service.EstudoService;
+import br.edu.uepb.clinicalstudypb.estudos.service.HistoricoParticipacaoService;
+import br.edu.uepb.clinicalstudypb.estudos.service.VisitaAgendadaService;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
 import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoRetirada;
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRepository;
@@ -44,8 +50,8 @@ import org.springframework.web.server.ResponseStatusException;
  * Confere confirmação e pedidos de reagendamento no PostgreSQL real.
  *
  * @author Georis
- * @version 1.0
- * @since 28/11/2026
+ * @version 1.2
+ * @since 01/12/2026
  */
 @SpringBootTest
 @Transactional
@@ -61,6 +67,9 @@ class ParticipantePedidosPersistenciaIT {
     @Autowired private ParticipanteConsultaService consultasParticipante;
     @Autowired private SolicitacaoRetiradaService pedidosRetirada;
     @Autowired private RetiradaParticipanteService retiradas;
+    @Autowired private EstudoService estudos;
+    @Autowired private VisitaAgendadaService visitasCoordenador;
+    @Autowired private HistoricoParticipacaoService historico;
     @Autowired private EntityManager entidades;
 
     @DynamicPropertySource
@@ -105,7 +114,7 @@ class ParticipantePedidosPersistenciaIT {
     void gravaPedidoPendenteImpedeSegundoERespostaPermiteNovoPedido() {
         Cenario cenario = criarCenario();
         VisitaAgendada visita = cenario.visita();
-        visita.confirmarPresenca(Instant.now());
+        visita.confirmarPresenca(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.flush();
         entidades.clear();
 
@@ -140,7 +149,7 @@ class ParticipantePedidosPersistenciaIT {
         pedido.recusar(
                 cenario.coordenador(),
                 "Não há disponibilidade nesse horário",
-                Instant.now());
+                Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.flush();
         entidades.clear();
 
@@ -287,9 +296,10 @@ class ParticipantePedidosPersistenciaIT {
                         erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
 
         cenario.participacao().registrarRetirada(
-                "Retirada", Instant.now(), cenario.coordenador());
+                "Retirada", Instant.now().truncatedTo(ChronoUnit.SECONDS), cenario.coordenador());
         cenario.visita().registrarSituacao(
-                SituacaoVisita.CANCELADA, "Cancelada", cenario.coordenador(), Instant.now());
+                SituacaoVisita.CANCELADA, "Cancelada", cenario.coordenador(),
+                Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.flush();
         entidades.clear();
 
@@ -308,13 +318,13 @@ class ParticipantePedidosPersistenciaIT {
                 cenario.visita(),
                 cenario.visita().getDataHora().plusSeconds(3600),
                 null,
-                Instant.now()));
+                Instant.now().truncatedTo(ChronoUnit.SECONDS)));
 
         SolicitacaoReagendamento segundo = new SolicitacaoReagendamento(
                 cenario.visita(),
                 cenario.visita().getDataHora().plusSeconds(7200),
                 null,
-                Instant.now());
+                Instant.now().truncatedTo(ChronoUnit.SECONDS));
 
         // O INSERT ocorre dentro do saveAndFlush (IDENTITY), por isso a chamada fica no lambda
         assertThatThrownBy(() -> reagendamentos.saveAndFlush(segundo))
@@ -394,6 +404,7 @@ class ParticipantePedidosPersistenciaIT {
     void consultasDeRetiradaIsolamEstudosEParticipantesEMapeiamPedidosConcluidos() {
         Cenario primeiro = criarCenario();
         Cenario segundo = criarCenario();
+        Instant dataInclusao = primeiro.participacao().getDataInclusao();
         Estudo estudoPrimeiro = primeiro.participacao().getEstudo();
         Long estudoPrimeiroId = estudoPrimeiro.getId();
         Long estudoSegundoId = segundo.participacao().getEstudo().getId();
@@ -402,7 +413,8 @@ class ParticipantePedidosPersistenciaIT {
         // outro participante no mesmo estudo do primeiro cenário
         Usuario outroParticipante = conta(PerfilUsuario.PARTICIPANTE);
         Participacao outraParticipacao =
-                new Participacao(estudoPrimeiro, outroParticipante, Instant.now());
+                new Participacao(estudoPrimeiro, outroParticipante,
+                        Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.persist(outraParticipacao);
 
         Instant base = Instant.now().minus(1, ChronoUnit.HOURS);
@@ -433,6 +445,7 @@ class ParticipantePedidosPersistenciaIT {
                 new UsuarioAutenticado(primeiro.participante()));
         assertThat(meusEstudos).hasSize(1);
         assertThat(meusEstudos.get(0).estudoId()).isEqualTo(estudoPrimeiroId);
+        assertThat(meusEstudos.get(0).dataInclusao()).isEqualTo(dataInclusao);
         List<String> motivos = meusEstudos.get(0).solicitacoesRetirada().stream()
                 .map(pedido -> pedido.motivo()).toList();
         List<SituacaoSolicitacao> situacoes = meusEstudos.get(0).solicitacoesRetirada().stream()
@@ -478,6 +491,187 @@ class ParticipantePedidosPersistenciaIT {
         // o pedido pendente é buscado por participação
         assertThat(solicitacoesRetirada.buscarPendentePorParticipacao(participacaoPrimeiraId)
                 .map(pedido -> pedido.getId()).orElseThrow()).isEqualTo(pendenteId);
+    }
+
+    @Test
+    void registrarVisitaCancelaPedidoPendenteELiberaEncerramento() {
+        Cenario cenario = criarCenario();
+        Estudo estudo = cenario.participacao().getEstudo();
+        ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.EXECUCAO);
+        SolicitacaoReagendamento pedido = reagendamentos.saveAndFlush(
+                new SolicitacaoReagendamento(
+                        cenario.visita(),
+                        cenario.visita().getDataHora().plus(1, ChronoUnit.DAYS),
+                        "Compromisso", Instant.now().truncatedTo(ChronoUnit.SECONDS)));
+        UsuarioAutenticado pesquisador = new UsuarioAutenticado(cenario.pesquisador());
+
+        assertThatThrownBy(() -> estudos.alterarEstado(
+                estudo.getId(),
+                new AlteracaoEstadoEntrada(EstadoEstudo.ENCERRADO, null),
+                pesquisador))
+                .isInstanceOfSatisfying(RegraNegocioException.class,
+                        erro -> assertThat(erro.getCodigo()).isEqualTo("SOLICITACOES_PENDENTES"));
+
+        visitasCoordenador.registrarSituacao(
+                estudo.getId(),
+                cenario.participacao().getId(),
+                cenario.visita().getId(),
+                new VisitaAgendadaSituacaoEntrada(SituacaoVisita.CANCELADA, "Cancelada"),
+                new UsuarioAutenticado(cenario.coordenador()));
+        entidades.flush();
+        entidades.clear();
+
+        SolicitacaoReagendamento cancelado =
+                entidades.find(SolicitacaoReagendamento.class, pedido.getId());
+        assertThat(cancelado.getSituacao()).isEqualTo(SituacaoSolicitacao.CANCELADA);
+        assertThat(cancelado.getRespondidaPor()).isNull();
+        assertThat(cancelado.getEncerradaEm()).isNotNull();
+        assertThat(estudos.alterarEstado(
+                estudo.getId(),
+                new AlteracaoEstadoEntrada(EstadoEstudo.ENCERRADO, null),
+                pesquisador).estado()).isEqualTo(EstadoEstudo.ENCERRADO);
+    }
+
+    @Test
+    void pedidoDeRetiradaPendenteBloqueiaAteConclusao() {
+        Cenario cenario = criarCenario();
+        Estudo estudo = cenario.participacao().getEstudo();
+        ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.EXECUCAO);
+        var pedido = pedidosRetirada.pedir(
+                estudo.getId(),
+                new PedidoRetiradaEntrada("Motivo da retirada"),
+                new UsuarioAutenticado(cenario.participante()));
+        UsuarioAutenticado pesquisador = new UsuarioAutenticado(cenario.pesquisador());
+
+        assertThatThrownBy(() -> estudos.alterarEstado(
+                estudo.getId(),
+                new AlteracaoEstadoEntrada(EstadoEstudo.ENCERRADO, null),
+                pesquisador))
+                .isInstanceOfSatisfying(RegraNegocioException.class,
+                        erro -> assertThat(erro.getCodigo()).isEqualTo("SOLICITACOES_PENDENTES"));
+
+        retiradas.concluirSolicitacao(
+                estudo.getId(), pedido.id(),
+                new UsuarioAutenticado(cenario.coordenador()));
+        entidades.flush();
+        entidades.clear();
+
+        assertThat(solicitacoesRetirada.findById(pedido.id()).orElseThrow().getSituacao())
+                .isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(estudos.alterarEstado(
+                estudo.getId(),
+                new AlteracaoEstadoEntrada(EstadoEstudo.ENCERRADO, null),
+                pesquisador).estado()).isEqualTo(EstadoEstudo.ENCERRADO);
+    }
+
+    @Test
+    void pendenciasDeOutroEstudoEPedidosEncerradosNaoBloqueiamEncerramento() {
+        Cenario cenario = criarCenario();
+        Cenario outroCenario = criarCenario();
+        Estudo estudo = cenario.participacao().getEstudo();
+        Estudo outroEstudo = outroCenario.participacao().getEstudo();
+        ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.EXECUCAO);
+        ReflectionTestUtils.setField(outroEstudo, "estado", EstadoEstudo.EXECUCAO);
+
+        Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        cenario.visita().registrarSituacao(
+                SituacaoVisita.CANCELADA,
+                "Cancelada para o teste de encerramento",
+                cenario.coordenador(),
+                agora);
+        SolicitacaoReagendamento reagendamentoEncerrado =
+                new SolicitacaoReagendamento(
+                        cenario.visita(),
+                        cenario.visita().getDataHora().plus(1, ChronoUnit.DAYS),
+                        null,
+                        agora);
+        entidades.persist(reagendamentoEncerrado);
+        reagendamentoEncerrado.cancelar(agora.plusSeconds(60));
+
+        var retiradaEncerrada = pedidosRetirada.pedir(
+                estudo.getId(),
+                new PedidoRetiradaEntrada("Pedido concluído"),
+                new UsuarioAutenticado(cenario.participante()));
+        retiradas.concluirSolicitacao(
+                estudo.getId(),
+                retiradaEncerrada.id(),
+                new UsuarioAutenticado(cenario.coordenador()));
+
+        pedidosRetirada.pedir(
+                outroEstudo.getId(),
+                new PedidoRetiradaEntrada("Pedido de outro estudo"),
+                new UsuarioAutenticado(outroCenario.participante()));
+        reagendamentos.saveAndFlush(new SolicitacaoReagendamento(
+                outroCenario.visita(),
+                outroCenario.visita().getDataHora().plus(1, ChronoUnit.DAYS),
+                "Pedido de outro estudo",
+                agora));
+        entidades.flush();
+        entidades.clear();
+
+        assertThat(estudos.alterarEstado(
+                estudo.getId(),
+                new AlteracaoEstadoEntrada(EstadoEstudo.ENCERRADO, null),
+                new UsuarioAutenticado(cenario.pesquisador())).estado())
+                .isEqualTo(EstadoEstudo.ENCERRADO);
+        assertThat(solicitacoesRetirada.countByParticipacao_Estudo_IdAndSituacao(
+                estudo.getId(), SituacaoSolicitacao.PENDENTE)).isZero();
+        assertThat(reagendamentos
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        estudo.getId(), SituacaoSolicitacao.PENDENTE)).isZero();
+        assertThat(solicitacoesRetirada.countByParticipacao_Estudo_IdAndSituacao(
+                outroEstudo.getId(), SituacaoSolicitacao.PENDENTE)).isEqualTo(1);
+        assertThat(reagendamentos
+                .countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
+                        outroEstudo.getId(), SituacaoSolicitacao.PENDENTE)).isEqualTo(1);
+    }
+
+    @Test
+    void respostasDoCoordenadorExibemConfirmacaoEReagendamentoALimpa() {
+        Cenario cenario = criarCenario();
+        Long estudoId = cenario.participacao().getEstudo().getId();
+        Long participacaoId = cenario.participacao().getId();
+        Long visitaId = cenario.visita().getId();
+        visitasParticipante.confirmarPresenca(
+                visitaId, new UsuarioAutenticado(cenario.participante()));
+        entidades.flush();
+        entidades.clear();
+
+        Instant confirmada = entidades.find(VisitaAgendada.class, visitaId)
+                .getPresencaConfirmadaEm();
+        var respostaVisita = visitasCoordenador.consultarVisita(
+                estudoId, participacaoId, visitaId,
+                new UsuarioAutenticado(cenario.coordenador()));
+        var itemHistorico = historico.consultar(
+                estudoId, participacaoId, new UsuarioAutenticado(cenario.coordenador()))
+                .itens().stream()
+                .filter(item -> item instanceof br.edu.uepb.clinicalstudypb.estudos.api.ItemHistoricoVisitaResposta)
+                .map(item -> (br.edu.uepb.clinicalstudypb.estudos.api.ItemHistoricoVisitaResposta) item)
+                .findFirst().orElseThrow();
+
+        assertThat(respostaVisita.presencaConfirmadaEm()).isEqualTo(confirmada);
+        assertThat(itemHistorico.presencaConfirmadaEm()).isEqualTo(confirmada);
+
+        visitasCoordenador.reagendar(
+                estudoId, participacaoId, visitaId,
+                new VisitaAgendadaReagendamentoEntrada(
+                        entidades.find(VisitaAgendada.class, visitaId).getDataHora()
+                                .plus(1, ChronoUnit.DAYS)),
+                new UsuarioAutenticado(cenario.coordenador()));
+        entidades.flush();
+        entidades.clear();
+
+        assertThat(visitasCoordenador.consultarVisita(
+                estudoId, participacaoId, visitaId,
+                new UsuarioAutenticado(cenario.coordenador())).presencaConfirmadaEm())
+                .isNull();
+        var itemHistoricoAtualizado = historico.consultar(
+                estudoId, participacaoId, new UsuarioAutenticado(cenario.coordenador()))
+                .itens().stream()
+                .filter(item -> item instanceof br.edu.uepb.clinicalstudypb.estudos.api.ItemHistoricoVisitaResposta)
+                .map(item -> (br.edu.uepb.clinicalstudypb.estudos.api.ItemHistoricoVisitaResposta) item)
+                .findFirst().orElseThrow();
+        assertThat(itemHistoricoAtualizado.presencaConfirmadaEm()).isNull();
     }
 
     // cria um pedido de reagendamento já recusado e outro pendente na mesma visita
@@ -554,7 +748,8 @@ class ParticipantePedidosPersistenciaIT {
         entidades.persist(prevista);
 
         Participacao participacao =
-                new Participacao(estudo, participante, Instant.now());
+                new Participacao(estudo, participante,
+                        Instant.now().truncatedTo(ChronoUnit.SECONDS));
         entidades.persist(participacao);
 
         VisitaAgendada visita = new VisitaAgendada(
@@ -564,7 +759,7 @@ class ParticipantePedidosPersistenciaIT {
         entidades.persist(visita);
         entidades.flush();
 
-        return new Cenario(coordenador, participante, participacao, visita);
+        return new Cenario(pesquisador, coordenador, participante, participacao, visita);
     }
 
     private Usuario conta(PerfilUsuario perfil) {
@@ -578,6 +773,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     private record Cenario(
+            Usuario pesquisador,
             Usuario coordenador,
             Usuario participante,
             Participacao participacao,

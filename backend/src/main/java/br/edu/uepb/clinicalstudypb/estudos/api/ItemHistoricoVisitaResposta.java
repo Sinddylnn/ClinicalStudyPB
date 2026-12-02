@@ -16,11 +16,12 @@ import java.util.List;
  * @param registradoPorId identificador de quem registrou
  * @param registradoPorNome nome de quem registrou, quando disponível
  * @param registradoEm instante do registro
+ * @param presencaConfirmadaEm instante da confirmação de presença, quando houver
  * @param resultados resultados das atividades da visita
  * @param correcoes histórico de correções da visita
  * @author Luiz
- * @version 1.0
- * @since 18/11/2026
+ * @version 1.1
+ * @since 29/11/2026
  */
 public record ItemHistoricoVisitaResposta(
         String tipo,
@@ -32,6 +33,7 @@ public record ItemHistoricoVisitaResposta(
         Long registradoPorId,
         String registradoPorNome,
         Instant registradoEm,
+        Instant presencaConfirmadaEm,
         List<ResultadoHistoricoResposta> resultados,
         List<CorrecaoVisitaResposta> correcoes
 ) implements ItemHistoricoResposta {
@@ -64,6 +66,6 @@ public record ItemHistoricoVisitaResposta(
             List<ResultadoHistoricoResposta> resultados,
             List<CorrecaoVisitaResposta> correcoes) {
         this(tipo, visitaAgendadaId, nomeVisita, dataHora, situacao, motivo,
-                registradoPorId, null, registradoEm, resultados, correcoes);
+                registradoPorId, null, registradoEm, null, resultados, correcoes);
     }
 }
