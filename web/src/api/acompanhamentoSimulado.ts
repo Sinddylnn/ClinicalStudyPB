@@ -11,6 +11,7 @@ import type {
   VisitaAgendada,
 } from './acompanhamento';
 import type { Estudo } from './estudos';
+import type { SituacaoSolicitacao } from './pedidos';
 import { ErroRequisicao } from './erros';
 import { servicoEstudos, type ServicoEstudos } from './estudos';
 import { servicoEstudosSimulado } from './estudosSimulado';
@@ -33,12 +34,14 @@ import {
 // encerrado; 409 para segundo resultado na mesma atividade. As atividades vêm do protocolo em uso.
 // O agendamento e o reagendamento seguem as regras e os códigos do PR #41 (VisitaAgendadaService); o
 // registro e a correção da situação das visitas, os do PR #46 (RF13).
+// Os pedidos de reagendamento e de retirada (RF19 e RF20) ficam na mesma memória e são respondidos pelo
+// serviço de pedidos simulado (pedidosSimulado.ts).
 // Os dados são fictícios e voltam ao estado inicial ao recarregar a página.
 const ATRASO_MS = 300;
 
 // Estudo "Acompanhamento de hábitos" dos estudos simulados; Maria Souza é a candidata incluída
 const ESTUDO_ACOMPANHAMENTO = 3;
-const ID_COORDENADOR = 3;
+export const ID_COORDENADOR = 3;
 const NOME_COORDENADOR = 'Carlos Coordenador';
 
 /** Visita como fica guardada: a resposta do contrato, os resultados e as correções. */
@@ -53,6 +56,40 @@ export type ParticipacaoSimulada = Participacao & {
   estudoId: number;
   visitas: VisitaSimulada[];
   retirada?: ItemHistoricoRetirada;
+};
+
+/** Pedido de reagendamento como fica guardado: os nomes vêm da participação e da visita. */
+export type PedidoReagendamentoSimulado = {
+  id: number;
+  participacaoId: number;
+  visitaAgendadaId: number;
+  dataHoraOriginal: string;
+  dataHoraDesejada: string;
+  motivo: string | null;
+  situacao: SituacaoSolicitacao;
+  solicitadaEm: string;
+  respondidaPorId: number | null;
+  encerradaEm: string | null;
+  dataHoraAprovada: string | null;
+  justificativaRecusa: string | null;
+};
+
+/** Pedido de retirada voluntária como fica guardado. */
+export type PedidoRetiradaSimulado = {
+  id: number;
+  participacaoId: number;
+  motivo: string | null;
+  situacao: SituacaoSolicitacao;
+  solicitadaEm: string;
+  respondidaPorId: number | null;
+  encerradaEm: string | null;
+};
+
+/** Memória compartilhada pelos serviços simulados de acompanhamento e de pedidos. */
+export type MemoriaAcompanhamento = {
+  participacoes: ParticipacaoSimulada[];
+  reagendamentos: PedidoReagendamentoSimulado[];
+  retiradas: PedidoRetiradaSimulado[];
 };
 
 // Visitas do protocolo simulado do estudo 3 (IDs 3, 4 e 5): a inicial foi realizada e tem
@@ -147,23 +184,91 @@ export const PARTICIPACOES_INICIAIS: ParticipacaoSimulada[] = [
       },
     ],
   },
+  {
+    // Pediu a retirada voluntária pelo aplicativo (RF20). Os IDs (participação 6, visitas 6 e 7) não
+    // coincidem com os das participações fictícias dos testes
+    id: 6,
+    estudoId: ESTUDO_ACOMPANHAMENTO,
+    participanteId: 15,
+    participanteNome: 'João Pereira',
+    dataInclusao: '2026-11-03T13:00:00Z',
+    situacao: 'ATIVA',
+    visitas: [
+      {
+        id: 6,
+        visitaPrevistaId: 3,
+        nomeVisita: 'Visita inicial',
+        dataHora: '2026-11-05T12:00:00Z',
+        situacao: 'REALIZADA',
+        motivo: null,
+        registradoPorId: ID_COORDENADOR,
+        registradoPorNome: NOME_COORDENADOR,
+        registradoEm: '2026-11-05T13:00:00Z',
+        resultados: [],
+        correcoes: [],
+      },
+      {
+        id: 7,
+        visitaPrevistaId: 4,
+        nomeVisita: 'Visita de acompanhamento',
+        dataHora: '2026-12-08T12:00:00Z',
+        situacao: 'AGENDADA',
+        motivo: null,
+        registradoPorId: null,
+        registradoEm: null,
+        resultados: [],
+        correcoes: [],
+      },
+    ],
+  },
 ];
 
-const aguardar = () => new Promise((resolver) => setTimeout(resolver, ATRASO_MS));
+// Maria Souza pediu pelo aplicativo para mudar a "Visita final" de 10/12 às 09:00 para 12/12 às 14:00
+export const REAGENDAMENTOS_INICIAIS: PedidoReagendamentoSimulado[] = [
+  {
+    id: 1,
+    participacaoId: 1,
+    visitaAgendadaId: 3,
+    dataHoraOriginal: '2026-12-10T12:00:00Z',
+    dataHoraDesejada: '2026-12-12T17:00:00Z',
+    motivo: 'Consulta médica no mesmo horário (fictício).',
+    situacao: 'PENDENTE',
+    solicitadaEm: '2026-11-28T13:30:00Z',
+    respondidaPorId: null,
+    encerradaEm: null,
+    dataHoraAprovada: null,
+    justificativaRecusa: null,
+  },
+];
 
-const naoEncontrado = (mensagem: string) =>
+// João Pereira pediu a retirada voluntária pelo aplicativo
+export const RETIRADAS_INICIAIS: PedidoRetiradaSimulado[] = [
+  {
+    id: 1,
+    participacaoId: 6,
+    motivo: 'Mudança de cidade (fictício).',
+    situacao: 'PENDENTE',
+    solicitadaEm: '2026-11-29T14:00:00Z',
+    respondidaPorId: null,
+    encerradaEm: null,
+  },
+];
+
+export const aguardar = () => new Promise((resolver) => setTimeout(resolver, ATRASO_MS));
+
+export const naoEncontrado = (mensagem: string) =>
   new ErroRequisicao(404, { codigo: 'RECURSO_NAO_ENCONTRADO', mensagem });
 
-const recusa = (codigo: string, mensagem: string) => new ErroRequisicao(400, { codigo, mensagem });
+export const recusa = (codigo: string, mensagem: string) => new ErroRequisicao(400, { codigo, mensagem });
 
-const camposInvalidos = (errosCampos: Record<string, string>) =>
+export const camposInvalidos = (errosCampos: Record<string, string>) =>
   new ErroRequisicao(400, { codigo: 'VALIDACAO_INVALIDA', mensagem: 'Confira os campos informados.', errosCampos });
 
 /** Estudo em Recrutamento ou Execução: único caso em que se agenda ou reagenda (RF12). */
-const aceitaAgendamento = (estudo: Estudo) => estudo.estado === 'RECRUTAMENTO' || estudo.estado === 'EXECUCAO';
+export const aceitaAgendamento = (estudo: Estudo) => estudo.estado === 'RECRUTAMENTO' || estudo.estado === 'EXECUCAO';
 
 /** Mesma regra de validarData do backend: dia em Recife a partir de hoje e dentro do período do estudo. */
-function conferirData(estudo: Estudo, dataHora: string) {
+export function conferirData(estudo: Estudo, dataHora: string) {
   const dia = diaRecife(dataHora);
   if (dia < hojeRecife() || dia < estudo.dataInicio || dia > estudo.dataFim) {
     throw recusa('DATA_VISITA_INVALIDA', 'A data da visita está fora do período permitido.');
@@ -171,10 +276,62 @@ function conferirData(estudo: Estudo, dataHora: string) {
 }
 
 // Cópia profunda: a tela nunca altera o que está guardado
-const copiar = <T>(valor: T): T => structuredClone(valor);
+export const copiar = <T>(valor: T): T => structuredClone(valor);
 
 /** Instant do momento, como o backend grava (UTC, sem milissegundos). */
-const agoraInstant = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+export const agoraInstant = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+/** Cria a memória a partir de cópias dos dados iniciais. */
+export function criarMemoriaAcompanhamento(
+  participacoes: ParticipacaoSimulada[],
+  reagendamentos: PedidoReagendamentoSimulado[] = [],
+  retiradas: PedidoRetiradaSimulado[] = [],
+): MemoriaAcompanhamento {
+  return { participacoes: copiar(participacoes), reagendamentos: copiar(reagendamentos), retiradas: copiar(retiradas) };
+}
+
+/**
+ * Retirada do RF16, comum à retirada direta e à conclusão do pedido (efetivarRetirada do backend):
+ * marca a participação como retirada, cancela as visitas ainda agendadas, conclui o pedido de retirada
+ * pendente e cancela, sem responsável, os pedidos de reagendamento pendentes da participação.
+ * Quem chama confere antes o estado do estudo e a retirada repetida.
+ */
+export function efetivarRetirada(
+  memoria: MemoriaAcompanhamento,
+  participacao: ParticipacaoSimulada,
+  motivo: string,
+  agora: string,
+) {
+  for (const visita of participacao.visitas.filter((v) => v.situacao === 'AGENDADA')) {
+    visita.situacao = 'CANCELADA';
+    visita.motivo = MOTIVO_CANCELAMENTO_RETIRADA;
+    visita.registradoPorId = ID_COORDENADOR;
+    visita.registradoPorNome = NOME_COORDENADOR;
+    visita.registradoEm = agora;
+  }
+  participacao.situacao = 'RETIRADA';
+  participacao.dataRetirada = agora;
+  participacao.retirada = {
+    tipo: 'RETIRADA',
+    dataRetirada: agora,
+    motivo,
+    retiradaPorId: ID_COORDENADOR,
+    retiradaPorNome: NOME_COORDENADOR,
+  };
+  for (const pedido of memoria.retiradas) {
+    if (pedido.participacaoId === participacao.id && pedido.situacao === 'PENDENTE') {
+      pedido.situacao = 'CONCLUIDA';
+      pedido.respondidaPorId = ID_COORDENADOR;
+      pedido.encerradaEm = agora;
+    }
+  }
+  for (const pedido of memoria.reagendamentos) {
+    if (pedido.participacaoId === participacao.id && pedido.situacao === 'PENDENTE') {
+      pedido.situacao = 'CANCELADA';
+      pedido.encerradaEm = agora;
+    }
+  }
+}
 
 /**
  * Cria o serviço sobre as mesmas fontes de estudos e protocolo que as telas usam, como o de
@@ -182,10 +339,12 @@ const agoraInstant = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
  */
 export function criarServicoAcompanhamentoSimulado(
   estudos: ServicoEstudos,
-  iniciais: ParticipacaoSimulada[],
+  iniciais: ParticipacaoSimulada[] | MemoriaAcompanhamento,
   protocolo: ServicoProtocolo = servicoProtocolo,
 ): ServicoAcompanhamento {
-  const participacoes = copiar(iniciais);
+  // Uma lista vira memória própria, sem pedidos; uma memória é compartilhada com o serviço de pedidos
+  const memoria = Array.isArray(iniciais) ? criarMemoriaAcompanhamento(iniciais) : iniciais;
+  const { participacoes } = memoria;
   let proximaVisita = Math.max(0, ...participacoes.flatMap((p) => p.visitas.map((v) => v.id))) + 1;
   let proximoResultado = Math.max(0, ...participacoes.flatMap((p) => p.visitas.flatMap((v) => v.resultados.map((r) => r.id)))) + 1;
   let proximaCorrecao =
@@ -554,22 +713,7 @@ export function criarServicoAcompanhamentoSimulado(
 
       const agora = agoraInstant();
       const motivoAparado = motivo.trim();
-      for (const visita of participacao.visitas.filter((v) => v.situacao === 'AGENDADA')) {
-        visita.situacao = 'CANCELADA';
-        visita.motivo = MOTIVO_CANCELAMENTO_RETIRADA;
-        visita.registradoPorId = ID_COORDENADOR;
-        visita.registradoPorNome = NOME_COORDENADOR;
-        visita.registradoEm = agora;
-      }
-      participacao.situacao = 'RETIRADA';
-      participacao.dataRetirada = agora;
-      participacao.retirada = {
-        tipo: 'RETIRADA',
-        dataRetirada: agora,
-        motivo: motivoAparado,
-        retiradaPorId: ID_COORDENADOR,
-        retiradaPorNome: NOME_COORDENADOR,
-      };
+      efetivarRetirada(memoria, participacao, motivoAparado, agora);
       return {
         participacaoId,
         situacao: 'RETIRADA',
@@ -583,7 +727,13 @@ export function criarServicoAcompanhamentoSimulado(
 
 // Com estudos reais, as participações fictícias cairiam em estudos reais de mesmo id: começa vazio
 const simulados = servicoEstudos === servicoEstudosSimulado;
+
+/** Memória usada pelas telas, compartilhada com servicoPedidosSimulado. */
+export const memoriaAcompanhamentoSimulada = simulados
+  ? criarMemoriaAcompanhamento(PARTICIPACOES_INICIAIS, REAGENDAMENTOS_INICIAIS, RETIRADAS_INICIAIS)
+  : criarMemoriaAcompanhamento([]);
+
 export const servicoAcompanhamentoSimulado = criarServicoAcompanhamentoSimulado(
   servicoEstudos,
-  simulados ? PARTICIPACOES_INICIAIS : [],
+  memoriaAcompanhamentoSimulada,
 );

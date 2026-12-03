@@ -170,7 +170,7 @@ No modo `real`, a web só chama as rotas de acompanhamento que o backend já ofe
 
 Combinações mais usadas:
 
-- **Tudo `simulado`:** mostra os exemplos fictícios de cada tela, inclusive um estudo em Recrutamento com candidatos em todas as etapas. O mesmo estudo tem um participante incluído, com visitas em várias situações.
+- **Tudo `simulado`:** mostra os exemplos fictícios de cada tela, inclusive um estudo em Recrutamento com candidatos em todas as etapas. O mesmo estudo tem dois participantes incluídos, com visitas em várias situações e um pedido de reagendamento e um de retirada feitos pelo aplicativo.
 - **Tudo `real`:** usa só o backend; o que for cadastrado continua lá depois de recarregar.
 - **`VITE_ESTUDOS_API=real` com os outros `simulado`:** o protocolo, os candidatos e o acompanhamento simulados começam vazios, para não misturar dados fictícios com estudos reais de mesmo id.
 
@@ -178,15 +178,24 @@ Combinações mais usadas:
 
 O roteiro abaixo usa o modo simulado: deixe as quatro variáveis como `simulado` (ou sem o `web/.env`). O login usa as contas fictícias do backend. Os dados simulados voltam ao estado inicial ao recarregar a página.
 
-O estudo "Acompanhamento de hábitos" (id 3) está em Recrutamento e tem uma participante incluída, Maria Souza. As visitas dela estão em várias situações:
+O estudo "Acompanhamento de hábitos" (id 3) está em Recrutamento e tem dois participantes incluídos, Maria Souza e João Pereira. As visitas deles estão em várias situações:
 
-| Visita                     | Data e hora          | Situação  | Observação                                                 |
-| -------------------------- | -------------------- | --------- | ---------------------------------------------------------- |
-| Visita inicial             | 30/10/2026 às 09:00  | Realizada | Já tem resultado registrado.                               |
-| Visita de acompanhamento   | 06/11/2026 às 09:00  | Ausente   | Motivo: "Participante não compareceu."                     |
-| Visita de acompanhamento   | 11/11/2026 às 09:00  | Realizada | Ainda sem resultados.                                      |
-| Visita de acompanhamento   | 16/11/2026 às 09:00  | Agendada  | Data já passada: aceita Realizada e Ausente.               |
-| Visita final               | 10/12/2026 às 09:00  | Agendada  | Data futura: entre os registros, aceita só o cancelamento. |
+| Participante | Visita                     | Data e hora          | Situação  | Observação                                                                   |
+| ------------ | -------------------------- | -------------------- | --------- | ---------------------------------------------------------------------------- |
+| Maria Souza  | Visita inicial             | 30/10/2026 às 09:00  | Realizada | Já tem resultado registrado.                                                 |
+| Maria Souza  | Visita de acompanhamento   | 06/11/2026 às 09:00  | Ausente   | Motivo: "Participante não compareceu."                                       |
+| Maria Souza  | Visita de acompanhamento   | 11/11/2026 às 09:00  | Realizada | Ainda sem resultados.                                                        |
+| Maria Souza  | Visita de acompanhamento   | 16/11/2026 às 09:00  | Agendada  | Data já passada: aceita Realizada e Ausente.                                 |
+| Maria Souza  | Visita final               | 10/12/2026 às 09:00  | Agendada  | Data futura: entre os registros, aceita só o cancelamento. Tem pedido de reagendamento pendente. |
+| João Pereira | Visita inicial             | 05/11/2026 às 09:00  | Realizada | Sem resultados.                                                              |
+| João Pereira | Visita de acompanhamento   | 08/12/2026 às 09:00  | Agendada  | É cancelada quando a retirada pedida por ele for concluída.                  |
+
+Os dois participantes também fizeram pedidos pelo aplicativo, que o coordenador responde na tela "Pedidos" (Sprint 4):
+
+| Pedido        | Participante | Detalhes                                                                                     | Pedido em            |
+| ------------- | ------------ | -------------------------------------------------------------------------------------------- | -------------------- |
+| Reagendamento | Maria Souza  | "Visita final" de 10/12/2026 às 09:00 para 12/12/2026 às 14:00. Motivo: "Consulta médica no mesmo horário (fictício)." | 28/11/2026 às 10:30  |
+| Retirada      | João Pereira | Motivo: "Mudança de cidade (fictício)."                                                      | 29/11/2026 às 11:00  |
 
 As visitas realizadas e as ausentes só podem ser registradas a partir do dia agendado, no fuso de Recife. Por isso, os botões de cada visita dependem da data do dia do teste.
 
@@ -195,7 +204,7 @@ As visitas realizadas e as ausentes só podem ser registradas a partir do dia ag
 Entre com `coordenador@clinicalstudypb.test` e a senha `Demo@123`.
 
 1. No menu "Estudos", clique em "Acompanhamento de hábitos". A tela de recrutamento do estudo abre.
-2. Clique em "Participantes incluídos". Confira a lista: Maria Souza aparece com a situação "Ativo" e as ações "Ver histórico", "Gerenciar visitas" e "Retirar".
+2. Clique em "Participantes incluídos". Confira a lista: Maria Souza e João Pereira aparecem com a situação "Ativo" e as ações "Ver histórico", "Gerenciar visitas" e "Retirar". No topo, o botão "Pedidos" mostra 2, a quantidade de pedidos pendentes.
 3. Clique em "Gerenciar visitas". Na tela "Agendamento de visitas", escolha a "Visita inicial", uma data entre hoje e 20/12/2026 e uma hora. Clique em "Salvar visita". A notificação confirma o agendamento, e a visita aparece em "Visitas agendadas" como "Agendada".
 4. Agende de novo a "Visita inicial". O campo da visita mostra "Já existe um agendamento pendente para essa visita.", porque só pode haver uma visita agendada para cada visita prevista.
 5. Na "Visita de acompanhamento" de 16/11/2026, clique em "Ausente" e confirme em "Registrar ausência". O motivo é opcional. A visita passa a "Ausente".
@@ -204,9 +213,22 @@ Entre com `coordenador@clinicalstudypb.test` e a senha `Demo@123`.
 8. Volte à lista e clique em "Ver histórico". A tela "Histórico do participante" mostra as visitas em ordem cronológica, com a situação, quem registrou, os resultados e as correções. A correção do passo 7 aparece em "Correções".
 9. Na visita de 16/11/2026, clique em "Registrar resultados". Na tela "Resultados da visita", preencha a avaliação e clique em "Salvar resultados". A web volta ao histórico, já com o resultado.
 10. Pela trilha, volte a "Participantes" e clique em "Gerenciar visitas". Na visita de 16/11/2026, o botão "Corrigir" sumiu e aparece "Correção bloqueada: a visita já tem resultados registrados.".
-11. Volte à lista e clique em "Retirar". No diálogo "Retirar do estudo?", preencha o "Motivo da retirada (obrigatório)" e clique em "Retirar participante". Maria Souza passa a "Retirado", sem as ações "Gerenciar visitas" e "Retirar". A visita ainda agendada é cancelada com o motivo "Retirada do participante", e a retirada aparece no histórico.
+11. Volte à lista e clique em "Retirar" na linha de Maria Souza. No diálogo "Retirar do estudo?", preencha o "Motivo da retirada (obrigatório)" e clique em "Retirar participante". Maria Souza passa a "Retirado", sem as ações "Gerenciar visitas" e "Retirar". A visita ainda agendada é cancelada com o motivo "Retirada do participante", e a retirada aparece no histórico. O pedido de reagendamento dela, se ainda estiver pendente, é cancelado, e o número do botão "Pedidos" diminui.
 
 A retirada também pode ser feita pelo botão "Retirar do estudo", na tela do histórico.
+
+### Pedidos do estudo (Sprint 4)
+
+Para responder ao pedido de reagendamento, faça este roteiro antes do passo 11 ou recarregue a página para voltar aos dados iniciais. Ele usa a mesma conta de coordenador.
+
+1. Na lista de participantes incluídos, clique em "Pedidos". A tela "Pedidos do estudo" abre com duas seções, "Reagendamento" e "Retirada", e cada uma mostra o pedido da tabela acima. As datas aparecem no formato dd/mm/aaaa, em 24 horas, no horário de Recife.
+2. Em "Reagendamento", clique em "Recusar" e depois em "Recusar" no diálogo, sem preencher a justificativa. O diálogo mostra "Informe a justificativa da recusa.". O contador vai até 500 caracteres. Clique em "Cancelar" para fechar sem recusar.
+3. Clique em "Aprovar". O diálogo abre com a data e a hora desejadas pelo participante (12/12/2026 às 14:00), que podem ser alteradas. Troque a data para um dia anterior a hoje e clique em "Aprovar": o campo mostra "A data da visita não pode ser anterior a hoje.". Uma data depois de 20/12/2026 mostra o aviso do período do estudo.
+4. Volte para uma data válida, entre hoje e 20/12/2026, e clique em "Aprovar". A notificação confirma a nova data, e a seção "Reagendamento" mostra "Nenhum pedido pendente". Em "Gerenciar visitas" de Maria Souza, a "Visita final" continua uma só, já com a nova data.
+5. Em "Retirada", clique em "Concluir retirada". O diálogo mostra as mesmas consequências da retirada direta e o motivo informado por João Pereira. Clique em "Concluir retirada". A notificação confirma a conclusão, e a seção mostra "Nenhum pedido pendente".
+6. Pela trilha, volte a "Participantes". João Pereira aparece como "Retirado", a visita de 08/12/2026 foi cancelada com o motivo "Retirada do participante", e o botão "Pedidos" fica sem número.
+
+Se o pedido já tiver sido respondido em outra aba (ou, no modo real, por outra pessoa), o diálogo mostra "O pedido já foi respondido ou cancelado." e, ao fechar, a lista é recarregada sem ele.
 
 ### Pesquisador
 
@@ -215,6 +237,7 @@ Entre com `pesquisador@clinicalstudypb.test` e a senha `Demo@123`.
 1. Em "Meus estudos", clique em "Acompanhamento de hábitos". Na tela do estudo, clique em "Participantes incluídos", abaixo do título.
 2. A lista mostra o aviso "Somente consulta. O agendamento de visitas é feito pelo coordenador do estudo.". A única ação é "Ver histórico", e o histórico também é só para consulta.
 3. Abra o endereço `http://localhost:5173/estudos/3/participacoes/1/visitas`. A web mostra a tela "Acesso negado", porque o agendamento é exclusivo do coordenador.
+4. Na lista de participantes, o botão "Pedidos" não aparece. O endereço `http://localhost:5173/estudos/3/pedidos` também mostra "Acesso negado", porque só o coordenador responde aos pedidos.
 
 ## Testes e cobertura
 

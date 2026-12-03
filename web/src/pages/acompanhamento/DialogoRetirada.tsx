@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ErroRequisicao } from '../../api/erros';
 import DialogoConfirmacao, { type ItemConsequencia } from '../../components/DialogoConfirmacao';
+import { MOTIVO_RETIRADA_VOLUNTARIA } from './pedidos';
 import { LIMITE_MOTIVO_RETIRADA, erroMotivoRetirada } from './retirada';
 
 type Props = {
@@ -9,6 +10,11 @@ type Props = {
   visitasAgendadas?: number;
   /** Visitas realizadas sem nenhum resultado: depois da retirada, não dá mais para lançá-los. */
   realizadasSemResultado?: number;
+  /**
+   * Conclusão de um pedido de retirada voluntária (RF20): o motivo vem do pedido (null quando o
+   * participante não informou) e o diálogo não pede outro. Omitido na retirada direta (RF16).
+   */
+  motivoPedido?: string | null;
   /** Envia a retirada com o motivo aparado; se rejeitar, a mensagem aparece no diálogo. */
   aoRetirar: (motivo: string) => Promise<void>;
   aoCancelar: () => void;
@@ -37,9 +43,11 @@ export default function DialogoRetirada({
   participanteNome,
   visitasAgendadas,
   realizadasSemResultado = 0,
+  motivoPedido,
   aoRetirar,
   aoCancelar,
 }: Props) {
+  const doPedido = motivoPedido !== undefined;
   const [motivo, setMotivo] = useState('');
   const [erroCampo, setErroCampo] = useState<string>();
   const [erro, setErro] = useState<string>();
@@ -56,6 +64,16 @@ export default function DialogoRetirada({
 
   const confirmar = async () => {
     setErro(undefined);
+    if (doPedido) {
+      setEnviando(true);
+      try {
+        await aoRetirar(motivoPedido ?? MOTIVO_RETIRADA_VOLUNTARIA);
+      } catch (falha) {
+        setErro(falha instanceof ErroRequisicao ? falha.message : 'Não foi possível concluir a retirada.');
+        setEnviando(false);
+      }
+      return;
+    }
     const erroLocal = erroMotivoRetirada(motivo);
     if (erroLocal) {
       setErroCampo(erroLocal);
@@ -80,8 +98,12 @@ export default function DialogoRetirada({
 
   return (
     <DialogoConfirmacao
-      titulo="Retirar do estudo?"
-      descricao={`${participanteNome} deixa de participar do estudo.`}
+      titulo={doPedido ? 'Concluir a retirada?' : 'Retirar do estudo?'}
+      descricao={
+        doPedido
+          ? `${participanteNome} pediu para deixar o estudo e deixa de participar dele.`
+          : `${participanteNome} deixa de participar do estudo.`
+      }
       icone="usuarioX"
       tom="perigo"
       consequencias={consequencias(visitasAgendadas)}
@@ -96,43 +118,52 @@ export default function DialogoRetirada({
           </p>
         )
       }
-      textoConfirmar="Retirar participante"
+      textoConfirmar={doPedido ? 'Concluir retirada' : 'Retirar participante'}
       erro={erro}
       enviando={enviando}
       aoConfirmar={confirmar}
       aoCancelar={aoCancelar}
     >
-      <div className="campo">
-        <label htmlFor="motivo-retirada">Motivo da retirada (obrigatório)</label>
-        <textarea
-          ref={campo}
-          id="motivo-retirada"
-          value={motivo}
-          required
-          aria-invalid={Boolean(erroCampo)}
-          aria-describedby={erroCampo ? 'erro-motivo-retirada' : 'ajuda-motivo-retirada'}
-          disabled={enviando}
-          onChange={(e) => {
-            setMotivo(e.target.value);
-            setErroCampo(undefined);
-          }}
-          placeholder="Ex.: participante solicitou a saída do estudo."
-        />
-        <span className="campo-rodape">
-          {erroCampo ? (
-            <span id="erro-motivo-retirada" className="campo-erro">
-              {erroCampo}
+      {doPedido ? (
+        <dl className="pedido-motivo">
+          <dt>Motivo informado pelo participante</dt>
+          <dd>
+            {motivoPedido ?? `Não informado. Fica registrado no histórico: "${MOTIVO_RETIRADA_VOLUNTARIA}".`}
+          </dd>
+        </dl>
+      ) : (
+        <div className="campo">
+          <label htmlFor="motivo-retirada">Motivo da retirada (obrigatório)</label>
+          <textarea
+            ref={campo}
+            id="motivo-retirada"
+            value={motivo}
+            required
+            aria-invalid={Boolean(erroCampo)}
+            aria-describedby={erroCampo ? 'erro-motivo-retirada' : 'ajuda-motivo-retirada'}
+            disabled={enviando}
+            onChange={(e) => {
+              setMotivo(e.target.value);
+              setErroCampo(undefined);
+            }}
+            placeholder="Ex.: participante solicitou a saída do estudo."
+          />
+          <span className="campo-rodape">
+            {erroCampo ? (
+              <span id="erro-motivo-retirada" className="campo-erro">
+                {erroCampo}
+              </span>
+            ) : (
+              <span id="ajuda-motivo-retirada" className="campo-ajuda">
+                Fica registrado no histórico. Até {LIMITE_MOTIVO_RETIRADA} caracteres.
+              </span>
+            )}
+            <span className="campo-contador">
+              {motivo.trim().length}/{LIMITE_MOTIVO_RETIRADA}
             </span>
-          ) : (
-            <span id="ajuda-motivo-retirada" className="campo-ajuda">
-              Fica registrado no histórico. Até {LIMITE_MOTIVO_RETIRADA} caracteres.
-            </span>
-          )}
-          <span className="campo-contador">
-            {motivo.trim().length}/{LIMITE_MOTIVO_RETIRADA}
           </span>
-        </span>
-      </div>
+        </div>
+      )}
     </DialogoConfirmacao>
   );
 }

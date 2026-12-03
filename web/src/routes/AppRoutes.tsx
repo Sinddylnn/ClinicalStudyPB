@@ -16,6 +16,7 @@ import ParticipantesEstudo from '../pages/acompanhamento/ParticipantesEstudo';
 import AgendamentoVisitas from '../pages/acompanhamento/AgendamentoVisitas';
 import HistoricoParticipante from '../pages/acompanhamento/HistoricoParticipante';
 import ResultadosVisita from '../pages/acompanhamento/ResultadosVisita';
+import PedidosEstudo from '../pages/acompanhamento/PedidosEstudo';
 import PainelIndicadores from '../pages/painel/PainelIndicadores';
 import ListaUsuarios from '../pages/usuarios/ListaUsuarios';
 import NovoUsuario from '../pages/usuarios/NovoUsuario';
@@ -81,6 +82,10 @@ export default function AppRoutes() {
           path="/estudos/:id/participacoes/:participacaoId/visitas/:visitaId/resultados"
           element={<ResultadosVisita />}
         />
+      </Route>
+      {/* Pedidos de reagendamento e de retirada feitos no aplicativo (RF19 e RF20): só o coordenador vinculado */}
+      <Route element={<RotaProtegida perfis={['COORDENADOR']} />}>
+        <Route path="/estudos/:id/pedidos" element={<PedidosEstudo />} />
       </Route>
 
       {/* <-------------------PAINEL DE INDICADORES-------------------> */}
