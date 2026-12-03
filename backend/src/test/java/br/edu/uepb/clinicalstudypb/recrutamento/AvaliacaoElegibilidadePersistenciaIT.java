@@ -345,7 +345,7 @@ class AvaliacaoElegibilidadePersistenciaIT {
                         + "SELECT 1, id, CURRENT_TIMESTAMP FROM usuarios "
                         + "WHERE email IN ('LEGADO@example.test', 'sem-candidato@example.test')");
                 org.flywaydb.core.Flyway.configure().dataSource(url, usuario, senha)
-                        .schemas(schema).defaultSchema(schema).load().migrate();
+                        .schemas(schema).defaultSchema(schema).target("9").load().migrate();
                 try (var dados = sql.executeQuery("SELECT COUNT(*), COUNT(candidato_id) FROM participacoes")) {
                     dados.next();
                     assertThat(dados.getLong(1)).isEqualTo(2);
