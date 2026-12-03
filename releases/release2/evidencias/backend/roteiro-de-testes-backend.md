@@ -81,11 +81,11 @@ Os roteiros Swagger estão em `swagger/rf12/roteiro.md` a `swagger/rf18/roteiro.
 
 ## 7. Postman
 
-A coleção `docs/postman/ClinicalStudyPB.postman_collection.json` reúne as pastas **1 a 7 e 12** (Release 1) e as pastas **8 a 11** (**RF12 a RF18** e sessão do app), com 143 requisições e 211 testes.
+A coleção `docs/postman/ClinicalStudyPB.postman_collection.json` reúne as pastas **1 a 7 e 13** (Release 1) e as pastas **8 a 12** (**RF12 a RF22** e sessão do app), com 179 requisições e 274 testes.
 
 | Item | Como fazer |
 |---|---|
-| Coleção | Manter atualizadas em `docs/postman/ClinicalStudyPB.postman_collection.json` as pastas da Release 2 (pastas **8 a 11**, cobrindo agendamento, situação/correção, resultados, histórico, retirada e consultas do participante) |
+| Coleção | Manter atualizadas em `docs/postman/ClinicalStudyPB.postman_collection.json` as pastas da Release 2 (pastas **8 a 12**, cobrindo agendamento, situação/correção, resultados, histórico, retirada e consultas do participante) |
 | Execução | Importar a coleção e o ambiente `Local` (`docs/postman/Local.postman_environment.json`); cada pasta faz o login do perfil de que precisa e a coleção não depende de IDs fixos. |
 | Prints por requisito | Runner mostrando a pasta do requisito, em `postman/rfXX/`, com o nome `01-rfXX-descricao.png` |
 | Execução completa | Print do Runner com a execução em `postman/runner/` |
