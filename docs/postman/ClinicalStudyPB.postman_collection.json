@@ -7942,6 +7942,42 @@
 					"response": []
 				},
 				{
+					"name": "Painel com visita ausente: não conta como realizada nem pendente - 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"contagens do painel conferem\", function () { const j = pm.response.json(); const esperado = { totalCandidatos: 1, totalIncluidos: 1, participantesAtivos: 1, participantesRetirados: 0, visitasRealizadas: 1, visitasPendentes: 0 }; Object.keys(esperado).forEach(k => pm.expect(j[k], k).to.eql(esperado[k])); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-CSRF-TOKEN",
+								"value": "{{csrfToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/estudos/{{estudo2Id}}/indicadores",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"estudos",
+								"{{estudo2Id}}",
+								"indicadores"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Agendar terceira visita - 201",
 					"event": [
 						{
@@ -9608,7 +9644,9 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
-									"pm.test(\"PDF para download\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"relatorio-estudo-\"); pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); pm.expect(pm.response.text().startsWith(\"%PDF-\")).to.eql(true); });"
+									"pm.test(\"PDF para download\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"); pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); pm.expect(pm.response.text().startsWith(\"%PDF-\")).to.eql(true); });",
+									"pm.test(\"nome completo do arquivo com o id do estudo\", function () { const id = pm.environment.get(\"estudo2Id\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include('filename=\"relatorio-estudo-' + id + '.pdf\"'); });",
+									"pm.test(\"Content-Length presente e maior que zero\", function () { const tam = pm.response.headers.get(\"Content-Length\"); pm.expect(tam, \"Content-Length\").to.not.eql(undefined); pm.expect(Number(tam)).to.be.above(0); });"
 								]
 							}
 						}
@@ -9644,7 +9682,9 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
-									"pm.test(\"PDF para download\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"relatorio-estudo-\"); pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); pm.expect(pm.response.text().startsWith(\"%PDF-\")).to.eql(true); });"
+									"pm.test(\"PDF para download\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"); pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); pm.expect(pm.response.text().startsWith(\"%PDF-\")).to.eql(true); });",
+									"pm.test(\"nome completo do arquivo com o id do estudo\", function () { const id = pm.environment.get(\"estudoId\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include('filename=\"relatorio-estudo-' + id + '.pdf\"'); });",
+									"pm.test(\"Content-Length presente e maior que zero\", function () { const tam = pm.response.headers.get(\"Content-Length\"); pm.expect(tam, \"Content-Length\").to.not.eql(undefined); pm.expect(Number(tam)).to.be.above(0); });"
 								]
 							}
 						}
@@ -10412,7 +10452,9 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
-									"pm.test(\"PDF para download\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"relatorio-estudo-\"); pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); pm.expect(pm.response.text().startsWith(\"%PDF-\")).to.eql(true); });"
+									"pm.test(\"PDF para download\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"); pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); pm.expect(pm.response.text().startsWith(\"%PDF-\")).to.eql(true); });",
+									"pm.test(\"nome completo do arquivo com o id do estudo\", function () { const id = pm.environment.get(\"estudo2Id\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include('filename=\"relatorio-estudo-' + id + '.pdf\"'); });",
+									"pm.test(\"Content-Length presente e maior que zero\", function () { const tam = pm.response.headers.get(\"Content-Length\"); pm.expect(tam, \"Content-Length\").to.not.eql(undefined); pm.expect(Number(tam)).to.be.above(0); });"
 								]
 							}
 						}

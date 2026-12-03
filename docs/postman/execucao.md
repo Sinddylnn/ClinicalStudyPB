@@ -6,7 +6,7 @@ Instruções para importar e executar a coleção da API ClinicalStudyPB (Releas
 
 | Arquivo | Descrição |
 |---|---|
-| `ClinicalStudyPB.postman_collection.json` | Coleção principal com 179 requisições em 13 pastas |
+| `ClinicalStudyPB.postman_collection.json` | Coleção principal com 180 requisições em 13 pastas |
 | `Local.postman_environment.json` | Ambiente `Local` (`baseUrl` e credenciais fictícias) |
 | `Consentimento-inclusao.postman_collection.json` | Coleção separada (AB#3423) que detalha o fluxo de consentimento e inclusão. Exige preencher variáveis à mão e **não** faz parte da execução abaixo |
 
@@ -89,7 +89,7 @@ Se você já tinha uma versão antiga da coleção, renomeie ou apague a antiga 
 2. Mantenha a ordem padrão, **Iterations = 1** e **Delay = 0**.
 3. Clique em **Run ClinicalStudyPB API**.
 
-**Resultado esperado:** 179 requisições, 274 testes aprovados, 0 falhas.
+**Resultado esperado:** 180 requisições, 282 testes aprovados, 0 falhas.
 
 A coleção cria usuários, estudos e candidatos de teste com e-mails únicos (timestamp), então pode ser executada várias vezes seguidas. Os ids criados ficam gravados no ambiente durante a execução.
 
@@ -106,7 +106,7 @@ A coleção cria usuários, estudos e candidatos de teste com e-mails únicos (t
 7. **Candidatos, elegibilidade e inclusão (coordenador):** cadastrar candidato, avaliar elegibilidade, registrar consentimento, incluir candidato, recusar duplicidade e correção após a inclusão. Volta ao pesquisador para confirmar o 403 em candidatos e iniciar a execução do estudo.
 8. **Agendamento e reagendamento (coordenador).**
 9. **Participante e sessão do app:** login, logout, estudos, próximas visitas e histórico, com os acessos negados.
-10. **Registro de visitas, correções e resultados (coordenador).**
+10. **Registro de visitas, correções e resultados (coordenador),** com uma conferência do painel com visita ausente (RF21).
 11. **Histórico, retirada e acesso por perfil**, com duas conferências do painel de indicadores (antes e depois da retirada).
 12. **Painel de indicadores e relatório (RF21 e RF22):** contagens e relatório PDF para pesquisador e coordenador, 400, 401 e 404, acesso negado (403) para Administrador e Participante, e 404 para pesquisador e coordenador sem vínculo com o estudo.
 13. **Encerrar sessão:** logout (204) e rota protegida (401).
@@ -122,7 +122,7 @@ A coleção cria usuários, estudos e candidatos de teste com e-mails únicos (t
 | `409` ao cadastrar usuário | E-mail já existente | Reexecutar a coleção; o e-mail é gerado a cada execução |
 | Falhas em cascata nas pastas 6 a 12 | Uma requisição anterior falhou e deixou um id vazio | Corrigir a primeira falha e rodar a coleção inteira de novo |
 | `password authentication failed` ao subir o backend | Senha do PostgreSQL incorreta nas variáveis | Conferir `SPRING_DATASOURCE_PASSWORD` |
-| 500 ao agendar visita ou erros nas pastas 8 a 12 | Backend rodando com imagem antiga | Reconstruir: 'docker compose up -d --build backend' |
+| 500 ao agendar visita ou erros nas pastas 8 a 12 | Backend rodando com imagem antiga | Reconstruir: `docker compose up -d --build backend` |
 
 ## 9. Cobertura e limites
 
