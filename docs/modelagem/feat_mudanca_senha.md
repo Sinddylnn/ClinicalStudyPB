@@ -253,12 +253,11 @@ Arquivos: `web/e2e/`, `docs/postman/` e, se precisar, `mobile/.maestro/`.
 
 Arquivos: `docs/` e README. Nenhum outro responsável edita estes arquivos.
 
-1. Copiar este documento para `docs/modelagem/RF01-RF02-RF11.md`.
-2. `docs/api/autenticacao.md`: nova linha no contrato (`PUT /auth/senha`), campo `deveTrocarSenha`, o passo de primeiro acesso no fluxo da web e os códigos novos.
-3. `docs/decisoes-e-versoes.md`: seção datada de 02/12/2026 com as decisões da seção 10.
-4. `README.md`: nota na seção das credenciais de demonstração explicando que contas criadas pelo administrador exigem a troca no primeiro acesso, e a funcionalidade complementar na lista de funcionalidades.
-5. README da Release 2: registrar a mudança como complemento de RF01, RF02 e RF11, além dos 22 RFs.
-6. `docs/api/openapi.md`: atualizar se listar as rotas de autenticação.
+1. `docs/api/autenticacao.md`: nova linha no contrato (`PUT /auth/senha`), campo `deveTrocarSenha`, o passo de primeiro acesso no fluxo da web e os códigos novos.
+2. `docs/decisoes-e-versoes.md`: seção datada de 02/12/2026 com as decisões da seção 10.
+3. `README.md`: nota na seção das credenciais de demonstração explicando que contas criadas pelo administrador exigem a troca no primeiro acesso, e a funcionalidade complementar na lista de funcionalidades.
+4. README da Release 2: registrar a mudança como complemento de RF01, RF02 e RF11, além dos 22 RFs.
+5. `docs/api/openapi.md`: atualizar se listar as rotas de autenticação.
 
 ## 10. Decisões desta modelagem
 
