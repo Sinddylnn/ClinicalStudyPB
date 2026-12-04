@@ -92,6 +92,44 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     @Test
+    void coordenadorListaPedidosConcluidosComDadosDaConclusao() throws Exception {
+        when(solicitacoes.listar(eq(30L), eq(SituacaoSolicitacao.CONCLUIDA),
+                any(UsuarioAutenticado.class)))
+                .thenReturn(List.of(new SolicitacaoRetiradaResposta(
+                        701L, 120L, 9L, "Participante Fictício", "Mudança de cidade",
+                        SituacaoSolicitacao.CONCLUIDA, Instant.parse("2026-11-28T13:30:00Z"),
+                        5L, Instant.parse("2026-11-28T15:00:00Z"))));
+
+        mvc.perform(get(ROTA).param("situacao", "CONCLUIDA").with(user(autenticado)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(701))
+                .andExpect(jsonPath("$[0].participacaoId").value(120))
+                .andExpect(jsonPath("$[0].situacao").value("CONCLUIDA"))
+                .andExpect(jsonPath("$[0].respondidaPorId").value(5))
+                .andExpect(jsonPath("$[0].encerradaEm").value("2026-11-28T15:00:00Z"));
+
+        verify(solicitacoes).listar(eq(30L), eq(SituacaoSolicitacao.CONCLUIDA),
+                any(UsuarioAutenticado.class));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SituacaoSolicitacao.class,
+            names = {"APROVADA", "RECUSADA", "CANCELADA"})
+    void filtroDeSituacaoExclusivaDoReagendamentoRetornaListaVazia(
+            SituacaoSolicitacao situacao) throws Exception {
+        when(solicitacoes.listar(eq(30L), eq(situacao), any(UsuarioAutenticado.class)))
+                .thenReturn(List.of());
+
+        mvc.perform(get(ROTA).param("situacao", situacao.name()).with(user(autenticado)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        verify(solicitacoes).listar(eq(30L), eq(situacao), any(UsuarioAutenticado.class));
+    }
+
+    @Test
     void coordenadorConcluiPedido() throws Exception {
         when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
                 .thenReturn(resposta(SituacaoSolicitacao.CONCLUIDA));

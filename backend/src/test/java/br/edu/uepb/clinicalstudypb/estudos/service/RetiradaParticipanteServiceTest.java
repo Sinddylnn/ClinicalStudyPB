@@ -158,8 +158,10 @@ class RetiradaParticipanteServiceTest {
         verify(visitasAgendadas).saveAll(List.of(pendente));
     }
 
-    @Test
-    void conclusaoDoPedidoUsaMotivoDoPedidoERegistraRetiradaCompleta() {
+    @ParameterizedTest
+    @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
+    void conclusaoDoPedidoUsaMotivoDoPedidoERegistraRetiradaCompleta(EstadoEstudo estado) {
+        ReflectionTestUtils.setField(estudo, "estado", estado);
         SolicitacaoRetirada pedido = prepararConclusao("Mudança de cidade");
         Instant agora = Instant.now();
         VisitaAgendada finalizada = visita(39L, agora.minus(2, ChronoUnit.DAYS));
@@ -188,6 +190,10 @@ class RetiradaParticipanteServiceTest {
         assertThat(pedido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
         assertThat(pedido.getRespondidaPor()).isSameAs(usuarioCoordenador);
         assertThat(pedido.getEncerradaEm()).isNotNull();
+        assertThat(pedido.getEncerradaEm()).isEqualTo(participacao.getDataRetirada());
+        assertThat(pendente.getRegistradoEm()).isEqualTo(pedido.getEncerradaEm());
+        assertThat(pendente.getRegistradoPor()).isSameAs(usuarioCoordenador);
+        assertThat(resposta.encerradaEm()).isEqualTo(pedido.getEncerradaEm());
         verify(visitasAgendadas).saveAll(List.of(pendente));
         verify(participacoes).save(participacao);
     }
@@ -228,12 +234,23 @@ class RetiradaParticipanteServiceTest {
         assertThat(reagendamento.getEncerradaEm()).isNotNull();
     }
 
-    @Test
-    void perfilNaoCoordenadorNaoAcessaRepositoriosNaConclusao() {
+    @ParameterizedTest
+    @EnumSource(value = PerfilUsuario.class,
+            names = {"ADMINISTRADOR", "PESQUISADOR", "PARTICIPANTE"})
+    void perfilNaoCoordenadorNaoAcessaRepositoriosNaConclusao(PerfilUsuario perfil) {
         UsuarioAutenticado outro = new UsuarioAutenticado(new Usuario(
-                "Participante", "outro@teste.com", "senha", PerfilUsuario.PARTICIPANTE));
+                "Sem permissao", "outro@teste.com", "senha", perfil));
 
         assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, outro))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verifyNoInteractions(estudos, participacoes, visitasAgendadas,
+                solicitacoesRetirada, solicitacoesReagendamento);
+    }
+
+    @Test
+    void autenticacaoAusenteNaoPodeConcluirSolicitacao() {
+        assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, null))
                 .isInstanceOf(AccessDeniedException.class);
 
         verifyNoInteractions(estudos, participacoes, visitasAgendadas,
