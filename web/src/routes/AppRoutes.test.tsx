@@ -177,4 +177,15 @@ describe('AppRoutes', () => {
     renderizarEm('/estudos/1/participacoes/1/visitas');
     expect(await screen.findByRole('heading', { name: 'Acesso negado' })).toBeInTheDocument();
   });
+
+  it('abre os pedidos do estudo para o coordenador', async () => {
+    vi.mocked(sessaoAtual).mockResolvedValue({ ...PAULA, perfil: 'COORDENADOR' });
+    renderizarEm('/estudos/1/pedidos');
+    expect(await screen.findByRole('heading', { name: 'Pedidos do estudo' })).toBeInTheDocument();
+  });
+
+  it('leva a pesquisadora ao acesso negado nos pedidos do estudo, que só o coordenador responde', async () => {
+    renderizarEm('/estudos/1/pedidos');
+    expect(await screen.findByRole('heading', { name: 'Acesso negado' })).toBeInTheDocument();
+  });
 });

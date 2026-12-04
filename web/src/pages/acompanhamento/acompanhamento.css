@@ -362,3 +362,70 @@
 .pagina-interna .botao-retirar:hover {
   background: #fef2f2;
 }
+
+/* <-------------------PEDIDOS DO ESTUDO (RF19 E RF20)-------------------> */
+.pedidos-secao {
+  margin-top: 20px;
+}
+
+.pedidos-secao-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--borda-cartao);
+}
+
+.pedidos-secao-cabecalho h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pedidos-secao-contagem,
+.pedidos-sem-motivo {
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.pedidos-vazio {
+  margin: 0;
+  padding: 24px 20px;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* Quantidade de pendentes no botão "Pedidos" da lista de participantes */
+.pedidos-contador {
+  min-width: 22px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  color: #fff;
+  text-align: center;
+  background: var(--primaria);
+  border-radius: 999px;
+}
+
+/* Motivo do pedido de retirada no diálogo de conclusão */
+.pedido-motivo {
+  margin: 0 0 16px;
+}
+
+.pedido-motivo dt {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.pedido-motivo dd {
+  margin: 0;
+  color: var(--texto-tabela);
+}

@@ -6,6 +6,7 @@ import type { Participacao, RecursosAcompanhamento, ServicoAcompanhamento } from
 import type { UsuarioSessao } from '../../api/autenticacao';
 import { ErroRequisicao } from '../../api/erros';
 import type { Estudo, ServicoEstudos } from '../../api/estudos';
+import type { ServicoPedidos } from '../../api/pedidos';
 import ParticipantesEstudo from './ParticipantesEstudo';
 
 // <-------------------TESTES DA LISTA DE PARTICIPANTES------------------->
@@ -62,7 +63,12 @@ function criarServicos(parcial: Partial<ServicoAcompanhamento> = {}, estudos: Es
   return { estudos: servicoEstudos, acompanhamento };
 }
 
-function renderizar(servicos: ReturnType<typeof criarServicos>, usuario = COORDENADOR, recursos = TODOS) {
+function renderizar(
+  servicos: ReturnType<typeof criarServicos>,
+  usuario = COORDENADOR,
+  recursos = TODOS,
+  pedidos?: ServicoPedidos,
+) {
   render(
     <MemoryRouter initialEntries={['/estudos/3/participacoes']}>
       <Routes>
@@ -74,6 +80,7 @@ function renderizar(servicos: ReturnType<typeof criarServicos>, usuario = COORDE
               servicoAcompanhamento={servicos.acompanhamento}
               recursos={recursos}
               usuario={usuario}
+              servicoPedidos={pedidos}
             />
           }
         />
@@ -81,6 +88,7 @@ function renderizar(servicos: ReturnType<typeof criarServicos>, usuario = COORDE
         <Route path="/estudos/:id/participacoes/:participacaoId/visitas" element={<h1>Agendamento</h1>} />
         <Route path="/estudos/:id/recrutamento" element={<h1>Recrutamento</h1>} />
         <Route path="/estudos/:id" element={<h1>Protocolo</h1>} />
+        <Route path="/estudos/:id/pedidos" element={<h1>Pedidos</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -253,5 +261,67 @@ describe('ParticipantesEstudo: retirada', () => {
     renderizar(criarServicos(), COORDENADOR, { ...TODOS, retirada: false });
     await linhaDe('Maria Souza');
     expect(botaoRetirar('Maria Souza')).not.toBeInTheDocument();
+  });
+});
+
+// <-------------------PEDIDOS DO ESTUDO (RF19 E RF20)------------------->
+describe('ParticipantesEstudo: pedidos', () => {
+  function criarPedidos(reagendamentos = 1, retiradas = 1): ServicoPedidos {
+    return {
+      listarReagendamentosPendentes: vi.fn().mockResolvedValue(Array.from({ length: reagendamentos }, (_, i) => ({ id: i + 1 }))),
+      listarRetiradasPendentes: vi.fn().mockResolvedValue(Array.from({ length: retiradas }, (_, i) => ({ id: i + 1 }))),
+      aprovarReagendamento: vi.fn(),
+      recusarReagendamento: vi.fn(),
+      concluirRetirada: vi.fn(),
+    };
+  }
+
+  it('o coordenador vê o botão "Pedidos" com a quantidade de pendentes e abre a tela', async () => {
+    const pedidos = criarPedidos(2, 1);
+    renderizar(criarServicos(), COORDENADOR, TODOS, pedidos);
+
+    const botao = await screen.findByRole('link', { name: 'Pedidos do estudo: 3 pedidos pendentes' });
+    expect(botao).toHaveAttribute('href', '/estudos/3/pedidos');
+    expect(within(botao).getByText('3')).toHaveClass('pedidos-contador');
+    expect(pedidos.listarReagendamentosPendentes).toHaveBeenCalledWith(3);
+
+    await userEvent.click(botao);
+    expect(await screen.findByRole('heading', { name: 'Pedidos' })).toBeInTheDocument();
+  });
+
+  it('sem pendentes ou se a contagem falhar, o botão aparece sem o número', async () => {
+    renderizar(criarServicos(), COORDENADOR, TODOS, criarPedidos(0, 0));
+    const botao = await screen.findByRole('link', { name: 'Pedidos do estudo' });
+    expect(botao).toHaveTextContent(/^Pedidos$/);
+    cleanup();
+
+    const falha = criarPedidos();
+    falha.listarRetiradasPendentes = vi.fn().mockRejectedValue(new Error('falha'));
+    renderizar(criarServicos(), COORDENADOR, TODOS, falha);
+    await linhaDe('Maria Souza');
+    expect(await screen.findByRole('link', { name: 'Pedidos do estudo' })).toBeInTheDocument();
+  });
+
+  it('o pesquisador não vê o botão nem consulta os pedidos', async () => {
+    const pedidos = criarPedidos();
+    renderizar(criarServicos(), PESQUISADORA, TODOS, pedidos);
+
+    await linhaDe('Maria Souza');
+    expect(screen.queryByRole('link', { name: /Pedidos do estudo/ })).not.toBeInTheDocument();
+    expect(pedidos.listarReagendamentosPendentes).not.toHaveBeenCalled();
+  });
+
+  it('recalcula a quantidade depois da retirada, que encerra os pedidos do participante', async () => {
+    const pedidos = criarPedidos(1, 1);
+    pedidos.listarRetiradasPendentes = vi.fn().mockResolvedValueOnce([{ id: 1 }]).mockResolvedValue([]);
+    renderizar(criarServicos({ retirarParticipante: vi.fn().mockResolvedValue({}) }), COORDENADOR, TODOS, pedidos);
+
+    expect(await screen.findByRole('link', { name: 'Pedidos do estudo: 2 pedidos pendentes' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Retirar Maria Souza do estudo' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Retirar do estudo?' });
+    await userEvent.type(within(dialogo).getByLabelText('Motivo da retirada (obrigatório)'), 'Pediu para sair.');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Retirar participante' }));
+
+    expect(await screen.findByRole('link', { name: 'Pedidos do estudo: 1 pedido pendente' })).toBeInTheDocument();
   });
 });
