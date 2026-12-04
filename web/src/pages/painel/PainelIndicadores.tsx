@@ -4,10 +4,12 @@ import type { UsuarioSessao } from '../../api/autenticacao';
 import { ErroRequisicao } from '../../api/erros';
 import { servicoEstudos, type Estudo, type ServicoEstudos } from '../../api/estudos';
 import { servicoPainel, type PainelEstudo, type ServicoPainel } from '../../api/painel';
+import { servicoRelatorio, type ServicoRelatorio } from '../../api/relatorio';
 import { useUsuarioLogado } from '../../autenticacao/contextoAutenticacao';
 import BarraNavegacao from '../../components/BarraNavegacao';
 import Icone, { type NomeIcone } from '../../components/icones';
 import { NOMES_ESTADO, formatarPeriodo } from '../estudos/formatacao';
+import { salvarArquivo as salvarArquivoPadrao } from './salvarArquivo';
 import '../../estilos/comum.css';
 import '../estudos/estudos.css';
 import './painel.css';
@@ -15,9 +17,21 @@ import './painel.css';
 type Props = {
   servicoEstudos?: ServicoEstudos;
   servicoPainel?: ServicoPainel;
+  /** Relatório em PDF (RF22). */
+  servicoRelatorio?: ServicoRelatorio;
+  /** Entrega o PDF ao navegador; substituído nos testes. */
+  salvarArquivo?: (arquivo: Blob, nome: string) => void;
   /** Quem está na sessão; quando omitido, vem do contexto de autenticação. */
   usuario?: UsuarioSessao;
 };
+
+// O relatório também guarda o estudo: ao trocar de estudo, o erro do anterior some
+type EstadoRelatorio =
+  | { tipo: 'ocioso' }
+  | { tipo: 'gerando'; estudoId: number }
+  | { tipo: 'erro'; estudoId: number; mensagem: string };
+
+const DURACAO_NOTIFICACAO_MS = 6000;
 
 type EstadoEstudos =
   | { tipo: 'carregando' }
@@ -126,6 +140,8 @@ function ListaIndicadores({ titulo, indicadores }: { titulo: string; indicadores
 export default function PainelIndicadores({
   servicoEstudos: estudosProp = servicoEstudos,
   servicoPainel: painelProp = servicoPainel,
+  servicoRelatorio: relatorioProp = servicoRelatorio,
+  salvarArquivo = salvarArquivoPadrao,
   usuario: usuarioProp,
 }: Props) {
   const usuario = useUsuarioLogado(usuarioProp);
@@ -134,6 +150,14 @@ export default function PainelIndicadores({
   const [tentativaEstudos, setTentativaEstudos] = useState(0);
   const [painel, setPainel] = useState<EstadoPainel>({ tipo: 'carregando' });
   const [tentativaPainel, setTentativaPainel] = useState(0);
+  const [relatorio, setRelatorio] = useState<EstadoRelatorio>({ tipo: 'ocioso' });
+  const [notificacao, setNotificacao] = useState<string>();
+
+  useEffect(() => {
+    if (!notificacao) return;
+    const temporizador = setTimeout(() => setNotificacao(undefined), DURACAO_NOTIFICACAO_MS);
+    return () => clearTimeout(temporizador);
+  }, [notificacao]);
 
   // A lista vem filtrada pelo backend: pesquisador vê os próprios estudos, coordenador os vinculados (D02)
   useEffect(() => {
@@ -192,12 +216,43 @@ export default function PainelIndicadores({
 
   const escolherEstudo = (id: string) => setParametros({ estudo: id }, { replace: true });
 
+  // <-------------------RELATÓRIO EM PDF (RF22)------------------->
+  // O backend gera o PDF com as mesmas contagens do painel; a web só entrega o arquivo ao navegador
+  const gerandoRelatorio = relatorio.tipo === 'gerando';
+  const erroRelatorio = relatorio.tipo === 'erro' && relatorio.estudoId === estudoId ? relatorio.mensagem : undefined;
+
+  const baixarRelatorio = async () => {
+    if (estudoId === undefined || gerandoRelatorio) return;
+    setRelatorio({ tipo: 'gerando', estudoId });
+    setNotificacao(undefined);
+    try {
+      const { arquivo, nomeArquivo } = await relatorioProp.gerar(estudoId);
+      salvarArquivo(arquivo, nomeArquivo);
+      setRelatorio({ tipo: 'ocioso' });
+      setNotificacao(`Relatório baixado: ${nomeArquivo}.`);
+    } catch (erro) {
+      let mensagem = 'Não foi possível gerar o relatório. Tente novamente.';
+      if (erro instanceof ErroRequisicao) {
+        mensagem =
+          erro.status === 404 ? 'O estudo não existe ou não está mais vinculado a você.' : erro.message;
+      }
+      setRelatorio({ tipo: 'erro', estudoId, mensagem });
+    }
+  };
+
   const estudoNaoEncontrado =
     (estudos.tipo === 'pronto' && lista.length > 0 && !estudo) || painelAtual.tipo === 'nao-encontrado';
 
   return (
     <div className="pagina-interna estudos-pagina">
       <BarraNavegacao usuario={usuario} />
+
+      {notificacao && (
+        <p className="notificacao" role="status">
+          <Icone nome="sucesso" />
+          {notificacao}
+        </p>
+      )}
 
       <main className="estudos-conteudo">
         <nav className="estudos-trilha" aria-label="Trilha de navegação">
@@ -212,11 +267,30 @@ export default function PainelIndicadores({
             <p className="estudos-subtitulo">Recrutamento e visitas de um estudo</p>
           </div>
           {painelAtual.tipo === 'pronto' && (
-            <button type="button" className="botao botao-secundario" onClick={consultarDeNovo}>
-              Atualizar
-            </button>
+            <div className="painel-acoes">
+              <button type="button" className="botao botao-secundario" onClick={consultarDeNovo}>
+                Atualizar
+              </button>
+              <button
+                type="button"
+                className="botao botao-primario"
+                onClick={() => void baixarRelatorio()}
+                disabled={gerandoRelatorio}
+                aria-busy={gerandoRelatorio}
+              >
+                <Icone nome="download" />
+                {gerandoRelatorio ? 'Gerando relatório…' : 'Baixar relatório (PDF)'}
+              </button>
+            </div>
           )}
         </header>
+
+        {erroRelatorio && (
+          <div className="aviso aviso-erro" role="alert">
+            <Icone nome="alerta" />
+            <span className="aviso-texto">{erroRelatorio}</span>
+          </div>
+        )}
 
         {estudos.tipo === 'carregando' && <p className="estudos-cartao estudos-carregando">Carregando estudos…</p>}
 
