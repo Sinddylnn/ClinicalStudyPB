@@ -78,6 +78,7 @@ class IndicadoresPainelIT {
     private Long outroEstudoId;
     private Long estudoVazioId;
     private Long estudoEncerradoId;
+    private Long estudoRecrutamentoId;
 
     /**
      * Configura um schema independente no banco exclusivo de testes.
@@ -125,6 +126,14 @@ class IndicadoresPainelIT {
             Estudo externo = estudo("Outro estudo", responsavelExterno, coordenadorExterno);
             Estudo vazio = estudo("Estudo sem registros", responsavel, vinculado);
             Estudo encerrado = estudo("Estudo encerrado", responsavel, vinculado);
+            Estudo recrutamento = estudo("Estudo em recrutamento", responsavel, vinculado);
+            recrutamento.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
+            for (SituacaoElegibilidade situacao : SituacaoElegibilidade.values()) {
+                Candidato candidato = new Candidato(recrutamento, "Candidato " + situacao,
+                        situacao.name() + "@example.test");
+                candidato.atualizarElegibilidade(situacao);
+                entidades.persist(candidato);
+            }
             encerrado.alterarEstado(EstadoEstudo.ENCERRADO, "Encerramento antecipado");
 
             estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
@@ -171,6 +180,7 @@ class IndicadoresPainelIT {
             outroEstudoId = externo.getId();
             estudoVazioId = vazio.getId();
             estudoEncerradoId = encerrado.getId();
+            estudoRecrutamentoId = recrutamento.getId();
             pesquisador = new UsuarioAutenticado(responsavel);
             coordenador = new UsuarioAutenticado(vinculado);
             outroPesquisador = new UsuarioAutenticado(responsavelExterno);
@@ -200,6 +210,23 @@ class IndicadoresPainelIT {
     @Test
     void estudoSemRegistrosRetornaZeros() throws Exception {
         conferirIndicadores(pesquisador, estudoVazioId, 0, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere todos os candidatos, independentemente da elegibilidade e sem inclusões. */
+    @Test
+    void estudoEmRecrutamentoContaCandidatosSemInclusao() throws Exception {
+        conferirIndicadores(pesquisador, estudoRecrutamentoId, 4, 0, 0, 0, 0, 0);
+        conferirIndicadores(coordenador, estudoRecrutamentoId, 4, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere que estudos inexistentes retornam 404 para ambos os perfis autorizados. */
+    @Test
+    void estudoInexistenteRetorna404() throws Exception {
+        for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{pesquisador, coordenador}) {
+            mvc.perform(get(URL, Long.MAX_VALUE).with(user(usuario)))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
+        }
     }
 
     /** Confere o bloqueio de ambos os perfis sem vínculo com o estudo. */
