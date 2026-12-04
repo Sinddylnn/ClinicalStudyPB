@@ -164,6 +164,25 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     @Test
+    void filtroConcluidaRetornaListaVazia() throws Exception {
+        when(solicitacoes.listar(
+                eq(30L), eq(SituacaoSolicitacao.CONCLUIDA),
+                any(UsuarioAutenticado.class)))
+                .thenReturn(List.of());
+
+        mvc.perform(get(ROTA)
+                        .param("situacao", "CONCLUIDA")
+                        .with(user(autenticado)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verify(solicitacoes).listar(
+                eq(30L), eq(SituacaoSolicitacao.CONCLUIDA),
+                any(UsuarioAutenticado.class));
+    }
+
+    @Test
     void filtroInvalidoRetorna400() throws Exception {
         mvc.perform(get(ROTA)
                         .param("situacao", "INVALIDA")

@@ -335,6 +335,27 @@ class SolicitacaoReagendamentoServiceTest {
         assertThat(visita.getDataHora()).isEqualTo(data);
     }
 
+    @Test
+    void aceitaDataAprovadaNoInicioDoEstudo() {
+        LocalDate inicio = LocalDate.now(ZONA).plusDays(1);
+        ReflectionTestUtils.setField(estudo, "dataInicio", inicio);
+        prepararResposta();
+
+        Instant data = inicio.atStartOfDay(ZONA).toInstant();
+
+        var resposta = servico.aprovar(
+                10L, 50L,
+                new AprovacaoReagendamentoEntrada(data),
+                autenticado);
+
+        assertThat(resposta.situacao())
+                .isEqualTo(SituacaoSolicitacao.APROVADA);
+        assertThat(resposta.dataHoraAprovada()).isEqualTo(data);
+        assertThat(pedido.getDataHoraAprovada()).isEqualTo(data);
+        assertThat(visita.getDataHora()).isEqualTo(data);
+        assertThat(visita.getPresencaConfirmadaEm()).isNull();
+    }
+
     // <-------------------RECUSA------------------->
 
     @ParameterizedTest
@@ -407,6 +428,26 @@ class SolicitacaoReagendamentoServiceTest {
         assertThat(resposta.justificativaRecusa())
                 .isEqualTo(justificativa);
 
+        verificarVisitaInalterada();
+    }
+
+    @Test
+    void aceitaJustificativaDe500CaracteresAposRemoverEspacos() {
+        prepararResposta();
+
+        String justificativa = "a".repeat(500);
+
+        var resposta = servico.recusar(
+                10L, 50L,
+                new RecusaReagendamentoEntrada("  " + justificativa + "  "),
+                autenticado);
+
+        assertThat(resposta.situacao())
+                .isEqualTo(SituacaoSolicitacao.RECUSADA);
+        assertThat(resposta.justificativaRecusa()).isEqualTo(justificativa);
+        assertThat(pedido.getJustificativaRecusa()).isEqualTo(justificativa);
+        assertThat(pedido.getRespondidaPor()).isSameAs(coordenador);
+        assertThat(pedido.getEncerradaEm()).isNotNull();
         verificarVisitaInalterada();
     }
 
