@@ -79,6 +79,7 @@ class IndicadoresPainelIT {
     private Long estudoVazioId;
     private Long estudoEncerradoId;
     private Long estudoRecrutamentoId;
+    private String[] dadosIndividuais;
 
     /**
      * Configura um schema independente no banco exclusivo de testes.
@@ -161,6 +162,11 @@ class IndicadoresPainelIT {
             visita(retirada, primeira, agora.minus(2, ChronoUnit.DAYS),
                     SituacaoVisita.REALIZADA, null, vinculado, agora.minus(1, ChronoUnit.DAYS));
             retirada.registrarRetirada("Retirada solicitada", agora, vinculado);
+            dadosIndividuais = new String[]{
+                    ativa.getParticipante().getNome(), ativa.getParticipante().getEmail(),
+                    retirada.getParticipante().getNome(), retirada.getParticipante().getEmail(),
+                    "Candidato sem inclusão", "candidato-pendente@example.test",
+                    "Retirada solicitada"};
             visita(ativa, segunda, agora.minus(1, ChronoUnit.DAYS),
                     SituacaoVisita.AGENDADA, null, vinculado, agora);
             visita(ativa, terceira, agora.plus(1, ChronoUnit.DAYS),
@@ -272,6 +278,35 @@ class IndicadoresPainelIT {
     void coordenadorBaixaRelatorioDeEstudoEncerrado() throws Exception {
         conferirRelatorio(coordenador, estudoEncerradoId, "Estudo encerrado", "Encerrado",
                 0, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere o relatório de recrutamento para os dois perfis autorizados. */
+    @Test
+    void relatorioDeEstudoEmRecrutamentoContaCandidatosSemInclusao() throws Exception {
+        conferirRelatorio(pesquisador, estudoRecrutamentoId, "Estudo em recrutamento",
+                "Recrutamento", 4, 0, 0, 0, 0, 0);
+        conferirRelatorio(coordenador, estudoRecrutamentoId, "Estudo em recrutamento",
+                "Recrutamento", 4, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere que o PDF não expõe dados individuais dos registros do estudo. */
+    @Test
+    void relatorioNaoExpoeDadosIndividuais() throws Exception {
+        for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{pesquisador, coordenador}) {
+            var resposta = mvc.perform(get(URL_RELATORIO, estudoId).with(user(usuario))
+                            .accept(MediaType.APPLICATION_PDF, MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PDF))
+                    .andReturn().getResponse();
+            byte[] arquivo = resposta.getContentAsByteArray();
+            assertThat(resposta.getHeader(HttpHeaders.CONTENT_LENGTH))
+                    .isEqualTo(String.valueOf(arquivo.length));
+            try (var documento = Loader.loadPDF(arquivo)) {
+                String texto = new PDFTextStripper().getText(documento);
+                assertThat(texto).contains("Total de candidatos: 3", "Total de incluídos: 2")
+                        .doesNotContain(dadosIndividuais);
+            }
+        }
     }
 
     /** Confere que usuários sem vínculo e estudos inexistentes não retornam PDF. */
