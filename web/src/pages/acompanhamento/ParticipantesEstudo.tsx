@@ -10,6 +10,7 @@ import {
 import type { UsuarioSessao } from '../../api/autenticacao';
 import { ErroRequisicao } from '../../api/erros';
 import { servicoEstudos, type Estudo, type ServicoEstudos } from '../../api/estudos';
+import { servicoPedidos, type ServicoPedidos } from '../../api/pedidos';
 import { useUsuarioLogado } from '../../autenticacao/contextoAutenticacao';
 import BarraNavegacao from '../../components/BarraNavegacao';
 import Icone from '../../components/icones';
@@ -17,6 +18,7 @@ import { NOMES_ESTADO } from '../estudos/formatacao';
 import { formatarDataHora } from '../recrutamento/formatacao';
 import { estadoPermiteAgendamento } from './agendamento';
 import DialogoRetirada from './DialogoRetirada';
+import { textoPendentes } from './pedidos';
 import { NOMES_SITUACAO_PARTICIPACAO } from './historico';
 import '../../estilos/comum.css';
 import '../estudos/estudos.css';
@@ -25,6 +27,8 @@ import './acompanhamento.css';
 type Props = {
   servicoEstudos?: ServicoEstudos;
   servicoAcompanhamento?: ServicoAcompanhamento;
+  /** Pedidos de reagendamento e de retirada (RF19 e RF20), para a quantidade de pendentes. */
+  servicoPedidos?: ServicoPedidos;
   /** O que o backend de acompanhamento já oferece; quando omitido, vem do serviço em uso. */
   recursos?: RecursosAcompanhamento;
   /** Quem está na sessão; quando omitido, vem do contexto de autenticação. */
@@ -48,6 +52,7 @@ const textoContagem =(total: number) => (total === 1 ? '1 participante incluído
 export default function ParticipantesEstudo({
   servicoEstudos: estudosProp = servicoEstudos,
   servicoAcompanhamento: acompanhamentoProp = servicoAcompanhamento,
+  servicoPedidos: pedidosProp = servicoPedidos,
   recursos = recursosAcompanhamento,
   usuario: usuarioProp,
 }: Props) {
@@ -97,6 +102,24 @@ export default function ParticipantesEstudo({
   const retiraParticipantes = agendaVisitas && recursos.retirada;
   const [retirando, setRetirando] = useState<Participacao>();
   const [notificacao, setNotificacao] = useState<string>();
+  // Pedidos pendentes (RF19 e RF20), só para o coordenador; sem o número quando a contagem falha
+  const [pendentes, setPendentes] = useState<number>();
+  const [contagem, setContagem] = useState(0);
+
+  useEffect(() => {
+    if (!coordenador) return;
+    let ativo = true;
+    Promise.all([pedidosProp.listarReagendamentosPendentes(estudoId), pedidosProp.listarRetiradasPendentes(estudoId)])
+      .then(([reagendamentos, retiradas]) => {
+        if (ativo) setPendentes(reagendamentos.length + retiradas.length);
+      })
+      .catch(() => {
+        if (ativo) setPendentes(undefined);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [coordenador, pedidosProp, estudoId, contagem]);
 
   useEffect(() => {
     if (!notificacao) return;
@@ -108,6 +131,8 @@ export default function ParticipantesEstudo({
     await acompanhamentoProp.retirarParticipante(estudoId, participacao.id, { motivo });
     setRetirando(undefined);
     setNotificacao(`Retirada de ${participacao.participanteNome} registrada.`);
+    // A retirada conclui o pedido de retirada e cancela os reagendamentos pendentes do participante
+    setContagem((n) => n + 1);
     // Atualiza a situação sem voltar ao "Carregando"
     const participacoes = await acompanhamentoProp.listarParticipacoes(estudoId).catch(() => undefined);
     if (participacoes) setTela((atual) => (atual.tipo === 'pronto' ? { ...atual, participacoes } : atual));
@@ -153,6 +178,17 @@ export default function ParticipantesEstudo({
               </p>
             )}
           </div>
+          {coordenador && tela.tipo === 'pronto' && (
+            <Link
+              className="botao botao-secundario"
+              to={`/estudos/${estudoId}/pedidos`}
+              aria-label={pendentes ? `Pedidos do estudo: ${textoPendentes(pendentes)}` : 'Pedidos do estudo'}
+            >
+              <Icone nome="envelope" />
+              Pedidos
+              {pendentes ? <span className="pedidos-contador">{pendentes}</span> : null}
+            </Link>
+          )}
         </header>
 
         {tela.tipo === 'carregando' && <p className="estudos-cartao estudos-carregando">Carregando participantes…</p>}
