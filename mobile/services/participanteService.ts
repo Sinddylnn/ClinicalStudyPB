@@ -1,41 +1,63 @@
 import { requisitar, requisitarAlteracao } from './authService';
 
-// ---------- Estudos (#3952) ----------
+// ---------- Estudos (#3952 e #4079) ----------
 
 export type SituacaoParticipacao = 'ATIVA' | 'RETIRADA';
+
+export type SituacaoPedidoRetirada = 'PENDENTE' | 'CONCLUIDA';
+
+// Campos de SolicitacaoRetiradaParticipanteResposta
+export type PedidoRetirada = {
+  id: number;
+  situacao: SituacaoPedidoRetirada;
+  motivo: string | null;
+  solicitadaEm: string;
+  encerradaEm: string | null;
+};
 
 // Campos de ParticipanteEstudoResposta
 export type EstudoParticipante = {
   estudoId: number;
   titulo: string;
   objetivo: string;
-  estado: string; // estado do estudo
-  dataInicio: string; // AAAA-MM-DD
-  dataFim: string; // AAAA-MM-DD
+  estado: string;
+  dataInicio: string;
+  dataFim: string;
   situacaoParticipacao: SituacaoParticipacao;
+  dataInclusao?: string | null;
+  solicitacoesRetirada?: PedidoRetirada[];
 };
 
-// GET /participante/estudos: o servidor identifica o participante pela sessão
+// GET /participante/estudos
 export async function listarEstudos(): Promise<EstudoParticipante[]> {
-  const res = await requisitar('/participante/estudos'); // 401 volta o app ao login
+  const res = await requisitar('/participante/estudos');
+
   if (!res.ok) throw new Error('Falha ao listar os estudos.');
+
   return res.json();
 }
 
 // ---------- Visitas (#3953) ----------
 
-export type SituacaoVisita = 'AGENDADA' | 'REALIZADA' | 'AUSENTE' | 'CANCELADA';
+export type SituacaoVisita =
+  | 'AGENDADA'
+  | 'REALIZADA'
+  | 'AUSENTE'
+  | 'CANCELADA';
 
-// Valores de SituacaoSolicitacao. O reagendamento usa PENDENTE, APROVADA, RECUSADA e CANCELADA;
-// CONCLUIDA é da retirada voluntária.
-export type SituacaoPedido = 'PENDENTE' | 'APROVADA' | 'RECUSADA' | 'CONCLUIDA' | 'CANCELADA';
+export type SituacaoPedido =
+  | 'PENDENTE'
+  | 'APROVADA'
+  | 'RECUSADA'
+  | 'CONCLUIDA'
+  | 'CANCELADA';
 
-// Campos de SolicitacaoReagendamentoParticipanteResposta (o pedido que a API devolve)
+// Campos de SolicitacaoReagendamentoParticipanteResposta
 export type PedidoReagendamento = {
   id: number;
   situacao: SituacaoPedido;
   dataHoraOriginal: string;
-  dataHoraDesejada: string; // instante ISO com Z
+  dataHoraDesejada: string;
   motivo: string | null;
   solicitadaEm: string;
   dataHoraAprovada: string | null;
@@ -47,35 +69,41 @@ export type PedidoReagendamento = {
 export type VisitaParticipante = {
   id: number;
   estudoTitulo: string;
-  titulo: string; // nome da visita prevista
-  dataHora: string; // instante ISO com Z; a tela formata no fuso America/Recife
+  titulo: string;
+  dataHora: string;
   situacao: SituacaoVisita;
-  presencaConfirmadaEm?: string | null; // instante da confirmação de presença
-  pedidoReagendamento?: PedidoReagendamento | null; // pedido mais recente da visita
+  presencaConfirmadaEm?: string | null;
+  pedidoReagendamento?: PedidoReagendamento | null;
 };
 
-// Campos de ProximaVisitaParticipanteResposta e HistoricoVisitaParticipanteResposta
+// Campos de ProximaVisitaParticipanteResposta
+// e HistoricoVisitaParticipanteResposta
 type VisitaApi = {
   visitaAgendadaId: number;
   estudoId: number;
   tituloEstudo: string;
   nomeVisita: string;
   dataHora: string;
-  situacao?: SituacaoVisita; // só o histórico devolve
+  situacao?: SituacaoVisita;
   presencaConfirmadaEm?: string | null;
   solicitacoesReagendamento?: PedidoReagendamento[];
 };
 
-// A API já devolve do mais recente para o mais antigo; a ordem é conferida aqui também
-function maisRecente(pedidos: PedidoReagendamento[] = []): PedidoReagendamento | null {
+// Retorna o pedido de reagendamento mais recente
+function maisRecente(
+  pedidos: PedidoReagendamento[] = []
+): PedidoReagendamento | null {
   if (pedidos.length === 0) return null;
+
   return [...pedidos].sort(
     (a, b) =>
-      new Date(b.solicitadaEm).getTime() - new Date(a.solicitadaEm).getTime() || b.id - a.id
+      new Date(b.solicitadaEm).getTime() -
+        new Date(a.solicitadaEm).getTime() ||
+      b.id - a.id
   )[0];
 }
 
-// As próximas visitas não trazem situação: a rota só devolve visitas AGENDADA
+// Converte a resposta da API para o formato usado pela tela
 function paraVisita(d: VisitaApi): VisitaParticipante {
   return {
     id: d.visitaAgendadaId,
@@ -88,20 +116,36 @@ function paraVisita(d: VisitaApi): VisitaParticipante {
   };
 }
 
-async function listarVisitas(caminho: string): Promise<VisitaParticipante[]> {
-  const res = await requisitar(caminho); // 401 volta o app ao login
+async function listarVisitas(
+  caminho: string
+): Promise<VisitaParticipante[]> {
+  const res = await requisitar(caminho);
+
   if (!res.ok) throw new Error('Falha ao listar as visitas.');
+
   const dados: VisitaApi[] = await res.json();
+
   return dados.map(paraVisita);
 }
 
-// GET /participante/visitas/proximas e /historico: o servidor usa a sessão
-export const listarProximasVisitas = () => listarVisitas('/participante/visitas/proximas');
-export const listarHistoricoVisitas = () => listarVisitas('/participante/visitas/historico');
+// O filtro por estudo é opcional para preservar
+// o funcionamento da aba Visitas.
+export const listarProximasVisitas = (estudoId?: number) =>
+  listarVisitas(
+    estudoId === undefined
+      ? '/participante/visitas/proximas'
+      : `/participante/visitas/proximas?estudoId=${estudoId}`
+  );
 
-// ---------- Ações do participante nas visitas (#4077 e #4078) ----------
+export const listarHistoricoVisitas = (estudoId?: number) =>
+  listarVisitas(
+    estudoId === undefined
+      ? '/participante/visitas/historico'
+      : `/participante/visitas/historico?estudoId=${estudoId}`
+  );
 
-// Erro com os dados que a API devolveu (formato ErroApi: codigo, mensagem e errosCampos)
+// ---------- Tratamento de erros da API ----------
+
 export type ErroDaApi = Error & {
   status?: number;
   codigo?: string;
@@ -109,43 +153,94 @@ export type ErroDaApi = Error & {
   errosCampos?: Record<string, string>;
 };
 
-async function erroDaApi(res: Response, mensagem: string): Promise<ErroDaApi> {
+async function erroDaApi(
+  res: Response,
+  mensagem: string
+): Promise<ErroDaApi> {
   const erro: ErroDaApi = new Error(mensagem);
+
   erro.status = res.status;
+
   try {
     const corpo = await res.json();
+
     erro.codigo = corpo?.codigo;
     erro.mensagemApi = corpo?.mensagem;
     erro.errosCampos = corpo?.errosCampos;
   } catch {
-    // resposta sem corpo JSON
+    // Resposta sem corpo JSON
   }
+
   return erro;
 }
 
-// POST /participante/visitas/{id}/confirmacao (200 com ConfirmacaoPresencaResposta).
-// A visita continua AGENDADA. O corpo da resposta não é usado: a tela recarrega as listas.
-export async function confirmarPresenca(visitaId: number): Promise<void> {
-  const res = await requisitarAlteracao(`/participante/visitas/${visitaId}/confirmacao`);
-  if (!res.ok) throw await erroDaApi(res, 'Falha ao confirmar a presença.');
+// ---------- Confirmação de presença (#4077) ----------
+
+// POST /participante/visitas/{id}/confirmacao
+export async function confirmarPresenca(
+  visitaId: number
+): Promise<void> {
+  const res = await requisitarAlteracao(
+    `/participante/visitas/${visitaId}/confirmacao`
+  );
+
+  if (!res.ok) {
+    throw await erroDaApi(res, 'Falha ao confirmar a presença.');
+  }
 }
 
-// Corpo de PedidoReagendamentoEntrada
+// ---------- Reagendamento (#4078) ----------
+
 export type PedidoReagendamentoEntrada = {
-  dataHoraDesejada: string; // instante ISO em UTC
-  motivo?: string; // opcional, até 500 caracteres
+  dataHoraDesejada: string;
+  motivo?: string;
 };
 
-// POST /participante/visitas/{id}/reagendamentos (201 com o pedido criado).
-// O pedido fica PENDENTE e a visita mantém a data atual. A tela recarrega as listas depois.
+// POST /participante/visitas/{id}/reagendamentos
 export async function pedirReagendamento(
   visitaId: number,
   pedido: PedidoReagendamentoEntrada
 ): Promise<void> {
-  const res = await requisitarAlteracao(`/participante/visitas/${visitaId}/reagendamentos`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(pedido),
-  });
-  if (!res.ok) throw await erroDaApi(res, 'Falha ao pedir o reagendamento.');
+  const res = await requisitarAlteracao(
+    `/participante/visitas/${visitaId}/reagendamentos`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pedido),
+    }
+  );
+
+  if (!res.ok) {
+    throw await erroDaApi(res, 'Falha ao pedir o reagendamento.');
+  }
+}
+
+// ---------- Retirada voluntária (#4079) ----------
+
+// Campos de PedidoRetiradaEntrada
+export type PedidoRetiradaEntrada = {
+  motivo?: string;
+};
+
+// POST /participante/estudos/{estudoId}/retirada-solicitacoes
+// Retorna 201 com o pedido criado.
+// A participação permanece ATIVA enquanto o pedido estiver pendente.
+export async function pedirRetirada(
+  estudoId: number,
+  pedido: PedidoRetiradaEntrada = {}
+): Promise<PedidoRetirada> {
+  const res = await requisitarAlteracao(
+    `/participante/estudos/${estudoId}/retirada-solicitacoes`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pedido),
+    }
+  );
+
+  if (!res.ok) {
+    throw await erroDaApi(res, 'Falha ao solicitar a retirada.');
+  }
+
+  return res.json();
 }
