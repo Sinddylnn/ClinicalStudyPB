@@ -477,4 +477,20 @@ describe('Pedido de reagendamento', () => {
     expect(screen.queryByTestId('campo-data-reagendamento')).toBeNull();
     expect(pedirMock).not.toHaveBeenCalled();
   });
+
+    it('mostra Cancelado quando o pedido foi cancelado', async () => {
+    proximasMock.mockResolvedValue([
+      {
+        ...VISITA,
+        pedidoReagendamento: pedido({
+          situacao: 'CANCELADA',
+          encerradaEm: '2026-12-01T12:00:00Z',
+        }),
+      },
+    ]);
+    await render(<VisitasScreen />);
+
+    expect(await screen.findByText('Cancelado')).toBeTruthy();
+    expect(screen.queryByText('Encerrado')).toBeNull();
+  });
 });

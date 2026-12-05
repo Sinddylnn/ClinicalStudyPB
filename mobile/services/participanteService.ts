@@ -26,10 +26,14 @@ export async function listarEstudos(): Promise<EstudoParticipante[]> {
 
 export type SituacaoVisita = 'AGENDADA' | 'REALIZADA' | 'AUSENTE' | 'CANCELADA';
 
-// Campos de SolicitacaoReagendamentoParticipanteResposta
+// Valores de SituacaoSolicitacao. O reagendamento usa PENDENTE, APROVADA, RECUSADA e CANCELADA;
+// CONCLUIDA é da retirada voluntária.
+export type SituacaoPedido = 'PENDENTE' | 'APROVADA' | 'RECUSADA' | 'CONCLUIDA' | 'CANCELADA';
+
+// Campos de SolicitacaoReagendamentoParticipanteResposta (o pedido que a API devolve)
 export type PedidoReagendamento = {
   id: number;
-  situacao: string; // SituacaoSolicitacao: PENDENTE ou o resultado do pedido
+  situacao: SituacaoPedido;
   dataHoraOriginal: string;
   dataHoraDesejada: string; // instante ISO com Z
   motivo: string | null;
