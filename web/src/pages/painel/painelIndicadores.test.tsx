@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,6 +6,7 @@ import type { UsuarioSessao } from '../../api/autenticacao';
 import { ErroRequisicao } from '../../api/erros';
 import type { Estudo, ServicoEstudos } from '../../api/estudos';
 import type { PainelEstudo, ServicoPainel } from '../../api/painel';
+import type { ServicoRelatorio } from '../../api/relatorio';
 import PainelIndicadores from './PainelIndicadores';
 
 // <-------------------TESTES DO PAINEL DE INDICADORES (RF21)------------------->
@@ -56,7 +57,15 @@ function criarServicos(estudos: Estudo[] = [HABITOS, SONO], consultar?: ServicoP
     consultar:
       consultar ?? vi.fn((id: number) => Promise.resolve(id === 5 ? PAINEL_SONO : PAINEL_HABITOS)),
   };
-  return { estudos: servicoEstudos, painel: servicoPainel };
+  const servicoRelatorio: ServicoRelatorio = {
+    gerar: vi.fn((id: number) =>
+      Promise.resolve({
+        arquivo: new Blob(['%PDF'], { type: 'application/pdf' }),
+        nomeArquivo: `relatorio-estudo-${id}.pdf`,
+      }),
+    ),
+  };
+  return { estudos: servicoEstudos, painel: servicoPainel, relatorio: servicoRelatorio, salvar: vi.fn() };
 }
 
 // Mostra o endereço atual, para conferir o estudo guardado em ?estudo=
@@ -73,7 +82,13 @@ function renderizar(servicos: ReturnType<typeof criarServicos>, usuario = COORDE
           path="/painel"
           element={
             <>
-              <PainelIndicadores servicoEstudos={servicos.estudos} servicoPainel={servicos.painel} usuario={usuario} />
+              <PainelIndicadores
+                servicoEstudos={servicos.estudos}
+                servicoPainel={servicos.painel}
+                servicoRelatorio={servicos.relatorio}
+                salvarArquivo={servicos.salvar}
+                usuario={usuario}
+              />
               <Endereco />
             </>
           }
@@ -253,5 +268,104 @@ describe('PainelIndicadores', () => {
 
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
     expect(within(menu).getByRole('link', { name: 'Painel' })).toHaveAttribute('href', '/painel');
+  });
+
+  // <-------------------RELATÓRIO EM PDF (RF22)------------------->
+  it('baixa o relatório do estudo escolhido com o nome do arquivo e avisa', async () => {
+    const usuario = userEvent.setup();
+    const servicos = criarServicos();
+    renderizar(servicos);
+    await screen.findByText('Candidatos cadastrados');
+
+    await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+
+    expect(await screen.findByText('Relatório baixado: relatorio-estudo-3.pdf.')).toHaveAttribute('role', 'status');
+    expect(servicos.relatorio.gerar).toHaveBeenCalledWith(3);
+    expect(servicos.salvar).toHaveBeenCalledWith(expect.any(Blob), 'relatorio-estudo-3.pdf');
+  });
+
+  it('desabilita o botão enquanto gera e não pede o relatório duas vezes', async () => {
+    const usuario = userEvent.setup();
+    const servicos = criarServicos();
+    let responder: () => void = () => undefined;
+    vi.mocked(servicos.relatorio.gerar).mockImplementationOnce(
+      () =>
+        new Promise((resolver) => {
+          responder = () => resolver({ arquivo: new Blob(['%PDF']), nomeArquivo: 'relatorio-estudo-3.pdf' });
+        }),
+    );
+    renderizar(servicos);
+    await screen.findByText('Candidatos cadastrados');
+
+    await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+    const botao = screen.getByRole('button', { name: 'Gerando relatório…' });
+    expect(botao).toBeDisabled();
+    expect(botao).toHaveAttribute('aria-busy', 'true');
+    expect(servicos.salvar).not.toHaveBeenCalled();
+
+    responder();
+    expect(await screen.findByRole('button', { name: 'Baixar relatório (PDF)' })).toBeEnabled();
+    expect(servicos.relatorio.gerar).toHaveBeenCalledTimes(1);
+    expect(servicos.salvar).toHaveBeenCalledTimes(1);
+  });
+
+  it('com 404 no relatório, avisa que o estudo não está mais vinculado', async () => {
+    const usuario = userEvent.setup();
+    const servicos = criarServicos();
+    vi.mocked(servicos.relatorio.gerar).mockRejectedValueOnce(
+      new ErroRequisicao(404, { codigo: 'RECURSO_NAO_ENCONTRADO', mensagem: 'Estudo não encontrado.' }),
+    );
+    renderizar(servicos);
+    await screen.findByText('Candidatos cadastrados');
+
+    await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('O estudo não existe ou não está mais vinculado a você.');
+    expect(servicos.salvar).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Relatório baixado/)).not.toBeInTheDocument();
+  });
+
+  it('com falha no relatório, mostra a mensagem e ela some ao trocar de estudo', async () => {
+    const usuario = userEvent.setup();
+    const servicos = criarServicos();
+    vi.mocked(servicos.relatorio.gerar)
+      .mockRejectedValueOnce(new ErroRequisicao(500, { codigo: 'ERRO_INTERNO', mensagem: 'Falha no servidor.' }))
+      .mockRejectedValueOnce(new Error('rede'));
+    renderizar(servicos);
+    await screen.findByText('Candidatos cadastrados');
+
+    await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Falha no servidor.');
+
+    await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível gerar o relatório. Tente novamente.');
+
+    await usuario.selectOptions(screen.getByLabelText('Estudo'), 'Sono e rotina');
+    expect(await screen.findByText('1 de 1 vaga preenchidas')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('esconde a notificação depois de alguns segundos', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const usuario = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderizar(criarServicos());
+      await screen.findByText('Candidatos cadastrados');
+
+      await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+      expect(await screen.findByText(/Relatório baixado/)).toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(6000));
+      expect(screen.queryByText(/Relatório baixado/)).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('não mostra o botão do relatório enquanto os indicadores não carregam', async () => {
+    renderizar(criarServicos([HABITOS], () => new Promise(() => undefined)));
+
+    expect(await screen.findByText('Carregando indicadores…')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Baixar relatório (PDF)' })).not.toBeInTheDocument();
   });
 });
