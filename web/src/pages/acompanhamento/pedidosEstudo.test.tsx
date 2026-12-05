@@ -91,7 +91,7 @@ function renderizar(servicos: ReturnType<typeof criarServicos>) {
   );
 }
 
-const linhaDe = async (nome: string) => (await screen.findByText(nome)).closest('tr') as HTMLElement;
+const linhaDe = async (nome: string) => (await screen.findByText(nome)).closest('li') as HTMLElement;
 const dialogo = (nome: string) => screen.getByRole('dialog', { name: nome });
 
 async function abrirAprovacao() {
@@ -142,7 +142,7 @@ describe('PedidosEstudo: listagem', () => {
     expect(screen.getByRole('link', { name: 'Acompanhamento de hábitos' })).toHaveAttribute('href', '/estudos/3/recrutamento');
   });
 
-  it('mostra "Não informado" quando o pedido não tem motivo', async () => {
+  it('mostra "Sem motivo informado" quando o pedido não tem motivo', async () => {
     renderizar(
       criarServicos({
         listarReagendamentosPendentes: vi.fn().mockResolvedValue([{ ...REAGENDAMENTO, motivo: null }]),
@@ -150,8 +150,8 @@ describe('PedidosEstudo: listagem', () => {
       }),
     );
 
-    expect(within(await linhaDe('Maria Souza')).getByText('Não informado')).toBeInTheDocument();
-    expect(within(await linhaDe('João Pereira')).getByText('Não informado')).toBeInTheDocument();
+    expect(within(await linhaDe('Maria Souza')).getByText('Sem motivo informado')).toBeInTheDocument();
+    expect(within(await linhaDe('João Pereira')).getByText('Sem motivo informado')).toBeInTheDocument();
   });
 
   it('sem pedidos, cada seção mostra "Nenhum pedido pendente"', async () => {
