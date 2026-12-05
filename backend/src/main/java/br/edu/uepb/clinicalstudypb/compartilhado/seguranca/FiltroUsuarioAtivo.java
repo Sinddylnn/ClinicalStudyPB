@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,10 +22,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * Revalida a conta antes de autorizar requisições de uma sessão já aberta.
  *
  * <p>A consulta por identificador permite reconhecer mudanças de e-mail,
- * perfil e situação da conta sem exigir um novo login para atualizar permissões.</p>
+ * perfil, situação da conta e pendência de troca de senha sem exigir um novo login.</p>
  *
  * @author Georis
- * @version 1.0
+ * @version 1.1
  * @since 21/10/2026
  */
 public class FiltroUsuarioAtivo extends OncePerRequestFilter {
@@ -48,7 +49,7 @@ public class FiltroUsuarioAtivo extends OncePerRequestFilter {
     }
 
     /**
-     * Encerra sessões de contas desativadas e atualiza as permissões das demais.
+     * Encerra sessões de contas desativadas, atualiza permissões e aplica a troca obrigatória.
      *
      * @param request requisição em processamento
      * @param response resposta HTTP
@@ -79,7 +80,28 @@ public class FiltroUsuarioAtivo extends OncePerRequestFilter {
             contexto.setAuthentication(atualizada);
             SecurityContextHolder.setContext(contexto);
             contextos.saveContext(contexto, request, response);
+
+            if (usuario.isDeveTrocarSenha() && !rotaLiberada(request)) {
+                erros.trocaSenhaObrigatoria(response);
+                return;
+            }
         }
         chain.doFilter(request, response);
+    }
+
+    /**
+     * Identifica as operações disponíveis durante a troca obrigatória.
+     *
+     * @param request requisição em processamento
+     * @return true somente para os métodos e caminhos liberados
+     * @since 1.1
+     */
+    private boolean rotaLiberada(HttpServletRequest request) {
+        String caminho = request.getRequestURI().substring(request.getContextPath().length());
+        String metodo = request.getMethod();
+        return (HttpMethod.GET.matches(metodo)
+                && ("/auth/csrf".equals(caminho) || "/auth/sessao".equals(caminho)))
+                || (HttpMethod.PUT.matches(metodo) && "/auth/senha".equals(caminho))
+                || (HttpMethod.POST.matches(metodo) && "/auth/logout".equals(caminho));
     }
 }
