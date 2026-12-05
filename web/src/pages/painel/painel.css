@@ -135,3 +135,11 @@
     max-width: none;
   }
 }
+
+/* <-------------------AÇÕES DO CABEÇALHO-------------------> */
+/* Atualizar as contagens e baixar o relatório em PDF (RF22) */
+.painel-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

@@ -61,3 +61,26 @@ export function converterErro(erro: unknown): ErroRequisicao {
     mensagem: 'Não foi possível atender à requisição.',
   });
 }
+
+// <-------------------ERRO EM DOWNLOAD DE ARQUIVO------------------->
+// Com responseType "blob" (relatório em PDF, RF22), o corpo de erro do backend também chega como
+// arquivo. Lê o JSON de volta para o formato ErroApi; se não for JSON, converterErro trata como fora do contrato
+export async function lerErroEmArquivo(erro: unknown): Promise<void> {
+  if (!isAxiosError(erro) || !(erro.response?.data instanceof Blob)) return;
+  try {
+    erro.response.data = JSON.parse(await lerTexto(erro.response.data));
+  } catch {
+    // Corpo vazio ou que não é JSON
+  }
+}
+
+// O Blob do jsdom (testes) pode não ter text(); o FileReader existe nos dois ambientes
+function lerTexto(arquivo: Blob): Promise<string> {
+  if (typeof arquivo.text === 'function') return arquivo.text();
+  return new Promise((resolver, rejeitar) => {
+    const leitor = new FileReader();
+    leitor.onload = () => resolver(String(leitor.result));
+    leitor.onerror = () => rejeitar(leitor.error);
+    leitor.readAsText(arquivo);
+  });
+}
