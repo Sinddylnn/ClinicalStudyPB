@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import {
   Platform,
+  Pressable,
   RefreshControl,
   SafeAreaView,
   ScrollView,
@@ -10,9 +11,9 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
-import { listarEstudos } from '../../services/participanteService';
-import type { EstudoParticipante } from '../../services/participanteService';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { listarEstudos } from '../../../services/participanteService';
+import type { EstudoParticipante } from '../../../services/participanteService';
 
 // Rótulos do Figma. Se a equipe preferir "Incluído", é só trocar aqui.
 const ROTULO_ATIVA = 'Participação ativa';
@@ -49,33 +50,71 @@ function Linha({
   );
 }
 
-function CartaoEstudo({ estudo }: { estudo: EstudoParticipante }) {
+function CartaoEstudo({
+  estudo,
+  onPress,
+}: {
+  estudo: EstudoParticipante;
+  onPress: () => void;
+}) {
   const retirada = estudo.situacaoParticipacao === 'RETIRADA';
 
   return (
-    <View style={styles.card} testID="cartao-estudo">
+    <Pressable
+      style={styles.card}
+      testID="cartao-estudo"
+      accessibilityRole="button"
+      accessibilityLabel={`Ver detalhes de ${estudo.titulo}`}
+      onPress={onPress}
+    >
       <View style={styles.cardTop}>
         <View style={[styles.iconBox, retirada && styles.iconBoxRetirada]}>
-          <Ionicons name="flask-outline" size={18} color={retirada ? '#64748B' : '#0E7C86'} />
+          <Ionicons
+            name="flask-outline"
+            size={18}
+            color={retirada ? '#64748B' : '#0E7C86'}
+          />
         </View>
+
         <View style={styles.cardInfo}>
           <Text style={styles.cardTitle}>{estudo.titulo}</Text>
+
           <View style={[styles.badge, retirada && styles.badgeRetirada]}>
-            <View style={[styles.badgeDot, retirada && styles.badgeDotRetirada]} />
-            <Text style={[styles.badgeText, retirada && styles.badgeTextRetirada]}>
+            <View
+              style={[
+                styles.badgeDot,
+                retirada && styles.badgeDotRetirada,
+              ]}
+            />
+
+            <Text
+              style={[
+                styles.badgeText,
+                retirada && styles.badgeTextRetirada,
+              ]}
+            >
               {retirada ? ROTULO_RETIRADA : ROTULO_ATIVA}
             </Text>
           </View>
         </View>
-        {/* Detalhe do estudo ainda não implementado */}
+
         <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
       </View>
 
       <View style={styles.divider} />
 
-      <Linha icone="pulse-outline" texto={`Estado do estudo: ${rotuloEstado(estudo.estado)}`} />
-      {retirada && <Linha icone="document-text-outline" texto="Histórico de visitas disponível" />}
-    </View>
+      <Linha
+        icone="pulse-outline"
+        texto={`Estado do estudo: ${rotuloEstado(estudo.estado)}`}
+      />
+
+      {retirada && (
+        <Linha
+          icone="document-text-outline"
+          texto="Histórico de visitas disponível"
+        />
+      )}
+    </Pressable>
   );
 }
 
@@ -84,19 +123,40 @@ function CartaoCarregando() {
     <View style={styles.card}>
       <View style={styles.cardTop}>
         <View style={[styles.iconBox, styles.skeleton]} />
+
         <View style={styles.cardInfo}>
-          <View style={[styles.skeleton, { width: '70%', height: 12 }]} />
-          <View style={[styles.skeleton, { width: '40%', height: 10, marginTop: 8 }]} />
+          <View
+            style={[styles.skeleton, { width: '70%', height: 12 }]}
+          />
+
+          <View
+            style={[
+              styles.skeleton,
+              { width: '40%', height: 10, marginTop: 8 },
+            ]}
+          />
         </View>
       </View>
+
       <View style={styles.divider} />
-      <View style={[styles.skeleton, { width: '60%', height: 10 }]} />
-      <View style={[styles.skeleton, { width: '45%', height: 10, marginTop: 10 }]} />
+
+      <View
+        style={[styles.skeleton, { width: '60%', height: 10 }]}
+      />
+
+      <View
+        style={[
+          styles.skeleton,
+          { width: '45%', height: 10, marginTop: 10 },
+        ]}
+      />
     </View>
   );
 }
 
 export default function EstudosScreen() {
+  const router = useRouter();
+
   const [estudos, setEstudos] = useState<EstudoParticipante[] | null>(null);
   const [erro, setErro] = useState(false);
   const [atualizando, setAtualizando] = useState(false);
@@ -110,7 +170,8 @@ export default function EstudosScreen() {
     }
   }, []);
 
-  // Recarrega ao entrar na aba: uma inclusão feita na web aparece aqui
+  // Recarrega ao entrar na aba: uma inclusão feita na web aparece aqui.
+  // Também atualiza os dados ao retornar da tela de detalhe do estudo.
   useFocusEffect(
     useCallback(() => {
       carregar();
@@ -130,17 +191,34 @@ export default function EstudosScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Meus estudos</Text>
-          <Text style={styles.subtitle}>Estudos em que você está incluída</Text>
+
+          <Text style={styles.subtitle}>
+            Estudos em que você está incluída
+          </Text>
         </View>
 
         <ScrollView
           style={styles.contentContainer}
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={atualizando}
+              onRefresh={atualizar}
+            />
+          }
         >
           {erro && (
-            <View style={styles.erroBox} accessibilityRole="alert" testID="erro-estudos">
-              <Ionicons name="alert-circle-outline" size={16} color="#DC2626" />
+            <View
+              style={styles.erroBox}
+              accessibilityRole="alert"
+              testID="erro-estudos"
+            >
+              <Ionicons
+                name="alert-circle-outline"
+                size={16}
+                color="#DC2626"
+              />
+
               <Text style={styles.erroText}>{MSG_ERRO}</Text>
             </View>
           )}
@@ -149,9 +227,17 @@ export default function EstudosScreen() {
             <>
               <CartaoCarregando />
               <CartaoCarregando />
+
               <View style={styles.row}>
-                <Ionicons name="time-outline" size={14} color="#64748B" />
-                <Text style={styles.rowText}>Carregando seus estudos...</Text>
+                <Ionicons
+                  name="time-outline"
+                  size={14}
+                  color="#64748B"
+                />
+
+                <Text style={styles.rowText}>
+                  Carregando seus estudos...
+                </Text>
               </View>
             </>
           )}
@@ -159,14 +245,28 @@ export default function EstudosScreen() {
           {estudos?.length === 0 && !erro && (
             <View style={styles.vazioBox} testID="estudos-vazio">
               <View style={styles.vazioIcone}>
-                <Ionicons name="flask-outline" size={24} color="#374151" />
+                <Ionicons
+                  name="flask-outline"
+                  size={24}
+                  color="#374151"
+                />
               </View>
+
               <Text style={styles.vazioText}>{MSG_VAZIO}</Text>
             </View>
           )}
 
           {estudos?.map((estudo) => (
-            <CartaoEstudo key={estudo.estudoId} estudo={estudo} />
+            <CartaoEstudo
+              key={estudo.estudoId}
+              estudo={estudo}
+              onPress={() =>
+                router.push({
+                  pathname: '/(tabs)/estudos/[id]',
+                  params: { id: String(estudo.estudoId) },
+                })
+              }
+            />
           ))}
         </ScrollView>
       </View>
@@ -175,22 +275,48 @@ export default function EstudosScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#0F293B' },
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#0F293B',
+  },
+
   container: {
     flex: 1,
     backgroundColor: '#0F2A3A',
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
   },
-  header: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 24 },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 4 },
-  subtitle: { fontSize: 14, color: '#94A3B8' },
+
+  header: {
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 24,
+  },
+
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+
+  subtitle: {
+    fontSize: 14,
+    color: '#94A3B8',
+  },
+
   contentContainer: {
     flex: 1,
     backgroundColor: '#F8FAFC',
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
   },
-  content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 24, gap: 12 },
+
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 24,
+    gap: 12,
+  },
 
   card: {
     backgroundColor: '#FFFFFF',
@@ -205,7 +331,13 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 2,
   },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+
+  cardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+
   iconBox: {
     width: 40,
     height: 40,
@@ -214,9 +346,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  iconBoxRetirada: { backgroundColor: '#F1F5F9' },
-  cardInfo: { flex: 1, gap: 4 },
-  cardTitle: { fontSize: 14, fontWeight: 'bold', color: '#1E293B' },
+
+  iconBoxRetirada: {
+    backgroundColor: '#F1F5F9',
+  },
+
+  cardInfo: {
+    flex: 1,
+    gap: 4,
+  },
+
+  cardTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#1E293B',
+  },
+
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -227,18 +372,60 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: '#E7F6EC',
   },
-  badgeRetirada: { backgroundColor: '#F1F5F9' },
-  badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#16A34A' },
-  badgeDotRetirada: { backgroundColor: '#94A3B8' },
-  badgeText: { fontSize: 11, fontWeight: '600', color: '#15803D' },
-  badgeTextRetirada: { color: '#64748B' },
-  divider: { height: 1, backgroundColor: '#E2E8F0', marginVertical: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rowText: { fontSize: 12, color: '#64748B' },
 
-  skeleton: { backgroundColor: '#E2E8F0', borderRadius: 6 },
+  badgeRetirada: {
+    backgroundColor: '#F1F5F9',
+  },
 
-  vazioBox: { alignItems: 'center', padding: 24, gap: 12 },
+  badgeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#16A34A',
+  },
+
+  badgeDotRetirada: {
+    backgroundColor: '#94A3B8',
+  },
+
+  badgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#15803D',
+  },
+
+  badgeTextRetirada: {
+    color: '#64748B',
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: '#E2E8F0',
+    marginVertical: 4,
+  },
+
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+
+  rowText: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+
+  skeleton: {
+    backgroundColor: '#E2E8F0',
+    borderRadius: 6,
+  },
+
+  vazioBox: {
+    alignItems: 'center',
+    padding: 24,
+    gap: 12,
+  },
+
   vazioIcone: {
     width: 48,
     height: 48,
@@ -247,7 +434,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  vazioText: { fontSize: 13, color: '#64748B', textAlign: 'center' },
+
+  vazioText: {
+    fontSize: 13,
+    color: '#64748B',
+    textAlign: 'center',
+  },
 
   erroBox: {
     flexDirection: 'row',
@@ -259,5 +451,11 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
     backgroundColor: '#FEF2F2',
   },
-  erroText: { flex: 1, fontSize: 12, lineHeight: 17, color: '#B91C1C' },
+
+  erroText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#B91C1C',
+  },
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
-import EstudosScreen from '../../app/(tabs)/estudos';
+import EstudosScreen from '../../app/(tabs)';
 import { listarEstudos } from '../../services/participanteService';
 import type { EstudoParticipante } from '../../services/participanteService';
 
