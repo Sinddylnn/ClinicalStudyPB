@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessaoAtual, type UsuarioSessao } from '../api/autenticacao';
@@ -187,5 +187,33 @@ describe('AppRoutes', () => {
   it('leva a pesquisadora ao acesso negado nos pedidos do estudo, que só o coordenador responde', async () => {
     renderizarEm('/estudos/1/pedidos');
     expect(await screen.findByRole('heading', { name: 'Acesso negado' })).toBeInTheDocument();
+  });
+
+  // <-------------------PAINEL DE INDICADORES (RF21 e RF22)------------------->
+  it.each(['PESQUISADOR', 'COORDENADOR'] as const)('abre o painel de indicadores para o perfil %s', async (perfil) => {
+    vi.mocked(sessaoAtual).mockResolvedValue({ ...PAULA, perfil });
+    renderizarEm('/painel');
+
+    expect(await screen.findByRole('heading', { name: 'Painel de indicadores' })).toBeInTheDocument();
+    const menu = screen.getByRole('navigation', { name: 'Menu principal' });
+    expect(within(menu).getByRole('link', { name: 'Painel' })).toHaveAttribute('href', '/painel');
+  });
+
+  it.each(['ADMINISTRADOR', 'PARTICIPANTE'] as const)(
+    'leva o perfil %s ao acesso negado no painel, sem o item Painel no menu',
+    async (perfil) => {
+      vi.mocked(sessaoAtual).mockResolvedValue({ ...PAULA, perfil });
+      renderizarEm('/painel');
+
+      expect(await screen.findByRole('heading', { name: 'Acesso negado' })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Painel de indicadores' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Painel' })).not.toBeInTheDocument();
+    },
+  );
+
+  it('leva ao login quem abre o painel sem sessão', async () => {
+    vi.mocked(sessaoAtual).mockResolvedValue(null);
+    renderizarEm('/painel');
+    expect(await screen.findByRole('heading', { name: 'Entrar na sua conta' })).toBeInTheDocument();
   });
 });
