@@ -26,7 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
  * mantendo as regras de e-mail único, vínculos de estudos e proteção do último administrador ativo.</p>
  *
  * @author Luiz
- * @version 1.1
+ * @version 1.2
  * @since 23/10/2026
  */
 @Service
@@ -195,7 +195,7 @@ public class UsuarioService {
     @Transactional
     public UsuarioResposta desativar(Long id) {
         bloquearAdministradoresAtivos();
-        Usuario usuario = buscarUsuario(id);
+        Usuario usuario = buscarUsuarioBloqueado(id);
 
         validarDesativacaoDoUltimoAdministrador(usuario);
 
@@ -215,7 +215,7 @@ public class UsuarioService {
      */
     @Transactional
     public UsuarioResposta reativar(Long id) {
-        Usuario usuario = buscarUsuario(id);
+        Usuario usuario = buscarUsuarioBloqueado(id);
 
         usuario.reativar();
 
@@ -294,15 +294,16 @@ public class UsuarioService {
     }
 
     /**
-     * Localiza um usuário pelo identificador.
+     * Localiza e bloqueia um usuário pelo identificador antes de alterar a conta.
+     * Evita sobrescrever alterações concorrentes, inclusive de senha.
      *
      * @param id identificador procurado
      * @return usuário encontrado
      * @throws ResponseStatusException quando o usuário não existe
      * @since 1.0
      */
-    private Usuario buscarUsuario(Long id) {
-        return usuarios.findById(id)
+    private Usuario buscarUsuarioBloqueado(Long id) {
+        return usuarios.bloquearPorIds(List.of(id)).stream().findFirst()
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Usuário não encontrado."

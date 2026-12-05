@@ -60,7 +60,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * concorrentes precisa de testes de integração com PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 1.2
  * @since 23/10/2026
  */
 @WebMvcTest(UsuarioController.class)
@@ -379,7 +379,7 @@ class UsuarioControllerTest {
         // A primeira leitura é a revalidação da sessão feita pelo filtro de segurança
         ordem.verify(usuarios).findById(1L);
         ordem.verify(usuarios).bloquearAtivosPorPerfil(PerfilUsuario.ADMINISTRADOR);
-        ordem.verify(usuarios).findById(1L);
+        ordem.verify(usuarios).bloquearPorIds(java.util.List.of(1L));
         ordem.verify(usuarios).countByPerfilAndAtivoTrue(PerfilUsuario.ADMINISTRADOR);
     }
 

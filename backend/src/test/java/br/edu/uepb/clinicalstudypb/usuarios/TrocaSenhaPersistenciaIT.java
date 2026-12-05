@@ -1,17 +1,21 @@
 package br.edu.uepb.clinicalstudypb.usuarios;
 
 import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
+import br.edu.uepb.clinicalstudypb.usuarios.service.UsuarioService;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -37,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Cada execução utiliza schemas exclusivos e requisições com os filtros reais.
  *
  * @author Luiz
- * @version 1.0
+ * @version 1.1
  * @since 05/12/2026
  */
 @SpringBootTest
@@ -55,6 +59,7 @@ class TrocaSenhaPersistenciaIT {
     @Autowired private ObjectMapper json;
     @Autowired private UsuarioRepository usuarios;
     @Autowired private PasswordEncoder senhas;
+    @Autowired private UsuarioService servicoUsuarios;
 
     /**
      * Configura um schema independente, conforme o padrão dos testes de persistência.
@@ -217,6 +222,87 @@ class TrocaSenhaPersistenciaIT {
                         .content(credenciais(email, SENHA_INICIAL)))
                 .andExpect(status().isUnauthorized());
         entrar(email, SENHA_NOVA, false);
+    }
+
+    /**
+     * Garante que a mudança de situação não restaure um hash nem uma pendência antigos.
+     * Mantém uma alteração de senha não confirmada até a operação administrativa
+     * ficar bloqueada no PostgreSQL, reproduzindo a disputa pela mesma conta.
+     *
+     * @param reativar true para reativação; false para desativação
+     * @throws Exception se a operação concorrente falhar
+     * @since 1.1
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void alteracaoDeSituacaoPreservaSenhaConcorrente(boolean reativar) throws Exception {
+        String email = "concorrencia-" + reativar + "@example.test";
+        Usuario usuario = new Usuario("Conta concorrente", email,
+                senhas.encode(SENHA_INICIAL), PerfilUsuario.PESQUISADOR);
+        usuario.exigirTrocaDeSenha();
+        if (reativar) {
+            usuario.desativar();
+        }
+        Long id = usuarios.saveAndFlush(usuario).getId();
+        String hashNovo = senhas.encode(SENHA_NOVA);
+
+        var executor = Executors.newSingleThreadExecutor();
+        try (var conexao = conectar()) {
+            conexao.setAutoCommit(false);
+            try {
+                // Simula a escrita da troca de senha enquanto mantém o bloqueio da linha.
+                try (var atualizacao = conexao.prepareStatement("UPDATE " + SCHEMA
+                        + ".usuarios SET senha_hash = ?, deve_trocar_senha = FALSE WHERE id = ?")) {
+                    atualizacao.setString(1, hashNovo);
+                    atualizacao.setLong(2, id);
+                    assertThat(atualizacao.executeUpdate()).isEqualTo(1);
+                }
+                var alteracao = executor.submit(() -> {
+                    if (reativar) {
+                        servicoUsuarios.reativar(id);
+                    } else {
+                        servicoUsuarios.desativar(id);
+                    }
+                });
+
+                // Aguarda a disputa real pelo bloqueio, sem depender de um atraso fixo.
+                long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+                boolean aguardando = false;
+                try (var sql = conexao.createStatement()) {
+                    do {
+                        try (var linhas = sql.executeQuery("""
+                                SELECT EXISTS (
+                                    SELECT 1 FROM pg_locks
+                                    WHERE NOT granted AND pid <> pg_backend_pid()
+                                      AND pg_backend_pid() = ANY(pg_blocking_pids(pid))
+                                )
+                                """)) {
+                            linhas.next();
+                            aguardando = linhas.getBoolean(1);
+                        }
+                        if (!aguardando) {
+                            Thread.sleep(25);
+                        }
+                    } while (!aguardando && System.nanoTime() < limite);
+                }
+                assertThat(aguardando).as("Operação administrativa aguardou o bloqueio").isTrue();
+
+                conexao.commit();
+                alteracao.get(15, TimeUnit.SECONDS);
+            } finally {
+                conexao.rollback();
+            }
+        } finally {
+            executor.shutdownNow();
+            assertThat(executor.awaitTermination(15, TimeUnit.SECONDS)).isTrue();
+        }
+
+        Usuario atualizada = conta(email);
+        assertThat(atualizada.isAtivo()).isEqualTo(reativar);
+        assertThat(atualizada.isDeveTrocarSenha()).isFalse();
+        assertThat(atualizada.getSenhaHash()).isEqualTo(hashNovo);
+        assertThat(senhas.matches(SENHA_NOVA, atualizada.getSenhaHash())).isTrue();
+        assertThat(senhas.matches(SENHA_INICIAL, atualizada.getSenhaHash())).isFalse();
     }
 
     /** Remove somente o schema temporário criado por esta classe. */
