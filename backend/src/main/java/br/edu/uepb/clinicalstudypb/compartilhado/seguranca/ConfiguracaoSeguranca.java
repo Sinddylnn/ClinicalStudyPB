@@ -38,7 +38,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * Sprint 1.
  *
  * @author Georis
- * @version 1.0
+ * @version 1.1
  * @since 21/10/2026
  */
 @Configuration
@@ -200,6 +200,9 @@ public SecurityFilterChain securityFilterChain(
                     .permitAll()
 
                     .requestMatchers(HttpMethod.GET, "/auth/sessao")
+                    .authenticated()
+
+                    .requestMatchers(HttpMethod.PUT, "/auth/senha")
                     .authenticated()
 
                     // Usuários
