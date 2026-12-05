@@ -1,6 +1,7 @@
 package br.edu.uepb.clinicalstudypb.estudos.api;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
@@ -99,7 +100,7 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.motivo").value("Motivo"));
         verify(solicitacoes).pedir(eq(30L),
-                org.mockito.ArgumentMatchers.argThat(entrada ->
+                argThat(entrada ->
                         "Motivo".equals(entrada.motivo())),
                 any(UsuarioAutenticado.class));
     }
@@ -117,7 +118,7 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(jsonPath("$.motivo").doesNotExist());
 
         verify(solicitacoes).pedir(eq(30L),
-                org.mockito.ArgumentMatchers.argThat(entrada ->
+                argThat(entrada ->
                         entrada != null && "".equals(entrada.motivo())),
                 any(UsuarioAutenticado.class));
     }
@@ -214,7 +215,7 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(status().isCreated());
 
         verify(solicitacoes).pedir(eq(30L),
-                org.mockito.ArgumentMatchers.argThat(entrada ->
+                argThat(entrada ->
                         entrada != null && motivo.equals(entrada.motivo())),
                 any(UsuarioAutenticado.class));
     }

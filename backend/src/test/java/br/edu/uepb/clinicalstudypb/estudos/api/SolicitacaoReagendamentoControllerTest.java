@@ -164,7 +164,7 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     @Test
-    void filtroConcluidaRetornaListaVazia() throws Exception {
+    void filtroAceitaSituacaoConcluidaDeOutroFluxo() throws Exception {
         when(solicitacoes.listar(
                 eq(30L), eq(SituacaoSolicitacao.CONCLUIDA),
                 any(UsuarioAutenticado.class)))

@@ -116,7 +116,7 @@ class SolicitacaoRetiradaControllerTest {
     @ParameterizedTest
     @EnumSource(value = SituacaoSolicitacao.class,
             names = {"APROVADA", "RECUSADA", "CANCELADA"})
-    void filtroDeSituacaoExclusivaDoReagendamentoRetornaListaVazia(
+    void filtroAceitaSituacaoDeOutroFluxo(
             SituacaoSolicitacao situacao) throws Exception {
         when(solicitacoes.listar(eq(30L), eq(situacao), any(UsuarioAutenticado.class)))
                 .thenReturn(List.of());

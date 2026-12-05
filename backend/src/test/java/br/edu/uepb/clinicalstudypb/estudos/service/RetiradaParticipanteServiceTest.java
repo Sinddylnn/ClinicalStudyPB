@@ -161,7 +161,9 @@ class RetiradaParticipanteServiceTest {
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
     void conclusaoDoPedidoUsaMotivoDoPedidoERegistraRetiradaCompleta(EstadoEstudo estado) {
-        ReflectionTestUtils.setField(estudo, "estado", estado);
+        if (estudo.getEstado() != estado) {
+            estudo.alterarEstado(estado, null);
+        }
         SolicitacaoRetirada pedido = prepararConclusao("Mudança de cidade");
         Instant agora = Instant.now();
         VisitaAgendada finalizada = visita(39L, agora.minus(2, ChronoUnit.DAYS));
