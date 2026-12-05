@@ -26,6 +26,19 @@ export async function listarEstudos(): Promise<EstudoParticipante[]> {
 
 export type SituacaoVisita = 'AGENDADA' | 'REALIZADA' | 'AUSENTE' | 'CANCELADA';
 
+// Campos de SolicitacaoReagendamentoParticipanteResposta
+export type PedidoReagendamento = {
+  id: number;
+  situacao: string; // SituacaoSolicitacao: PENDENTE ou o resultado do pedido
+  dataHoraOriginal: string;
+  dataHoraDesejada: string; // instante ISO com Z
+  motivo: string | null;
+  solicitadaEm: string;
+  dataHoraAprovada: string | null;
+  justificativaRecusa: string | null;
+  encerradaEm: string | null;
+};
+
 // Formato usado pela tela
 export type VisitaParticipante = {
   id: number;
@@ -34,6 +47,7 @@ export type VisitaParticipante = {
   dataHora: string; // instante ISO com Z; a tela formata no fuso America/Recife
   situacao: SituacaoVisita;
   presencaConfirmadaEm?: string | null; // instante da confirmação de presença
+  pedidoReagendamento?: PedidoReagendamento | null; // pedido mais recente da visita
 };
 
 // Campos de ProximaVisitaParticipanteResposta e HistoricoVisitaParticipanteResposta
@@ -45,7 +59,17 @@ type VisitaApi = {
   dataHora: string;
   situacao?: SituacaoVisita; // só o histórico devolve
   presencaConfirmadaEm?: string | null;
+  solicitacoesReagendamento?: PedidoReagendamento[];
 };
+
+// A API já devolve do mais recente para o mais antigo; a ordem é conferida aqui também
+function maisRecente(pedidos: PedidoReagendamento[] = []): PedidoReagendamento | null {
+  if (pedidos.length === 0) return null;
+  return [...pedidos].sort(
+    (a, b) =>
+      new Date(b.solicitadaEm).getTime() - new Date(a.solicitadaEm).getTime() || b.id - a.id
+  )[0];
+}
 
 // As próximas visitas não trazem situação: a rota só devolve visitas AGENDADA
 function paraVisita(d: VisitaApi): VisitaParticipante {
@@ -56,6 +80,7 @@ function paraVisita(d: VisitaApi): VisitaParticipante {
     dataHora: d.dataHora,
     situacao: d.situacao ?? 'AGENDADA',
     presencaConfirmadaEm: d.presencaConfirmadaEm ?? null,
+    pedidoReagendamento: maisRecente(d.solicitacoesReagendamento),
   };
 }
 
@@ -70,17 +95,24 @@ async function listarVisitas(caminho: string): Promise<VisitaParticipante[]> {
 export const listarProximasVisitas = () => listarVisitas('/participante/visitas/proximas');
 export const listarHistoricoVisitas = () => listarVisitas('/participante/visitas/historico');
 
-// ---------- Confirmação de presença (#4077) ----------
+// ---------- Ações do participante nas visitas (#4077 e #4078) ----------
 
-// Erro com o status e o código que a API devolveu (formato ErroApi)
-export type ErroDaApi = Error & { status?: number; codigo?: string };
+// Erro com os dados que a API devolveu (formato ErroApi: codigo, mensagem e errosCampos)
+export type ErroDaApi = Error & {
+  status?: number;
+  codigo?: string;
+  mensagemApi?: string;
+  errosCampos?: Record<string, string>;
+};
 
 async function erroDaApi(res: Response, mensagem: string): Promise<ErroDaApi> {
   const erro: ErroDaApi = new Error(mensagem);
   erro.status = res.status;
   try {
     const corpo = await res.json();
-    erro.codigo = corpo?.codigo; // CONFIRMAR o nome do campo com ErroApi.java
+    erro.codigo = corpo?.codigo;
+    erro.mensagemApi = corpo?.mensagem;
+    erro.errosCampos = corpo?.errosCampos;
   } catch {
     // resposta sem corpo JSON
   }
@@ -92,4 +124,24 @@ async function erroDaApi(res: Response, mensagem: string): Promise<ErroDaApi> {
 export async function confirmarPresenca(visitaId: number): Promise<void> {
   const res = await requisitarAlteracao(`/participante/visitas/${visitaId}/confirmacao`);
   if (!res.ok) throw await erroDaApi(res, 'Falha ao confirmar a presença.');
+}
+
+// Corpo de PedidoReagendamentoEntrada
+export type PedidoReagendamentoEntrada = {
+  dataHoraDesejada: string; // instante ISO em UTC
+  motivo?: string; // opcional, até 500 caracteres
+};
+
+// POST /participante/visitas/{id}/reagendamentos (201 com o pedido criado).
+// O pedido fica PENDENTE e a visita mantém a data atual. A tela recarrega as listas depois.
+export async function pedirReagendamento(
+  visitaId: number,
+  pedido: PedidoReagendamentoEntrada
+): Promise<void> {
+  const res = await requisitarAlteracao(`/participante/visitas/${visitaId}/reagendamentos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(pedido),
+  });
+  if (!res.ok) throw await erroDaApi(res, 'Falha ao pedir o reagendamento.');
 }
