@@ -57,7 +57,7 @@ const CODIGOS_DESATUALIZADA = [
   'RECURSO_NAO_ENCONTRADO',
 ];
 
-const semMotivo = <span className="pedidos-sem-motivo">Não informado</span>;
+const semMotivo = <span className="pedidos-sem-motivo">Sem motivo informado</span>;
 
 // <-------------------PEDIDOS DO ESTUDO------------------->
 // RF19 e RF20: o coordenador vinculado responde aos pedidos de reagendamento (aprovar ou recusar) e
@@ -287,56 +287,62 @@ export default function PedidosEstudo({
               {tela.reagendamentos.length === 0 ? (
                 <p className="pedidos-vazio">Nenhum pedido pendente</p>
               ) : (
-                <table className="estudos-tabela pedidos-tabela">
-                  <thead>
-                    <tr>
-                      <th scope="col">Participante</th>
-                      <th scope="col">Visita</th>
-                      <th scope="col">Data atual</th>
-                      <th scope="col">Data desejada</th>
-                      <th scope="col">Motivo</th>
-                      <th scope="col">Pedido em</th>
-                      {responde && <th scope="col">Ações</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tela.reagendamentos.map((p) => (
-                      <tr key={p.id}>
-                        <td>
-                          <span className="estudos-titulo">{p.participanteNome}</span>
-                        </td>
-                        <td>{p.visitaNome}</td>
-                        <td>{formatarDataHora(p.dataHoraOriginal)}</td>
-                        <td>{formatarDataHora(p.dataHoraDesejada)}</td>
-                        <td>{p.motivo ?? semMotivo}</td>
-                        <td>{formatarDataHora(p.solicitadaEm)}</td>
-                        {responde && (
-                          <td>
-                            <span className="participantes-acoes">
-                              <button
-                                type="button"
-                                className="botao botao-primario"
-                                onClick={() => setAcao({ tipo: 'aprovar', pedido: p })}
-                                aria-label={`Aprovar o reagendamento de ${p.participanteNome}`}
-                              >
-                                <Icone nome="sucesso" />
-                                Aprovar
-                              </button>
-                              <button
-                                type="button"
-                                className="botao botao-secundario"
-                                onClick={() => setAcao({ tipo: 'recusar', pedido: p })}
-                                aria-label={`Recusar o reagendamento de ${p.participanteNome}`}
-                              >
-                                Recusar
-                              </button>
+                <ul className="pedidos-lista">
+                  {tela.reagendamentos.map((p) => (
+                    <li key={p.id} className="pedido-cartao">
+                      <div className="pedido-dados">
+                        <div className="pedido-identificacao">
+                          <span className="pedido-nome">{p.participanteNome}</span>
+                          <span className="pedido-visita">
+                            Visita: <span>{p.visitaNome}</span>
+                          </span>
+                        </div>
+                        <div className="pedido-datas">
+                          <div className="pedido-campo">
+                            <span className="pedido-rotulo">Data atual</span>
+                            <span className="pedido-data">{formatarDataHora(p.dataHoraOriginal)}</span>
+                          </div>
+                          <Icone nome="seta" tamanho={16} className="pedido-seta" />
+                          <div className="pedido-campo">
+                            <span className="pedido-rotulo">Data desejada</span>
+                            <span className="pedido-data pedido-data-desejada">
+                              {formatarDataHora(p.dataHoraDesejada)}
                             </span>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                          </div>
+                        </div>
+                        <div className="pedido-campo">
+                          <span className="pedido-rotulo">Motivo</span>
+                          <span className="pedido-motivo-texto">{p.motivo || semMotivo}</span>
+                        </div>
+                        <span className="pedido-solicitado">
+                          <Icone nome="relogio" tamanho={14} />
+                          Pedido em <span>{formatarDataHora(p.solicitadaEm)}</span>
+                        </span>
+                      </div>
+                      {responde && (
+                        <div className="pedido-acoes">
+                          <button
+                            type="button"
+                            className="botao botao-primario"
+                            onClick={() => setAcao({ tipo: 'aprovar', pedido: p })}
+                            aria-label={`Aprovar o reagendamento de ${p.participanteNome}`}
+                          >
+                            <Icone nome="sucesso" />
+                            Aprovar
+                          </button>
+                          <button
+                            type="button"
+                            className="botao botao-secundario"
+                            onClick={() => setAcao({ tipo: 'recusar', pedido: p })}
+                            aria-label={`Recusar o reagendamento de ${p.participanteNome}`}
+                          >
+                            Recusar
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               )}
             </section>
 
@@ -353,40 +359,36 @@ export default function PedidosEstudo({
               {tela.retiradas.length === 0 ? (
                 <p className="pedidos-vazio">Nenhum pedido pendente</p>
               ) : (
-                <table className="estudos-tabela pedidos-tabela">
-                  <thead>
-                    <tr>
-                      <th scope="col">Participante</th>
-                      <th scope="col">Motivo</th>
-                      <th scope="col">Pedido em</th>
-                      {responde && <th scope="col">Ações</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tela.retiradas.map((p) => (
-                      <tr key={p.id}>
-                        <td>
-                          <span className="estudos-titulo">{p.participanteNome}</span>
-                        </td>
-                        <td>{p.motivo ?? semMotivo}</td>
-                        <td>{formatarDataHora(p.solicitadaEm)}</td>
-                        {responde && (
-                          <td>
-                            <button
-                              type="button"
-                              className="botao botao-retirar"
-                              onClick={() => setAcao({ tipo: 'concluir', pedido: p })}
-                              aria-label={`Concluir a retirada de ${p.participanteNome}`}
-                            >
-                              <Icone nome="usuarioX" />
-                              Concluir retirada
-                            </button>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <ul className="pedidos-lista">
+                  {tela.retiradas.map((p) => (
+                    <li key={p.id} className="pedido-cartao">
+                      <div className="pedido-dados">
+                        <span className="pedido-nome">{p.participanteNome}</span>
+                        <div className="pedido-campo">
+                          <span className="pedido-rotulo">Motivo</span>
+                          <span className="pedido-motivo-texto">{p.motivo || semMotivo}</span>
+                        </div>
+                        <span className="pedido-solicitado">
+                          <Icone nome="relogio" tamanho={14} />
+                          Pedido em <span>{formatarDataHora(p.solicitadaEm)}</span>
+                        </span>
+                      </div>
+                      {responde && (
+                        <div className="pedido-acoes">
+                          <button
+                            type="button"
+                            className="botao botao-retirar"
+                            onClick={() => setAcao({ tipo: 'concluir', pedido: p })}
+                            aria-label={`Concluir a retirada de ${p.participanteNome}`}
+                          >
+                            <Icone nome="usuarioX" />
+                            Concluir retirada
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               )}
             </section>
           </>
