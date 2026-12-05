@@ -1,0 +1,268 @@
+package br.edu.uepb.clinicalstudypb.usuarios;
+
+import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Map;
+import java.util.UUID;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.ObjectMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Verifica a evolução do banco e a troca obrigatória de senha com PostgreSQL real.
+ * Cada execução utiliza schemas exclusivos e requisições com os filtros reais.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 05/12/2026
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@EnabledIfEnvironmentVariable(named = "CLINICALSTUDYPB_TEST_DB_URL", matches = ".+")
+class TrocaSenhaPersistenciaIT {
+
+    private static final String SCHEMA = "teste_senha_" + UUID.randomUUID().toString().replace("-", "");
+    private static final String SENHA_DEMO = "Demo@123";
+    private static final String SENHA_INICIAL = "Inicial-ficticia-123";
+    private static final String SENHA_NOVA = "Nova-ficticia-456";
+
+    @Autowired private MockMvc mvc;
+    @Autowired private ObjectMapper json;
+    @Autowired private UsuarioRepository usuarios;
+    @Autowired private PasswordEncoder senhas;
+
+    /**
+     * Configura um schema independente, conforme o padrão dos testes de persistência.
+     *
+     * @param propriedades propriedades do contexto Spring
+     * @since 1.0
+     */
+    @DynamicPropertySource
+    static void configurarBanco(DynamicPropertyRegistry propriedades) {
+        try (var conexao = conectar(); var sql = conexao.createStatement()) {
+            sql.execute("CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
+        } catch (SQLException erro) {
+            throw new IllegalStateException("Não foi possível preparar o schema de troca de senha.", erro);
+        }
+        propriedades.add("spring.datasource.url", () -> System.getenv("CLINICALSTUDYPB_TEST_DB_URL"));
+        propriedades.add("spring.datasource.username", () -> System.getenv("CLINICALSTUDYPB_TEST_DB_USER"));
+        propriedades.add("spring.datasource.password", () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
+        propriedades.add("spring.datasource.hikari.schema", () -> SCHEMA);
+        propriedades.add("spring.flyway.schemas", () -> SCHEMA);
+        propriedades.add("spring.flyway.default-schema", () -> SCHEMA);
+        propriedades.add("spring.jpa.properties.hibernate.default_schema", () -> SCHEMA);
+    }
+
+    /**
+     * Verifica a migração de uma V13 com contas existentes e o padrão para novas inserções SQL.
+     *
+     * @throws SQLException se a operação no banco falhar
+     * @since 1.0
+     */
+    @Test
+    void migraV13PreservandoContasEAplicaPadraoFalse() throws SQLException {
+        String schema = SCHEMA + "_v13";
+        try (var conexao = conectar(); var sql = conexao.createStatement()) {
+            try {
+                flyway(schema).target("13").load().migrate();
+                sql.execute("SET search_path TO " + schema);
+                assertThat(sql.executeUpdate("""
+                        INSERT INTO usuarios (nome, email, senha_hash, perfil)
+                        VALUES ('Conta anterior', 'anterior@example.test', 'hash-ficticio', 'PESQUISADOR')
+                        """)).isEqualTo(1);
+                long quantidade;
+                try (var linhas = sql.executeQuery("SELECT COUNT(*) FROM usuarios")) {
+                    assertThat(linhas.next()).isTrue();
+                    quantidade = linhas.getLong(1);
+                }
+                flyway(schema).load().migrate();
+                try (var linhas = sql.executeQuery("""
+                        SELECT COUNT(*), COUNT(*) FILTER (WHERE deve_trocar_senha = FALSE)
+                        FROM usuarios
+                        """)) {
+                    assertThat(linhas.next()).isTrue();
+                    assertThat(linhas.getLong(1)).isEqualTo(quantidade);
+                    assertThat(linhas.getLong(2)).isEqualTo(quantidade);
+                }
+                try (var linhas = sql.executeQuery("""
+                        SELECT nome, senha_hash FROM usuarios WHERE email = 'anterior@example.test'
+                        """)) {
+                    assertThat(linhas.next()).isTrue();
+                    assertThat(linhas.getString("nome")).isEqualTo("Conta anterior");
+                    assertThat(linhas.getString("senha_hash")).isEqualTo("hash-ficticio");
+                }
+                try (var linhas = sql.executeQuery("""
+                        SELECT data_type, is_nullable FROM information_schema.columns
+                        WHERE table_schema = current_schema() AND table_name = 'usuarios'
+                          AND column_name = 'deve_trocar_senha'
+                        """)) {
+                    assertThat(linhas.next()).isTrue();
+                    assertThat(linhas.getString("data_type")).isEqualTo("boolean");
+                    assertThat(linhas.getString("is_nullable")).isEqualTo("NO");
+                }
+                sql.executeUpdate("""
+                        INSERT INTO usuarios (nome, email, senha_hash, perfil)
+                        VALUES ('Conta SQL', 'nova-sql@example.test', 'hash-ficticio', 'PESQUISADOR')
+                        """);
+                try (var linhas = sql.executeQuery("""
+                        SELECT deve_trocar_senha FROM usuarios WHERE email = 'nova-sql@example.test'
+                        """)) {
+                    assertThat(linhas.next()).isTrue();
+                    assertThat(linhas.getBoolean(1)).isFalse();
+                    assertThat(linhas.wasNull()).isFalse();
+                }
+                assertThat(flyway(schema).load().migrate().migrationsExecuted).isZero();
+            } finally {
+                sql.execute("SET search_path TO public");
+                sql.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+            }
+        }
+    }
+
+    /**
+     * Confirma que as quatro contas fictícias mantêm acesso normal após a migração.
+     *
+     * @param prefixo prefixo do e-mail de demonstração
+     * @param rota rota protegida permitida para o perfil
+     * @throws Exception se a requisição falhar
+     * @since 1.0
+     */
+    @ParameterizedTest
+    @CsvSource({"admin,/usuarios", "pesquisador,/estudos", "coordenador,/estudos", "participante,/participante/estudos"})
+    void contasDemonstracaoContinuamSemBloqueio(String prefixo, String rota) throws Exception {
+        String email = prefixo + "@clinicalstudypb.test";
+        assertThat(conta(email).isDeveTrocarSenha()).isFalse();
+        MockHttpSession sessao = entrar(email, SENHA_DEMO, false);
+        mvc.perform(get(rota).session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false));
+    }
+
+    /**
+     * Confere cadastro, login, bloqueio, troca persistida e liberação na mesma sessão.
+     * As transações do service são efetivamente confirmadas no banco.
+     *
+     * @throws Exception se a requisição falhar
+     * @since 1.0
+     */
+    @Test
+    void cadastraBloqueiaEAlteraSenhaNaMesmaSessao() throws Exception {
+        String email = "primeiro-acesso@example.test";
+        MockHttpSession admin = entrar("admin@clinicalstudypb.test", SENHA_DEMO, false);
+        mvc.perform(comCsrf(post("/usuarios"), admin).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("nome", "Pessoa fictícia", "email", email,
+                                "senha", SENHA_INICIAL, "perfil", "PESQUISADOR"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.deveTrocarSenha").doesNotExist());
+        Usuario cadastrada = conta(email);
+        assertThat(cadastrada.isDeveTrocarSenha()).isTrue();
+        String hashInicial = cadastrada.getSenhaHash();
+        assertThat(senhas.matches(SENHA_INICIAL, hashInicial)).isTrue();
+
+        MockHttpSession sessao = entrar(email, SENHA_INICIAL, true);
+        String idSessao = sessao.getId();
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.deveTrocarSenha").value(true));
+
+        mvc.perform(comCsrf(put("/auth/senha"), sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(corpoSenha("senha-incorreta", SENHA_NOVA)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("SENHA_ATUAL_INCORRETA"));
+        assertThat(conta(email).getSenhaHash()).isEqualTo(hashInicial);
+        assertThat(conta(email).isDeveTrocarSenha()).isTrue();
+
+        mvc.perform(comCsrf(put("/auth/senha"), sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(corpoSenha(SENHA_INICIAL, SENHA_NOVA)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false))
+                .andExpect(jsonPath("$.senhaHash").doesNotExist());
+        Usuario atualizada = conta(email);
+        assertThat(atualizada.isDeveTrocarSenha()).isFalse();
+        assertThat(atualizada.getSenhaHash()).isNotEqualTo(hashInicial);
+        assertThat(senhas.matches(SENHA_NOVA, atualizada.getSenhaHash())).isTrue();
+        assertThat(senhas.matches(SENHA_INICIAL, atualizada.getSenhaHash())).isFalse();
+        assertThat(sessao.getId()).isEqualTo(idSessao);
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false));
+
+        mvc.perform(comCsrf(post("/auth/login"), new MockHttpSession()).contentType(MediaType.APPLICATION_JSON)
+                        .content(credenciais(email, SENHA_INICIAL)))
+                .andExpect(status().isUnauthorized());
+        entrar(email, SENHA_NOVA, false);
+    }
+
+    /** Remove somente o schema temporário criado por esta classe. */
+    @AfterAll
+    static void removerSchema() throws SQLException {
+        try (var conexao = conectar(); var sql = conexao.createStatement()) {
+            sql.execute("DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
+        }
+    }
+
+    private static Connection conectar() throws SQLException {
+        return DriverManager.getConnection(System.getenv("CLINICALSTUDYPB_TEST_DB_URL"),
+                System.getenv("CLINICALSTUDYPB_TEST_DB_USER"), System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
+    }
+
+    private static org.flywaydb.core.api.configuration.FluentConfiguration flyway(String schema) {
+        return Flyway.configure().dataSource(System.getenv("CLINICALSTUDYPB_TEST_DB_URL"),
+                System.getenv("CLINICALSTUDYPB_TEST_DB_USER"), System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"))
+                .schemas(schema).defaultSchema(schema);
+    }
+
+    private Usuario conta(String email) {
+        return usuarios.buscarPorEmail(email).orElseThrow();
+    }
+
+    private MockHttpSession entrar(String email, String senha, boolean pendencia) throws Exception {
+        MockHttpSession sessao = new MockHttpSession();
+        mvc.perform(comCsrf(post("/auth/login"), sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(credenciais(email, senha)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(pendencia));
+        return sessao;
+    }
+
+    private MockHttpServletRequestBuilder comCsrf(MockHttpServletRequestBuilder requisicao,
+            MockHttpSession sessao) throws Exception {
+        var resultado = mvc.perform(get("/auth/csrf").session(sessao)).andExpect(status().isOk()).andReturn();
+        var token = json.readTree(resultado.getResponse().getContentAsString());
+        return requisicao.session(sessao).header(token.get("headerName").asText(), token.get("token").asText());
+    }
+
+    private String credenciais(String email, String senha) {
+        return json.writeValueAsString(Map.of("email", email, "senha", senha));
+    }
+
+    private String corpoSenha(String atual, String nova) {
+        return json.writeValueAsString(Map.of("senhaAtual", atual, "novaSenha", nova));
+    }
+}
