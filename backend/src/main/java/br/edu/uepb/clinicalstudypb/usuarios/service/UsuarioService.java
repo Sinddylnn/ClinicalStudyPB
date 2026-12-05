@@ -22,11 +22,11 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Implementa as operações e regras de negócio da gestão de usuários.
  *
- * <p>Centraliza cadastro, listagem, edição, desativação e reativação,
+ * <p>Centraliza cadastro, listagem, edição, troca de senha, desativação e reativação,
  * mantendo as regras de e-mail único, vínculos de estudos e proteção do último administrador ativo.</p>
  *
  * @author Luiz
- * @version 1.0
+ * @version 1.1
  * @since 23/10/2026
  */
 @Service
@@ -59,7 +59,7 @@ public class UsuarioService {
     // <-------------------CADASTRO------------------->
 
     /**
-     * Cadastra uma nova conta ativa no sistema.
+     * Cadastra uma nova conta ativa com troca de senha obrigatória no primeiro acesso.
      *
      * @param entrada dados informados para a criação do usuário
      * @return dados públicos da conta cadastrada
@@ -81,6 +81,7 @@ public class UsuarioService {
                 entrada.perfil()
         );
 
+        usuario.exigirTrocaDeSenha();
         Usuario usuarioSalvo = usuarios.save(usuario);
 
         return UsuarioResposta.de(usuarioSalvo);
@@ -112,7 +113,8 @@ public class UsuarioService {
      * @return dados atualizados do usuário
      * @throws ConflitoException quando o e-mail já pertence a outra conta
      * @throws RegraNegocioException quando a alteração retiraria o perfil
-     *         do último administrador ativo ou tornaria vínculos incompatíveis
+     *         do último administrador ativo, tornaria vínculos incompatíveis
+     *         ou alteraria o e-mail de uma conta com participação
      * @since 1.0
      */
     @Transactional
@@ -127,6 +129,7 @@ public class UsuarioService {
         validarEmailDisponivel(email, id);
         validarAlteracaoDoUltimoAdministrador(usuario, entrada.perfil());
         validarPerfilComVinculos(usuario, entrada.perfil());
+        validarEmailComVinculos(usuario, email);
 
         usuario.atualizar(
                 entrada.nome().trim(),
@@ -135,6 +138,47 @@ public class UsuarioService {
         );
 
         return UsuarioResposta.de(usuario);
+    }
+
+    // <-------------------TROCA DE SENHA------------------->
+
+    /**
+     * Altera a senha da própria conta e encerra a pendência de primeiro acesso.
+     *
+     * @param id identificador da conta obtido da sessão autenticada
+     * @param senhaAtual senha utilizada para confirmar a identidade
+     * @param novaSenha nova senha em texto puro, sem normalização
+     * @return conta atualizada para composição dos dados da sessão
+     * @throws RegraNegocioException quando os campos são inválidos, a senha atual
+     *         não confere ou a nova senha é igual à atual
+     * @throws ResponseStatusException quando a conta não existe
+     * @since 1.1
+     */
+    @Transactional
+    public Usuario alterarSenha(Long id, String senhaAtual, String novaSenha) {
+        // O DTO valida os campos da API; o serviço também protege chamadas diretas.
+        if (senhaAtual == null || senhaAtual.isBlank() || novaSenha == null
+                || novaSenha.isBlank() || novaSenha.length() < 8
+                || novaSenha.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new RegraNegocioException("VALIDACAO_INVALIDA", "Confira os campos informados.");
+        }
+
+        // Serializa trocas simultâneas para conferir sempre o hash vigente.
+        Usuario usuario = usuarios.bloquearPorIds(List.of(id)).stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado."));
+
+        if (senhaAtual.getBytes(StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(senhaAtual, usuario.getSenhaHash())) {
+            throw new RegraNegocioException("SENHA_ATUAL_INCORRETA", "A senha atual está incorreta.");
+        }
+        if (novaSenha.equals(senhaAtual)) {
+            throw new RegraNegocioException("SENHA_NOVA_IGUAL_ATUAL",
+                    "A nova senha deve ser diferente da senha atual.");
+        }
+
+        usuario.alterarSenha(passwordEncoder.encode(novaSenha));
+        return usuario;
     }
 
     // <-------------------DESATIVAÇÃO------------------->
@@ -201,6 +245,22 @@ public class UsuarioService {
         if (responsavelIncompativel || coordenadorIncompativel || participanteIncompativel) {
             throw new RegraNegocioException("PERFIL_COM_VINCULOS",
                     "Não é possível alterar o perfil enquanto houver vínculos incompatíveis com estudos.");
+        }
+    }
+
+    /**
+     * Preserva o e-mail de contas com participação em qualquer situação.
+     *
+     * @param usuario conta que está sendo editada
+     * @param novoEmail e-mail solicitado, já normalizado
+     * @throws RegraNegocioException quando o e-mail muda e existe participação
+     * @since 1.1
+     */
+    private void validarEmailComVinculos(Usuario usuario, String novoEmail) {
+        if (!normalizarEmail(usuario.getEmail()).equals(novoEmail)
+                && participacoes.existsByParticipanteId(usuario.getId())) {
+            throw new RegraNegocioException("EMAIL_COM_VINCULOS",
+                    "Não é possível alterar o e-mail de uma conta com participação em estudo.");
         }
     }
 
