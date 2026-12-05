@@ -6,7 +6,8 @@ O navegador recebe o cookie `JSESSIONID`, marcado como HttpOnly: o JavaScript
 envia o cookie nas requisições, mas não lê seu valor.
 
 Essa implementação segue o Kickoff: sessão, BCrypt, CSRF, origem web restrita,
-perfis e bloqueio de contas desativadas. Os endereços abaixo concretizam o contrato
+perfis e bloqueio de contas desativadas. A troca da própria senha e o primeiro acesso
+obrigatório complementam RF01, RF02 e RF11. Os endereços abaixo concretizam o contrato
 para a integração da web; nomes de endpoints não eram exigências da professora.
 
 ## Fluxo para a web
@@ -17,8 +18,15 @@ para a integração da web; nomes de endpoints não eram exigências da professo
 3. Após o sucesso, consultar novamente `GET /auth/csrf`, pois o login renova a sessão
    e descarta a proteção CSRF anterior.
 4. Consultar `GET /auth/sessao` ao recarregar a página para recuperar a identificação.
-5. Enviar o token CSRF nas operações POST, PUT, PATCH e DELETE, incluindo o logout.
-6. Para sair, enviar `POST /auth/logout`. Depois, limpar os dados da sessão na tela.
+5. Se o login ou a consulta da sessão retornar `deveTrocarSenha: true`, a web deve
+   redirecionar para `/conta/senha` e manter somente a opção de sair. Enviar
+   `PUT /auth/senha` com a senha atual, a nova senha, o cookie e o CSRF.
+   A confirmação da nova senha é validada na interface e não vai para a API.
+6. Após a troca, atualizar os dados da sessão com a resposta `200`, que traz
+   `deveTrocarSenha: false`, e liberar a navegação conforme o perfil, sem novo login.
+   Ao receber `403 TROCA_SENHA_OBRIGATORIA`, a web deve redirecionar para a troca.
+7. Enviar o token CSRF nas operações POST, PUT, PATCH e DELETE, incluindo o logout.
+8. Para sair, enviar `POST /auth/logout`. Depois, limpar os dados da sessão na tela.
    Para entrar novamente, começar pelo primeiro passo.
 
 No `fetch`, usar `credentials: "include"` em todas essas chamadas. No Axios,
@@ -30,8 +38,9 @@ O token CSRF protege requisições de alteração; ele não substitui a senha ne
 | Método e endereço | Entrada | Resposta de sucesso |
 |---|---|---|
 | `GET /auth/csrf` | Nenhuma | `200` com `token` e `headerName` |
-| `POST /auth/login` | JSON com `email` e `senha`, cookie e CSRF | `200` com `id`, `nome`, `email` e `perfil` |
+| `POST /auth/login` | JSON com `email` e `senha`, cookie e CSRF | `200` com `id`, `nome`, `email`, `perfil` e `deveTrocarSenha` |
 | `GET /auth/sessao` | Cookie da sessão autenticada | `200` com os mesmos dados públicos do login |
+| `PUT /auth/senha` | JSON com `senhaAtual` e `novaSenha`, cookie e CSRF | `200` com os mesmos dados públicos da sessão e `deveTrocarSenha: false` |
 | `POST /auth/logout` | Cookie e CSRF | `204`, sem corpo; sessão invalidada no servidor |
 
 Os retornos nunca incluem senha ou hash. E-mails são consultados sem distinguir
@@ -41,15 +50,68 @@ uma senha de login acima desse limite é recusada, inclusive quando houver acent
 
 | Situação | HTTP | Código JSON |
 |---|---|---|
-| Campos de login inválidos | `400` | `VALIDACAO_INVALIDA`, com `errosCampos` |
+| Campos de login ou troca de senha inválidos | `400` | `VALIDACAO_INVALIDA`, com `errosCampos` |
+| Senha atual incorreta na troca | `400` | `SENHA_ATUAL_INCORRETA` |
+| Nova senha igual à atual | `400` | `SENHA_NOVA_IGUAL_ATUAL` |
+| Alteração de e-mail de participante com participação | `400` | `EMAIL_COM_VINCULOS` |
 | E-mail não cadastrado, senha errada ou conta desativada no login | `401` | `CREDENCIAIS_INVALIDAS` |
 | Consulta protegida sem sessão válida | `401` | `AUTENTICACAO_NECESSARIA` |
 | Perfil sem permissão | `403` | `ACESSO_NEGADO` |
+| Acesso a rota não liberada enquanto a troca está pendente | `403` | `TROCA_SENHA_OBRIGATORIA` |
 | Alteração sem CSRF ou com token inválido | `403` | `CSRF_INVALIDO` |
 
 A verificação CSRF acontece antes do login. Por isso, um POST sem o token pode
 receber `403` mesmo sem estar autenticado. Um preflight de origem não permitida
 é recusado pelo filtro CORS, que pode responder sem o corpo JSON da API.
+
+## Troca de senha e primeiro acesso (RF01, RF02 e RF11)
+
+Qualquer perfil autenticado pode trocar a própria senha, inclusive sem pendência.
+A conta é identificada pela sessão, não por um ID enviado no corpo da requisição.
+A nova senha deve ser diferente da atual, ter pelo menos 8 caracteres, não ser
+formada apenas por espaços e ter no máximo 72 bytes em UTF-8. A senha atual deve
+ser informada e conferir com o hash BCrypt armazenado. Nenhuma senha é normalizada.
+
+Exemplo de entrada de `PUT /auth/senha`:
+
+```json
+{
+  "senhaAtual": "senha-inicial-123",
+  "novaSenha": "nova-senha-456"
+}
+```
+
+Exemplo de resposta `200` (os mesmos cinco campos do login e de `/auth/sessao`):
+
+```json
+{
+  "id": 1,
+  "nome": "Pessoa fictícia",
+  "email": "pesquisador@example.test",
+  "perfil": "PESQUISADOR",
+  "deveTrocarSenha": false
+}
+```
+
+Contas criadas pelo administrador (`POST /usuarios`) começam com a pendência
+ativa. A migração V14 acrescenta `deve_trocar_senha BOOLEAN NOT NULL DEFAULT FALSE`
+à tabela `usuarios`; contas existentes e de demonstração ficam sem pendência.
+A edição administrativa não altera esse campo, e a resposta de gestão de usuários
+não o expõe. A pendência é informada no login e na consulta da sessão.
+
+Enquanto a pendência estiver ativa, o filtro bloqueia as demais rotas com
+`403 TROCA_SENHA_OBRIGATORIA`. Permanecem disponíveis, respeitando a autenticação
+e o CSRF aplicáveis: `GET /auth/csrf`, `GET /auth/sessao`, `PUT /auth/senha` e
+`POST /auth/logout`. O bloqueio é aplicado no backend, inclusive em sessões já abertas.
+
+Na troca bem-sucedida, o novo hash BCrypt é persistido e a pendência é removida.
+A sessão atual continua válida; as outras sessões da mesma conta não são encerradas
+pela troca e seguem o prazo de 30 minutos de inatividade (D05, padrão configurado).
+Não há redefinição pelo administrador nem recuperação por e-mail nesta entrega.
+Se a senha atual estiver incorreta, o retorno é `400`, não `401`, para não confundir
+o erro com sessão expirada. A pendência permanece e a sessão continua aberta.
+No mobile, o cliente deve reconsultar `/auth/sessao` ao receber o novo `403`.
+A implementação das telas e dos redirecionamentos é responsabilidade dos clientes.
 
 ## Permissões das rotas implementadas na Sprint 1
 
@@ -61,6 +123,7 @@ receber `403` mesmo sem estar autenticado. Um preflight de origem não permitida
 | `GET /estudos/coordenadores` | Pesquisador; retorna ID e nome de coordenadores ativos |
 | `PUT /estudos/{id}/coordenador` | Somente o pesquisador responsável pelo estudo; exige CSRF |
 | Consulta da própria sessão | Qualquer perfil autenticado |
+| `PUT /auth/senha` (complemento da Release 2) | Qualquer perfil autenticado, somente a própria conta; exige CSRF |
 
 O filtro controla o perfil, enquanto o serviço e o repositório limitam o acesso
 pelos vínculos. O responsável de um novo estudo vem do identificador autenticado,
@@ -77,6 +140,10 @@ os dados administrativos. Consulte exemplos no [guia do OpenAPI](openapi.md).
 Na gestão de usuários, uma mudança de perfil incompatível com estudos existentes
 é rejeitada com `400 PERFIL_COM_VINCULOS`. A desativação continua preservando os
 vínculos, mas impede que essa conta use o sistema ou seja escolhida em nova atribuição.
+A troca de e-mail de conta com participação em estudo, inclusive retirada, é recusada
+com `400 EMAIL_COM_VINCULOS`. A comparação ignora maiúsculas e espaços nas pontas.
+Nome e perfil seguem editáveis conforme as regras existentes; pesquisador,
+coordenador e participante sem participação podem alterar o e-mail.
 
 A conta é relida por identificador nas requisições autenticadas. Desativação encerra
 o acesso na próxima requisição; mudança de perfil atualiza as permissões da sessão.
@@ -142,7 +209,20 @@ curl -i -b /tmp/clinical-cookies.txt http://localhost:8080/auth/sessao
 curl -i -b /tmp/clinical-cookies.txt -c /tmp/clinical-cookies.txt http://localhost:8080/auth/csrf
 ```
 
-Copiar o novo token retornado e encerrar a sessão:
+Copiar o novo token retornado. Se a sessão indicar `deveTrocarSenha: true`, ou
+para testar uma troca voluntária, enviar a senha atual e uma nova senha válida:
+
+```bash
+curl -i -X PUT -b /tmp/clinical-cookies.txt -c /tmp/clinical-cookies.txt \
+  -H 'Content-Type: application/json' \
+  -H 'X-CSRF-TOKEN: COLE_O_NOVO_TOKEN' \
+  -d '{"senhaAtual":"SENHA_CONFIGURADA","novaSenha":"NovaSenhaLocal456!"}' \
+  http://localhost:8080/auth/senha
+```
+
+A troca retorna `200` com `deveTrocarSenha: false`. Consultar `/auth/sessao`
+com o mesmo cookie confirma a sessão; a senha antiga não serve para um novo login.
+Em seguida, encerrar a sessão usando o token obtido após o login:
 
 ```bash
 curl -i -X POST -b /tmp/clinical-cookies.txt -c /tmp/clinical-cookies.txt \
@@ -168,8 +248,15 @@ No Windows, usar `.\mvnw.cmd verify`.
 `AutenticacaoTest` exercita filtros reais, BCrypt, sessão, renovação de CSRF,
 credenciais recusadas, matriz de perfis, logout, CORS, desativação e troca de perfil.
 O repositório é simulado para isolar o comportamento de acesso. Isso não verifica
-a consulta SQL nem as migrações: a integração com PostgreSQL precisa ser validada
-com o ambiente da equipe. Os testes do contrato de erros MVC permanecem separados.
+a consulta SQL nem as migrações. Os testes também cobrem a troca de senha e o
+bloqueio obrigatório. `UsuarioServiceTest`, `SenhaAlteracaoEntradaTest` e
+`UsuarioControllerTest` conferem as regras e validações; `DocumentacaoApiTest`
+confere o contrato OpenAPI. Para o banco real, preparar o PostgreSQL exclusivo de
+testes e as variáveis `CLINICALSTUDYPB_TEST_DB_*` conforme o
+[guia de OpenAPI](openapi.md#verificação-automatizada-e-limites), e executar
+`./mvnw -Dtest=TrocaSenhaPersistenciaIT test` (Windows: `mvnw.cmd -B -Dtest=TrocaSenhaPersistenciaIT test`).
+Esse teste confere a migração V13 para V14, as contas de demonstração e o fluxo de
+primeiro acesso na mesma sessão. Os testes do contrato de erros MVC permanecem separados.
 
 Referências de implementação: [sessões no Spring Security](https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html),
 [CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html) e
