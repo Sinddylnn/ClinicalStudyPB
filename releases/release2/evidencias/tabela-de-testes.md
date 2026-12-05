@@ -6,7 +6,7 @@ Lista dos testes e evidências da Release 2.
 
 Cada linha identifica um caso automatizado Spring existente no projeto. Vale ressaltar que as capturas de execução comprovam a execução das classes nelas listadas, mas não necessariamente de todas as classes cadastradas nesta seção uma vez que a maioria já foi testada na release anterior ou durante o desenvolvimento contínuo. 
 
-As evidências foram organizadas por requisito: [RF12](backend/spring/rf12-testes-spring.png), [RF13](backend/spring/rf13-testes-spring.png), [RF14](backend/spring/rf14-testes-spring.png), [RF15](backend/spring/rf15-testes-spring.png), [RF16](backend/spring/rf16-testes-spring.png), [RF17](backend/spring/rf17-testes-spring.png) e [RF18](backend/spring/rf18-testes-spring.png).
+As evidências foram organizadas por requisito: [RF12](backend/spring/rf12-testes-spring.png), [RF13](backend/spring/rf13-testes-spring.png), [RF14](backend/spring/rf14-testes-spring.png), [RF15](backend/spring/rf15-testes-spring.png), [RF16](backend/spring/rf16-testes-spring.png), [RF17](backend/spring/rf17-testes-spring.png), [RF18](backend/spring/rf18-testes-spring.png), [RF19](backend/spring/rf19-testes-spring.png), [RF20](backend/spring/rf20-testes-spring.png), [RF21](backend/spring/rf21-testes-spring.png) e [RF22](backend/spring/rf22-testes-spring.png).
 
 No IntelliJ é possível executar cada classe de Teste diretamente pela tabela, clicando no ícone de 'run'.
 
@@ -275,13 +275,56 @@ No IntelliJ é possível executar cada classe de Teste diretamente pela tabela, 
 | SPR-261 | RF17, RF18 | API (MockMvc) | `DocumentacaoApiTest` | Confere que as consultas do participante estão publicadas, sem exigir CSRF | Sucesso | Aprovado |
 | SPR-262 | RF13, RF14 | API (MockMvc) | `DocumentacaoApiTest` | Confere os contratos GET da visita e de seus resultados para a web | Sucesso | Aprovado |
 | SPR-263 | RF15 | API (MockMvc) | `DocumentacaoApiTest` | Confere a publicação da consulta do histórico completo de gestão (RF15) | Sucesso | Aprovado |
+| SPR-264 | RF19 | Regras de negócio | `VisitaParticipanteServiceTest` | Confirmação com estudo inexistente durante o bloqueio retorna 404 e preserva a visita | Erro/negativo | Aprovado |
+| SPR-265 | RF19 | Regras de negócio | `VisitaParticipanteServiceTest` | Pedido de reagendamento com estudo inexistente durante o bloqueio retorna 404 sem alterar a visita ou criar pedido | Erro/negativo | Aprovado |
+| SPR-266 | RF19 | API (MockMvc) | `VisitaParticipanteControllerTest` | Pedido de reagendamento sem motivo é aceito (201) | Sucesso | Aprovado |
+| SPR-267 | RF19 | API (MockMvc) | `VisitaParticipanteControllerTest` | Pedido de reagendamento com motivo de 500 caracteres após remover espaços é aceito (201) | Sucesso | Aprovado |
+| SPR-268 | RF19 | Regras de negócio | `SolicitacaoReagendamentoServiceTest` | Aprova reagendamento no início do estudo, atualiza data e limpa confirmação de presença | Sucesso | Aprovado |
+| SPR-269 | RF19 | Regras de negócio | `SolicitacaoReagendamentoServiceTest` | Recusa com justificativa de 500 caracteres após remover espaços, registrando autoria e preservando visita | Sucesso | Aprovado |
+| SPR-270 | RF19 | API (MockMvc) | `SolicitacaoReagendamentoControllerTest` | Aceita filtro CONCLUIDA (HTTP 200), com lista vazia simulada pelo serviço mockado | Sucesso | Aprovado |
+| SPR-271 | RF20 | Regras de negócio | `SolicitacaoRetiradaServiceTest` | Estudo inexistente durante bloqueio retorna 404 sem criar pedido | Erro/negativo | Aprovado |
+| SPR-272 | RF20 | Regras de negócio | `SolicitacaoRetiradaServiceTest` | Participação inexistente após bloqueio retorna 404 sem criar pedido | Erro/negativo | Aprovado |
+| SPR-273 | RF20 | API (MockMvc) | `SolicitacaoRetiradaParticipanteControllerTest` | Motivo composto apenas por espaços é tratado como opcional (201) | Sucesso | Aprovado |
+| SPR-274 | RF20 | API (MockMvc) | `SolicitacaoRetiradaControllerTest` | Lista pedidos concluídos com responsável e data de encerramento | Sucesso | Aprovado |
+| SPR-275 | RF20 | API (MockMvc) | `SolicitacaoRetiradaControllerTest` | Aceita filtro APROVADA (HTTP 200), com lista vazia simulada pelo serviço mockado | Sucesso | Aprovado |
+| SPR-276 | RF20 | API (MockMvc) | `SolicitacaoRetiradaControllerTest` | Aceita filtro RECUSADA (HTTP 200), com lista vazia simulada pelo serviço mockado | Sucesso | Aprovado |
+| SPR-277 | RF20 | API (MockMvc) | `SolicitacaoRetiradaControllerTest` | Aceita filtro CANCELADA (HTTP 200), com lista vazia simulada pelo serviço mockado | Sucesso | Aprovado |
+| SPR-278 | RF20 | Regras de negócio | `RetiradaParticipanteServiceTest` | Conclui retirada em estudo em EXECUCAO, registrando motivo, responsável, data e cancelamento de visita pendente | Sucesso | Aprovado |
+| SPR-279 | RF20 | Regras de negócio | `RetiradaParticipanteServiceTest` | Impede conclusão pelo perfil ADMINISTRADOR sem acesso aos repositórios | Erro/negativo | Aprovado |
+| SPR-280 | RF20 | Regras de negócio | `RetiradaParticipanteServiceTest` | Impede conclusão pelo perfil PESQUISADOR sem acesso aos repositórios | Erro/negativo | Aprovado |
+| SPR-281 | RF20 | Regras de negócio | `RetiradaParticipanteServiceTest` | Impede conclusão sem autenticação, sem acesso aos repositórios | Erro/negativo | Aprovado |
+| SPR-282 | RF20 | Integração (PostgreSQL) | `ParticipantePedidosPersistenciaIT` | Retirada sem motivo preserva conta, histórico e participação em outro estudo | Sucesso | Aprovado |
+| SPR-283 | RF20 | Integração (PostgreSQL) | `ParticipantePedidosConcorrenciaIT` | Somente uma tentativa simultânea conclui a retirada; a outra recebe SOLICITACAO_NAO_PENDENTE | Sucesso | Aprovado |
+| SPR-284 | RF21 | Regras de negócio | `IndicadoresPainelServiceTest` | PESQUISADOR consulta indicadores no recrutamento, com candidatos e sem inclusões | Sucesso | Aprovado |
+| SPR-285 | RF21 | Regras de negócio | `IndicadoresPainelServiceTest` | COORDENADOR consulta indicadores no recrutamento, com candidatos e sem inclusões | Sucesso | Aprovado |
+| SPR-286 | RF21 | API (MockMvc) | `IndicadoresPainelControllerTest` | Conta PESQUISADOR desativada após autenticação recebe 401 sem consultar indicadores | Erro/negativo | Aprovado |
+| SPR-287 | RF21 | API (MockMvc) | `IndicadoresPainelControllerTest` | Conta PESQUISADOR indisponível após autenticação recebe 401 sem consultar indicadores | Erro/negativo | Aprovado |
+| SPR-288 | RF21 | API (MockMvc) | `IndicadoresPainelControllerTest` | Conta COORDENADOR desativada após autenticação recebe 401 sem consultar indicadores | Erro/negativo | Aprovado |
+| SPR-289 | RF21 | API (MockMvc) | `IndicadoresPainelControllerTest` | Conta COORDENADOR indisponível após autenticação recebe 401 sem consultar indicadores | Erro/negativo | Aprovado |
+| SPR-290 | RF21 | Integração (PostgreSQL) | `IndicadoresPainelIT` | Conta candidatos de todas as situações de elegibilidade no recrutamento sem inclusões, para pesquisador e coordenador | Sucesso | Aprovado |
+| SPR-291 | RF21 | Integração (PostgreSQL) | `IndicadoresPainelIT` | Estudo inexistente retorna 404 para pesquisador e coordenador | Erro/negativo | Aprovado |
+| SPR-292 | RF22 | Regras de negócio | `RelatorioEstudoServiceTest` | Normaliza acentos e espaços do título no PDF, conferindo texto e indicadores | Sucesso | Aprovado |
+| SPR-293 | RF22 | Regras de negócio | `RelatorioEstudoServiceTest` | Quebra linhas de título longo sem perder palavras; confere dimensões A4 | Sucesso | Aprovado |
+| SPR-294 | RF22 | API (MockMvc) | `RelatorioEstudoControllerTest` | Conta PESQUISADOR desativada após autenticação recebe 401 sem gerar PDF | Erro/negativo | Aprovado |
+| SPR-295 | RF22 | API (MockMvc) | `RelatorioEstudoControllerTest` | Conta PESQUISADOR indisponível após autenticação recebe 401 sem gerar PDF | Erro/negativo | Aprovado |
+| SPR-296 | RF22 | API (MockMvc) | `RelatorioEstudoControllerTest` | Conta COORDENADOR desativada após autenticação recebe 401 sem gerar PDF | Erro/negativo | Aprovado |
+| SPR-297 | RF22 | API (MockMvc) | `RelatorioEstudoControllerTest` | Conta COORDENADOR indisponível após autenticação recebe 401 sem gerar PDF | Erro/negativo | Aprovado |
+| SPR-298 | RF22 | API (MockMvc) | `RelatorioEstudoControllerTest` | Identificador do estudo define nome do PDF; confere tipo, tamanho, conteúdo e Cache-Control no-store | Sucesso | Aprovado |
+| SPR-299 | RF22 | Integração (PostgreSQL) | `IndicadoresPainelIT` | Relatório de estudo em recrutamento contabiliza candidatos sem inclusão para os dois perfis autorizados | Sucesso | Aprovado |
+| SPR-300 | RF22 | Integração (PostgreSQL) | `IndicadoresPainelIT` | PDF contém indicadores agregados sem expor nomes, e-mails ou motivos individuais de retirada | Sucesso | Aprovado |
 
-Total: 263 casos Spring cadastrados; 239 com execução indicada pelas capturas disponíveis e 24 sem captura correspondente.
+**Total:** 300 casos Spring cadastrados. Histórico da Sprint 3: 263 casos, dos quais 239 com execução indicada pelas capturas e 24 sem captura correspondente. Sprint 4: 37 novos casos aprovados, com evidências por requisito e regressão completa. Os resultados históricos das linhas anteriores foram preservados.
 
-**Classes sem comprovação nas capturas Spring desta release:** `AcompanhamentoPersistenciaIT` (7 casos), `ResultadoAtividadePersistenciaIT` (5), `ParticipacaoConsultaControllerTest` (5) e `DocumentacaoApiTest` (7). Para marcar esses casos como aprovados, anexar a execução das respectivas classes e conferir os resultados. Os testes de integração `*IT` exigem o ambiente de banco de testes.
+Os IDs SPR-264 a SPR-300 correspondem às novas execuções de teste, incluindo as novas combinações dos testes parametrizados. Em RF20, os cenários já existentes de recrutamento e perfil PARTICIPANTE também foram reforçados, sem contá-los novamente como casos novos.
 
-**Cobertura do backend (JaCoCo):** execução completa via `./mvnw -B test "-Dtest=*IT"` e `./mvnw -B verify` totalizou **586 testes sem falhas** (`0` erros, `0` falhas), com **97,7%** de cobertura total de linhas (`1891` de `1936`) e **98,1%** nos pacotes de serviço (`1010` de `1030`, meta mínima de `80%`).
+**Histórico da Sprint 3 — classes sem comprovação nas capturas daquela sprint:** `AcompanhamentoPersistenciaIT` (7 casos), `ResultadoAtividadePersistenciaIT` (5), `ParticipacaoConsultaControllerTest` (5) e `DocumentacaoApiTest` (7). Para marcar esses casos como aprovados, anexar a execução das respectivas classes e conferir os resultados. Os testes de integração `*IT` exigem o ambiente de banco de testes.
+
+**Cobertura do backend (JaCoCo) — Sprint 3 (histórico):** execução completa via `./mvnw -B test "-Dtest=*IT"` e `./mvnw -B verify` totalizou **586 testes sem falhas** (`0` erros, `0` falhas), com **97,7%** de cobertura total de linhas (`1891` de `1936`) e **98,1%** nos pacotes de serviço (`1010` de `1030`, meta mínima de `80%`).
 Evidência: [cobertura-jacoco.png](backend/jacoco/cobertura-jacoco.png).
+
+**Cobertura do backend (JaCoCo) — Sprint 4:** 1.001 testes aprovados (886 da suíte padrão e 115 de integração), 0 falhas, 0 erros e 0 ignorados; 98,59% das linhas, 98,47% das linhas dos services, 98,11% das instruções, 89,96% dos branches, 98,18% dos métodos e 100,00% das classes. Limites do JaCoCo atendidos.
+
+Evidências: [suíte padrão](backend/spring/testes-spring-suite-completa-sprint04.png), [integração](backend/spring/testes-spring-integracao-sprint04.png), [JaCoCo](backend/jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint04.png).
 
 ## 2. Testes manuais (Swagger)
 
@@ -313,6 +356,22 @@ Para cada requisito, ao menos um cenário de sucesso e um de erro, com a requisi
 | SWG-022 | RF14 | Editar resultado fictício | `PUT /estudos/{estudoId}/participacoes/{participacaoId}/visitas/{visitaAgendadaId}/resultados/{resultadoId}` | 200 OK, texto atualizado | Luiz | Aprovado | [03-rf14-resultado-edicao.png](backend/swagger/rf14/03-rf14-resultado-edicao.png) |
 | SWG-023 | RF14 | Consultar resultados da visita | `GET /estudos/{estudoId}/participacoes/{participacaoId}/visitas/{visitaAgendadaId}/resultados` | 200 OK, com resultado cadastrado | Luiz | Aprovado | [04-rf14-resultado-listagem.png](backend/swagger/rf14/04-rf14-resultado-listagem.png) |
 | SWG-024 | RF16 | Confirmar cancelamento das visitas pendentes após retirada | `GET /estudos/{estudoId}/participacoes/{participacaoId}/historico` | 200 OK, visita antes agendada com situação `CANCELADA` e motivo da retirada | Georis | Aprovado | [02-rf16-visitas-pendentes-canceladas.png](backend/swagger/rf16/02-rf16-visitas-pendentes-canceladas.png) |
+| SWG-025 | RF19 | Confirmar presença | `POST /participante/visitas/{visitaAgendadaId}/confirmacao` | 200 OK, presença confirmada e visita AGENDADA | Luiz | Aprovado | [01-rf19-confirmacao-sucesso.png](backend/swagger/rf19/01-rf19-confirmacao-sucesso.png) |
+| SWG-026 | RF19 | Solicitar reagendamento | `POST /participante/visitas/{visitaAgendadaId}/reagendamentos` | 201 Created, PENDENTE | Luiz | Aprovado | [02-rf19-reagendamento-sucesso.png](backend/swagger/rf19/02-rf19-reagendamento-sucesso.png) |
+| SWG-027 | RF19 | Repetir pedido de reagendamento pendente | `POST /participante/visitas/{visitaAgendadaId}/reagendamentos` | 409 Conflict, SOLICITACAO_JA_PENDENTE | Luiz | Aprovado | [03-rf19-reagendamento-erro-duplicado.png](backend/swagger/rf19/03-rf19-reagendamento-erro-duplicado.png) |
+| SWG-028 | RF19 | Aprovar reagendamento | `POST /estudos/{estudoId}/solicitacoes-reagendamento/{solicitacaoId}/aprovacao` | 200 OK, APROVADA | Luiz | Aprovado | [04-rf19-aprovacao-sucesso.png](backend/swagger/rf19/04-rf19-aprovacao-sucesso.png) |
+| SWG-029 | RF19 | Solicitar reagendamento de outra visita | `POST /participante/visitas/{visitaAgendadaId}/reagendamentos` | 201 Created, PENDENTE | Luiz | Aprovado | [05-rf19-segundo-pedido-sucesso.png](backend/swagger/rf19/05-rf19-segundo-pedido-sucesso.png) |
+| SWG-030 | RF19 | Recusar reagendamento | `POST /estudos/{estudoId}/solicitacoes-reagendamento/{solicitacaoId}/recusa` | 200 OK, RECUSADA | Luiz | Aprovado | [06-rf19-recusa-sucesso.png](backend/swagger/rf19/06-rf19-recusa-sucesso.png) |
+| SWG-031 | RF20 | Solicitar retirada voluntária | `POST /participante/estudos/{estudoId}/retirada-solicitacoes` | 201 Created, PENDENTE | Luiz | Aprovado | [01-rf20-pedido-sucesso.png](backend/swagger/rf20/01-rf20-pedido-sucesso.png) |
+| SWG-032 | RF20 | Repetir solicitação de retirada pendente | `POST /participante/estudos/{estudoId}/retirada-solicitacoes` | 409 Conflict, SOLICITACAO_JA_PENDENTE | Luiz | Aprovado | [02-rf20-pedido-erro-duplicado.png](backend/swagger/rf20/02-rf20-pedido-erro-duplicado.png) |
+| SWG-033 | RF20 | Concluir retirada voluntária | `POST /estudos/{estudoId}/solicitacoes-retirada/{solicitacaoId}/conclusao` | 200 OK, CONCLUIDA | Luiz | Aprovado | [03-rf20-conclusao-sucesso.png](backend/swagger/rf20/03-rf20-conclusao-sucesso.png) |
+| SWG-034 | RF20 | Tentar concluir novamente a retirada | `POST /estudos/{estudoId}/solicitacoes-retirada/{solicitacaoId}/conclusao` | 400 Bad Request, SOLICITACAO_NAO_PENDENTE | Luiz | Aprovado | [04-rf20-conclusao-erro.png](backend/swagger/rf20/04-rf20-conclusao-erro.png) |
+| SWG-035 | RF21 | Coordenador consulta indicadores | `GET /estudos/{estudoId}/indicadores` | 200 OK, indicadores agregados do estudo | Luiz | Aprovado | [01-rf21-indicadores-sucesso.png](backend/swagger/rf21/01-rf21-indicadores-sucesso.png) |
+| SWG-036 | RF21 | Participante tenta consultar indicadores | `GET /estudos/{estudoId}/indicadores` | 403 Forbidden, ACESSO_NEGADO | Luiz | Aprovado | [02-rf21-indicadores-erro-acesso.png](backend/swagger/rf21/02-rf21-indicadores-erro-acesso.png) |
+| SWG-037 | RF22 | Pesquisador solicita relatório PDF | `GET /estudos/{estudoId}/relatorio` | 200 OK, application/pdf, arquivo para download | Luiz | Aprovado | [01-rf22-relatorio-sucesso.png](backend/swagger/rf22/01-rf22-relatorio-sucesso.png) |
+| SWG-038 | RF22 | Solicitar relatório sem autenticação | `GET /estudos/{estudoId}/relatorio` | 401 Unauthorized, AUTENTICACAO_NECESSARIA | Luiz | Aprovado | [02-rf22-relatorio-erro-autenticacao.png](backend/swagger/rf22/02-rf22-relatorio-erro-autenticacao.png) |
+
+**Total:** 38 cenários Swagger cadastrados (24 da Sprint 3 e 14 da Sprint 4). Os IDs anteriores foram preservados.
 
 **Observações sobre a comprovação Swagger:** a evidência do SWG-020 retorna `200 OK` com `[]`, demonstrando a resposta válida de uma consulta sem itens. No SWG-024, a captura comprova o cancelamento da visita pendente; a preservação de visitas já finalizadas deve ser verificada separadamente (a regra também é coberta por testes de serviço). Os IDs SWG-022 a SWG-024 foram acrescentados sem renumerar os registros anteriores.
 
