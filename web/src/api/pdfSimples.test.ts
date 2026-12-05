@@ -46,6 +46,8 @@ describe('quebrarLinha', () => {
     expect(quebrarLinha('um dois tres', 7)).toEqual(['um dois', 'tres']);
     expect(quebrarLinha('abcdefghij xy', 4)).toEqual(['abcd', 'efgh', 'ij', 'xy']);
     expect(quebrarLinha('abcdefgh', 4)).toEqual(['abcd', 'efgh']);
+    // Palavra longa depois de outra: a anterior fecha a linha antes do corte
+    expect(quebrarLinha('xy abcdefghij', 4)).toEqual(['xy', 'abcd', 'efgh', 'ij']);
     expect(quebrarLinha('', 4)).toEqual(['']);
   });
 });

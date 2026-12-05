@@ -75,7 +75,7 @@ function Endereco() {
 }
 
 function renderizar(servicos: ReturnType<typeof criarServicos>, usuario = COORDENADOR, endereco = '/painel') {
-  render(
+  return render(
     <MemoryRouter initialEntries={[endereco]}>
       <Routes>
         <Route
@@ -367,5 +367,123 @@ describe('PainelIndicadores', () => {
 
     expect(await screen.findByText('Carregando indicadores…')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Baixar relatório (PDF)' })).not.toBeInTheDocument();
+  });
+
+  // <-------------------VALIDAÇÕES (TASK 4073)------------------->
+  it('sem ações de relatório e de atualizar quando o painel falha ou o estudo não é encontrado', async () => {
+    const consultar = vi
+      .fn()
+      .mockRejectedValueOnce(new ErroRequisicao(500, { codigo: 'ERRO_INTERNO', mensagem: 'Falha no servidor.' }));
+    renderizar(criarServicos([HABITOS], consultar));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Falha no servidor.');
+    expect(screen.queryByRole('button', { name: 'Baixar relatório (PDF)' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Atualizar' })).not.toBeInTheDocument();
+  });
+
+  it('com estudo fora da lista, não oferece o relatório', async () => {
+    const servicos = criarServicos();
+    renderizar(servicos, COORDENADOR, '/painel?estudo=abc');
+
+    expect(await screen.findByRole('heading', { name: 'Estudo não encontrado' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Baixar relatório (PDF)' })).not.toBeInTheDocument();
+    expect(servicos.relatorio.gerar).not.toHaveBeenCalled();
+  });
+
+  it('mostra zero nas contagens de um estudo sem registros e no singular as vagas', async () => {
+    const vazio: PainelEstudo = {
+      estudoId: 5,
+      totalCandidatos: 0,
+      totalIncluidos: 0,
+      participantesAtivos: 0,
+      participantesRetirados: 0,
+      visitasRealizadas: 0,
+      visitasPendentes: 0,
+    };
+    renderizar(criarServicos([SONO], () => Promise.resolve(vazio)));
+
+    expect(await screen.findByText('0 de 1 vaga preenchidas')).toBeInTheDocument();
+    for (const rotulo of ['Candidatos cadastrados', 'Ativos', 'Retirados', 'Visitas realizadas', 'Visitas pendentes']) {
+      expect(within(indicador(rotulo)).getByText('0')).toBeInTheDocument();
+    }
+  });
+
+  it('a pesquisadora também baixa o relatório do próprio estudo', async () => {
+    const usuario = userEvent.setup();
+    const servicos = criarServicos();
+    renderizar(servicos, PESQUISADORA, '/painel?estudo=5');
+    expect(await screen.findByText('1 de 1 vaga preenchidas')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+
+    expect(await screen.findByText('Relatório baixado: relatorio-estudo-5.pdf.')).toBeInTheDocument();
+    expect(servicos.relatorio.gerar).toHaveBeenCalledWith(5);
+  });
+
+  it('depois de uma falha, um novo download com sucesso tira o aviso de erro', async () => {
+    const usuario = userEvent.setup();
+    const servicos = criarServicos();
+    vi.mocked(servicos.relatorio.gerar).mockRejectedValueOnce(new Error('rede'));
+    renderizar(servicos);
+    await screen.findByText('Candidatos cadastrados');
+
+    await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('button', { name: 'Baixar relatório (PDF)' }));
+    expect(await screen.findByText('Relatório baixado: relatorio-estudo-3.pdf.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(servicos.salvar).toHaveBeenCalledTimes(1);
+  });
+
+  // <-------------------RESPOSTAS ATRASADAS------------------->
+  type ListaPendente = { resolver: (lista: Estudo[]) => void; rejeitar: (erro: unknown) => void };
+  const terminarLista: [string, (pendente: ListaPendente) => void][] = [
+    ['chega', (pendente) => pendente.resolver([HABITOS])],
+    ['falha', (pendente) => pendente.rejeitar(new Error('rede'))],
+  ];
+
+  it.each(terminarLista)('ignora a lista de estudos que %s depois de sair da tela', async (_, responder) => {
+    const servicos = criarServicos();
+    const pendente: ListaPendente = {
+      resolver: () => undefined,
+      rejeitar: () => undefined,
+    };
+    vi.mocked(servicos.estudos.listar).mockImplementationOnce(
+      () =>
+        new Promise((resolver, rejeitar) => {
+          pendente.resolver = resolver;
+          pendente.rejeitar = rejeitar;
+        }),
+    );
+    const erroNoConsole = vi.spyOn(console, 'error');
+    const { unmount } = renderizar(servicos);
+
+    unmount();
+    await act(async () => responder(pendente));
+
+    expect(servicos.painel.consultar).not.toHaveBeenCalled();
+    expect(erroNoConsole).not.toHaveBeenCalled();
+    erroNoConsole.mockRestore();
+  });
+
+  it('ignora o erro do painel de um estudo que deixou de estar escolhido', async () => {
+    const usuario = userEvent.setup();
+    let falharHabitos: (erro: unknown) => void = () => undefined;
+    const consultar = vi.fn((id: number) =>
+      id === 3
+        ? new Promise<PainelEstudo>((_, rejeitar) => {
+            falharHabitos = rejeitar;
+          })
+        : Promise.resolve(PAINEL_SONO),
+    );
+    renderizar(criarServicos([HABITOS, SONO], consultar));
+    expect(await screen.findByText('Carregando indicadores…')).toBeInTheDocument();
+
+    await usuario.selectOptions(screen.getByLabelText('Estudo'), 'Sono e rotina');
+    expect(await screen.findByText('1 de 1 vaga preenchidas')).toBeInTheDocument();
+
+    await act(async () => falharHabitos(new ErroRequisicao(500, { codigo: 'ERRO_INTERNO', mensagem: 'Falha.' })));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(indicador('Candidatos cadastrados')).toHaveTextContent('1.234');
   });
 });
