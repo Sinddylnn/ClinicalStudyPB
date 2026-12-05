@@ -180,6 +180,34 @@ class IndicadoresPainelServiceTest {
         verify(visitas).countByParticipacao_Estudo_IdAndSituacao(10L, SituacaoVisita.AGENDADA);
     }
 
+    /** Mantém disponíveis as contagens de candidatos durante o recrutamento. */
+    @ParameterizedTest
+    @EnumSource(value = PerfilUsuario.class,
+            names = {"PESQUISADOR", "COORDENADOR"})
+    void estudoEmRecrutamentoSemInclusoesRetornaCandidatos(PerfilUsuario perfil) {
+        estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
+
+        Usuario autorizado;
+        if (perfil == PerfilUsuario.PESQUISADOR) {
+            autorizado = pesquisador;
+            when(estudos.findByIdAndResponsavelId(10L, 1L))
+                    .thenReturn(Optional.of(estudo));
+        } else {
+            autorizado = coordenador;
+            when(estudos.findByIdAndCoordenadorId(10L, 2L))
+                    .thenReturn(Optional.of(estudo));
+        }
+        when(candidatos.countByEstudoId(10L)).thenReturn(4L);
+
+        var dados = servico.consultarDados(
+                10L, new UsuarioAutenticado(autorizado));
+
+        assertThat(dados.titulo()).isEqualTo("Estudo A");
+        assertThat(dados.estado()).isEqualTo(EstadoEstudo.RECRUTAMENTO);
+        assertThat(dados.indicadores()).isEqualTo(
+                new IndicadoresPainelResposta(10L, 4, 0, 0, 0, 0, 0));
+    }
+
     /** Mantém disponíveis os indicadores de um estudo encerrado. */
     @Test
     void estudoEncerradoPermiteConsulta() {

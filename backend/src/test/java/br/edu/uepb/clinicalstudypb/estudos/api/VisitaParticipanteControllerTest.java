@@ -118,6 +118,44 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.respondidaPorId").doesNotExist());
     }
 
+    @ParameterizedTest
+    @MethodSource("motivosOpcionaisEValidos")
+    void participantePedeReagendamentoComMotivoOpcionalOuNoLimite(
+            String corpo, String motivoEsperado) throws Exception {
+        Instant desejada = Instant.parse("2026-12-03T17:00:00Z");
+        PedidoReagendamentoEntrada entrada =
+                new PedidoReagendamentoEntrada(desejada, motivoEsperado);
+
+        when(visitas.pedirReagendamento(eq(40L), eq(entrada),
+                any(UsuarioAutenticado.class)))
+                .thenReturn(new SolicitacaoReagendamentoParticipanteResposta(
+                        60L, SituacaoSolicitacao.PENDENTE,
+                        Instant.parse("2026-11-29T17:00:00Z"), desejada,
+                        motivoEsperado, Instant.parse("2026-11-28T13:30:00Z"),
+                        null, null, null));
+
+        mvc.perform(post(REAGENDAMENTO)
+                        .with(user(new UsuarioAutenticado(participante))).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(60))
+                .andExpect(jsonPath("$.situacao").value("PENDENTE"))
+                .andExpect(jsonPath("$.dataHoraDesejada").value("2026-12-03T17:00:00Z"));
+
+        verify(visitas).pedirReagendamento(eq(40L), eq(entrada),
+                any(UsuarioAutenticado.class));
+    }
+
+    private static Stream<Arguments> motivosOpcionaisEValidos() {
+        String data = "{\"dataHoraDesejada\":\"2026-12-03T14:00:00-03:00\"";
+        String motivoLimite = "x".repeat(500);
+        return Stream.of(
+                Arguments.of(data + "}", null),
+                Arguments.of(data + ",\"motivo\":\"  " + motivoLimite + "  \"}",
+                        motivoLimite));
+    }
+
     @Test
     void semSessaoRecebe401() throws Exception {
         mvc.perform(post(CONFIRMACAO).with(csrf()))

@@ -1,6 +1,7 @@
 package br.edu.uepb.clinicalstudypb.estudos.api;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
@@ -99,8 +100,26 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.motivo").value("Motivo"));
         verify(solicitacoes).pedir(eq(30L),
-                org.mockito.ArgumentMatchers.argThat(entrada ->
+                argThat(entrada ->
                         "Motivo".equals(entrada.motivo())),
+                any(UsuarioAutenticado.class));
+    }
+
+    @Test
+    void motivoSomenteComEspacosETratadoComoOpcional() throws Exception {
+        when(solicitacoes.pedir(eq(30L), any(PedidoRetiradaEntrada.class),
+                any(UsuarioAutenticado.class))).thenReturn(resposta(null));
+
+        mvc.perform(post(ROTA).with(user(new UsuarioAutenticado(participante))).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"   \"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.situacao").value("PENDENTE"))
+                .andExpect(jsonPath("$.motivo").doesNotExist());
+
+        verify(solicitacoes).pedir(eq(30L),
+                argThat(entrada ->
+                        entrada != null && "".equals(entrada.motivo())),
                 any(UsuarioAutenticado.class));
     }
 
@@ -112,6 +131,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("VALIDACAO_INVALIDA"))
                 .andExpect(jsonPath("$.errosCampos.motivo").exists());
+
+        verify(solicitacoes, never()).pedir(any(), any(), any());
     }
 
     @ParameterizedTest
@@ -194,7 +215,7 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(status().isCreated());
 
         verify(solicitacoes).pedir(eq(30L),
-                org.mockito.ArgumentMatchers.argThat(entrada ->
+                argThat(entrada ->
                         entrada != null && motivo.equals(entrada.motivo())),
                 any(UsuarioAutenticado.class));
     }

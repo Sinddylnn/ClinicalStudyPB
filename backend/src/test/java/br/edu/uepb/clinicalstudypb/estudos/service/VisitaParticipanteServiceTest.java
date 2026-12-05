@@ -166,6 +166,27 @@ class VisitaParticipanteServiceTest {
 
     @ParameterizedTest
     @MethodSource("acoes")
+    void estudoInexistenteRetorna404SemAlterarVisita(Acao acao) {
+        when(visitasAgendadas.buscarEstudoIdDaVisitaDoParticipante(40L, 5L))
+                .thenReturn(Optional.of(10L));
+        when(estudos.bloquearPorId(10L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> executar(acao))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        erro -> {
+                            assertThat(erro.getStatusCode().value()).isEqualTo(404);
+                            assertThat(erro.getReason()).isEqualTo("Estudo não encontrado.");
+                        });
+
+        verify(estudos).bloquearPorId(10L);
+        verify(visitasAgendadas, never()).findById(any());
+        verifyNoInteractions(solicitacoesReagendamento);
+        assertThat(visita.getPresencaConfirmadaEm()).isNull();
+        assertThat(visita.getSituacao()).isEqualTo(SituacaoVisita.AGENDADA);
+    }
+
+    @ParameterizedTest
+    @MethodSource("acoes")
     void perfilDiferenteENuloRecebemAcessoNegadoSemInteracao(Acao acao) {
         Usuario coordenador = new Usuario(
                 "Coordenador", "coord@teste.com", "senha", PerfilUsuario.COORDENADOR);

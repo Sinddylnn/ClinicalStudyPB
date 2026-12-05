@@ -375,6 +375,73 @@ class ParticipantePedidosPersistenciaIT {
                         erro -> assertThat(erro.getCodigo()).isEqualTo("PARTICIPACAO_INVALIDA"));
     }
 
+    /**
+     * Confere a retirada sem motivo e o isolamento entre estudos da mesma conta.
+     */
+    @Test
+    void retiradaSemMotivoPreservaContaHistoricoEOutroEstudo() {
+        Cenario primeiro = criarCenario();
+        Cenario segundo = criarCenario(primeiro.participante());
+        Long estudoId = primeiro.participacao().getEstudo().getId();
+        Long outroEstudoId = segundo.participacao().getEstudo().getId();
+        UsuarioAutenticado participante = new UsuarioAutenticado(primeiro.participante());
+
+        var pedido = pedidosRetirada.pedir(estudoId, null, participante);
+        var outroPedido = pedidosRetirada.pedir(outroEstudoId, null, participante);
+        assertThat(pedido.situacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+        assertThat(outroPedido.situacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+
+        retiradas.concluirSolicitacao(estudoId, pedido.id(),
+                new UsuarioAutenticado(primeiro.coordenador()));
+        entidades.flush();
+        entidades.clear();
+
+        Participacao retirada = entidades.find(Participacao.class, primeiro.participacao().getId());
+        SolicitacaoRetirada concluido = entidades.find(SolicitacaoRetirada.class, pedido.id());
+        assertThat(retirada.getSituacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
+        assertThat(retirada.getMotivoRetirada())
+                .isEqualTo("Retirada voluntária solicitada pelo participante");
+        assertThat(concluido.getMotivo()).isNull();
+        assertThat(concluido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+        assertThat(concluido.getRespondidaPor().getId()).isEqualTo(primeiro.coordenador().getId());
+        assertThat(retirada.getDataRetirada()).isNotNull().isEqualTo(concluido.getEncerradaEm());
+        assertThat(retirada.getRetiradaPor().getId()).isEqualTo(primeiro.coordenador().getId());
+        assertThat(entidades.find(VisitaAgendada.class, primeiro.visita().getId()).getSituacao())
+                .isEqualTo(SituacaoVisita.CANCELADA);
+
+        Participacao preservada = entidades.find(Participacao.class, segundo.participacao().getId());
+        SolicitacaoRetirada pendente = entidades.find(SolicitacaoRetirada.class, outroPedido.id());
+        assertThat(preservada.getSituacao()).isEqualTo(SituacaoParticipacao.ATIVA);
+        assertThat(preservada.getDataRetirada()).isNull();
+        assertThat(pendente.getSituacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+        assertThat(pendente.getEncerradaEm()).isNull();
+        assertThat(pendente.getRespondidaPor()).isNull();
+        assertThat(entidades.find(VisitaAgendada.class, segundo.visita().getId()).getSituacao())
+                .isEqualTo(SituacaoVisita.AGENDADA);
+        assertThat(entidades.find(Usuario.class, primeiro.participante().getId()).isAtivo()).isTrue();
+
+        var meusEstudos = consultasParticipante.listarEstudos(participante);
+        assertThat(meusEstudos).hasSize(2);
+        assertThat(meusEstudos).filteredOn(item -> item.estudoId().equals(estudoId))
+                .singleElement().satisfies(item -> {
+                    assertThat(item.situacaoParticipacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
+                    assertThat(item.solicitacoesRetirada()).singleElement().satisfies(registro -> {
+                        assertThat(registro.id()).isEqualTo(pedido.id());
+                        assertThat(registro.situacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+                        assertThat(registro.motivo()).isNull();
+                        assertThat(registro.encerradaEm()).isEqualTo(concluido.getEncerradaEm());
+                    });
+                });
+        assertThat(meusEstudos).filteredOn(item -> item.estudoId().equals(outroEstudoId))
+                .singleElement().satisfies(item -> {
+                    assertThat(item.situacaoParticipacao()).isEqualTo(SituacaoParticipacao.ATIVA);
+                    assertThat(item.solicitacoesRetirada()).singleElement().satisfies(registro -> {
+                        assertThat(registro.id()).isEqualTo(outroPedido.id());
+                        assertThat(registro.situacao()).isEqualTo(SituacaoSolicitacao.PENDENTE);
+                    });
+                });
+    }
+
     @Test
     void retiradaDiretaConcluiPedidoPendenteECancelaReagendamentos() {
         Cenario cenario = criarCenario();
@@ -725,10 +792,13 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     private Cenario criarCenario() {
+        return criarCenario(conta(PerfilUsuario.PARTICIPANTE));
+    }
+
+    private Cenario criarCenario(Usuario participante) {
         LocalDate hoje = LocalDate.now(ZONA);
         Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
         Usuario coordenador = conta(PerfilUsuario.COORDENADOR);
-        Usuario participante = conta(PerfilUsuario.PARTICIPANTE);
 
         Estudo estudo = new Estudo(
                 "Estudo de pedidos",

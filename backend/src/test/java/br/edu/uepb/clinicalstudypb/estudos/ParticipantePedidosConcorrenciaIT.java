@@ -307,6 +307,65 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     @Test
+    void somenteUmaConclusaoSimultaneaEfetivaRetirada() throws Exception {
+        Long pedidoId = pedidosRetirada.pedir(
+                ids.estudoId, new PedidoRetiradaEntrada("Retirada voluntária"), autenticado)
+                .id();
+        CyclicBarrier barreira = new CyclicBarrier(2);
+        executor = Executors.newFixedThreadPool(2);
+        List<Future<String>> tentativas = new ArrayList<>();
+        List<String> resultados = new ArrayList<>();
+        try {
+            for (int indice = 0; indice < 2; indice++) {
+                tentativas.add(executor.submit(() -> {
+                    barreira.await(30, TimeUnit.SECONDS);
+                    try {
+                        return retiradas.concluirSolicitacao(
+                                ids.estudoId, pedidoId, autenticadoCoordenador)
+                                .situacao().name();
+                    } catch (RegraNegocioException erro) {
+                        return erro.getCodigo();
+                    }
+                }));
+            }
+            for (Future<String> tentativa : tentativas) {
+                resultados.add(tentativa.get(60, TimeUnit.SECONDS));
+            }
+        } finally {
+            encerrarExecutor();
+        }
+
+        assertThat(resultados).containsExactlyInAnyOrder(
+                "CONCLUIDA", "SOLICITACAO_NAO_PENDENTE");
+
+        transacao.executeWithoutResult(status -> {
+            SolicitacaoRetirada pedido = entidades.find(SolicitacaoRetirada.class, pedidoId);
+            Participacao participacao = entidades.find(Participacao.class, ids.participacaoId);
+            VisitaAgendada visita = entidades.find(VisitaAgendada.class, ids.visitaId);
+
+            assertThat(pedido.getSituacao()).isEqualTo(SituacaoSolicitacao.CONCLUIDA);
+            assertThat(pedido.getRespondidaPor().getId()).isEqualTo(ids.coordenadorId);
+            assertThat(pedido.getEncerradaEm()).isNotNull();
+            assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
+            assertThat(participacao.getMotivoRetirada()).isEqualTo("Retirada voluntária");
+            assertThat(participacao.getRetiradaPor().getId()).isEqualTo(ids.coordenadorId);
+            assertThat(participacao.getDataRetirada()).isEqualTo(pedido.getEncerradaEm());
+            assertThat(visita.getSituacao()).isEqualTo(SituacaoVisita.CANCELADA);
+            assertThat(visita.getMotivo()).isEqualTo("Retirada do participante");
+            assertThat(visita.getRegistradoPor().getId()).isEqualTo(ids.coordenadorId);
+            assertThat(visita.getRegistradoEm()).isEqualTo(pedido.getEncerradaEm());
+
+            Long total = entidades.createQuery(
+                            "select count(s) from SolicitacaoRetirada s "
+                                    + "where s.participacao.id = :participacaoId",
+                            Long.class)
+                    .setParameter("participacaoId", ids.participacaoId)
+                    .getSingleResult();
+            assertThat(total).isEqualTo(1L);
+        });
+    }
+
+    @Test
     void pedidoERetiradaDiretaSimultaneosNaoDeixamPedidoPendenteEmParticipacaoRetirada()
             throws Exception {
         CyclicBarrier barreira = new CyclicBarrier(2);

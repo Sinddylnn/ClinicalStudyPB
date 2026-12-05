@@ -88,6 +88,10 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(resposta.motivo()).isNull();
         assertThat(resposta.solicitadaEm()).isNotNull();
         assertThat(resposta.encerradaEm()).isNull();
+        assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.ATIVA);
+        assertThat(participacao.getDataRetirada()).isNull();
+        assertThat(participacao.getMotivoRetirada()).isNull();
+        assertThat(participacao.getRetiradaPor()).isNull();
     }
 
     @Test
@@ -153,6 +157,39 @@ class SolicitacaoRetiradaServiceTest {
                 .isInstanceOf(ResponseStatusException.class);
 
         verify(estudos, never()).bloquearPorId(10L);
+    }
+
+    @Test
+    void estudoInexistenteDuranteBloqueioRetorna404SemCriarPedido() {
+        when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
+                .thenReturn(Optional.of(20L));
+        when(estudos.bloquearPorId(10L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servico.pedir(10L, null, participanteAutenticado))
+                .isInstanceOfSatisfying(ResponseStatusException.class, erro -> {
+                    assertThat(erro.getStatusCode().value()).isEqualTo(404);
+                    assertThat(erro.getReason()).isEqualTo("Estudo não encontrado.");
+                });
+
+        verify(participacoes, never()).findById(20L);
+        verifyNoInteractions(pedidos);
+        assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.ATIVA);
+    }
+
+    @Test
+    void participacaoInexistenteDepoisDoBloqueioRetorna404SemCriarPedido() {
+        when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
+                .thenReturn(Optional.of(20L));
+        when(estudos.bloquearPorId(10L)).thenReturn(Optional.of(estudo));
+        when(participacoes.findById(20L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servico.pedir(10L, null, participanteAutenticado))
+                .isInstanceOfSatisfying(ResponseStatusException.class, erro -> {
+                    assertThat(erro.getStatusCode().value()).isEqualTo(404);
+                    assertThat(erro.getReason()).isEqualTo("Participação não encontrada.");
+                });
+
+        verifyNoInteractions(pedidos);
     }
 
     @Test

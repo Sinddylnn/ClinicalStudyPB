@@ -19,6 +19,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -108,6 +109,34 @@ class RelatorioEstudoServiceTest {
                 .contains("Título: Estudo [U+1F9EA]", "Estado: Recrutamento");
     }
 
+    /** Confere a normalização de acentos e espaços no título. */
+    @Test
+    void normalizaAcentosEEspacosDoTitulo() throws IOException {
+        when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
+                "Avaliac\u0327a\u0303o\tcli\u0301nica\ncardiovascular\u00A0em adultos",
+                EstadoEstudo.RECRUTAMENTO,
+                new IndicadoresPainelResposta(10L, 4, 0, 0, 0, 0, 0)));
+
+        assertThat(extrairTexto(servico.gerar(10L, autenticado))).contains(
+                "Título: Avaliação clínica cardiovascular em adultos",
+                "Estado: Recrutamento", "Total de candidatos: 4", "Total de incluídos: 0");
+    }
+
+    /** Confere a quebra de linhas de um título longo sem perder palavras. */
+    @Test
+    void preservaPalavrasDoTituloAoQuebrarLinhas() throws IOException {
+        String titulo = "Avaliação clínica e acompanhamento dos participantes ".repeat(2)
+                + "durante o estudo";
+        when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
+                titulo, EstadoEstudo.RECRUTAMENTO,
+                new IndicadoresPainelResposta(10L, 4, 0, 0, 0, 0, 0)));
+
+        String texto = extrairTexto(servico.gerar(10L, autenticado));
+        assertThat(texto).doesNotContain(titulo);
+        assertThat(texto.replaceAll("\\s+", " "))
+                .contains("Título: " + titulo + " Estado: Recrutamento");
+    }
+
     /** Preserva a recusa de acesso por perfil. */
     @Test
     void propagaAcessoNegado() {
@@ -139,6 +168,10 @@ class RelatorioEstudoServiceTest {
     private String extrairTexto(byte[] pdf) throws IOException {
         try (PDDocument documento = Loader.loadPDF(pdf)) {
             assertThat(documento.getNumberOfPages()).isPositive();
+            for (var pagina : documento.getPages()) {
+                assertThat(pagina.getMediaBox().getWidth()).isEqualTo(PDRectangle.A4.getWidth());
+                assertThat(pagina.getMediaBox().getHeight()).isEqualTo(PDRectangle.A4.getHeight());
+            }
             return new PDFTextStripper().getText(documento);
         }
     }
