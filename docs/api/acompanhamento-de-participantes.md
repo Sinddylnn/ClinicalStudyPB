@@ -563,6 +563,15 @@ Exemplo de resposta `200`:
 ]
 ```
 
+Exemplo de erro `400` para um valor inválido no filtro `situacao`:
+
+```json
+{
+  "codigo": "REQUISICAO_INVALIDA",
+  "mensagem": "Confira o formato e os dados da requisição."
+}
+```
+
 #### Aprovar pedido
 
 `POST /estudos/{estudoId}/solicitacoes-reagendamento/{solicitacaoId}/aprovacao`
@@ -599,6 +608,15 @@ Resposta `200`:
   "encerradaEm": "2026-11-28T15:00:00Z",
   "dataHoraAprovada": "2026-12-04T17:00:00Z",
   "justificativaRecusa": null
+}
+```
+
+Exemplo de erro `400` quando o pedido já foi respondido ou cancelado:
+
+```json
+{
+  "codigo": "SOLICITACAO_NAO_PENDENTE",
+  "mensagem": "O pedido já foi respondido ou cancelado."
 }
 ```
 
@@ -639,6 +657,15 @@ Resposta `200` (alternativa à aprovação do exemplo anterior):
 }
 ```
 
+Exemplo de erro `400` para justificativa ausente ou fora do limite:
+
+```json
+{
+  "codigo": "JUSTIFICATIVA_RECUSA_INVALIDA",
+  "mensagem": "A justificativa deve ter entre 1 e 500 caracteres."
+}
+```
+
 #### Regras comuns e erros
 
 Para aprovar ou recusar, o pedido precisa estar `PENDENTE`, a visita precisa estar `AGENDADA`, a participação precisa estar `ATIVA` e o estudo precisa estar em `RECRUTAMENTO` ou `EXECUCAO`. Um pedido encerrado não pode ser respondido novamente. Após uma aprovação ou recusa, o participante pode fazer outro pedido para a mesma visita, desde que continue atendendo às regras de criação do pedido.
@@ -646,7 +673,7 @@ Para aprovar ou recusar, o pedido precisa estar `PENDENTE`, a visita precisa est
 | HTTP | Código / retorno | Quando ocorre |
 |---|---|---|
 | `200` | Lista ou pedido atualizado | Consulta, aprovação ou recusa concluída |
-| `400` | `REQUISICAO_INVALIDA` | Filtro inválido ou corpo JSON ausente/malformado/incompatível com o tipo esperado |
+| `400` | `REQUISICAO_INVALIDA` | Identificador de rota ou filtro inválido, ou corpo JSON ausente/malformado/incompatível com o tipo esperado |
 | `400` | `VALIDACAO_INVALIDA` | `dataHoraAprovada` ausente ou nula |
 | `400` | `SOLICITACAO_NAO_PENDENTE` | Pedido já aprovado, recusado ou cancelado |
 | `400` | `PARTICIPACAO_INVALIDA` | Participação não está `ATIVA` |
@@ -765,6 +792,25 @@ Resposta `200`:
 }
 ```
 
+| HTTP | Código | Situação |
+|---|---|---|
+| `400` | `PARTICIPACAO_INVALIDA` | Participação não está `ATIVA` |
+| `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de recrutamento ou execução |
+| `400` | `TRANSICAO_VISITA_INVALIDA` | Visita não está `AGENDADA` ou já passou |
+| `400` | `REQUISICAO_INVALIDA` | Identificador da visita com formato inválido |
+| `401` | `AUTENTICACAO_NECESSARIA` | Sessão ausente ou inválida |
+| `403` | `ACESSO_NEGADO` ou `CSRF_INVALIDO` | Perfil sem permissão ou CSRF ausente ou inválido |
+| `404` | `RECURSO_NAO_ENCONTRADO` | Visita não pertence à conta autenticada |
+
+Exemplo de erro `400` para uma visita que não está mais agendada:
+
+```json
+{
+  "codigo": "TRANSICAO_VISITA_INVALIDA",
+  "mensagem": "A visita precisa estar agendada e ser futura."
+}
+```
+
 `POST /participante/visitas/{visitaId}/reagendamentos`
 
 Perfil permitido: `PARTICIPANTE`, somente para uma visita da própria participação. Exige CSRF no cabeçalho `X-CSRF-TOKEN`.
@@ -803,8 +849,18 @@ O pedido não altera `dataHora` nem `presencaConfirmadaEm` da visita. A data des
 | `400` | `TRANSICAO_VISITA_INVALIDA` | Visita não está `AGENDADA` ou já passou |
 | `400` | `DATA_VISITA_INVALIDA` | Data desejada anterior a hoje ou fora do período do estudo |
 | `400` | `VALIDACAO_INVALIDA` | Data desejada ausente ou motivo com mais de 500 caracteres |
+| `400` | `REQUISICAO_INVALIDA` | Identificador da visita inválido ou corpo ausente/malformado |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Visita fora da conta autenticada |
 | `409` | `SOLICITACAO_JA_PENDENTE` | Já existe pedido pendente para a visita |
+
+Exemplo de erro `409`:
+
+```json
+{
+  "codigo": "SOLICITACAO_JA_PENDENTE",
+  "mensagem": "Já existe um pedido de reagendamento pendente para esta visita."
+}
+```
 
 Nas consultas `GET /participante/visitas/proximas` e `GET /participante/visitas/historico`, cada visita inclui `presencaConfirmadaEm` e `solicitacoesReagendamento`. Os pedidos são ordenados do mais recente para o mais antigo e incluem pedidos encerrados. A lista fica vazia quando não há pedidos. As respostas nunca incluem `respondidaPor` ou `respondidaPorId`.
 
@@ -907,6 +963,19 @@ Resposta `201`:
 }
 ```
 
+Exemplo de erro `409`:
+
+```json
+{
+  "codigo": "SOLICITACAO_JA_PENDENTE",
+  "mensagem": "Já existe um pedido de retirada pendente para esta participação."
+}
+```
+
+Se duas solicitações concorrentes tentarem criar o primeiro pedido pendente, a
+restrição única do banco mantém o mesmo código `SOLICITACAO_JA_PENDENTE`, com a
+mensagem genérica `Já existe um pedido pendente.`.
+
 O pedido não efetiva a retirada. A participação precisa estar `ATIVA`, o estudo precisa estar em `RECRUTAMENTO` ou `EXECUCAO`, e não pode haver outro pedido `PENDENTE` para a participação. O motivo informado pode ter até 500 caracteres depois de remover os espaços das pontas.
 
 | HTTP | Código | Situação |
@@ -914,6 +983,7 @@ O pedido não efetiva a retirada. A participação precisa estar `ATIVA`, o estu
 | `400` | `PARTICIPACAO_INVALIDA` | Participação não está `ATIVA` |
 | `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de recrutamento ou execução |
 | `400` | `VALIDACAO_INVALIDA` | Motivo acima de 500 caracteres, com erro de campo em `errosCampos` |
+| `400` | `REQUISICAO_INVALIDA` | Identificador do estudo inválido ou corpo JSON malformado |
 | `401` | Não autenticado | Sessão ausente ou inválida |
 | `403` | Acesso negado | Perfil sem permissão ou CSRF ausente ou inválido |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo sem participação da conta autenticada |
@@ -941,6 +1011,15 @@ Resposta `200`:
 ]
 ```
 
+Exemplo de erro `400` para um filtro `situacao` inválido:
+
+```json
+{
+  "codigo": "REQUISICAO_INVALIDA",
+  "mensagem": "Confira o formato e os dados da requisição."
+}
+```
+
 Para efetivar o pedido, o coordenador envia `POST /estudos/{estudoId}/solicitacoes-retirada/{solicitacaoId}/conclusao`, com sessão e CSRF válidos, sem corpo. 
 A operação usa a retirada do RF16. Na mesma transação, o backend verifica o vínculo do coordenador, se o pedido pertence ao estudo da rota, se está `PENDENTE` e se o estudo está em `RECRUTAMENTO` ou `EXECUCAO`; então marca a participação como `RETIRADA`, cancela as visitas `AGENDADA`, cancela os pedidos de reagendamento `PENDENTE` da participação (situação `CANCELADA`, sem responsável), conclui o pedido e registra o coordenador e o instante de encerramento. Se o pedido não tiver motivo, `motivoRetirada` recebe "Retirada voluntária solicitada pelo participante". Não existe recusa.
 
@@ -960,9 +1039,18 @@ Resposta `200`:
 }
 ```
 
+Exemplo de erro `400` quando o pedido já foi concluído:
+
+```json
+{
+  "codigo": "SOLICITACAO_NAO_PENDENTE",
+  "mensagem": "O pedido já foi concluído."
+}
+```
+
 | HTTP | Código | Situação |
 |---|---|---|
-| `400` | `REQUISICAO_INVALIDA` | Valor inválido no filtro `situacao` |
+| `400` | `REQUISICAO_INVALIDA` | Identificador do estudo ou valor do filtro `situacao` inválido |
 | `400` | `SOLICITACAO_NAO_PENDENTE` | Pedido já foi concluído |
 | `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de recrutamento ou execução |
 | `400` | `PARTICIPACAO_JA_RETIRADA` | Participação já está retirada |
@@ -972,9 +1060,9 @@ Resposta `200`:
 
 Decisões de contrato desta task: a resposta do coordenador inclui `participanteId` e `participanteNome`; o corpo do pedido do participante é opcional.
 
-## Códigos de erro
+## Códigos de erro de RF12 a RF20
 
-Os códigos das operações de RF12 a RF18 seguem os cenários de teste e a modelagem. A consulta de gestão do RF15 utiliza `401` para ausência de sessão, `403` para perfil sem permissão e `404` com `RECURSO_NAO_ENCONTRADO` para estudo ou participação inexistente ou fora do vínculo.
+Os códigos das operações seguem os cenários de teste e a modelagem. As consultas de gestão utilizam `401` para ausência de sessão, `403` para perfil sem permissão e `404` com `RECURSO_NAO_ENCONTRADO` para recursos inexistentes ou fora do vínculo.
 
 | HTTP | Código / retorno | Situação |
 |---|---|---|
@@ -985,6 +1073,7 @@ Os códigos das operações de RF12 a RF18 seguem os cenários de teste e a mode
 | `400` | `JUSTIFICATIVA_RECUSA_INVALIDA` | Justificativa de recusa ausente, vazia ou acima de 500 caracteres após remover os espaços das pontas |
 | `400` | `DATA_VISITA_INVALIDA` | Data anterior ao permitido ou fora do período do estudo |
 | `400` | `TRANSICAO_VISITA_INVALIDA` | Registro/reagendamento fora de `AGENDADA`, correção entre situações finais inválida ou realização/ausência antes do dia agendado |
+| `400` | `REQUISICAO_INVALIDA` | Identificador de rota ou filtro com formato inválido, ou corpo ausente/malformado/incompatível |
 | `400` | `CORRECAO_BLOQUEADA` | Correção impedida por resultados já vinculados à visita |
 | `400` | `RESULTADO_INVALIDO` | Visita não realizada ou atividade não pertence à visita prevista |
 | `400` | `VALIDACAO_INVALIDA` | Campo obrigatório ausente/vazio, acima do limite ou motivo incompatível com a situação |
@@ -1008,6 +1097,6 @@ Para novas rotas e ajustes de contrato:
 4. Conferir se a seção de RF15 permanece coerente com os DTOs e testes.
 5. Atualizar [OpenAPI](openapi.md) e os testes do contrato, quando necessário.
 
-As rotas de RF12 a RF18 estão implementadas no backend, incluindo o histórico completo de gestão (RF15, task #3959) e as consultas individuais de visita e de resultados. As regras de acompanhamento desta documentação foram ajustadas na task #4058. As anotações OpenAPI das operações estão no código; a integração das telas web é uma etapa independente.
+As rotas de RF12 a RF20 estão implementadas no backend, incluindo o histórico completo de gestão (RF15, task #3959), as consultas individuais e os pedidos de reagendamento e retirada. As regras de acompanhamento desta documentação foram ajustadas na task #4058. As anotações OpenAPI das operações estão no código; a integração das telas web é uma etapa independente.
 
-A revisão consolidada do contrato RF19 ao RF22 será feita na task #4059. Este documento registra o contrato implementado do RF19 nas tasks #4056 e #4060, do RF20 na task #4057 e os ajustes de regras da task #4058.
+A revisão consolidada do contrato RF19 ao RF22 está registrada na task #4059. Este documento registra o contrato implementado do RF19 nas tasks #4056 e #4060, do RF20 na task #4057 e os ajustes de regras da task #4058.

@@ -59,6 +59,15 @@ desde que o usuário possua vínculo autorizado.
 | `403` | `ACESSO_NEGADO` | Perfil sem permissão |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo inexistente ou fora do vínculo autorizado |
 
+Exemplo de erro `400` para identificador do estudo com formato inválido:
+
+```json
+{
+  "codigo": "REQUISICAO_INVALIDA",
+  "mensagem": "Confira o formato e os dados da requisição."
+}
+```
+
 ## Gerar relatório PDF (RF22: implementado)
 
 `GET /estudos/{estudoId}/relatorio`
@@ -108,6 +117,15 @@ O cabeçalho `Content-Length` informa o tamanho do arquivo em bytes.
 
 As respostas de erro seguem o formato JSON `ErroApi`. A mensagem de erro
 interno é genérica e não expõe detalhes da implementação.
+
+Exemplo de erro `500` quando ocorre uma falha interna durante a geração do PDF:
+
+```json
+{
+  "codigo": "ERRO_INTERNO",
+  "mensagem": "Ocorreu um erro interno. Tente novamente."
+}
+```
 
 ### Integração com a web
 

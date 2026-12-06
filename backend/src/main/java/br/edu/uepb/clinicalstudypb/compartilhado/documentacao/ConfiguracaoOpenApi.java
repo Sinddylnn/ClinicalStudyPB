@@ -41,7 +41,7 @@ public class ConfiguracaoOpenApi {
     @Bean
     public OpenAPI openApi() {
         return new OpenAPI()
-                .info(new Info().title("ClinicalStudyPB API").version("1.0")
+                .info(new Info().title("ClinicalStudyPB API").version("2.0")
                         .description("Sistema acadêmico com dados fictícios. "
                                 + "O contrato mostra as operações já implementadas. "
                                 + "Para autenticar, consulte GET /auth/csrf e envie seu token no login. "

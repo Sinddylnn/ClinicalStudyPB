@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import br.edu.uepb.clinicalstudypb.estudos.Participacao;
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 // <-------------------RESULTADO DA RETIRADA------------------->
 /**
@@ -19,10 +20,17 @@ import br.edu.uepb.clinicalstudypb.estudos.SituacaoParticipacao;
  * @since 16/11/2026
  */
 public record RetiradaResposta(
+        @Schema(description = "Identificador da participação.", example = "120")
         Long participacaoId,
+        @Schema(description = "Situação da participação após a retirada.", example = "RETIRADA")
         SituacaoParticipacao situacao,
+        @Schema(description = "Instante em que a retirada foi registrada.",
+                example = "2026-11-16T16:00:00Z")
         Instant dataRetirada,
+        @Schema(description = "Motivo registrado para a retirada.",
+                example = "Participante solicitou a retirada do estudo")
         String motivoRetirada,
+        @Schema(description = "Identificador do coordenador responsável.", example = "12")
         Long retiradaPorId
 ) {
 

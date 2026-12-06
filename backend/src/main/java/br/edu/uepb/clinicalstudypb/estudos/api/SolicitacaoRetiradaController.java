@@ -35,9 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Pedidos de retirada voluntária")
 @SecurityRequirement(name = "sessao")
 @ApiResponses({
-    @ApiResponse(responseCode = "401", description = "Sessão ausente, expirada ou conta desativada.",
-            content = @Content(schema = @Schema(implementation = ErroApi.class))),
-    @ApiResponse(responseCode = "403", description = "Perfil sem permissão ou CSRF inválido.",
+    @ApiResponse(responseCode = "401",
+            description = "AUTENTICACAO_NECESSARIA: sessão ausente, expirada ou conta desativada.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
 })
 public class SolicitacaoRetiradaController {
@@ -72,9 +71,13 @@ public class SolicitacaoRetiradaController {
             description = "Lista pedidos do estudo vinculado ao coordenador, com filtro opcional por situação.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Pedidos de retirada."),
-        @ApiResponse(responseCode = "400", description = "Valor inválido para o filtro situacao.",
+        @ApiResponse(responseCode = "400",
+                description = "REQUISICAO_INVALIDA: identificador do estudo ou filtro situacao inválido.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
-        @ApiResponse(responseCode = "404", description = "Estudo fora do vínculo do coordenador.",
+        @ApiResponse(responseCode = "403", description = "ACESSO_NEGADO: Perfil sem permissão.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "404",
+                description = "RECURSO_NAO_ENCONTRADO: estudo fora do vínculo do coordenador.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
     public List<SolicitacaoRetiradaResposta> listar(
@@ -107,10 +110,14 @@ public class SolicitacaoRetiradaController {
         @ApiResponse(responseCode = "200", description = "Retirada efetivada e pedido concluído.",
                 content = @Content(schema = @Schema(implementation = SolicitacaoRetiradaResposta.class))),
         @ApiResponse(responseCode = "400",
-                description = "SOLICITACAO_NAO_PENDENTE, ESTADO_ESTUDO_INVALIDO ou PARTICIPACAO_JA_RETIRADA.",
+                description = "SOLICITACAO_NAO_PENDENTE, ESTADO_ESTUDO_INVALIDO, "
+                        + "PARTICIPACAO_JA_RETIRADA ou REQUISICAO_INVALIDA.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "403",
+                description = "ACESSO_NEGADO ou CSRF_INVALIDO: Perfil sem permissão ou CSRF inválido.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
-                description = "Estudo ou pedido fora do vínculo da rota.",
+                description = "RECURSO_NAO_ENCONTRADO: estudo ou pedido fora do vínculo da rota.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
     public SolicitacaoRetiradaResposta concluir(

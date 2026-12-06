@@ -35,9 +35,11 @@ import org.springframework.web.bind.annotation.RestController;
         description = "Ações e consultas do participante autenticado no aplicativo.")
 @SecurityRequirement(name = "sessao")
 @ApiResponses({
-    @ApiResponse(responseCode = "401", description = "Sessão ausente, expirada ou conta desativada.",
+    @ApiResponse(responseCode = "401",
+            description = "AUTENTICACAO_NECESSARIA: sessão ausente, expirada ou conta desativada.",
             content = @Content(schema = @Schema(implementation = ErroApi.class))),
-    @ApiResponse(responseCode = "403", description = "Perfil diferente de participante ou CSRF inválido.",
+    @ApiResponse(responseCode = "403",
+            description = "ACESSO_NEGADO ou CSRF_INVALIDO: Perfil diferente de participante ou CSRF inválido.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
 })
 public class SolicitacaoRetiradaParticipanteController {
@@ -76,9 +78,11 @@ public class SolicitacaoRetiradaParticipanteController {
                 content = @Content(schema = @Schema(
                         implementation = SolicitacaoRetiradaParticipanteResposta.class))),
         @ApiResponse(responseCode = "400",
-                description = "PARTICIPACAO_INVALIDA, ESTADO_ESTUDO_INVALIDO ou VALIDACAO_INVALIDA.",
+                description = "PARTICIPACAO_INVALIDA, ESTADO_ESTUDO_INVALIDO, "
+                        + "VALIDACAO_INVALIDA ou REQUISICAO_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
-        @ApiResponse(responseCode = "404", description = "Estudo sem participação da conta autenticada.",
+        @ApiResponse(responseCode = "404",
+                description = "RECURSO_NAO_ENCONTRADO: estudo sem participação da conta autenticada.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "409",
                 description = "SOLICITACAO_JA_PENDENTE: já existe pedido pendente para a participação.",

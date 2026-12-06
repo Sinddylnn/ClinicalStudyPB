@@ -354,12 +354,13 @@ Os contratos, os erros e os exemplos estão em
 [Consentimento e inclusão](consentimento-inclusao.md).
 
 
-## Acompanhamento de participantes, RF12 a RF18
+## Acompanhamento de participantes, RF12 a RF20
 
 O contrato de acompanhamento inclui agendamento e registro de visitas (RF12 e RF13),
 resultados de atividades (RF14), retirada de participantes (RF16), consultas do
-participante (RF17 e RF18) e o histórico completo de gestão (RF15, task #3959),
-implementado no backend.
+participante (RF17 e RF18), pedidos de reagendamento (RF19), pedidos de retirada
+voluntária (RF20) e o histórico completo de gestão (RF15, task #3959),
+implementados no backend.
 As regras, exemplos JSON e códigos de erro estão em
 [Acompanhamento de participantes](acompanhamento-de-participantes.md).
 
@@ -375,6 +376,24 @@ foi implementada e está documentada no Swagger. As consultas do participante
 (`GET /participante/estudos`, `GET /participante/visitas/proximas` e
 `GET /participante/visitas/historico`, RF17 e RF18) também estão implementadas
 e documentadas no Swagger e exigem uma conta com perfil `PARTICIPANTE`.
+
+O RF19 acrescenta duas ações do participante, `POST
+/participante/visitas/{visitaId}/confirmacao` (resposta `200`) e `POST
+/participante/visitas/{visitaId}/reagendamentos` (resposta `201`), além da
+listagem dos pedidos pelo coordenador (`GET
+/estudos/{estudoId}/solicitacoes-reagendamento`, `200`) e das operações de
+aprovação e recusa (`POST .../{solicitacaoId}/aprovacao` e
+`POST .../{solicitacaoId}/recusa`, ambas `200`). O pedido mantém a visita
+inalterada até a resposta. As escritas exigem CSRF; os principais erros são
+`400` para regras e validação, `401`, `403`, `404` e `409 SOLICITACAO_JA_PENDENTE`
+na criação concorrente de pedidos.
+
+O RF20 inclui `POST /participante/estudos/{estudoId}/retirada-solicitacoes`
+(`201`), `GET /estudos/{estudoId}/solicitacoes-retirada` (`200`) e
+`POST .../{solicitacaoId}/conclusao` (`200`). O participante cria o pedido
+pendente, e o coordenador vinculado o conclui pela retirada do RF16. As escritas
+exigem CSRF; os erros principais incluem `400`, `401`, `403`, `404` e
+`409 SOLICITACAO_JA_PENDENTE` ao criar outro pedido pendente.
 
 O histórico completo de gestão (RF15) utiliza
 `GET /estudos/{estudoId}/participacoes/{participacaoId}/historico` e retorna `200`
@@ -401,6 +420,10 @@ e os campos de responsáveis e motivos das correções. Os testes de API também
 verificam as permissões e a resposta JSON do endpoint. A resposta de
 `POST .../correcoes` utiliza `CorrecaoVisitaResposta` e inclui os mesmos campos
 `motivoAnterior`, `motivoNovo` e `corrigidaPorNome`.
+O teste `documentaConfirmacaoEReagendamentoDoParticipante` verifica também as
+rotas do participante no RF19, seus status, schemas de resposta e o parâmetro
+CSRF. Os contratos detalhados, exemplos JSON e tabelas de erros dos RF19 e RF20
+estão em [Acompanhamento de participantes](acompanhamento-de-participantes.md).
 
 ## Painel de indicadores, RF21
 

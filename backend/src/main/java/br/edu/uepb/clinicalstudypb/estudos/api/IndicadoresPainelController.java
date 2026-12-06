@@ -64,19 +64,19 @@ public class IndicadoresPainelController {
                 content = @Content(schema = @Schema(
                         implementation = IndicadoresPainelResposta.class))),
         @ApiResponse(responseCode = "400",
-                description = "Identificador do estudo inválido",
+                description = "REQUISICAO_INVALIDA: identificador do estudo inválido.",
                 content = @Content(schema = @Schema(
                         implementation = ErroApi.class))),
         @ApiResponse(responseCode = "401",
-                description = "Sessão ausente ou inválida",
+                description = "AUTENTICACAO_NECESSARIA: sessão ausente ou inválida.",
                 content = @Content(schema = @Schema(
                         implementation = ErroApi.class))),
         @ApiResponse(responseCode = "403",
-                description = "Perfil sem permissão",
+                description = "ACESSO_NEGADO: perfil sem permissão.",
                 content = @Content(schema = @Schema(
                         implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
-                description = "Estudo inexistente ou fora do vínculo autorizado",
+                description = "RECURSO_NAO_ENCONTRADO: estudo inexistente ou fora do vínculo autorizado.",
                 content = @Content(schema = @Schema(
                         implementation = ErroApi.class)))
     })
