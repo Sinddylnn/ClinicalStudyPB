@@ -123,6 +123,31 @@ describe('lerErroEmArquivo', () => {
 
     expect(erro.response?.data).toEqual({ codigo: 'ACESSO_NEGADO', mensagem: 'Acesso negado.' });
   });
+
+  it('com falha na leitura do arquivo, mantém o corpo e não lança erro', async () => {
+    class LeitorComFalha {
+      error = new Error('leitura');
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      readAsText() {
+        this.onerror?.();
+      }
+    }
+    vi.stubGlobal('FileReader', LeitorComFalha);
+    try {
+      const arquivo = new Blob(['{}'], { type: 'application/json' });
+      Object.defineProperty(arquivo, 'text', { value: undefined });
+      const erro = new AxiosError('falha', 'ERR_BAD_RESPONSE', undefined, null, {
+        status: 500,
+        data: arquivo,
+      } as AxiosResponse);
+
+      await expect(lerErroEmArquivo(erro)).resolves.toBeUndefined();
+      expect(erro.response?.data).toBe(arquivo);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 // <-------------------SERVIÇO SIMULADO------------------->
@@ -189,6 +214,18 @@ describe('criarServicoRelatorioSimulado', () => {
       codigo: 'RECURSO_NAO_ENCONTRADO',
     });
     expect(painel.consultar).not.toHaveBeenCalled();
+  });
+
+  it('quebra o título longo em mais de uma linha, sem perder palavras', async () => {
+    const { painel } = criarDependencias();
+    const titulo = `${'Acompanhamento '.repeat(8)}final`;
+    const estudos = { listar: vi.fn().mockResolvedValue([{ ...ESTUDO, titulo }]) } as unknown as ServicoEstudos;
+
+    const texto = await lerPdf((await criarServicoRelatorioSimulado(estudos, painel).gerar(3)).arquivo);
+
+    const linhasDoTitulo = [...texto.matchAll(/\((Título: [^)]*|Acompanhamento[^)]*)\) Tj/g)].map((m) => m[1]);
+    expect(linhasDoTitulo.length).toBeGreaterThan(1);
+    expect(linhasDoTitulo.join(' ')).toBe(`Título: ${titulo}`);
   });
 
   it('usa os estudos e o painel simulados das outras telas', async () => {
