@@ -24,7 +24,7 @@ apresentadas como se todos os seus detalhes estivessem expressos no enunciado.
 | D09: coordenador registra avaliação, consentimento e inclusão; API verifica elegibilidade, aceite e vagas | Cadastro, avaliação, consentimento com histórico e inclusão implementados. O RF11 reconfere respostas, aceite, conta, duplicidade e limite na mesma transação |
 | D10: coordenador registra visitas, avaliações e retirada e responde às solicitações do app | Previsto para acompanhamento; confirmação de presença não comprova comparecimento |
 | D11: relatório filtrado por estudo e exportado em PDF | Implementado na RF22 (task #4062), com as contagens e permissões da RF21; sem exportação CSV |
-| D12: registrar alterações e permitir consulta pelo administrador, sem editar/apagar o log pela interface | Auditoria permanece no backlog; não foi adicionada à task de autenticação ou à publicação OpenAPI |
+| D12: registrar alterações e permitir consulta pelo administrador, sem editar/apagar o log pela interface | Conforme combinado com a professora na Sprint 3, auditoria permanece no backlog; não foi adicionada à task de autenticação, ao contrato OpenAPI ou à T104 |
 | D13: configurações por arquivos/variáveis; ações do participante limitadas aos fluxos previstos | Não adicionar questionários clínicos nem funcionalidades que não foram combinadas |
 
 ## Detalhes técnicos concretizados no backend
@@ -177,20 +177,28 @@ integração deve ser repetida quando essas branches forem atualizadas.
 ## Versão do nosso projeto
 
 Usamos **dois números: release.evolução**. A primeira entrega da release 1 usa `1.0`.
-Uma nova entrega funcional dentro da mesma release pode passar a `1.1`; o início
-da release 2 passa a `2.0`. Não se incrementa a versão a cada comentário, commit ou task.
+O início da release 2 passa a `2.0`, e a evolução recomeça em zero. Não se incrementa
+a versão a cada comentário, commit ou task.
 
 | Local | Valor atual | Significado |
 |---|---|---|
-| POM | `1.0-SNAPSHOT` | Aplicação da release 1, evolução 0, ainda em desenvolvimento |
-| OpenAPI, campo `info.version` | `1.0` | Versão do contrato da nossa API |
-| Javadoc, tag `@version` | `1.0` | Versão documentada das classes, conforme a convenção da equipe |
+| POM | `2.0-SNAPSHOT` | Aplicação da release 2, evolução 0, ainda em desenvolvimento |
+| OpenAPI, campo `info.version` | `2.0` | Versão do contrato da nossa API |
+| Javadoc, tag `@version` | `2.0` para tipos criados ou alterados funcionalmente na Release 2; `1.0` para tipos sem mudança funcional desde a Release 1 | Versão documentada dos tipos |
 
-`SNAPSHOT` é um sufixo do Maven. A troca para uma entrega estável deve acompanhar a
-preparação da release; não foi removido agora. Nos Javadocs, conservar o autor e a
-data de criação de cada classe. Classes criadas por Georis em 23/10 mantêm essa
-data; classes novas desta revisão usam `@author Georis`, `@version 1.0` e
-`@since 25/10/2026`. A revisão ainda integra a entrega inicial `1.0-SNAPSHOT`.
+Na Release 2, métodos introduzidos nas Sprints 3 e 4 usam `@since 2.0`;
+métodos introduzidos até 09/11/2026 conservam `@since 1.0`. A autoria e a data
+de criação dos tipos permanecem inalteradas. A data de corte corresponde à
+entrega da Release 1 em 09/11/2026.
+
+`SNAPSHOT` é um sufixo do Maven que permanece durante o desenvolvimento. Sua
+remoção e a criação da tag `release2` e da GitHub Release ficam para o fechamento
+da Release 2 pela equipe, nas tasks T134 e T135.
+
+Registro histórico da Release 1: a revisão inicial registrou que classes criadas
+por Georis em 23/10 conservavam sua data de criação, e que classes novas daquela
+revisão usavam `@author Georis`, `@version 1.0` e `@since 25/10/2026`. Essas datas
+e versões continuam aplicáveis conforme a política atual.
 
 
 
@@ -290,3 +298,45 @@ O download utiliza `application/pdf`, `Content-Disposition` e
 `Cache-Control: no-store`. A configuração CORS expõe o cabeçalho de download
 às origens autorizadas. O contrato está em
 [Painel de indicadores e relatório](api/painel-de-indicadores.md).
+
+### 06/12/2026 - Decisões do acompanhamento e do painel (T104)
+
+No RF19, o pedido de reagendamento permanece `PENDENTE` e não altera a data da
+visita até a resposta. Há no máximo um pedido pendente por visita, garantido
+também sob concorrência pelo índice único parcial
+`uk_solicitacoes_reagendamento_pendente` da V12. Aprovar atualiza a mesma visita,
+sem criar outra, e limpa `presencaConfirmadaEm`; recusar exige justificativa de
+1 a 500 caracteres. Confirmar presença não registra comparecimento, e a visita
+permanece `AGENDADA`. As definições D-B, D-L e D-M estão na
+[modelagem de RF19 e RF20](modelagem/RF19-RF20.md#9-decisões-desta-modelagem).
+
+No RF20, o pedido começa `PENDENTE` e registra data e hora, com motivo opcional.
+Há no máximo um pedido pendente por participação, garantido sob concorrência
+pelo índice único parcial `uk_solicitacoes_retirada_pendente` da V12. O
+coordenador conclui o pedido pelo fluxo de retirada do RF16, e o pedido passa a
+`CONCLUIDA`; não existe recusa de retirada voluntária. A retirada cancela os
+pedidos de reagendamento pendentes das visitas que também são canceladas.
+
+No RF21, `visitasPendentes` conta visitas `AGENDADA`, inclusive quando a data
+passou; visitas `AUSENTE` e `CANCELADA` não entram nessa contagem. `totalIncluidos`
+é o total histórico de participações, inclusive retiradas. O painel é somente
+leitura e está disponível ao pesquisador responsável e ao coordenador vinculado;
+administradores não têm acesso. No RF22, conforme D11, o relatório reutiliza a
+consulta do painel e mantém as mesmas contagens, o filtro pelo estudo e as
+permissões. A geração do PDF no backend já estava registrada em 30/11/2026
+(AB#4062).
+
+### 06/12/2026 - Javadoc e versão da Release 2 (T104)
+
+O Javadoc foi completado e padronizado no código principal e nos testes, com
+documentação de tipos, métodos, construtores, records e pacotes. A auditoria
+de alterações não foi implementada: D12 permanece fora do escopo, conforme
+combinado com a professora na Sprint 3.
+
+Para a Release 2, tipos criados ou alterados funcionalmente depois de 09/11/2026
+usam `@version 2.0`; tipos sem mudança funcional desde a Release 1 permanecem
+em `1.0`. O `@since` de métodos introduzidos nas Sprints 3 e 4 usa `2.0`, e o
+dos métodos anteriores a 10/11/2026 permanece em `1.0`. O projeto e o contrato
+OpenAPI passam a `2.0-SNAPSHOT` e `2.0`, respectivamente. O sufixo `SNAPSHOT`
+será removido no fechamento da release; a tag `release2` e a GitHub Release
+continuam pendentes da equipe (T134 e T135).
