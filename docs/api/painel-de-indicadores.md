@@ -56,7 +56,7 @@ desde que o usuário possua vínculo autorizado.
 | `200` | — | Indicadores consultados com sucesso |
 | `400` | `REQUISICAO_INVALIDA` | Identificador do estudo com formato inválido |
 | `401` | `AUTENTICACAO_NECESSARIA` | Sessão ausente ou inválida |
-| `403` | `ACESSO_NEGADO` | Perfil sem permissão |
+| `403` | `ACESSO_NEGADO` ou `TROCA_SENHA_OBRIGATORIA` | Perfil sem permissão ou troca de senha obrigatória pendente |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo inexistente ou fora do vínculo autorizado |
 
 Exemplo de erro `400` para identificador do estudo com formato inválido:
@@ -111,7 +111,7 @@ O cabeçalho `Content-Length` informa o tamanho do arquivo em bytes.
 | `200` | — | Relatório PDF gerado com sucesso |
 | `400` | `REQUISICAO_INVALIDA` | Identificador do estudo com formato inválido |
 | `401` | `AUTENTICACAO_NECESSARIA` | Sessão ausente ou inválida |
-| `403` | `ACESSO_NEGADO` | Perfil sem permissão |
+| `403` | `ACESSO_NEGADO` ou `TROCA_SENHA_OBRIGATORIA` | Perfil sem permissão ou troca de senha obrigatória pendente |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo inexistente ou fora do vínculo autorizado |
 | `500` | `ERRO_INTERNO` | Falha interna na geração do PDF |
 

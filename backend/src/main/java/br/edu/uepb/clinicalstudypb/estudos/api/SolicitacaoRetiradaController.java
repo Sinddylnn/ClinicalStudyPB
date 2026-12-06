@@ -74,7 +74,9 @@ public class SolicitacaoRetiradaController {
         @ApiResponse(responseCode = "400",
                 description = "REQUISICAO_INVALIDA: identificador do estudo ou filtro situacao inválido.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
-        @ApiResponse(responseCode = "403", description = "ACESSO_NEGADO: Perfil sem permissão.",
+        @ApiResponse(responseCode = "403",
+                description = "ACESSO_NEGADO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "Perfil sem permissão ou troca de senha obrigatória pendente.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
                 description = "RECURSO_NAO_ENCONTRADO: estudo fora do vínculo do coordenador.",
@@ -82,7 +84,9 @@ public class SolicitacaoRetiradaController {
     })
     public List<SolicitacaoRetiradaResposta> listar(
             @PathVariable Long estudoId,
-            @Parameter(description = "Filtra pela situação atual do pedido.")
+            @Parameter(description = "Filtra pela situação atual do pedido. "
+                    + "APROVADA, RECUSADA e CANCELADA são aceitas pelo enum, "
+                    + "mas retornam uma lista vazia neste fluxo.")
             @RequestParam(required = false) SituacaoSolicitacao situacao,
             @Parameter(hidden = true)
             @AuthenticationPrincipal UsuarioAutenticado autenticado) {
@@ -114,7 +118,8 @@ public class SolicitacaoRetiradaController {
                         + "PARTICIPACAO_JA_RETIRADA ou REQUISICAO_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "403",
-                description = "ACESSO_NEGADO ou CSRF_INVALIDO: Perfil sem permissão ou CSRF inválido.",
+                description = "ACESSO_NEGADO, CSRF_INVALIDO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "perfil sem permissão, CSRF inválido ou troca de senha obrigatória pendente.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
                 description = "RECURSO_NAO_ENCONTRADO: estudo ou pedido fora do vínculo da rota.",

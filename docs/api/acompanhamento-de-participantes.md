@@ -48,7 +48,7 @@ As respostas de erro usam o formato já adotado pelo projeto:
 | Acessar estas operações | Administrador, não permitido |
 
 
-Uma sessão ausente ou inválida retorna `401`. Perfil sem permissão ou falha de CSRF retorna `403`. Recursos inexistentes ou fora do vínculo autorizado retornam `404`, evitando revelar dados de outro estudo ou participante.
+Uma sessão ausente ou inválida retorna `401`. Perfil sem permissão ou falha de CSRF retorna `403`. Uma conta com troca obrigatória de senha pendente também recebe `403 TROCA_SENHA_OBRIGATORIA` nas rotas protegidas. Recursos inexistentes ou fora do vínculo autorizado retornam `404`, evitando revelar dados de outro estudo ou participante.
 
 ## Rotas web
 
@@ -682,7 +682,7 @@ Para aprovar ou recusar, o pedido precisa estar `PENDENTE`, a visita precisa est
 | `400` | `DATA_VISITA_INVALIDA` | Dia aprovado anterior a hoje ou fora do período do estudo |
 | `400` | `JUSTIFICATIVA_RECUSA_INVALIDA` | Justificativa ausente, nula, em branco ou com mais de 500 caracteres após remover os espaços das pontas |
 | `401` | `AUTENTICACAO_NECESSARIA` | Sessão ausente ou inválida |
-| `403` | `ACESSO_NEGADO` / `CSRF_INVALIDO` | Perfil sem permissão ou CSRF ausente/inválido nas operações de escrita |
+| `403` | `ACESSO_NEGADO`, `CSRF_INVALIDO` ou `TROCA_SENHA_OBRIGATORIA` | Perfil sem permissão, CSRF ausente/inválido nas operações de escrita, ou troca de senha obrigatória pendente |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo inexistente ou sem vínculo com o coordenador, ou pedido inexistente ou fora do estudo da rota |
 
 A aprovação e a recusa bloqueiam o estudo antes de consultar e validar o pedido. Se duas respostas concorrerem para o mesmo pedido, apenas uma é efetivada e a outra retorna `400` com `SOLICITACAO_NAO_PENDENTE`. Se a retirada do participante ocorrer primeiro, o pedido pendente é cancelado e não pode mais ser respondido. Se a resposta ocorrer primeiro, ela é preservada e a retirada cancela a visita ainda `AGENDADA`, conforme RF16. Não são criadas visitas duplicadas.
@@ -799,7 +799,7 @@ Resposta `200`:
 | `400` | `TRANSICAO_VISITA_INVALIDA` | Visita não está `AGENDADA` ou já passou |
 | `400` | `REQUISICAO_INVALIDA` | Identificador da visita com formato inválido |
 | `401` | `AUTENTICACAO_NECESSARIA` | Sessão ausente ou inválida |
-| `403` | `ACESSO_NEGADO` ou `CSRF_INVALIDO` | Perfil sem permissão ou CSRF ausente ou inválido |
+| `403` | `ACESSO_NEGADO`, `CSRF_INVALIDO` ou `TROCA_SENHA_OBRIGATORIA` | Perfil sem permissão, CSRF ausente ou inválido, ou troca de senha obrigatória pendente |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Visita não pertence à conta autenticada |
 
 Exemplo de erro `400` para uma visita que não está mais agendada:
@@ -985,13 +985,13 @@ O pedido não efetiva a retirada. A participação precisa estar `ATIVA`, o estu
 | `400` | `VALIDACAO_INVALIDA` | Motivo acima de 500 caracteres, com erro de campo em `errosCampos` |
 | `400` | `REQUISICAO_INVALIDA` | Identificador do estudo inválido ou corpo JSON malformado |
 | `401` | Não autenticado | Sessão ausente ou inválida |
-| `403` | Acesso negado | Perfil sem permissão ou CSRF ausente ou inválido |
+| `403` | `ACESSO_NEGADO`, `CSRF_INVALIDO` ou `TROCA_SENHA_OBRIGATORIA` | Perfil sem permissão, CSRF ausente ou inválido, ou troca de senha obrigatória pendente |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Estudo sem participação da conta autenticada |
 | `409` | `SOLICITACAO_JA_PENDENTE` | Já existe pedido pendente para a participação |
 
 ### Pedidos de retirada no coordenador (RF20)
 
-O coordenador vinculado lista os pedidos do estudo em `GET /estudos/{estudoId}/solicitacoes-retirada`. O parâmetro `situacao` é opcional e aceita uma situação de `SituacaoSolicitacao`; um valor inválido retorna `400`. A lista é ordenada da solicitação mais recente para a mais antiga e inclui os dados da participação e do participante.
+O coordenador vinculado lista os pedidos do estudo em `GET /estudos/{estudoId}/solicitacoes-retirada`. O parâmetro `situacao` é opcional e aceita uma situação de `SituacaoSolicitacao`; um valor inválido retorna `400`. Como o enum é compartilhado, `APROVADA`, `RECUSADA` e `CANCELADA` também são aceitas, mas retornam uma lista vazia neste fluxo. A lista é ordenada da solicitação mais recente para a mais antiga e inclui os dados da participação e do participante.
 
 Resposta `200`:
 
@@ -1055,7 +1055,7 @@ Exemplo de erro `400` quando o pedido já foi concluído:
 | `400` | `ESTADO_ESTUDO_INVALIDO` | Estudo fora de recrutamento ou execução |
 | `400` | `PARTICIPACAO_JA_RETIRADA` | Participação já está retirada |
 | `401` | Não autenticado | Sessão ausente ou inválida |
-| `403` | Acesso negado | Perfil sem permissão ou CSRF ausente ou inválido |
+| `403` | `ACESSO_NEGADO`, `CSRF_INVALIDO` ou `TROCA_SENHA_OBRIGATORIA` | Perfil sem permissão, CSRF ausente ou inválido, ou troca de senha obrigatória pendente |
 | `404` | `RECURSO_NAO_ENCONTRADO` | Coordenador não vinculado, ou pedido não pertence ao estudo da rota |
 
 Decisões de contrato desta task: a resposta do coordenador inclui `participanteId` e `participanteNome`; o corpo do pedido do participante é opcional.

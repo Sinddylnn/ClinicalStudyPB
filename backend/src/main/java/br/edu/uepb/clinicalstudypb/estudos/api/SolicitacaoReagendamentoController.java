@@ -76,7 +76,9 @@ public class SolicitacaoReagendamentoController {
         @ApiResponse(responseCode = "400",
                 description = "REQUISICAO_INVALIDA: filtro situacao ou identificador inválido.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
-        @ApiResponse(responseCode = "403", description = "ACESSO_NEGADO: Perfil sem permissão.",
+        @ApiResponse(responseCode = "403",
+                description = "ACESSO_NEGADO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "Perfil sem permissão ou troca de senha obrigatória pendente.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
                 description = "RECURSO_NAO_ENCONTRADO: estudo fora do vínculo do coordenador.",
@@ -122,7 +124,8 @@ public class SolicitacaoReagendamentoController {
                         + "DATA_VISITA_INVALIDA, VALIDACAO_INVALIDA ou REQUISICAO_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "403",
-                description = "ACESSO_NEGADO ou CSRF_INVALIDO: Perfil sem permissão ou CSRF inválido.",
+                description = "ACESSO_NEGADO, CSRF_INVALIDO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "perfil sem permissão, CSRF inválido ou troca de senha obrigatória pendente.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
                 description = "RECURSO_NAO_ENCONTRADO: estudo ou pedido fora do vínculo da rota.",
@@ -168,7 +171,8 @@ public class SolicitacaoReagendamentoController {
                         + "JUSTIFICATIVA_RECUSA_INVALIDA ou REQUISICAO_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "403",
-                description = "ACESSO_NEGADO ou CSRF_INVALIDO: Perfil sem permissão ou CSRF inválido.",
+                description = "ACESSO_NEGADO, CSRF_INVALIDO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "perfil sem permissão, CSRF inválido ou troca de senha obrigatória pendente.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
                 description = "RECURSO_NAO_ENCONTRADO: estudo ou pedido fora do vínculo da rota.",

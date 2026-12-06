@@ -79,7 +79,8 @@ public class RelatorioEstudoController {
                 content = @Content(mediaType = "application/json",
                         schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "403",
-                description = "ACESSO_NEGADO: perfil sem permissão.",
+                description = "ACESSO_NEGADO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "perfil sem permissão ou troca de senha obrigatória pendente.",
                 content = @Content(mediaType = "application/json",
                         schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",

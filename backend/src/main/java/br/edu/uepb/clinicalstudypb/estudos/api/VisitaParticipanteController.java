@@ -39,7 +39,8 @@ import org.springframework.web.bind.annotation.RestController;
             description = "AUTENTICACAO_NECESSARIA: sessão ausente, expirada ou conta desativada.",
             content = @Content(schema = @Schema(implementation = ErroApi.class))),
     @ApiResponse(responseCode = "403",
-            description = "ACESSO_NEGADO ou CSRF_INVALIDO: Perfil diferente de participante ou CSRF inválido.",
+            description = "ACESSO_NEGADO, CSRF_INVALIDO ou TROCA_SENHA_OBRIGATORIA: "
+                    + "perfil sem permissão, CSRF inválido ou troca de senha obrigatória pendente.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
 })
 public class VisitaParticipanteController {

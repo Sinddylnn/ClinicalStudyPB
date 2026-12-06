@@ -771,16 +771,49 @@ class DocumentacaoApiTest {
             assertThat(pedidoParticipante.path("responses").has(codigo))
                     .as("POST do participante documenta HTTP %s", codigo).isTrue();
         }
+        assertThat(pedidoParticipante.path("responses").path("403")
+                .path("description").asText()).contains("TROCA_SENHA_OBRIGATORIA");
         for (String codigo : new String[]{"200", "400", "401", "403", "404"}) {
             assertThat(listagem.path("responses").has(codigo))
                     .as("GET do coordenador documenta HTTP %s", codigo).isTrue();
             assertThat(conclusao.path("responses").has(codigo))
                     .as("POST de conclusão documenta HTTP %s", codigo).isTrue();
         }
+        for (JsonNode operacao : new JsonNode[]{listagem, conclusao}) {
+            assertThat(operacao.path("responses").path("403")
+                    .path("description").asText()).contains("TROCA_SENHA_OBRIGATORIA");
+        }
+
+        JsonNode corpoPedido = pedidoParticipante.path("requestBody");
+        assertThat(corpoPedido.path("required").asBoolean()).isFalse();
+        assertThat(corpoPedido.path("content").path("application/json")
+                .path("schema").path("$ref").asText()).endsWith("/PedidoRetiradaEntrada");
+        assertThat(conclusao.has("requestBody")).isFalse();
+
+        boolean temFiltroSituacao = false;
+        for (JsonNode parametro : listagem.path("parameters")) {
+            if ("situacao".equals(parametro.path("name").asText())) {
+                temFiltroSituacao = true;
+                assertThat(parametro.path("in").asText()).isEqualTo("query");
+                assertThat(parametro.path("required").asBoolean()).isFalse();
+                assertThat(parametro.path("description").asText())
+                        .contains("APROVADA", "RECUSADA", "CANCELADA", "lista vazia");
+            }
+        }
+        assertThat(temFiltroSituacao).as("Filtro opcional de situação da retirada").isTrue();
 
         JsonNode schemas = contrato.path("components").path("schemas");
         assertThat(schemas.has("SolicitacaoRetiradaParticipanteResposta")).isTrue();
         assertThat(schemas.has("SolicitacaoRetiradaResposta")).isTrue();
+        assertThat(pedidoParticipante.path("responses").path("201").path("content")
+                .path("*/*").path("schema").path("$ref").asText())
+                .endsWith("/SolicitacaoRetiradaParticipanteResposta");
+        assertThat(listagem.path("responses").path("200").path("content")
+                .path("*/*").path("schema").path("items").path("$ref").asText())
+                .endsWith("/SolicitacaoRetiradaResposta");
+        assertThat(conclusao.path("responses").path("200").path("content")
+                .path("*/*").path("schema").path("$ref").asText())
+                .endsWith("/SolicitacaoRetiradaResposta");
         assertThat(schemas.path("SolicitacaoRetiradaParticipanteResposta")
                 .path("properties").has("respondidaPorId")).isFalse();
     }
@@ -956,6 +989,8 @@ class DocumentacaoApiTest {
                     .as("Schema de erro HTTP %s", codigo)
                     .endsWith("/ErroApi");
         }
+        assertThat(operacao.path("responses").path("403").path("description").asText())
+                .contains("TROCA_SENHA_OBRIGATORIA");
 
         assertThat(operacao.path("responses").path("200").path("content")
                 .path("*/*").path("schema").path("$ref").asText())
@@ -1020,6 +1055,8 @@ class DocumentacaoApiTest {
                     .path("schema").path("$ref").asText())
                     .as("Schema de erro HTTP %s", codigo).endsWith("/ErroApi");
         }
+        assertThat(respostas.path("403").path("description").asText())
+                .contains("TROCA_SENHA_OBRIGATORIA");
     }
 
     /**
@@ -1044,6 +1081,8 @@ class DocumentacaoApiTest {
         for (JsonNode operacao : new JsonNode[]{confirmacao, reagendamento}) {
             assertThat(operacao.path("security").path(0).has("sessao")).isTrue();
             assertThat(operacao.path("parameters").toString()).contains("visitaId", "TokenCsrf");
+            assertThat(operacao.path("responses").path("403").path("description").asText())
+                    .contains("TROCA_SENHA_OBRIGATORIA");
             for (String codigo : new String[]{"400", "401", "403", "404"}) {
                 assertThat(operacao.path("responses").path(codigo).path("content")
                         .path("*/*").path("schema").path("$ref").asText())
@@ -1141,6 +1180,8 @@ class DocumentacaoApiTest {
         for (JsonNode operacao : new JsonNode[]{listagem, aprovacao, recusa}) {
             assertThat(operacao.isMissingNode()).isFalse();
             assertThat(operacao.path("security").path(0).has("sessao")).isTrue();
+            assertThat(operacao.path("responses").path("403").path("description").asText())
+                    .contains("TROCA_SENHA_OBRIGATORIA");
             for (String codigo : new String[]{"200", "400", "401", "403", "404"}) {
                 assertThat(operacao.path("responses").has(codigo))
                         .as("Resposta HTTP %s", codigo).isTrue();
@@ -1164,7 +1205,8 @@ class DocumentacaoApiTest {
                 temFiltroSituacao = true;
                 assertThat(parametro.path("in").asText()).isEqualTo("query");
                 assertThat(parametro.path("required").asBoolean()).isFalse();
-                assertThat(parametro.path("description").asText()).contains("CONCLUIDA", "lista vazia");
+                assertThat(parametro.path("description").asText())
+                        .contains("CONCLUIDA", "lista vazia");
             }
         }
         assertThat(temFiltroSituacao).as("Filtro opcional de situação").isTrue();
