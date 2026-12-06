@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import {
   Platform,
+  Pressable,
   RefreshControl,
   SafeAreaView,
   ScrollView,
@@ -10,9 +11,9 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
-import { listarEstudos } from '../../services/participanteService';
-import type { EstudoParticipante } from '../../services/participanteService';
+import { router, useFocusEffect } from 'expo-router';
+import { listarEstudos } from '../../../services/participanteService'
+import type { EstudoParticipante } from '../../../services/participanteService'
 
 // Rótulos do Figma. Se a equipe preferir "Incluído", é só trocar aqui.
 const ROTULO_ATIVA = 'Participação ativa';
@@ -53,7 +54,14 @@ function CartaoEstudo({ estudo }: { estudo: EstudoParticipante }) {
   const retirada = estudo.situacaoParticipacao === 'RETIRADA';
 
   return (
-    <View style={styles.card} testID="cartao-estudo">
+    <Pressable
+      style={styles.card}
+      testID="cartao-estudo"
+      accessibilityRole="button"
+      onPress={() =>
+        router.push({ pathname: '/estudos/[id]', params: { id: String(estudo.estudoId) } })
+      }
+    >
       <View style={styles.cardTop}>
         <View style={[styles.iconBox, retirada && styles.iconBoxRetirada]}>
           <Ionicons name="flask-outline" size={18} color={retirada ? '#64748B' : '#0E7C86'} />
@@ -67,15 +75,14 @@ function CartaoEstudo({ estudo }: { estudo: EstudoParticipante }) {
             </Text>
           </View>
         </View>
-        {/* Detalhe do estudo ainda não implementado */}
         <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
       </View>
 
       <View style={styles.divider} />
 
       <Linha icone="pulse-outline" texto={`Estado do estudo: ${rotuloEstado(estudo.estado)}`} />
-      {retirada && <Linha icone="document-text-outline" texto="Histórico de visitas disponível" />}
-    </View>
+        {retirada && <Linha icone="document-text-outline" texto="Histórico de visitas disponível" />}
+    </Pressable>
   );
 }
 
