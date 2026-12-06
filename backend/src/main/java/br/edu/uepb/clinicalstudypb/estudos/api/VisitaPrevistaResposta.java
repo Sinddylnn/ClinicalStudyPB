@@ -24,11 +24,11 @@ public record VisitaPrevistaResposta(
 ) {
 
     /**
-     * Executa a operação de de.
+     * Converte a visita prevista e suas atividades em dados de resposta.
      *
-     * @param visita visita relacionada à operação
-     * @param atividades valor de atividades
-     * @return resultado da operação
+     * @param visita visita prevista a representar
+     * @param atividades atividades previstas da visita já convertidas para resposta
+     * @return dados da visita prevista e de suas atividades
      * @since 1.0
      */
     public static VisitaPrevistaResposta de(

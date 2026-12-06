@@ -19,17 +19,20 @@ public final class RegraDataVisita {
     private static final ZoneId ZONA = ZoneId.of("America/Recife");
 
     /**
-     * Executa a operação de regra data visita.
+     * Impede a instanciação da classe utilitária.
      */
     private RegraDataVisita() {
     }
 
     /**
-     * Valida uma data de visita no período permitido pelo estudo.
+     * Valida a data da visita no período do estudo e a impede de ser anterior ao dia atual.
+     *
+     * <p>As comparações de dia consideram o fuso {@code America/Recife}.</p>
      *
      * @param estudo estudo ao qual a visita pertence
      * @param dataHora data e hora desejada
-     * @throws RegraNegocioException se a data for nula ou estiver fora do período
+     * @throws RegraNegocioException se a data for nula, anterior a hoje em
+     * {@code America/Recife} ou fora do período do estudo nesse fuso
      * @since 2.0
      */
     public static void validar(Estudo estudo, Instant dataHora) {

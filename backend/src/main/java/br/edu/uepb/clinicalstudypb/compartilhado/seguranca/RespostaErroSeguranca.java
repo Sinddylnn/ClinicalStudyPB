@@ -19,7 +19,7 @@ import tools.jackson.databind.ObjectMapper;
  * Mantém o contrato JSON de erros também nas recusas anteriores ao controller.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 21/10/2026
  */
 @Component
@@ -75,7 +75,7 @@ public class RespostaErroSeguranca implements AuthenticationEntryPoint, AccessDe
      *
      * @param response resposta que receberá o erro
      * @throws IOException se não for possível escrever a resposta
-     * @since 1.1
+     * @since 2.0
      */
     public void trocaSenhaObrigatoria(HttpServletResponse response) throws IOException {
         escrever(response, 403, new ErroApi("TROCA_SENHA_OBRIGATORIA",

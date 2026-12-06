@@ -15,7 +15,7 @@ import org.springframework.security.core.userdetails.User;
  * desta cópia após autenticar; o hash persistido no banco não é alterado.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 21/10/2026
  */
 public class UsuarioAutenticado extends User {
@@ -76,7 +76,7 @@ public class UsuarioAutenticado extends User {
      * Indica se a conta precisa alterar a senha antes de acessar o sistema.
      *
      * @return true quando a troca de senha está pendente
-     * @since 1.1
+     * @since 2.0
      */
     public boolean isDeveTrocarSenha() {
         return deveTrocarSenha;

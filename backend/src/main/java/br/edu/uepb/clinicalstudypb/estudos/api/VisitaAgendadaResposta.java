@@ -35,10 +35,10 @@ public record VisitaAgendadaResposta(
 ) {
 
     /**
-     * Executa a operação de de.
+     * Converte a visita agendada em seus dados de resposta para o coordenador.
      *
-     * @param visita visita relacionada à operação
-     * @return resultado da operação
+     * @param visita visita agendada a representar
+     * @return dados da visita, incluindo sua participação, situação e confirmação de presença
      * @since 2.0
      */
     public static VisitaAgendadaResposta de(VisitaAgendada visita) {

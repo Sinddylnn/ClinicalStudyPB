@@ -66,7 +66,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * das migrações e da consulta SQL em PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 21/10/2026
  */
 @WebMvcTest(controllers = {AutenticacaoController.class, AutenticacaoTest.RotasProtegidas.class})
@@ -371,7 +371,7 @@ class AutenticacaoTest {
      *
      * @param perfil perfil da conta fictícia
      * @throws Exception se a requisição simulada falhar
-     * @since 1.1
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(PerfilUsuario.class)
@@ -411,7 +411,7 @@ class AutenticacaoTest {
      * Rejeita senhas incorretas e iguais sem invalidar a sessão ou alterar a conta.
      *
      * @throws Exception se a requisição simulada falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void recusaTrocasInvalidasSemEncerrarSessao() throws Exception {
@@ -438,7 +438,7 @@ class AutenticacaoTest {
      * Confere a validação de campos, inclusive o limite em bytes UTF-8.
      *
      * @throws Exception se a requisição simulada falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void validaCamposDaTroca() throws Exception {
@@ -456,7 +456,7 @@ class AutenticacaoTest {
      * Exige sessão autenticada quando o token CSRF é válido.
      *
      * @throws Exception se a requisição simulada falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void recusaTrocaSemAutenticacao() throws Exception {
@@ -471,7 +471,7 @@ class AutenticacaoTest {
      * Exige token CSRF mesmo para uma sessão autenticada.
      *
      * @throws Exception se a requisição simulada falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void recusaTrocaSemCsrf() throws Exception {
@@ -487,7 +487,7 @@ class AutenticacaoTest {
      * Aplica a pendência a sessões que estavam abertas antes da mudança.
      *
      * @throws Exception se a requisição simulada falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void bloqueiaSessaoAbertaQuandoSurgePendencia() throws Exception {
@@ -509,7 +509,7 @@ class AutenticacaoTest {
      * Permite sair durante a troca obrigatória, mas mantém a proteção CSRF.
      *
      * @throws Exception se a requisição simulada falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void permiteLogoutComTrocaPendente() throws Exception {
@@ -526,7 +526,7 @@ class AutenticacaoTest {
      * Permite autenticar outra conta durante a pendência, sem dispensar CSRF.
      *
      * @throws Exception se a requisição simulada falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void permiteNovoLoginComTrocaPendente() throws Exception {
@@ -560,7 +560,7 @@ class AutenticacaoTest {
      * @param atual senha atual
      * @param nova nova senha
      * @return corpo JSON da requisição
-     * @since 1.1
+     * @since 2.0
      */
     private String corpoSenha(String atual, String nova) {
         return json.writeValueAsString(Map.of("senhaAtual", atual, "novaSenha", nova));
@@ -661,7 +661,7 @@ class AutenticacaoTest {
          * Representa uma consulta protegida do participante.
          *
          * @return marcador de acesso permitido
-         * @since 1.1
+         * @since 2.0
          */
         @GetMapping("/participante/estudos")
         String estudosParticipante() {

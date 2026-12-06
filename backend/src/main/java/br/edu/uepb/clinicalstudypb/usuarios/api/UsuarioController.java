@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
  * de segurança da aplicação.</p>
  *
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 23/10/2026
  */
 @RestController

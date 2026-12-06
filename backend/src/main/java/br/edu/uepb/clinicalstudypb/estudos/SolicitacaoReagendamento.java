@@ -284,10 +284,10 @@ public class SolicitacaoReagendamento {
 
     // texto opcional: espaços das pontas retirados e valor vazio tratado como ausente
     /**
-     * Executa a operação de texto opcional.
+     * Remove espaços das pontas e trata texto nulo ou vazio como ausente.
      *
-     * @param texto valor de texto
-     * @return resultado da operação
+     * @param texto texto opcional informado
+     * @return texto normalizado ou {@code null} quando ausente ou vazio
      * @since 2.0
      */
     private static String textoOpcional(String texto) {
