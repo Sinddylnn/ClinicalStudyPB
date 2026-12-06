@@ -1,8 +1,10 @@
 import { requisitar, requisitarAlteracao } from '../../services/authService';
 import {
   confirmarPresenca,
+  listarEstudos,
   listarProximasVisitas,
   pedirReagendamento,
+  pedirRetirada,
 } from '../../services/participanteService';
 
 // Nenhum teste vai à rede: as requisições autenticadas são simuladas
@@ -186,5 +188,52 @@ describe('Próximas visitas (serviço)', () => {
 
     expect(visita.pedidoReagendamento).toBeNull();
     expect(visita.presencaConfirmadaEm).toBeNull();
+  });
+});
+
+describe('Retirada voluntária e detalhe do estudo (serviço)', () => {
+  beforeEach(() => {
+    alteracaoMock.mockReset();
+    consultaMock.mockReset();
+  });
+
+  it('envia o pedido de retirada sem exigir motivo', async () => {
+    alteracaoMock.mockResolvedValue(resposta(201, {}));
+
+    await expect(pedirRetirada(7)).resolves.toBeUndefined();
+
+    expect(alteracaoMock).toHaveBeenCalledWith(
+      '/participante/estudos/7/retirada-solicitacoes',
+      expect.objectContaining({ method: 'POST', body: '{}' })
+    );
+  });
+
+  it('devolve o código quando já existe um pedido pendente', async () => {
+    alteracaoMock.mockResolvedValue(resposta(409, { codigo: 'SOLICITACAO_JA_PENDENTE' }));
+
+    await expect(pedirRetirada(7)).rejects.toMatchObject({
+      status: 409,
+      codigo: 'SOLICITACAO_JA_PENDENTE',
+    });
+  });
+
+  it('completa os campos novos do estudo quando a API não os envia', async () => {
+    consultaMock.mockResolvedValue(
+      resposta(200, [{ estudoId: 1, titulo: 'Estudo', situacaoParticipacao: 'ATIVA' }])
+    );
+
+    const [estudo] = await listarEstudos();
+
+    expect(estudo.dataInclusao).toBeNull();
+    expect(estudo.dataRetirada).toBeNull();
+    expect(estudo.solicitacoesRetirada).toEqual([]);
+  });
+
+  it('filtra as visitas pelo estudo na URL', async () => {
+    consultaMock.mockResolvedValue(resposta(200, []));
+
+    await listarProximasVisitas(7);
+
+    expect(consultaMock).toHaveBeenCalledWith('/participante/visitas/proximas?estudoId=7');
   });
 });
