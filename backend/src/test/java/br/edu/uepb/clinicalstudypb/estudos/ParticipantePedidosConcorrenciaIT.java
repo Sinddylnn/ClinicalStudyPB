@@ -46,7 +46,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Confere que o bloqueio do estudo serializa pedidos simultâneos no PostgreSQL.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 01/12/2026
  */
 @SpringBootTest
@@ -71,6 +71,12 @@ class ParticipantePedidosConcorrenciaIT {
     private UsuarioAutenticado autenticadoPesquisador;
     private ExecutorService executor;
 
+    /**
+     * Verifica o cenário de configurar Banco e o resultado esperado.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 2.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url",
@@ -81,6 +87,11 @@ class ParticipantePedidosConcorrenciaIT {
                 () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         transacao = new TransactionTemplate(gerenteDeTransacao);
@@ -135,6 +146,12 @@ class ParticipantePedidosConcorrenciaIT {
         });
     }
 
+    /**
+     * Verifica o cenário de limpar e o resultado esperado.
+     *
+     * @throws InterruptedException quando ocorrer uma falha do tipo InterruptedException
+     * @since 2.0
+     */
     @AfterEach
     void limpar() throws InterruptedException {
         encerrarExecutor();
@@ -187,6 +204,12 @@ class ParticipantePedidosConcorrenciaIT {
         ids = null;
     }
 
+    /**
+     * Verifica o cenário de bloqueio Do Estudo Permite Somente Um Pedido Simultaneo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void bloqueioDoEstudoPermiteSomenteUmPedidoSimultaneo() throws Exception {
         Instant dataDesejada = LocalDate.now(ZONA).plusDays(3)
@@ -249,6 +272,12 @@ class ParticipantePedidosConcorrenciaIT {
         assertThat(contagens).containsExactly(1L, 1L);
     }
 
+    /**
+     * Verifica o cenário de bloqueio Do Estudo Permite Somente Um Pedido De Retirada Simultaneo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void bloqueioDoEstudoPermiteSomenteUmPedidoDeRetiradaSimultaneo() throws Exception {
         CyclicBarrier barreira = new CyclicBarrier(QUANTIDADE_TENTATIVAS);
@@ -306,6 +335,12 @@ class ParticipantePedidosConcorrenciaIT {
         assertThat(contagens).containsExactly(1L, 1L);
     }
 
+    /**
+     * Verifica o cenário de somente Uma Conclusao Simultanea Efetiva Retirada e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void somenteUmaConclusaoSimultaneaEfetivaRetirada() throws Exception {
         Long pedidoId = pedidosRetirada.pedir(
@@ -365,6 +400,12 @@ class ParticipantePedidosConcorrenciaIT {
         });
     }
 
+    /**
+     * Verifica o cenário de pedido E Retirada Direta Simultaneos Nao Deixam Pedido Pendente Em Participacao Retirada e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void pedidoERetiradaDiretaSimultaneosNaoDeixamPedidoPendenteEmParticipacaoRetirada()
             throws Exception {
@@ -418,6 +459,12 @@ class ParticipantePedidosConcorrenciaIT {
         assertThat(situacao).isEqualTo(SituacaoParticipacao.RETIRADA);
     }
 
+    /**
+     * Verifica o cenário de pedido De Retirada Concorrente Com Encerramento Nao Deixa Pedido Em Estudo Encerrado e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void pedidoDeRetiradaConcorrenteComEncerramentoNaoDeixaPedidoEmEstudoEncerrado()
             throws Exception {
@@ -502,6 +549,13 @@ class ParticipantePedidosConcorrenciaIT {
         }
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Teste " + perfil,
@@ -512,6 +566,12 @@ class ParticipantePedidosConcorrenciaIT {
         return usuario;
     }
 
+    /**
+     * Verifica o cenário de apagar Usuario e o resultado esperado.
+     *
+     * @param usuarioId valor de usuario id
+     * @since 2.0
+     */
     private void apagarUsuario(Long usuarioId) {
         if (usuarioId != null) {
             entidades.createNativeQuery("DELETE FROM usuarios WHERE id = :id")
@@ -520,6 +580,12 @@ class ParticipantePedidosConcorrenciaIT {
         }
     }
 
+    /**
+     * Verifica o cenário de encerrar Executor e o resultado esperado.
+     *
+     * @throws InterruptedException quando ocorrer uma falha do tipo InterruptedException
+     * @since 2.0
+     */
     private void encerrarExecutor() throws InterruptedException {
         if (executor == null) {
             return;
@@ -531,6 +597,13 @@ class ParticipantePedidosConcorrenciaIT {
         executor = null;
     }
 
+    /**
+     * Agrupa verificações automatizadas de cenario ids.
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private static class CenarioIds {
         private Long pesquisadorId;
         private Long coordenadorId;
@@ -542,6 +615,16 @@ class ParticipantePedidosConcorrenciaIT {
         private Long visitaId;
     }
 
+    /**
+     * Agrupa verificações automatizadas de estado e contagem.
+     *
+     * @param estado valor de estado
+     * @param pedidosPendentes valor de pedidos pendentes
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private record EstadoEContagem(EstadoEstudo estado, Long pedidosPendentes) {
     }
 }

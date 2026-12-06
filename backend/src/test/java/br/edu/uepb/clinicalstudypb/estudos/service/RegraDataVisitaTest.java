@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * Testa a validação compartilhada das datas de visitas.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 class RegraDataVisitaTest {
@@ -30,6 +30,11 @@ class RegraDataVisitaTest {
 
     private Estudo estudo;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         LocalDate hoje = LocalDate.now(ZONA);
@@ -40,16 +45,31 @@ class RegraDataVisitaTest {
                 hoje.plusDays(1), hoje.plusDays(90), 20);
     }
 
+    /**
+     * Verifica o cenário de data Nula Rejeita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void dataNulaRejeita() {
         assertInvalida(null);
     }
 
+    /**
+     * Verifica o cenário de ontem Rejeita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void ontemRejeita() {
         assertInvalida(LocalDate.now(ZONA).minusDays(1).atStartOfDay(ZONA).toInstant());
     }
 
+    /**
+     * Verifica o cenário de hoje Aceita Quando Dentro Do Periodo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void hojeAceitaQuandoDentroDoPeriodo() {
         estudo = new Estudo(
@@ -60,16 +80,31 @@ class RegraDataVisitaTest {
                 .doesNotThrowAnyException();
     }
 
+    /**
+     * Verifica o cenário de dia Antes Do Inicio Rejeita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void diaAntesDoInicioRejeita() {
         assertInvalida(estudo.getDataInicio().minusDays(1).atStartOfDay(ZONA).toInstant());
     }
 
+    /**
+     * Verifica o cenário de dia Depois Do Fim Rejeita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void diaDepoisDoFimRejeita() {
         assertInvalida(estudo.getDataFim().plusDays(1).atStartOfDay(ZONA).toInstant());
     }
 
+    /**
+     * Verifica o cenário de ultimo Dia As22 Horas Em Recife Aceita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void ultimoDiaAs22HorasEmRecifeAceita() {
         Estudo terminaHoje = new Estudo(
@@ -81,6 +116,11 @@ class RegraDataVisitaTest {
                 .doesNotThrowAnyException();
     }
 
+    /**
+     * Verifica o cenário de primeiro Dia Do Estudo Aceita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void primeiroDiaDoEstudoAceita() {
         assertThatCode(() -> RegraDataVisita.validar(estudo,
@@ -88,6 +128,12 @@ class RegraDataVisitaTest {
                 .doesNotThrowAnyException();
     }
 
+    /**
+     * Verifica o cenário de assert Invalida e o resultado esperado.
+     *
+     * @param dataHora data e hora relacionadas à operação
+     * @since 2.0
+     */
     private void assertInvalida(Instant dataHora) {
         assertThatThrownBy(() -> RegraDataVisita.validar(estudo, dataHora))
                 .isInstanceOfSatisfying(RegraNegocioException.class,

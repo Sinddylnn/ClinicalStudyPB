@@ -50,7 +50,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Confere confirmação e pedidos de reagendamento no PostgreSQL real.
  *
  * @author Georis
- * @version 1.2
+ * @version 2.0
  * @since 01/12/2026
  */
 @SpringBootTest
@@ -72,6 +72,12 @@ class ParticipantePedidosPersistenciaIT {
     @Autowired private HistoricoParticipacaoService historico;
     @Autowired private EntityManager entidades;
 
+    /**
+     * Verifica o cenário de configurar Banco e o resultado esperado.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 2.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url",
@@ -82,6 +88,11 @@ class ParticipantePedidosPersistenciaIT {
                 () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Verifica o cenário de confirma Duas Vezes Grava Confirmacao Sem Alterar A Visita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void confirmaDuasVezesGravaConfirmacaoSemAlterarAVisita() {
         Cenario cenario = criarCenario();
@@ -110,6 +121,11 @@ class ParticipantePedidosPersistenciaIT {
         assertThat(atualizada.getPresencaConfirmadaEm()).isNotNull();
     }
 
+    /**
+     * Verifica o cenário de grava Pedido Pendente Impede Segundo E Resposta Permite Novo Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void gravaPedidoPendenteImpedeSegundoERespostaPermiteNovoPedido() {
         Cenario cenario = criarCenario();
@@ -166,6 +182,11 @@ class ParticipantePedidosPersistenciaIT {
                 .hasSize(2);
     }
 
+    /**
+     * Verifica o cenário de consultas Persistidas Isolam Conta E Mapeiam Pedidos Por Visita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void consultasPersistidasIsolamContaEMapeiamPedidosPorVisita() {
         Cenario cenario = criarCenario();
@@ -276,6 +297,11 @@ class ParticipantePedidosPersistenciaIT {
                         .anyMatch(pedido -> "Pedido de outra conta".equals(pedido.motivo())));
     }
 
+    /**
+     * Verifica o cenário de outro Participante E Retirada Ou Cancelamento Nao Gravam e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void outroParticipanteERetiradaOuCancelamentoNaoGravam() {
         Cenario cenario = criarCenario();
@@ -311,6 +337,11 @@ class ParticipantePedidosPersistenciaIT {
                                 .isEqualTo("PARTICIPACAO_INVALIDA"));
     }
 
+    /**
+     * Verifica o cenário de indice Parcial Rejeita Segundo Pedido Pendente e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void indiceParcialRejeitaSegundoPedidoPendente() {
         Cenario cenario = criarCenario();
@@ -333,6 +364,11 @@ class ParticipantePedidosPersistenciaIT {
                         .isEqualTo("uk_solicitacoes_reagendamento_pendente"));
     }
 
+    /**
+     * Verifica o cenário de pedido Voluntario Conclui Retirada Cancela Visitas E Reagendamentos E Impede Novo Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoVoluntarioConcluiRetiradaCancelaVisitasEReagendamentosEImpedeNovoPedido() {
         Cenario cenario = criarCenario();
@@ -377,6 +413,8 @@ class ParticipantePedidosPersistenciaIT {
 
     /**
      * Confere a retirada sem motivo e o isolamento entre estudos da mesma conta.
+     *
+     * @since 2.0
      */
     @Test
     void retiradaSemMotivoPreservaContaHistoricoEOutroEstudo() {
@@ -442,6 +480,11 @@ class ParticipantePedidosPersistenciaIT {
                 });
     }
 
+    /**
+     * Verifica o cenário de retirada Direta Conclui Pedido Pendente E Cancela Reagendamentos e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void retiradaDiretaConcluiPedidoPendenteECancelaReagendamentos() {
         Cenario cenario = criarCenario();
@@ -467,6 +510,11 @@ class ParticipantePedidosPersistenciaIT {
         conferirReagendamentosAposRetirada(criados);
     }
 
+    /**
+     * Verifica o cenário de consultas De Retirada Isolam Estudos E Participantes E Mapeiam Pedidos Concluidos e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void consultasDeRetiradaIsolamEstudosEParticipantesEMapeiamPedidosConcluidos() {
         Cenario primeiro = criarCenario();
@@ -560,6 +608,11 @@ class ParticipantePedidosPersistenciaIT {
                 .map(pedido -> pedido.getId()).orElseThrow()).isEqualTo(pendenteId);
     }
 
+    /**
+     * Verifica o cenário de registrar Visita Cancela Pedido Pendente E Libera Encerramento e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void registrarVisitaCancelaPedidoPendenteELiberaEncerramento() {
         Cenario cenario = criarCenario();
@@ -599,6 +652,11 @@ class ParticipantePedidosPersistenciaIT {
                 pesquisador).estado()).isEqualTo(EstadoEstudo.ENCERRADO);
     }
 
+    /**
+     * Verifica o cenário de pedido De Retirada Pendente Bloqueia Ate Conclusao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoDeRetiradaPendenteBloqueiaAteConclusao() {
         Cenario cenario = criarCenario();
@@ -631,6 +689,11 @@ class ParticipantePedidosPersistenciaIT {
                 pesquisador).estado()).isEqualTo(EstadoEstudo.ENCERRADO);
     }
 
+    /**
+     * Verifica o cenário de pendencias De Outro Estudo E Pedidos Encerrados Nao Bloqueiam Encerramento e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void pendenciasDeOutroEstudoEPedidosEncerradosNaoBloqueiamEncerramento() {
         Cenario cenario = criarCenario();
@@ -693,6 +756,11 @@ class ParticipantePedidosPersistenciaIT {
                         outroEstudo.getId(), SituacaoSolicitacao.PENDENTE)).isEqualTo(1);
     }
 
+    /**
+     * Verifica o cenário de respostas Do Coordenador Exibem Confirmacao E Reagendamento A Limpa e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void respostasDoCoordenadorExibemConfirmacaoEReagendamentoALimpa() {
         Cenario cenario = criarCenario();
@@ -742,6 +810,13 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     // cria um pedido de reagendamento já recusado e outro pendente na mesma visita
+    /**
+     * Verifica o cenário de criar Reagendamentos e o resultado esperado.
+     *
+     * @param cenario valor de cenario
+     * @return resultado da operação
+     * @since 2.0
+     */
     private PedidosDeReagendamento criarReagendamentos(Cenario cenario) {
         VisitaAgendada visita = cenario.visita();
         Instant base = Instant.now().minus(1, ChronoUnit.HOURS);
@@ -760,6 +835,12 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     // chamar depois de flush() e clear(): o pendente vira CANCELADA e o recusado fica intacto
+    /**
+     * Verifica o cenário de conferir Reagendamentos Apos Retirada e o resultado esperado.
+     *
+     * @param criados valor de criados
+     * @since 2.0
+     */
     private void conferirReagendamentosAposRetirada(PedidosDeReagendamento criados) {
         SolicitacaoReagendamento cancelado =
                 entidades.find(SolicitacaoReagendamento.class, criados.pendenteId());
@@ -774,14 +855,38 @@ class ParticipantePedidosPersistenciaIT {
         assertThat(preservado.getRespondidaPor()).isNotNull();
     }
 
+    /**
+     * Verifica o cenário de ids Dos e o resultado esperado.
+     *
+     * @param pedidos valor de pedidos
+     * @return resultado da operação
+     * @since 2.0
+     */
     private static List<Long> idsDos(List<SolicitacaoRetirada> pedidos) {
         return pedidos.stream().map(pedido -> pedido.getId()).toList();
     }
 
+    /**
+     * Agrupa verificações automatizadas de pedidos de reagendamento.
+     *
+     * @param recusadoId valor de recusado id
+     * @param pendenteId valor de pendente id
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private record PedidosDeReagendamento(Long recusadoId, Long pendenteId) {
     }
 
     // procura na cadeia a violação do Hibernate; a causa raiz é o erro do driver, não ela
+    /**
+     * Verifica o cenário de nome Da Restricao e o resultado esperado.
+     *
+     * @param erro valor de erro
+     * @return resultado da operação
+     * @since 2.0
+     */
     private static String nomeDaRestricao(Throwable erro) {
         for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
             if (causa instanceof ConstraintViolationException violacao) {
@@ -791,10 +896,23 @@ class ParticipantePedidosPersistenciaIT {
         return null;
     }
 
+    /**
+     * Verifica o cenário de criar Cenario e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Cenario criarCenario() {
         return criarCenario(conta(PerfilUsuario.PARTICIPANTE));
     }
 
+    /**
+     * Verifica o cenário de criar Cenario e o resultado esperado.
+     *
+     * @param participante valor de participante
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Cenario criarCenario(Usuario participante) {
         LocalDate hoje = LocalDate.now(ZONA);
         Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
@@ -832,6 +950,13 @@ class ParticipantePedidosPersistenciaIT {
         return new Cenario(pesquisador, coordenador, participante, participacao, visita);
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Teste " + perfil,
@@ -842,6 +967,19 @@ class ParticipantePedidosPersistenciaIT {
         return usuario;
     }
 
+    /**
+     * Agrupa verificações automatizadas de cenario.
+     *
+     * @param pesquisador valor de pesquisador
+     * @param coordenador valor de coordenador
+     * @param participante valor de participante
+     * @param participacao participação relacionada à operação
+     * @param visita visita relacionada à operação
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private record Cenario(
             Usuario pesquisador,
             Usuario coordenador,

@@ -41,7 +41,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@code CLINICALSTUDYPB_TEST_DB_USER} e {@code CLINICALSTUDYPB_TEST_DB_PASSWORD}.</p>
  *
  * @author Georis
- * @version 1.5
+ * @version 2.0
  * @since 29/11/2026
  */
 @SpringBootTest
@@ -64,7 +64,7 @@ class AcompanhamentoPersistenciaIT {
      * Configura o banco explicitamente destinado aos testes de persistência.
      *
      * @param propriedades propriedades do contexto Spring
-     * @since 1.0
+     * @since 2.0
      */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
@@ -79,7 +79,7 @@ class AcompanhamentoPersistenciaIT {
      * Executa todas as migrações desde a V1 em um schema isolado e descartável, até a V12.
      *
      * @throws Exception se a conexão ou alguma migração falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void migraBancoLimpoAteV12() throws Exception {
@@ -167,7 +167,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Persiste visita, resultado, correção e retirada com seus vínculos e dados de auditoria.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void persisteVisitaResultadoCorrecaoERetirada() {
@@ -228,7 +228,7 @@ class AcompanhamentoPersistenciaIT {
      * Confere no PostgreSQL a contagem de visitas por estudo e situação.
      * Também verifica se a consulta de participantes não repete quem tem mais de uma pendência.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void contaVisitasPendentesPorEstudoEIdentificaParticipantes() {
@@ -303,7 +303,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Registra a retirada no PostgreSQL e confere que somente visitas AGENDADA são canceladas.
      *
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void retiradaCancelaSomenteVisitasAgendadasEPreservaHistorico() {
@@ -374,7 +374,7 @@ class AcompanhamentoPersistenciaIT {
      * Confere que a confirmação de presença é gravada, preserva a situação e a data da visita
      * e pode ser removida depois.
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void persisteConfirmacaoDePresencaSemAlterarAVisita() {
@@ -400,6 +400,11 @@ class AcompanhamentoPersistenciaIT {
                 .getPresencaConfirmadaEm()).isNull();
     }
 
+    /**
+     * Verifica o cenário de reagendar Limpa Confirmacao Persistida e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void reagendarLimpaConfirmacaoPersistida() {
         CenarioPedidos cenario = cenarioDePedidos(
@@ -424,7 +429,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Persiste a confirmação de presença e os pedidos de reagendamento e de retirada com suas respostas.
      *
-     * @since 1.3
+     * @since 2.0
      */
     @Test
     void persisteConfirmacaoEPedidosDoParticipante() {
@@ -510,7 +515,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que a busca do pedido pendente ignora pedidos encerrados da mesma visita
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void buscaDoPedidoPendenteIgnoraPedidosEncerradosDaMesmaVisita() {
@@ -547,7 +552,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa um segundo pedido de reagendamento pendente para a mesma visita.
      *
-     * @since 1.3
+     * @since 2.0
      */
     @Test
     void bancoRecusaSegundoReagendamentoPendenteNaMesmaVisita() {
@@ -566,7 +571,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa um segundo pedido de retirada pendente para a mesma participação.
      *
-     * @since 1.3
+     * @since 2.0
      */
     @Test
     void bancoRecusaSegundaRetiradaPendenteNaMesmaParticipacao() {
@@ -584,7 +589,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa uma recusa sem justificativa, mesmo gravada fora do domínio Java.
      *
-     * @since 1.3
+     * @since 2.0
      */
     @Test
     void bancoRecusaRecusadoSemJustificativa() {
@@ -608,7 +613,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que os INSERTs usados nos testes negativos são válidos quando coerentes com a situação
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoAceitaRespostasCoerentesComASituacao() {
@@ -629,7 +634,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa uma aprovação sem a data aprovada
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaAprovadaSemDataAprovada() {
@@ -643,7 +648,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa uma aprovação sem responsável
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaAprovadaSemResponsavel() {
@@ -657,7 +662,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa um pedido pendente com dados de resposta
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaPendenteComDadosDeResposta() {
@@ -671,7 +676,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa um pedido pendente com data aprovada
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaPendenteComDataAprovada() {
@@ -685,7 +690,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa uma solicitação recusada com data aprovada
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaRecusadaComDataAprovada() {
@@ -700,7 +705,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa uma solicitação cancelada com responsável
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaCanceladaComResponsavel() {
@@ -714,7 +719,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa a situação CONCLUIDA em um pedido de reagendamento
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaSituacaoConcluidaNoReagendamento() {
@@ -728,7 +733,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa uma retirada concluída sem responsável
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaConcluidaSemResponsavelNaRetirada() {
@@ -741,7 +746,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa uma retirada concluída sem data de encerramento
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaConcluidaSemEncerramentoNaRetirada() {
@@ -755,7 +760,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa uma retirada pendente com dados de resposta
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaPendenteComRespostaNaRetirada() {
@@ -769,7 +774,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa a situação RECUSADA em uma solicitação de retirada
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaSituacaoRecusadaNaRetirada() {
@@ -783,7 +788,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere que o banco recusa a situação APROVADA em uma solicitação de retirada
      *
-     * @since 1.4
+     * @since 2.0
      */
     @Test
     void bancoRecusaSituacaoAprovadaNaRetirada() {
@@ -799,7 +804,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere no PostgreSQL o filtro por conta, situação, ordenação e data de corte.
      *
-     * @since 1.2
+     * @since 2.0
      */
     @Test
     void consultasDoParticipanteFiltramPorContaSituacaoEData() {
@@ -879,7 +884,7 @@ class AcompanhamentoPersistenciaIT {
      * Confere no PostgreSQL a ordem das visitas e o carregamento da visita prevista
      * na mesma consulta, evitando buscas adicionais durante a montagem do histórico.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitasDoHistoricoCarregaVisitasPrevistasSemNMaisUm() {
@@ -939,7 +944,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere o filtro por participação e a ordem das correções e dos resultados.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultasDoHistoricoFiltramParticipacaoEOrdenamRegistros() {
@@ -1034,7 +1039,7 @@ class AcompanhamentoPersistenciaIT {
     /**
      * Confere as contagens do painel por estudo e situação.
      *
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void contabilizaIndicadoresDoPainelPorEstudo() {
@@ -1171,7 +1176,7 @@ class AcompanhamentoPersistenciaIT {
      *
      * @param perfil perfil da conta
      * @return usuário persistido
-     * @since 1.0
+     * @since 2.0
      */
     private Usuario conta(PerfilUsuario perfil) {
         String identificador = UUID.randomUUID().toString();
@@ -1181,6 +1186,13 @@ class AcompanhamentoPersistenciaIT {
     }
 
     // monta estudo, participação e uma visita AGENDADA para os testes dos pedidos do participante
+    /**
+     * Verifica o cenário de cenario De Pedidos e o resultado esperado.
+     *
+     * @param agora valor de agora
+     * @return resultado da operação
+     * @since 2.0
+     */
     private CenarioPedidos cenarioDePedidos(Instant agora) {
         Usuario participante = conta(PerfilUsuario.PARTICIPANTE);
         Usuario coordenador = conta(PerfilUsuario.COORDENADOR);
@@ -1201,11 +1213,31 @@ class AcompanhamentoPersistenciaIT {
     }
 
     // monta o valor como literal SQL; nulo vira NULL e o resto vai entre aspas simples
+    /**
+     * Verifica o cenário de literal e o resultado esperado.
+     *
+     * @param valor valor de valor
+     * @return resultado da operação
+     * @since 2.0
+     */
     private static String literal(Object valor) {
         return valor == null ? "NULL" : "'" + valor.toString().replace("'", "''") + "'";
     }
 
     // INSERT direto em solicitacoes_reagendamento para exercitar os CHECKs sem passar pelo domínio
+    /**
+     * Verifica o cenário de insercao Reagendamento e o resultado esperado.
+     *
+     * @param cenario valor de cenario
+     * @param agora valor de agora
+     * @param situacao situação usada na operação
+     * @param respondidaPorId valor de respondida por id
+     * @param encerradaEm valor de encerrada em
+     * @param dataHoraAprovada valor de data hora aprovada
+     * @param justificativa valor de justificativa
+     * @return resultado da operação
+     * @since 2.0
+     */
     private String insercaoReagendamento(CenarioPedidos cenario, Instant agora, String situacao,
             Long respondidaPorId, Instant encerradaEm, Instant dataHoraAprovada, String justificativa) {
         return """
@@ -1220,6 +1252,17 @@ class AcompanhamentoPersistenciaIT {
     }
 
     // INSERT direto em solicitacoes_retirada pelo mesmo motivo
+    /**
+     * Verifica o cenário de insercao Retirada e o resultado esperado.
+     *
+     * @param cenario valor de cenario
+     * @param agora valor de agora
+     * @param situacao situação usada na operação
+     * @param respondidaPorId valor de respondida por id
+     * @param encerradaEm valor de encerrada em
+     * @return resultado da operação
+     * @since 2.0
+     */
     private String insercaoRetirada(CenarioPedidos cenario, Instant agora, String situacao,
             Long respondidaPorId, Instant encerradaEm) {
         return """
@@ -1231,6 +1274,12 @@ class AcompanhamentoPersistenciaIT {
     }
 
     // confere que o banco recusou por CHECK, e não por SQL malformado
+    /**
+     * Verifica o cenário de rejeita Por Check e o resultado esperado.
+     *
+     * @param sql valor de sql
+     * @since 2.0
+     */
     private void rejeitaPorCheck(String sql) {
         assertThatThrownBy(() -> entidades.createNativeQuery(sql).executeUpdate())
                 .isInstanceOf(PersistenceException.class)
@@ -1238,6 +1287,17 @@ class AcompanhamentoPersistenciaIT {
                 .hasMessageContaining("violates check constraint");
     }
 
+    /**
+     * Agrupa verificações automatizadas de cenario pedidos.
+     *
+     * @param coordenador valor de coordenador
+     * @param participacao participação relacionada à operação
+     * @param visita visita relacionada à operação
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 11/11/2026
+     */
     private record CenarioPedidos(Usuario coordenador, Participacao participacao, VisitaAgendada visita) {
     }
 }

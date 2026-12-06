@@ -52,7 +52,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa o filtro pela conta da sessão, o vínculo do estudo e os dados devolvidos ao aplicativo.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -75,6 +75,11 @@ class ParticipanteConsultaServiceTest {
 
     // <-------------------PREPARAÇÃO DOS CENÁRIOS------------------->
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         LocalDate hoje = LocalDate.now(ZONA);
@@ -108,6 +113,11 @@ class ParticipanteConsultaServiceTest {
 
     // <-------------------ESTUDOS (RF17)------------------->
 
+    /**
+     * Verifica o cenário de lista Estudos Da Conta Inclusive Os Retirados e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void listaEstudosDaContaInclusiveOsRetirados() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
@@ -128,6 +138,11 @@ class ParticipanteConsultaServiceTest {
         assertThat(resposta.get(1).dataInclusao()).isEqualTo(retirada.getDataInclusao());
     }
 
+    /**
+     * Verifica o cenário de conta Sem Participacao Recebe Lista Vazia e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void contaSemParticipacaoRecebeListaVazia() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L)).thenReturn(List.of());
@@ -136,6 +151,11 @@ class ParticipanteConsultaServiceTest {
         verifyNoInteractions(solicitacoesRetirada);
     }
 
+    /**
+     * Verifica o cenário de estudos Incluem Pedidos De Retirada Recentes E Encerrados e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void estudosIncluemPedidosDeRetiradaRecentesEEncerrados() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
@@ -168,6 +188,11 @@ class ParticipanteConsultaServiceTest {
                 .findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(List.of(20L));
     }
 
+    /**
+     * Verifica o cenário de estudo Sem Pedidos De Retirada Devolve Lista Vazia e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoSemPedidosDeRetiradaDevolveListaVazia() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
@@ -181,6 +206,11 @@ class ParticipanteConsultaServiceTest {
 
     // <-------------------PRÓXIMAS VISITAS (RF18)------------------->
 
+    /**
+     * Verifica o cenário de proximas Usa Todas As Participacoes EO Inicio Do Dia De Hoje e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void proximasUsaTodasAsParticipacoesEOInicioDoDiaDeHoje() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
@@ -205,6 +235,11 @@ class ParticipanteConsultaServiceTest {
                 .isEqualTo(LocalDate.now(ZONA).atStartOfDay(ZONA).toInstant());
     }
 
+    /**
+     * Verifica o cenário de proximas Com Estudo Id Filtra Somente Aquela Participacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void proximasComEstudoIdFiltraSomenteAquelaParticipacao() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
@@ -219,6 +254,11 @@ class ParticipanteConsultaServiceTest {
                 eq(List.of(20L)), eq(SituacaoVisita.AGENDADA), any(Instant.class));
     }
 
+    /**
+     * Verifica o cenário de proximas Sem Participacoes Nao Consulta Visitas e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void proximasSemParticipacoesNaoConsultaVisitas() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L)).thenReturn(List.of());
@@ -229,6 +269,11 @@ class ParticipanteConsultaServiceTest {
         verifyNoInteractions(solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de proximas Com Estudo Sem Vinculo Recebe404 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void proximasComEstudoSemVinculoRecebe404() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L)).thenReturn(List.of(ativa));
@@ -243,6 +288,11 @@ class ParticipanteConsultaServiceTest {
 
     // <-------------------HISTÓRICO (RF18)------------------->
 
+    /**
+     * Verifica o cenário de historico Consulta Somente Situacoes Permitidas E Sem Dados De Gestao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void historicoConsultaSomenteSituacoesPermitidasESemDadosDeGestao() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L)).thenReturn(List.of(ativa));
@@ -264,6 +314,11 @@ class ParticipanteConsultaServiceTest {
                 .doesNotContain("motivo", "justificativa", "registradoPorId");
     }
 
+    /**
+     * Verifica o cenário de proximas Agrupa Pedidos Ordenados Sem Misturar Visitas E Inclui Estados Encerrados e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void proximasAgrupaPedidosOrdenadosSemMisturarVisitasEIncluiEstadosEncerrados() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
@@ -327,6 +382,11 @@ class ParticipanteConsultaServiceTest {
                 .doesNotContain("respondidaPor", "respondidaPorId");
     }
 
+    /**
+     * Verifica o cenário de historico Agrupa Pedidos Ordenados Sem Misturar Visitas E Inclui Estados Encerrados e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void historicoAgrupaPedidosOrdenadosSemMisturarVisitasEIncluiEstadosEncerrados() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
@@ -391,6 +451,11 @@ class ParticipanteConsultaServiceTest {
                 .doesNotContain("respondidaPor", "respondidaPorId");
     }
 
+    /**
+     * Verifica o cenário de consultas Sem Visitas Nao Consultam Pedidos e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void consultasSemVisitasNaoConsultamPedidos() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L))
@@ -409,6 +474,11 @@ class ParticipanteConsultaServiceTest {
         verifyNoInteractions(solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de historico Com Estudo Sem Vinculo Recebe404 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void historicoComEstudoSemVinculoRecebe404() {
         when(participacoes.findByParticipanteIdOrderByIdAsc(5L)).thenReturn(List.of(ativa));
@@ -422,6 +492,12 @@ class ParticipanteConsultaServiceTest {
 
     // <-------------------PERFIS SEM PERMISSÃO------------------->
 
+    /**
+     * Verifica o cenário de outros Perfis Recebem Acesso Negado e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "COORDENADOR"})
@@ -439,6 +515,11 @@ class ParticipanteConsultaServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de autenticacao Ausente Recebe Acesso Negado e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void autenticacaoAusenteRecebeAcessoNegado() {
         assertThatThrownBy(() -> servico.listarEstudos(null))
@@ -449,12 +530,29 @@ class ParticipanteConsultaServiceTest {
 
     // <-------------------APOIO AOS CENÁRIOS------------------->
 
+    /**
+     * Verifica o cenário de visita e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param participacao participação relacionada à operação
+     * @param dataHora data e hora relacionadas à operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     private VisitaAgendada visita(Long id, Participacao participacao, Instant dataHora) {
         VisitaAgendada visita = new VisitaAgendada(participacao, prevista, dataHora);
         ReflectionTestUtils.setField(visita, "id", id);
         return visita;
     }
 
+    /**
+     * Verifica o cenário de pedidos Com Todos Os Estados e o resultado esperado.
+     *
+     * @param visita visita relacionada à operação
+     * @param outraVisita valor de outra visita
+     * @return resultado da operação
+     * @since 2.0
+     */
     private List<SolicitacaoReagendamento> pedidosComTodosOsEstados(
             VisitaAgendada visita, VisitaAgendada outraVisita) {
         Instant base = Instant.now().truncatedTo(ChronoUnit.SECONDS);
@@ -476,6 +574,15 @@ class ParticipanteConsultaServiceTest {
         return List.of(pendente, cancelada, aprovada, recusada, outroPedido);
     }
 
+    /**
+     * Verifica o cenário de pedido e o resultado esperado.
+     *
+     * @param visita visita relacionada à operação
+     * @param id identificador do registro
+     * @param solicitadaEm valor de solicitada em
+     * @return resultado da operação
+     * @since 2.0
+     */
     private SolicitacaoReagendamento pedido(
             VisitaAgendada visita, Long id, Instant solicitadaEm) {
         SolicitacaoReagendamento pedido = new SolicitacaoReagendamento(

@@ -58,7 +58,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
  * Testa as regras de consulta, cadastro e edição dos resultados fictícios das atividades.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -87,7 +87,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Prepara estudo, participação ativa, visita realizada e atividade prevista.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @BeforeEach
     void prepararDados() {
@@ -137,7 +137,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Configura um estudo e uma visita válidos para o cadastro.
      *
-     * @since 1.0
+     * @since 2.0
      */
     private void prepararEstudoEVisitaValidos() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -149,7 +149,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Configura também uma atividade pertencente à visita prevista.
      *
-     * @since 1.0
+     * @since 2.0
      */
     private void prepararCadastroValido() {
         prepararEstudoEVisitaValidos();
@@ -160,7 +160,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Simula o banco atribuindo um identificador ao resultado salvo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     private void prepararSalvamento() {
         AtomicLong proximoId = new AtomicLong(60L);
@@ -177,7 +177,7 @@ class ResultadoAtividadeServiceTest {
      * Cria uma entrada válida para os testes de registro.
      *
      * @return entrada de resultado para a atividade 50
-     * @since 1.0
+     * @since 2.0
      */
     private ResultadoAtividadeCadastroEntrada entradaValida() {
         return new ResultadoAtividadeCadastroEntrada(50L, "Resultado fictício válido.");
@@ -188,7 +188,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Verifica o cadastro de resultado para uma visita realizada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registraResultadoDeVisitaRealizada() {
@@ -218,7 +218,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede registrar duas vezes a mesma atividade na mesma visita.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaResultadoDuplicadoNaMesmaVisita() {
@@ -238,7 +238,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Permite cadastrar resultados parciais de atividades diferentes.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void permiteResultadosParciaisDeAtividadesDiferentes() {
@@ -269,7 +269,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede que um pesquisador registre resultados.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaRegistroPorPesquisador() {
@@ -289,7 +289,7 @@ class ResultadoAtividadeServiceTest {
      * Impede o registro pelos demais perfis não autorizados.
      *
      * @param perfil perfil a ser rejeitado
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -307,7 +307,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede o registro sem uma identidade autenticada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaRegistroSemAutenticacao() {
@@ -320,7 +320,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede o registro por coordenador sem vínculo com o estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaRegistroPorCoordenadorDeOutroEstudo() {
@@ -345,7 +345,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede cadastrar resultado em uma visita ainda agendada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaResultadoDeVisitaAgendada() {
@@ -368,7 +368,7 @@ class ResultadoAtividadeServiceTest {
      * Impede resultados de visitas ausentes ou canceladas.
      *
      * @param situacao estado final que não permite resultado
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = SituacaoVisita.class, names = {"AUSENTE", "CANCELADA"})
@@ -386,7 +386,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede cadastrar resultados de participações retiradas.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaResultadoDeParticipacaoRetirada() {
@@ -404,7 +404,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede resultados após o encerramento do estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaResultadoDeEstudoEncerrado() {
@@ -423,7 +423,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede cadastrar resultados enquanto o estudo está em planejamento.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaResultadoDeEstudoEmPlanejamento() {
@@ -441,7 +441,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Permite cadastrar resultados em estudo em execução.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registraResultadoComEstudoEmExecucao() {
@@ -462,7 +462,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede resultado para atividade de outra visita prevista.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaAtividadeQueNaoPertenceAVisita() {
@@ -482,7 +482,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede resultado para uma visita que não existe.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaRegistroComVisitaInexistente() {
@@ -500,7 +500,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede indicar na URL uma participação diferente da visita.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaRegistroComVisitaDeOutraParticipacao() {
@@ -516,7 +516,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede acessar uma participação pertencente a outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaRegistroComParticipacaoDeOutroEstudo() {
@@ -542,7 +542,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede resultados vinculados a protocolo de outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaRegistroComVisitaPrevistaDeOutroEstudo() {
@@ -572,7 +572,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede o cadastro sem o corpo obrigatório.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaCadastroComEntradaNula() {
@@ -589,7 +589,7 @@ class ResultadoAtividadeServiceTest {
      * Impede identificadores ausentes ou não positivos.
      *
      * @param id identificador inválido
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @NullSource
@@ -610,7 +610,7 @@ class ResultadoAtividadeServiceTest {
      * Impede textos nulos, vazios ou compostos só por espaços.
      *
      * @param texto texto inválido
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @NullAndEmptySource
@@ -629,7 +629,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede textos acima do limite de 1.000 caracteres.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaCadastroComTextoAcimaDoLimite() {
@@ -648,7 +648,7 @@ class ResultadoAtividadeServiceTest {
      * Aceita textos com os tamanhos mínimo e máximo permitidos.
      *
      * @param tamanho número de caracteres válidos
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(ints = {1, 1000})
@@ -669,7 +669,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Normaliza os espaços das extremidades antes de salvar o texto.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registraResultadoComTextoNormalizado() {
@@ -691,7 +691,7 @@ class ResultadoAtividadeServiceTest {
      * Cria um resultado existente para os testes de edição.
      *
      * @return resultado com identificador e dados do registro inicial
-     * @since 1.0
+     * @since 2.0
      */
     private ResultadoAtividade resultadoExistente() {
         ResultadoAtividade resultado = new ResultadoAtividade(
@@ -705,7 +705,7 @@ class ResultadoAtividadeServiceTest {
      * Prepara os vínculos e a consulta do resultado a editar.
      *
      * @param resultado resultado encontrado na visita
-     * @since 1.0
+     * @since 2.0
      */
     private void prepararEdicaoValida(ResultadoAtividade resultado) {
         prepararEstudoEVisitaValidos();
@@ -716,7 +716,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Verifica a edição do texto sem modificar autor e instante de criação.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void editaResultadoPreservandoRegistroOriginal() {
@@ -743,7 +743,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Permite editar resultados enquanto o estudo está em execução.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void editaResultadoEmEstudoEmExecucao() {
@@ -764,7 +764,7 @@ class ResultadoAtividadeServiceTest {
      * Bloqueia a edição para perfis sem permissão.
      *
      * @param perfil perfil sem autorização
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -784,7 +784,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Rejeita a edição sem usuário autenticado.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoSemAutenticacao() {
@@ -798,7 +798,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede coordenador sem vínculo com o estudo de editar resultado.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoPorCoordenadorDeOutroEstudo() {
@@ -816,7 +816,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Bloqueia alterações de resultado em estudo encerrado.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoEmEstudoEncerrado() {
@@ -835,7 +835,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede a edição quando o estudo não saiu do planejamento.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoEmEstudoEmPlanejamento() {
@@ -854,7 +854,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede editar resultados quando a participação está retirada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoDeParticipacaoRetirada() {
@@ -874,7 +874,7 @@ class ResultadoAtividadeServiceTest {
      * Impede a edição de resultados quando a visita não está realizada.
      *
      * @param situacao situação que impede a edição
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = SituacaoVisita.class,
@@ -900,7 +900,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede editar resultado que não existe.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoDeResultadoInexistente() {
@@ -919,7 +919,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede editar um resultado existente que pertence a outra visita.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoDeResultadoDeOutraVisita() {
@@ -938,7 +938,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede editar resultado passando outra participação na URL.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoComVisitaDeOutraParticipacao() {
@@ -955,7 +955,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede editar resultado de participação pertencente a outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoDeVisitaDeOutroEstudo() {
@@ -982,7 +982,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede editar com visita prevista de protocolo de outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoDeVisitaPrevistaDeOutroEstudo() {
@@ -1011,7 +1011,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Rejeita resultado que aponta para atividade de outra visita prevista.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoDeResultadoComAtividadeDeOutraVisita() {
@@ -1036,7 +1036,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede edição sem o corpo da requisição.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoComEntradaNula() {
@@ -1052,7 +1052,7 @@ class ResultadoAtividadeServiceTest {
      * Impede texto nulo, vazio ou formado somente por espaços na edição.
      *
      * @param texto texto inválido
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @NullAndEmptySource
@@ -1070,7 +1070,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede que a edição ultrapasse o limite de texto.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaEdicaoComTextoAcimaDoLimite() {
@@ -1087,7 +1087,7 @@ class ResultadoAtividadeServiceTest {
      * Permite atualizar textos de tamanho mínimo ou máximo.
      *
      * @param tamanho quantidade de caracteres
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(ints = {1, 1000})
@@ -1109,7 +1109,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Remove espaços das extremidades do novo texto.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void editaResultadoNormalizandoTexto() {
@@ -1131,7 +1131,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Prepara o vínculo do coordenador com o estudo e a visita consultada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     private void prepararConsultaValida() {
         when(estudos.findByIdAndCoordenadorId(10L, 1L))
@@ -1143,7 +1143,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Consulta resultados de uma visita, mantendo a ordem retornada pelo repositório.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void listaResultadosDaVisita() {
@@ -1179,7 +1179,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Retorna lista vazia quando a visita não possui resultados registrados.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaSemResultadosRetornaListaVazia() {
@@ -1196,7 +1196,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Permite consultar resultados antigos após o encerramento do estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaResultadosDeEstudoEncerrado() {
@@ -1216,7 +1216,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Mantém a consulta do histórico para participantes retirados.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaResultadosDeParticipanteRetirado() {
@@ -1237,7 +1237,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Permite consultar uma visita ainda agendada, mesmo sem resultados.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaAgendadaSemResultados() {
@@ -1255,7 +1255,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede consultar resultados sem um usuário autenticado.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaConsultaSemAutenticacao() {
@@ -1270,7 +1270,7 @@ class ResultadoAtividadeServiceTest {
      * Impede a consulta de resultados por perfis diferentes de coordenador.
      *
      * @param perfil perfil sem autorização de consulta
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -1291,7 +1291,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede a consulta por coordenador não vinculado ao estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaConsultaPorCoordenadorDeOutroEstudo() {
@@ -1309,7 +1309,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede consultar resultados de uma visita inexistente.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaConsultaDeVisitaInexistente() {
@@ -1328,7 +1328,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede consultar a visita usando o ID de outra participação.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaConsultaDeVisitaDeOutraParticipacao() {
@@ -1345,7 +1345,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede consultar a visita de uma participação de outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaConsultaDeParticipacaoDeOutroEstudo() {
@@ -1372,7 +1372,7 @@ class ResultadoAtividadeServiceTest {
     /**
      * Impede consultar resultados vinculados ao protocolo de outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void rejeitaConsultaDeVisitaPrevistaDeOutroEstudo() {

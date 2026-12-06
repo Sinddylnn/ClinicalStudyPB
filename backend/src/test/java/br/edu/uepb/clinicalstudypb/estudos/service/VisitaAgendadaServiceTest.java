@@ -67,7 +67,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
  * correção e consulta de visitas dos participantes.
  *
  * @author Georis
- * @version 1.2
+ * @version 2.0
  * @since 01/12/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -107,7 +107,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Prepara os dados necessários para executar os testes.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @BeforeEach
     void prepararDados() {
@@ -154,7 +154,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica o cancelamento de uma visita futura com motivo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cancelaVisitaFuturaComMotivo() {
@@ -194,7 +194,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede o cancelamento de uma visita sem motivo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeCancelamentoSemMotivo() {
@@ -232,7 +232,7 @@ class VisitaAgendadaServiceTest {
      * Verifica o registro de uma visita realizada
      * após a data agendada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registraVisitaRealizadaAposDataAgendada() {
@@ -272,7 +272,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede registrar uma visita futura como realizada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeRegistrarVisitaFuturaComoRealizada() {
@@ -313,7 +313,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica o registro de ausência sem motivo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registraAusenciaSemMotivo() {
@@ -353,7 +353,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede registrar ausência antes do dia agendado.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeRegistrarAusenciaAntesDaDataAgendada() {
@@ -391,7 +391,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede registrar novamente uma visita finalizada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeRegistrarSituacaoDeVisitaFinalizada() {
@@ -436,7 +436,7 @@ class VisitaAgendadaServiceTest {
      * Impede o registro de visitas por usuários sem permissão.
      *
      * @param perfil perfil sem permissão de registro
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -466,7 +466,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede registrar visitas de estudos de outro coordenador.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorDeOutroEstudoNaoPodeRegistrarSituacao() {
@@ -494,7 +494,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede registrar uma visita de outra participação.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeRegistrarVisitaDeOutraParticipacao() {
@@ -530,6 +530,12 @@ class VisitaAgendadaServiceTest {
     }
 
 
+    /**
+     * Verifica o cenário de impede Registro Em Estado Invalido e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class,
             names = {"PLANEJAMENTO", "ENCERRADO"})
@@ -553,6 +559,11 @@ class VisitaAgendadaServiceTest {
         verifyNoInteractions(visitasAgendadas);
     }
 
+    /**
+     * Verifica o cenário de impede Registrar Realizada Com Motivo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void impedeRegistrarRealizadaComMotivo() {
         VisitaAgendada visita = new VisitaAgendada(
@@ -580,6 +591,11 @@ class VisitaAgendadaServiceTest {
         verify(visitasAgendadas, never()).save(any(VisitaAgendada.class));
     }
 
+    /**
+     * Verifica o cenário de impede Registrar Agendada Como Situacao Final e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void impedeRegistrarAgendadaComoSituacaoFinal() {
         VisitaAgendada visita = new VisitaAgendada(
@@ -605,6 +621,11 @@ class VisitaAgendadaServiceTest {
         verify(visitasAgendadas, never()).save(any(VisitaAgendada.class));
     }
 
+    /**
+     * Verifica o cenário de permite Registrar Realizada No Dia Da Visita e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void permiteRegistrarRealizadaNoDiaDaVisita() {
         ZoneId zona = ZoneId.of("America/Recife");
@@ -635,6 +656,11 @@ class VisitaAgendadaServiceTest {
     }
 
 
+    /**
+     * Verifica o cenário de impede Registro De Visita De Participante Retirado e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void impedeRegistroDeVisitaDeParticipanteRetirado() {
         participacao.registrarRetirada(
@@ -667,6 +693,11 @@ class VisitaAgendadaServiceTest {
         verify(visitasAgendadas, never()).save(any(VisitaAgendada.class));
     }
 
+    /**
+     * Verifica o cenário de impede Registro De Visita De Outro Estudo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void impedeRegistroDeVisitaDeOutroEstudo() {
         VisitaAgendada visita = mock(VisitaAgendada.class);
@@ -700,6 +731,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Impede registrar uma visita prevista de outro estudo.
+     *
+     * @since 2.0
      */
     @Test
     void impedeRegistroComVisitaPrevistaDeOutroEstudo() {
@@ -738,7 +771,7 @@ class VisitaAgendadaServiceTest {
      * Verifica a correção de ausência para realização,
      * preservando os dados anteriores no histórico.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void corrigeAusenciaParaRealizada() {
@@ -806,7 +839,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede corrigir uma visita que possui resultados registrados.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoDeVisitaComResultados() {
@@ -864,7 +897,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede que uma correção retorne a visita para AGENDADA.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoParaAgendada() {
@@ -915,7 +948,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede corrigir uma visita para a mesma situação.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoParaMesmaSituacao() {
@@ -970,6 +1003,7 @@ class VisitaAgendadaServiceTest {
      * @param dataHora data agendada
      * @param motivo motivo registrado anteriormente
      * @return visita pronta para os testes de correção
+     * @since 2.0
      */
     private VisitaAgendada prepararVisitaFinalizada(
             SituacaoVisita situacao, Instant dataHora, String motivo) {
@@ -989,6 +1023,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Impede correções quando o estudo está encerrado.
+     *
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoEmEstudoEncerrado() {
@@ -1010,6 +1046,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Impede correções para participantes retirados do estudo.
+     *
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoDeParticipanteRetirado() {
@@ -1037,6 +1075,7 @@ class VisitaAgendadaServiceTest {
      * Exige uma justificativa preenchida para corrigir a visita.
      *
      * @param justificativa texto inválido
+     * @since 2.0
      */
     @ParameterizedTest
     @NullAndEmptySource
@@ -1062,6 +1101,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Exige motivo ao corrigir uma visita para CANCELADA.
+     *
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoParaCanceladaSemMotivo() {
@@ -1086,6 +1127,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Rejeita motivo na correção para REALIZADA.
+     *
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoParaRealizadaComMotivo() {
@@ -1111,6 +1154,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Uma visita ainda AGENDADA deve ser registrada antes de ser corrigida.
+     *
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoDeVisitaAindaAgendada() {
@@ -1142,6 +1187,7 @@ class VisitaAgendadaServiceTest {
      * Não permite converter visita futura em REALIZADA ou AUSENTE.
      *
      * @param novaSituacao situação final solicitada
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = SituacaoVisita.class,
@@ -1168,6 +1214,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Coordenadores não podem corrigir visitas de estudos não vinculados.
+     *
+     * @since 2.0
      */
     @Test
     void coordenadorDeOutroEstudoNaoPodeCorrigirSituacao() {
@@ -1187,6 +1235,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Impede que a URL de outra participação acesse uma visita.
+     *
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoDeVisitaDeOutraParticipacao() {
@@ -1207,6 +1257,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Impede corrigir uma visita cuja participação pertence a outro estudo.
+     *
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoDeVisitaDeOutroEstudo() {
@@ -1237,6 +1289,8 @@ class VisitaAgendadaServiceTest {
 
     /**
      * Impede corrigir uma visita prevista ligada ao protocolo de outro estudo.
+     *
+     * @since 2.0
      */
     @Test
     void impedeCorrecaoComVisitaPrevistaDeOutroEstudo() {
@@ -1271,6 +1325,7 @@ class VisitaAgendadaServiceTest {
      * Impede correções por perfis que não são COORDENADOR.
      *
      * @param perfil perfil sem autorização
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -1292,6 +1347,8 @@ class VisitaAgendadaServiceTest {
     /**
      * Confirma que CANCELADA para REALIZADA limpa o motivo da visita,
      * mas conserva o motivo anterior no histórico da correção.
+     *
+     * @since 2.0
      */
     @Test
     void corrigeCanceladaParaRealizadaPreservandoMotivoAnterior() {
@@ -1332,7 +1389,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Prepara os dados usados nos testes de consulta.
      *
-     * @since 1.0
+     * @since 2.0
      */
     private void prepararConsulta() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -1348,7 +1405,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica o agendamento de uma visita para participante ativo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void agendaVisitaParaParticipanteAtivo() {
@@ -1373,7 +1430,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se um agendamento duplicado é impedido.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoDuplicado() {
@@ -1398,7 +1455,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se participantes retirados não podem receber agendamentos.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoDeParticipanteRetirado() {
@@ -1427,7 +1484,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se uma visita finalizada não pode ser reagendada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeReagendarVisitaFinalizada() {
@@ -1468,7 +1525,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se datas anteriores ao dia atual são rejeitadas.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoComDataPassada() {
@@ -1490,7 +1547,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se a visita prevista deve pertencer ao estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoDeVisitaDeOutroEstudo() {
@@ -1525,7 +1582,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se pesquisadores não podem agendar visitas.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoPorPesquisador() {
@@ -1547,7 +1604,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede o reagendamento de visitas por pesquisadores.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeReagendamentoPorPesquisador() {
@@ -1571,7 +1628,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica o reagendamento de uma visita pendente.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void reagendaVisitaLimpaConfirmacaoDePresenca() {
@@ -1606,6 +1663,11 @@ class VisitaAgendadaServiceTest {
         verify(visitasAgendadas).save(visita);
     }
 
+    /**
+     * Verifica o cenário de reagendar Para A Mesma Data Mantem Confirmacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void reagendarParaAMesmaDataMantemConfirmacao() {
         VisitaAgendada visita = new VisitaAgendada(
@@ -1628,6 +1690,11 @@ class VisitaAgendadaServiceTest {
         assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmada);
     }
 
+    /**
+     * Verifica o cenário de reagendamento Com Data Invalida Mantem Confirmacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void reagendamentoComDataInvalidaMantemConfirmacao() {
         VisitaAgendada visita = new VisitaAgendada(
@@ -1650,6 +1717,11 @@ class VisitaAgendadaServiceTest {
         verify(visitasAgendadas, never()).save(any(VisitaAgendada.class));
     }
 
+    /**
+     * Verifica o cenário de reagendamento De Participacao Retirada Mantem Confirmacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void reagendamentoDeParticipacaoRetiradaMantemConfirmacao() {
         VisitaAgendada visita = new VisitaAgendada(
@@ -1672,6 +1744,12 @@ class VisitaAgendadaServiceTest {
         verify(visitasAgendadas, never()).save(any(VisitaAgendada.class));
     }
 
+    /**
+     * Verifica o cenário de registrar Situacao Cancela Pedido Pendente e o resultado esperado.
+     *
+     * @param situacao situação usada na operação
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = SituacaoVisita.class, names = {"REALIZADA", "AUSENTE", "CANCELADA"})
     void registrarSituacaoCancelaPedidoPendente(SituacaoVisita situacao) {
@@ -1703,6 +1781,11 @@ class VisitaAgendadaServiceTest {
         assertThat(pedido.getEncerradaEm()).isNotNull();
     }
 
+    /**
+     * Verifica o cenário de registrar Situacao Sem Pedido Pendente Funciona e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void registrarSituacaoSemPedidoPendenteFunciona() {
         VisitaAgendada visita = new VisitaAgendada(
@@ -1723,6 +1806,11 @@ class VisitaAgendadaServiceTest {
                 coordenador).situacao()).isEqualTo(SituacaoVisita.REALIZADA);
     }
 
+    /**
+     * Verifica o cenário de registro Rejeitado De Visita Finalizada Nao Consulta Pedido Pendente e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void registroRejeitadoDeVisitaFinalizadaNaoConsultaPedidoPendente() {
         VisitaAgendada visita = new VisitaAgendada(
@@ -1742,6 +1830,11 @@ class VisitaAgendadaServiceTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Verifica o cenário de registro Com Estado De Estudo Invalido Nao Consulta Pedido Pendente e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void registroComEstadoDeEstudoInvalidoNaoConsultaPedidoPendente() {
         ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.ENCERRADO);
@@ -1759,7 +1852,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se o coordenador só pode agendar visitas em seus estudos.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoEmEstudoNaoVinculadoAoCoordenador() {
@@ -1782,7 +1875,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se a participação deve pertencer ao estudo informado.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoDeParticipacaoDeOutroEstudo() {
@@ -1818,7 +1911,7 @@ class VisitaAgendadaServiceTest {
      * Verifica se o estado do estudo permite agendamento.
      *
      * @param estado estado do estudo utilizado no teste
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class,
@@ -1845,7 +1938,7 @@ class VisitaAgendadaServiceTest {
      * Verifica se o estado do estudo permite reagendamento.
      *
      * @param estado estado do estudo utilizado no teste
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class,
@@ -1872,7 +1965,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se é possível agendar uma visita para o dia atual.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void permiteAgendamentoNoDiaAtual() {
@@ -1900,7 +1993,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se uma visita não pode ser agendada para o dia anterior.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoNoDiaAnterior() {
@@ -1928,7 +2021,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se a data não pode anteceder o início do estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoAntesDoInicioDoEstudo() {
@@ -1953,7 +2046,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se a data não pode ultrapassar o fim do estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeAgendamentoDepoisDoFimDoEstudo() {
@@ -1979,7 +2072,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se uma data inválida impede o reagendamento.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeReagendamentoComDataInvalida() {
@@ -2010,7 +2103,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se participantes retirados não podem ter visitas reagendadas.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeReagendamentoDeParticipanteRetirado() {
@@ -2048,7 +2141,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se a visita reagendada pertence à participação informada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeReagendamentoDeVisitaDeOutraParticipacao() {
@@ -2082,7 +2175,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se a visita reagendada pertence ao estudo informado.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeReagendamentoDeVisitaDeOutroEstudo() {
@@ -2119,7 +2212,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se o reagendamento rejeita visita prevista vinculada a outro estudo.
      *
-     * @since 1.2
+     * @since 2.0
      */
     @Test
     void impedeReagendamentoComVisitaPrevistaDeOutroEstudo() {
@@ -2160,7 +2253,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se dois participantes podem agendar a mesma visita prevista.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void permiteMesmaVisitaPrevistaParaDoisParticipantes() {
@@ -2204,7 +2297,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se o agendamento é permitido às 23h do último dia do estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void permiteAgendamentoAs23hNoUltimoDiaDoEstudo() {
@@ -2240,7 +2333,7 @@ class VisitaAgendadaServiceTest {
      * Prepara uma visita existente e os vínculos necessários para a consulta.
      *
      * @return visita agendada com identificador definido
-     * @since 1.0
+     * @since 2.0
      */
     private VisitaAgendada prepararVisitaParaConsulta() {
         VisitaAgendada visita = new VisitaAgendada(
@@ -2258,7 +2351,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Confere os dados da visita e o uso de consultas sem bloqueio ou escrita.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorConsultaVisitaAgendadaSemAlterarDados() {
@@ -2289,7 +2382,7 @@ class VisitaAgendadaServiceTest {
      * Permite consultar visitas finalizadas e devolve os dados de registro.
      *
      * @param situacao situação final registrada
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = SituacaoVisita.class,
@@ -2314,7 +2407,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Mantém a consulta disponível após o encerramento do estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaEmEstudoEncerrado() {
@@ -2332,7 +2425,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Permite consultar uma visita histórica de participação retirada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaDeParticipanteRetirado() {
@@ -2350,7 +2443,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Bloqueia a consulta quando não existe usuário autenticado.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaSemAutenticacaoRecebeAcessoNegado() {
@@ -2366,7 +2459,7 @@ class VisitaAgendadaServiceTest {
      * Recusa a consulta por perfis diferentes de coordenador.
      *
      * @param perfil perfil sem permissão
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -2386,7 +2479,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Oculta visitas de estudo não vinculado ao coordenador da consulta.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorDeOutroEstudoNaoPodeConsultarVisita() {
@@ -2405,7 +2498,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Devolve HTTP 404 quando a visita solicitada não existe.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaInexistenteRecebe404() {
@@ -2425,7 +2518,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede consultar visita vinculada a outra participação da URL.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaDeOutraParticipacaoRecebe404() {
@@ -2442,7 +2535,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede consultar visita cuja participação pertence a outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaDeParticipacaoDeOutroEstudoRecebe404() {
@@ -2470,7 +2563,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Impede consultar visita prevista ligada ao protocolo de outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaComProtocoloDeOutroEstudoRecebe404() {
@@ -2502,7 +2595,7 @@ class VisitaAgendadaServiceTest {
     /**
      * Verifica se a listagem utiliza a consulta sem bloqueio pessimista.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void listaParticipacoesSemBloqueioPessimista() {
@@ -2526,7 +2619,7 @@ class VisitaAgendadaServiceTest {
      * Verifica se participações retiradas continuam listadas
      * com a data de retirada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void listaParticipacaoRetiradaComDataRetirada() {
@@ -2559,7 +2652,7 @@ class VisitaAgendadaServiceTest {
      * Verifica se o pesquisador responsável pode listar
      * as participações do seu estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void pesquisadorResponsavelPodeListarParticipacoes() {
@@ -2589,7 +2682,7 @@ class VisitaAgendadaServiceTest {
      * Verifica se o pesquisador não pode consultar
      * participações de outro estudo.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void pesquisadorDeOutroEstudoRecebe404() {
@@ -2618,7 +2711,7 @@ class VisitaAgendadaServiceTest {
      * consultar a listagem.
      *
      * @param perfil perfil sem permissão de consulta
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,

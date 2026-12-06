@@ -54,6 +54,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.inOrder;
 
+/**
+ * Agrupa verificações automatizadas de avaliacao elegibilidade controller test.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @WebMvcTest(AvaliacaoElegibilidadeController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -105,6 +112,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------PREPARAÇÃO DOS TESTES------------------->
 
+    /**
+     * Verifica o cenário de preparar Dados e o resultado esperado.
+     *
+     * @since 1.0
+     */
     @BeforeEach
     void prepararDados() {
         conta(1, PerfilUsuario.PESQUISADOR);
@@ -211,6 +223,12 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------CONSULTA------------------->
 
+    /**
+     * Verifica o cenário de consulta Candidato Ainda Nao Avaliado e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void consultaCandidatoAindaNaoAvaliado() throws Exception {
         mvc.perform(como(2, get(URL)))
@@ -227,6 +245,12 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(jsonPath("$.avaliadoEm").isEmpty());
     }
 
+    /**
+     * Verifica o cenário de consulta Candidato Sem Protocolo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void consultaCandidatoSemProtocolo() throws Exception {
         when(protocolos.findByEstudoId(10L))
@@ -242,6 +266,12 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------AVALIAÇÃO ELEGÍVEL------------------->
 
+    /**
+     * Verifica o cenário de considera Elegivel Quando Todos Criterios Sao Validos e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void consideraElegivelQuandoTodosCriteriosSaoValidos()
             throws Exception {
@@ -271,6 +301,12 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------AVALIAÇÃO INCOMPLETA------------------->
 
+    /**
+     * Verifica o cenário de permite Salvar Avaliacao Incompleta e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void permiteSalvarAvaliacaoIncompleta() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -293,6 +329,12 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------AVALIAÇÃO INELEGÍVEL------------------->
 
+    /**
+     * Verifica o cenário de considera Inelegivel Quando Inclusao Nao Foi Atendida e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void consideraInelegivelQuandoInclusaoNaoFoiAtendida()
             throws Exception {
@@ -313,6 +355,12 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("INELEGIVEL"));
     }
 
+    /**
+     * Verifica o cenário de considera Inelegivel Quando Exclusao Esta Presente e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void consideraInelegivelQuandoExclusaoEstaPresente()
             throws Exception {
@@ -333,6 +381,12 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("INELEGIVEL"));
     }
 
+    /**
+     * Verifica o cenário de mantem Incompleta Mesmo Com Criterio Reprovado e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void mantemIncompletaMesmoComCriterioReprovado()
             throws Exception {
@@ -353,6 +407,12 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------VALIDAÇÕES------------------->
 
+    /**
+     * Verifica o cenário de recusa Avaliacao Sem Nenhuma Resposta e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaAvaliacaoSemNenhumaResposta() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -369,6 +429,12 @@ class AvaliacaoElegibilidadeControllerTest {
         verify(avaliacoes, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de recusa Resposta Incompativel Com Tipo Do Criterio e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaRespostaIncompativelComTipoDoCriterio()
             throws Exception {
@@ -386,6 +452,12 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("VALIDACAO_INVALIDA"));
     }
 
+    /**
+     * Verifica o cenário de recusa Criterio Fora Do Protocolo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaCriterioForaDoProtocolo() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -401,6 +473,12 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("VALIDACAO_INVALIDA"));
     }
 
+    /**
+     * Verifica o cenário de recusa Criterio Duplicado e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaCriterioDuplicado() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -419,6 +497,12 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("VALIDACAO_INVALIDA"));
     }
 
+    /**
+     * Verifica o cenário de impede Avaliacao Fora Do Recrutamento e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeAvaliacaoForaDoRecrutamento() throws Exception {
         ReflectionTestUtils.setField(
@@ -440,6 +524,12 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------PERMISSÕES------------------->
 
+    /**
+     * Verifica o cenário de impede Pesquisador De Avaliar e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedePesquisadorDeAvaliar() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -453,6 +543,12 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Verifica o cenário de impede Outro Coordenador De Avaliar e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeOutroCoordenadorDeAvaliar() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -466,12 +562,24 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Verifica o cenário de impede Consulta Por Outro Coordenador e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeConsultaPorOutroCoordenador() throws Exception {
         mvc.perform(como(3, get(URL)))
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Verifica o cenário de impede Avaliacao De Candidato Inexistente e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeAvaliacaoDeCandidatoInexistente()
             throws Exception {
@@ -481,6 +589,12 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Verifica o cenário de exige Csrf Para Salvar Avaliacao e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void exigeCsrfParaSalvarAvaliacao() throws Exception {
         mvc.perform(put(URL)
@@ -501,6 +615,12 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Verifica o cenário de bloqueia Coordenador Antes Do Estudo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void bloqueiaCoordenadorAntesDoEstudo() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -524,6 +644,14 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 1.0
+     */
     private Usuario conta(long id, PerfilUsuario perfil) {
         Usuario conta = new Usuario(
                 "Pessoa " + id,
@@ -538,6 +666,14 @@ class AvaliacaoElegibilidadeControllerTest {
         return conta;
     }
 
+    /**
+     * Verifica o cenário de como e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param pedido pedido relacionado à operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     private MockHttpServletRequestBuilder como(
             long id,
             MockHttpServletRequestBuilder pedido) {
@@ -550,12 +686,24 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------LEITURA DO PESQUISADOR------------------->
 
+    /**
+     * Verifica o cenário de pesquisador Consulta Seu Estudo Mesmo Encerrado e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void pesquisadorConsultaSeuEstudoMesmoEncerrado() throws Exception {
         ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.ENCERRADO);
         mvc.perform(como(1, get(URL))).andExpect(status().isOk());
     }
 
+    /**
+     * Verifica o cenário de pesquisador Nao Consulta Estudo De Outro Responsavel e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void pesquisadorNaoConsultaEstudoDeOutroResponsavel() throws Exception {
         mvc.perform(como(4, get(URL))).andExpect(status().isNotFound());
@@ -563,6 +711,12 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------AVALIAÇÃO PRESERVADA APÓS INCLUSÃO------------------->
 
+    /**
+     * Verifica o cenário de impede Edicao Apos Inclusao Sem Gravar Respostas Ou Registro e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeEdicaoAposInclusaoSemGravarRespostasOuRegistro() throws Exception {
         when(participacoes.existsByCandidatoId(40L)).thenReturn(true);

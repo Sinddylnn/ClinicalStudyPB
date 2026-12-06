@@ -35,6 +35,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Agrupa verificações automatizadas de participacao consulta controller test.
+ *
+ * @author Luiz
+ * @version 2.0
+ * @since 14/11/2026
+ */
 @WebMvcTest(ParticipacaoConsultaController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -52,6 +59,12 @@ class ParticipacaoConsultaControllerTest {
     @MockitoBean
     private VisitaAgendadaService visitas;
 
+    /**
+     * Verifica o cenário de coordenador Pode Listar Participacoes e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorPodeListarParticipacoes() throws Exception {
         Usuario coordenador = criarUsuario(1L, PerfilUsuario.COORDENADOR);
@@ -91,7 +104,8 @@ class ParticipacaoConsultaControllerTest {
      * Verifica se o pesquisador pode consultar as participações
      * do estudo pelo qual é responsável.
      *
-     * @since 1.0
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
      */
     @Test
     void pesquisadorPodeListarParticipacoes() throws Exception {
@@ -126,6 +140,13 @@ class ParticipacaoConsultaControllerTest {
     }
 
 
+    /**
+     * Verifica o cenário de perfil Sem Permissao Nao Pode Listar e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PARTICIPANTE"})
@@ -142,6 +163,12 @@ class ParticipacaoConsultaControllerTest {
         verify(visitas, never()).listarParticipacoes(any(), any());
     }
 
+    /**
+     * Verifica o cenário de listagem Sem Login Eh Bloqueada e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void listagemSemLoginEhBloqueada() throws Exception {
         mvc.perform(get("/estudos/10/participacoes"))
@@ -150,6 +177,13 @@ class ParticipacaoConsultaControllerTest {
         verify(visitas, never()).listarParticipacoes(any(), any());
     }
 
+    /**
+     * Verifica o cenário de estudo Nao Encontrado Retorna404 e o resultado esperado.
+     *
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void estudoNaoEncontradoRetorna404() throws Exception {
         Usuario coordenador = criarUsuario(1L, PerfilUsuario.COORDENADOR);
@@ -167,6 +201,14 @@ class ParticipacaoConsultaControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Verifica o cenário de criar Usuario e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario criarUsuario(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Usuario " + id,

@@ -43,6 +43,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Agrupa verificações automatizadas de candidato controller test.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @WebMvcTest(CandidatoController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -70,6 +77,11 @@ class CandidatoControllerTest {
     private final Map<Long, Usuario> contas = new LinkedHashMap<>();
     private final Map<Long, Estudo> registros = new LinkedHashMap<>();
 
+    /**
+     * Verifica o cenário de preparar Dados e o resultado esperado.
+     *
+     * @since 1.0
+     */
     @BeforeEach
     void prepararDados() {
         conta(1, PerfilUsuario.PESQUISADOR);
@@ -118,6 +130,12 @@ class CandidatoControllerTest {
 
     // <-------------------CADASTRO------------------->
 
+    /**
+     * Verifica o cenário de cadastra Candidato No Estudo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void cadastraCandidatoNoEstudo() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -138,6 +156,12 @@ class CandidatoControllerTest {
                         .value("PENDENTE"));
     }
 
+    /**
+     * Verifica o cenário de normaliza Nome E Email e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void normalizaNomeEEmail() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -152,6 +176,12 @@ class CandidatoControllerTest {
                 .andExpect(jsonPath("$.email").value("maria@example.com"));
     }
 
+    /**
+     * Verifica o cenário de recusa Nome Em Branco e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaNomeEmBranco() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -169,6 +199,12 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de recusa Email Invalido e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaEmailInvalido() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -184,6 +220,12 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de recusa Email Duplicado e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaEmailDuplicado() throws Exception {
         when(candidatos.existsByEstudoIdAndEmailIgnoreCase(
@@ -204,6 +246,12 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de impede Cadastro Fora Do Recrutamento e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeCadastroForaDoRecrutamento() throws Exception {
         ReflectionTestUtils.setField(
@@ -226,6 +274,12 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de impede Coordenador De Outro Estudo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeCoordenadorDeOutroEstudo() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -240,6 +294,12 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de impede Pesquisador De Cadastrar Candidato e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedePesquisadorDeCadastrarCandidato() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -256,6 +316,12 @@ class CandidatoControllerTest {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Verifica o cenário de lista Candidatos Do Estudo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void listaCandidatosDoEstudo() throws Exception {
         Candidato candidato = new Candidato(
@@ -279,6 +345,12 @@ class CandidatoControllerTest {
                         .value("NAO_AVALIADO"));
     }
 
+    /**
+     * Verifica o cenário de lista Candidato Com Elegibilidade E Consentimento Atualizados e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void listaCandidatoComElegibilidadeEConsentimentoAtualizados()
             throws Exception {
@@ -299,6 +371,12 @@ class CandidatoControllerTest {
                 .andExpect(jsonPath("$[0].consentimento").value("ACEITOU"));
     }
 
+    /**
+     * Verifica o cenário de lista Vazia Quando Nao Ha Candidatos e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void listaVaziaQuandoNaoHaCandidatos() throws Exception {
         mvc.perform(como(2, get("/estudos/10/candidatos")))
@@ -306,12 +384,24 @@ class CandidatoControllerTest {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    /**
+     * Verifica o cenário de impede Listagem Por Outro Coordenador e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeListagemPorOutroCoordenador() throws Exception {
         mvc.perform(como(3, get("/estudos/10/candidatos")))
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Verifica o cenário de permite Pesquisador Responsavel Listar Candidatos e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void permitePesquisadorResponsavelListarCandidatos() throws Exception {
         mvc.perform(como(1, get("/estudos/10/candidatos")))
@@ -320,6 +410,14 @@ class CandidatoControllerTest {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 1.0
+     */
     private Usuario conta(long id, PerfilUsuario perfil) {
         Usuario conta = new Usuario(
                 "Pessoa " + id,
@@ -333,6 +431,14 @@ class CandidatoControllerTest {
         return conta;
     }
 
+    /**
+     * Verifica o cenário de estudo e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param responsavel valor de responsavel
+     * @return resultado da operação
+     * @since 1.0
+     */
     private Estudo estudo(long id, long responsavel) {
         LocalDate data = LocalDate.of(2026, 11, 1);
 
@@ -350,6 +456,14 @@ class CandidatoControllerTest {
         return estudo;
     }
 
+    /**
+     * Verifica o cenário de como e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param pedido pedido relacionado à operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     private MockHttpServletRequestBuilder como(
             long id,
             MockHttpServletRequestBuilder pedido) {
@@ -362,12 +476,24 @@ class CandidatoControllerTest {
 
     // <-------------------LEITURA DO PESQUISADOR------------------->
 
+    /**
+     * Verifica o cenário de pesquisador Consulta Seu Estudo Mesmo Encerrado e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void pesquisadorConsultaSeuEstudoMesmoEncerrado() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.ENCERRADO);
         mvc.perform(como(1, get("/estudos/10/candidatos"))).andExpect(status().isOk());
     }
 
+    /**
+     * Verifica o cenário de pesquisador Nao Consulta Estudo De Outro Responsavel e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void pesquisadorNaoConsultaEstudoDeOutroResponsavel() throws Exception {
         mvc.perform(como(4, get("/estudos/10/candidatos"))).andExpect(status().isNotFound());

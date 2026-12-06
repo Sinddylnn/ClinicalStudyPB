@@ -47,6 +47,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Agrupa verificações automatizadas de visita prevista controller test.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 03/11/2026
+ */
 @WebMvcTest(VisitaPrevistaController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -80,6 +87,11 @@ class VisitaPrevistaControllerTest {
     private final Map<Long, Usuario> contas = new LinkedHashMap<>();
     private final Map<Long, Estudo> registros = new LinkedHashMap<>();
 
+    /**
+     * Verifica o cenário de preparar Dados e o resultado esperado.
+     *
+     * @since 1.0
+     */
     @BeforeEach
     void prepararDados() {
         conta(1, PerfilUsuario.PESQUISADOR);
@@ -128,6 +140,12 @@ class VisitaPrevistaControllerTest {
                 });
     }
 
+    /**
+     * Verifica o cenário de cadastra Visita Prevista e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void cadastraVisitaPrevista() throws Exception {
         var entrada = new VisitaPrevistaCadastroEntrada(
@@ -147,6 +165,12 @@ class VisitaPrevistaControllerTest {
                 .andExpect(jsonPath("$.atividades").isArray());
     }
 
+    /**
+     * Verifica o cenário de normaliza Dados Da Visita e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void normalizaDadosDaVisita() throws Exception {
         var entrada = new VisitaPrevistaCadastroEntrada(
@@ -163,6 +187,12 @@ class VisitaPrevistaControllerTest {
                         .value("Avaliação inicial."));
     }
 
+    /**
+     * Verifica o cenário de recusa Ordem Duplicada e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaOrdemDuplicada() throws Exception {
         Protocolo protocolo = protocolo();
@@ -188,6 +218,12 @@ class VisitaPrevistaControllerTest {
         verify(visitas, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de impede Cadastro Fora Do Planejamento e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeCadastroForaDoPlanejamento() throws Exception {
         ReflectionTestUtils.setField(
@@ -211,6 +247,12 @@ class VisitaPrevistaControllerTest {
         verify(visitas, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de cadastra Atividade Na Visita e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void cadastraAtividadeNaVisita() throws Exception {
         Protocolo protocolo = protocolo();
@@ -234,6 +276,12 @@ class VisitaPrevistaControllerTest {
                         .value("Realizar aferição da pressão arterial."));
     }
 
+    /**
+     * Verifica o cenário de recusa Atividade Em Visita De Outro Estudo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaAtividadeEmVisitaDeOutroEstudo() throws Exception {
         Protocolo protocolo = protocolo();
@@ -255,6 +303,12 @@ class VisitaPrevistaControllerTest {
         verify(atividades, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de impede Cadastro De Atividade Sem Protocolo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeCadastroDeAtividadeSemProtocolo() throws Exception {
         var entrada = new AtividadePrevistaCadastroEntrada(
@@ -271,6 +325,12 @@ class VisitaPrevistaControllerTest {
         verify(atividades, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de lista Visitas Com Atividades e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void listaVisitasComAtividades() throws Exception {
         Protocolo protocolo = protocolo();
@@ -306,12 +366,24 @@ class VisitaPrevistaControllerTest {
                 .andExpect(jsonPath("$[1].atividades").isEmpty());
     }
 
+    /**
+     * Verifica o cenário de bloqueia Coordenador Nos Endpoints De Visita e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void bloqueiaCoordenadorNosEndpointsDeVisita() throws Exception {
         mvc.perform(como(3, get("/estudos/10/visitas")))
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Verifica o cenário de protocolo e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     private Protocolo protocolo() {
         Protocolo protocolo = new Protocolo(
                 registros.get(10L),
@@ -322,6 +394,15 @@ class VisitaPrevistaControllerTest {
         return protocolo;
     }
 
+    /**
+     * Verifica o cenário de visita e o resultado esperado.
+     *
+     * @param protocolo valor de protocolo
+     * @param id identificador do registro
+     * @param ordem posição na sequência
+     * @return resultado da operação
+     * @since 1.0
+     */
     private VisitaPrevista visita(
             Protocolo protocolo,
             Long id,
@@ -338,6 +419,14 @@ class VisitaPrevistaControllerTest {
         return visita;
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 1.0
+     */
     private Usuario conta(long id, PerfilUsuario perfil) {
         Usuario conta = new Usuario(
                 "Pessoa " + id,
@@ -352,6 +441,13 @@ class VisitaPrevistaControllerTest {
         return conta;
     }
 
+    /**
+     * Verifica o cenário de estudo e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param responsavel valor de responsavel
+     * @since 1.0
+     */
     private void estudo(long id, long responsavel) {
         LocalDate data = LocalDate.of(2026, 11, 1);
 
@@ -368,6 +464,14 @@ class VisitaPrevistaControllerTest {
         registros.put(id, estudo);
     }
 
+    /**
+     * Verifica o cenário de como e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param pedido pedido relacionado à operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     private MockHttpServletRequestBuilder como(
             long id,
             MockHttpServletRequestBuilder pedido) {
@@ -380,6 +484,12 @@ class VisitaPrevistaControllerTest {
 
     // <-------------------EDIÇÃO, REMOÇÃO E CONSULTA VINCULADA------------------->
 
+    /**
+     * Verifica o cenário de coordenador Vinculado Consulta Visitas Apos Encerramento e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void coordenadorVinculadoConsultaVisitasAposEncerramento() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "coordenador", contas.get(3L));
@@ -388,6 +498,12 @@ class VisitaPrevistaControllerTest {
         mvc.perform(como(2, get("/estudos/10/visitas"))).andExpect(status().isNotFound());
     }
 
+    /**
+     * Verifica o cenário de edita Visita E Atividade Preservando Ids e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void editaVisitaEAtividadePreservandoIds() throws Exception {
         configurarVisita();
@@ -401,6 +517,12 @@ class VisitaPrevistaControllerTest {
                 .andExpect(jsonPath("$.descricao").value("Nova atividade"));
     }
 
+    /**
+     * Verifica o cenário de recusa Ordem De Outra Visita Na Edicao e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaOrdemDeOutraVisitaNaEdicao() throws Exception {
         configurarVisita();
@@ -410,6 +532,12 @@ class VisitaPrevistaControllerTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("ORDEM_VISITA_DUPLICADA"));
     }
 
+    /**
+     * Verifica o cenário de remove Atividade E Visita e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void removeAtividadeEVisita() throws Exception {
         configurarVisita();
@@ -419,6 +547,12 @@ class VisitaPrevistaControllerTest {
         verify(visitas).delete(any(VisitaPrevista.class));
     }
 
+    /**
+     * Verifica o cenário de recusa Ids De Outra Visita Ou Atividade e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void recusaIdsDeOutraVisitaOuAtividade() throws Exception {
         configurarVisita();
@@ -434,6 +568,11 @@ class VisitaPrevistaControllerTest {
         verify(atividades, never()).delete(any(AtividadePrevista.class));
     }
 
+    /**
+     * Verifica o cenário de configurar Visita e o resultado esperado.
+     *
+     * @since 1.0
+     */
     private void configurarVisita() {
         Protocolo protocolo = protocolo();
         VisitaPrevista visita = visita(protocolo, 30L, 1);
@@ -444,6 +583,12 @@ class VisitaPrevistaControllerTest {
         when(atividades.findByIdAndVisitaPrevistaId(40L, 30L)).thenReturn(Optional.of(atividade));
     }
 
+    /**
+     * Verifica o cenário de protege Nova Operacao0 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao0() throws Exception {
         mvc.perform(como(2, put("/estudos/10/visitas/30").content("{\"nome\":\"Visita\",\"ordem\":1}"))).andExpect(status().isNotFound());
@@ -459,6 +604,12 @@ class VisitaPrevistaControllerTest {
         }
     }
 
+    /**
+     * Verifica o cenário de protege Nova Operacao1 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao1() throws Exception {
         mvc.perform(como(2, delete("/estudos/10/visitas/30").content("{}"))).andExpect(status().isNotFound());
@@ -474,6 +625,12 @@ class VisitaPrevistaControllerTest {
         }
     }
 
+    /**
+     * Verifica o cenário de protege Nova Operacao2 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao2() throws Exception {
         mvc.perform(como(2, put("/estudos/10/visitas/30/atividades/40").content("{\"descricao\":\"Atividade\"}"))).andExpect(status().isNotFound());
@@ -489,6 +646,12 @@ class VisitaPrevistaControllerTest {
         }
     }
 
+    /**
+     * Verifica o cenário de protege Nova Operacao3 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao3() throws Exception {
         mvc.perform(como(2, delete("/estudos/10/visitas/30/atividades/40").content("{}"))).andExpect(status().isNotFound());

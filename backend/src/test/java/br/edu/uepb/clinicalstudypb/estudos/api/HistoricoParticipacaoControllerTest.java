@@ -38,7 +38,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa a segurança e o contrato HTTP do histórico completo da participação.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @WebMvcTest(HistoricoParticipacaoController.class)
@@ -64,7 +64,7 @@ class HistoricoParticipacaoControllerTest {
      * Confere os campos de visitas, resultados, correções, retirada e responsáveis no JSON.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorConsultaHistoricoCompletoComTodosOsItens() throws Exception {
@@ -127,6 +127,12 @@ class HistoricoParticipacaoControllerTest {
         verify(historico).consultar(eq(10L), eq(20L), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de visita Sem Confirmacao Inclui Campo Nulo No Historico Json e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void visitaSemConfirmacaoIncluiCampoNuloNoHistoricoJson() throws Exception {
         Usuario coordenador = conta(1L, PerfilUsuario.COORDENADOR);
@@ -150,7 +156,7 @@ class HistoricoParticipacaoControllerTest {
      *
      * @param perfil perfil autorizado para consulta
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"PESQUISADOR", "COORDENADOR"})
@@ -173,7 +179,7 @@ class HistoricoParticipacaoControllerTest {
      *
      * @param perfil perfil sem autorização
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"ADMINISTRADOR", "PARTICIPANTE"})
@@ -191,7 +197,7 @@ class HistoricoParticipacaoControllerTest {
      * Confere o bloqueio de uma consulta sem sessão autenticada.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaSemLoginRecebe401() throws Exception {
@@ -205,7 +211,7 @@ class HistoricoParticipacaoControllerTest {
      * Confere o retorno 404 quando o estudo não está no vínculo do usuário.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void estudoForaDoVinculoRecebe404() throws Exception {
@@ -223,7 +229,7 @@ class HistoricoParticipacaoControllerTest {
      * Confere o retorno 404 para uma participação fora do estudo informado.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void participacaoForaDoEstudoRecebe404() throws Exception {
@@ -243,7 +249,7 @@ class HistoricoParticipacaoControllerTest {
      * @param id identificador atribuído ao usuário
      * @param perfil perfil atribuído ao usuário
      * @return usuário com o identificador informado
-     * @since 1.0
+     * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(

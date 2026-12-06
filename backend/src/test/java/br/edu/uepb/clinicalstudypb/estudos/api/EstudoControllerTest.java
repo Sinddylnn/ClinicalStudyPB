@@ -69,7 +69,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>Os testes de persistência ficam separados para usar PostgreSQL real.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @WebMvcTest(EstudoController.class)
@@ -514,7 +514,12 @@ class EstudoControllerTest {
 
     // <-------------------ESTADOS: API, REGRAS E SEGURANÇA------------------->
 
-    /** Confere as cinco transições pela API, usando o serviço e os filtros reais. */
+    /**
+     * Confere as cinco transições pela API, usando o serviço e os filtros reais.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void alteraEstadosComAsCondicoesExigidas() throws Exception {
         protocoloCompleto();
@@ -534,7 +539,12 @@ class EstudoControllerTest {
         }
     }
 
-    /** Exige um protocolo completo e identifica a visita ainda sem atividade. */
+    /**
+     * Exige um protocolo completo e identifica a visita ainda sem atividade.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeAbrirRecrutamentoComConfiguracaoIncompleta() throws Exception {
         var pedido = "{\"estado\":\"RECRUTAMENTO\"}";
@@ -558,7 +568,12 @@ class EstudoControllerTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("COORDENADOR_OBRIGATORIO"));
     }
 
-    /** Confere as quatro combinações possíveis entre exclusões cadastradas e declaração. */
+    /**
+     * Confere as quatro combinações possíveis entre exclusões cadastradas e declaração.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void confereDeclaracaoDeAusenciaDeExclusoes() throws Exception {
         for (boolean declaracao : new boolean[]{false, true}) {
@@ -575,7 +590,12 @@ class EstudoControllerTest {
         }
     }
 
-    /** Bloqueia execução sem inclusão, encerramento antecipado com inclusão e reabertura. */
+    /**
+     * Bloqueia execução sem inclusão, encerramento antecipado com inclusão e reabertura.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeMudancasIncompativeisComInclusoesEEncerramento() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.RECRUTAMENTO);
@@ -593,7 +613,12 @@ class EstudoControllerTest {
         assertThat(registros.get(10L).getCoordenador().getId()).isEqualTo(3L);
     }
 
-    /** Rejeita corpo inválido e justificativa ausente sem modificar o estudo. */
+    /**
+     * Rejeita corpo inválido e justificativa ausente sem modificar o estudo.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void validaEntradaDaMudancaDeEstado() throws Exception {
         for (String corpo : new String[]{"{}", "{\"estado\":null}", "{\"estado\":\"INEXISTENTE\"}",
@@ -604,7 +629,12 @@ class EstudoControllerTest {
         }
     }
 
-    /** Mantém sessão, CSRF, perfil e isolamento por pesquisador no novo endpoint. */
+    /**
+     * Mantém sessão, CSRF, perfil e isolamento por pesquisador no novo endpoint.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void protegeAlteracaoDeEstado() throws Exception {
         String corpo = "{\"estado\":\"ENCERRADO\",\"justificativaEncerramento\":\"Cancelado\"}";
@@ -622,7 +652,11 @@ class EstudoControllerTest {
         assertThat(registros.get(10L).getEstado()).isEqualTo(EstadoEstudo.PLANEJAMENTO);
     }
 
-    /** Prepara somente as consultas simuladas do protocolo completo no teste de API. */
+    /**
+     * Prepara somente as consultas simuladas do protocolo completo no teste de API.
+     *
+     * @since 1.0
+     */
     private void protocoloCompleto() {
         Protocolo protocolo = new Protocolo(registros.get(10L), true);
         ReflectionTestUtils.setField(protocolo, "id", 50L);
@@ -697,7 +731,7 @@ class EstudoControllerTest {
      * Impede encerrar um estudo com visitas agendadas.
      *
      * @throws Exception se ocorrer erro na requisição
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void impedeEncerramentoComVisitasPendentes() throws Exception {
@@ -721,6 +755,12 @@ class EstudoControllerTest {
                 .isEqualTo(EstadoEstudo.EXECUCAO);
     }
 
+    /**
+     * Verifica o cenário de impede Encerramento Com Pedido De Reagendamento Pendente e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void impedeEncerramentoComPedidoDeReagendamentoPendente() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.EXECUCAO);
@@ -742,6 +782,12 @@ class EstudoControllerTest {
         assertThat(registros.get(10L).getEstado()).isEqualTo(EstadoEstudo.EXECUCAO);
     }
 
+    /**
+     * Verifica o cenário de impede Encerramento Com Pedido De Retirada Pendente e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void impedeEncerramentoComPedidoDeRetiradaPendente() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.EXECUCAO);
@@ -763,6 +809,12 @@ class EstudoControllerTest {
         assertThat(registros.get(10L).getEstado()).isEqualTo(EstadoEstudo.EXECUCAO);
     }
 
+    /**
+     * Verifica o cenário de mensagem De Solicitacoes Pendentes Inclui As Duas Quantidades e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void mensagemDeSolicitacoesPendentesIncluiAsDuasQuantidades() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.EXECUCAO);
@@ -790,6 +842,12 @@ class EstudoControllerTest {
                         10L, SituacaoSolicitacao.PENDENTE);
     }
 
+    /**
+     * Verifica o cenário de solicitacoes Pendentes Sao Verificadas Antes Das Visitas e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void solicitacoesPendentesSaoVerificadasAntesDasVisitas() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.EXECUCAO);
@@ -814,7 +872,7 @@ class EstudoControllerTest {
      * Informa os IDs dos participantes quando há visitas pendentes.
      *
      * @throws Exception se ocorrer erro na requisição
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void informaParticipantesComVisitasPendentesNoErro() throws Exception {
@@ -852,7 +910,7 @@ class EstudoControllerTest {
      * Permite encerrar um estudo sem visitas pendentes.
      *
      * @throws Exception se ocorrer erro na requisição
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void permiteEncerramentoSemVisitasPendentes() throws Exception {

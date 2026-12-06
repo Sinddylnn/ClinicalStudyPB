@@ -47,7 +47,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
  * registro e correção de visitas, incluindo validações e permissões.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @WebMvcTest(VisitaAgendadaController.class)
@@ -74,7 +74,7 @@ class VisitaAgendadaControllerTest {
     /**
      * Prepara os dados necessários para executar os testes.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @BeforeEach
     void prepararDados() {
@@ -92,7 +92,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se coordenadores podem consultar os dados de uma visita.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorPodeConsultarVisita() throws Exception {
@@ -123,6 +123,12 @@ class VisitaAgendadaControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de visita Sem Confirmacao Inclui Campo Nulo No Json e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void visitaSemConfirmacaoIncluiCampoNuloNoJson() throws Exception {
         VisitaAgendadaResposta resposta = new VisitaAgendadaResposta(
@@ -144,7 +150,7 @@ class VisitaAgendadaControllerTest {
      *
      * @param perfil perfil sem permissão para consulta
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -168,7 +174,7 @@ class VisitaAgendadaControllerTest {
      * Impede a consulta de visitas sem autenticação.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaSemLoginEhBloqueada() throws Exception {
@@ -183,7 +189,7 @@ class VisitaAgendadaControllerTest {
      * Retorna HTTP 404 quando a visita não é encontrada pelo serviço.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaVisitaInexistenteRetorna404() throws Exception {
@@ -206,7 +212,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se coordenadores podem agendar visitas.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorPodeAgendar() throws Exception {
@@ -233,7 +239,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se pesquisadores não podem agendar visitas.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void pesquisadorNaoPodeAgendar() throws Exception {
@@ -257,7 +263,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se o agendamento exige autenticação.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void agendamentoSemLoginEhBloqueado() throws Exception {
@@ -277,7 +283,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se o agendamento exige um token CSRF válido.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void agendamentoSemCsrfEhBloqueado() throws Exception {
@@ -297,7 +303,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se coordenadores podem reagendar visitas.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorPodeReagendar() throws Exception {
@@ -326,7 +332,7 @@ class VisitaAgendadaControllerTest {
      *
      * @param perfil perfil do usuário utilizado no teste
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -356,7 +362,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se o reagendamento exige autenticação.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void reagendamentoSemLoginEhBloqueado() throws Exception {
@@ -378,7 +384,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se o reagendamento exige um token CSRF válido.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void reagendamentoSemCsrfEhBloqueado() throws Exception {
@@ -402,7 +408,7 @@ class VisitaAgendadaControllerTest {
      *
      * @param valor valor inválido utilizado no teste
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(strings = {"null", "0", "-1"})
@@ -429,7 +435,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se uma data nula no agendamento retorna HTTP 400.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void agendamentoComDataHoraNulaRetorna400() throws Exception {
@@ -453,7 +459,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se uma data nula no reagendamento retorna HTTP 400.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void reagendamentoComDataHoraNulaRetorna400() throws Exception {
@@ -478,7 +484,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se coordenadores podem registrar a situação de visitas.
      *
      * @throws Exception se ocorrer erro na execução da requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorPodeRegistrarSituacao() throws Exception {
@@ -508,7 +514,7 @@ class VisitaAgendadaControllerTest {
      *
      * @param perfil perfil sem permissão
      * @throws Exception se ocorrer erro na requisição
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -542,7 +548,7 @@ class VisitaAgendadaControllerTest {
      * Impede o registro de situação sem token CSRF.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registroSituacaoSemCsrfEhBloqueado() throws Exception {
@@ -566,7 +572,7 @@ class VisitaAgendadaControllerTest {
      * Impede o registro de situação sem autenticação.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registroSituacaoSemLoginEhBloqueado() throws Exception {
@@ -590,7 +596,7 @@ class VisitaAgendadaControllerTest {
      * Impede registrar uma visita sem informar a situação.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registroSituacaoNulaRetorna400() throws Exception {
@@ -615,7 +621,7 @@ class VisitaAgendadaControllerTest {
      * Rejeita um motivo com mais de 500 caracteres.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void registroSituacaoComMotivoMuitoLongoRetorna400() throws Exception {
@@ -645,7 +651,7 @@ class VisitaAgendadaControllerTest {
      * Verifica se o coordenador pode corrigir uma visita.
      *
      * @throws Exception se ocorrer erro na requisição
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorPodeCorrigirSituacao() throws Exception {
@@ -672,7 +678,7 @@ class VisitaAgendadaControllerTest {
      *
      * @param perfil perfil sem permissão
      * @throws Exception se ocorrer erro na requisição
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -705,7 +711,7 @@ class VisitaAgendadaControllerTest {
      * Impede correções sem token CSRF.
      *
      * @throws Exception se ocorrer erro na requisição
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void correcaoSemCsrfEhBloqueada() throws Exception {
@@ -728,7 +734,7 @@ class VisitaAgendadaControllerTest {
      * Impede a correção de situação quando não há usuário autenticado.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void correcaoSemLoginEhBloqueada() throws Exception {
@@ -752,7 +758,7 @@ class VisitaAgendadaControllerTest {
      *
      * @param justificativa valor inválido enviado no JSON
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(strings = {"null", "\"\"", "\"   \""})
@@ -779,7 +785,7 @@ class VisitaAgendadaControllerTest {
      * Rejeita a correção quando a situação de destino não é informada.
      *
      * @throws Exception se ocorrer erro na requisição de teste
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void correcaoComSituacaoNulaRetorna400() throws Exception {
@@ -805,7 +811,7 @@ class VisitaAgendadaControllerTest {
      * @param id identificador do usuário
      * @param perfil perfil do usuário
      * @return usuário criado para o teste
-     * @since 1.0
+     * @since 2.0
      */
     private Usuario criarUsuario(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(

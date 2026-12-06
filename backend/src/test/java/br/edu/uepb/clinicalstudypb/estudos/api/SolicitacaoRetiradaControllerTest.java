@@ -46,7 +46,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa as rotas do coordenador para consultar e concluir pedidos de retirada.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @WebMvcTest(SolicitacaoRetiradaController.class)
@@ -67,6 +67,11 @@ class SolicitacaoRetiradaControllerTest {
     private Usuario coordenador;
     private UsuarioAutenticado autenticado;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         coordenador = conta(5L, PerfilUsuario.COORDENADOR);
@@ -74,6 +79,12 @@ class SolicitacaoRetiradaControllerTest {
         when(usuarios.findById(5L)).thenReturn(Optional.of(coordenador));
     }
 
+    /**
+     * Verifica o cenário de coordenador Lista Com Esem Filtro e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorListaComEsemFiltro() throws Exception {
         when(solicitacoes.listar(eq(30L), any(), any(UsuarioAutenticado.class)))
@@ -91,6 +102,12 @@ class SolicitacaoRetiradaControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de coordenador Lista Pedidos Concluidos Com Dados Da Conclusao e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorListaPedidosConcluidosComDadosDaConclusao() throws Exception {
         when(solicitacoes.listar(eq(30L), eq(SituacaoSolicitacao.CONCLUIDA),
@@ -113,6 +130,13 @@ class SolicitacaoRetiradaControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de filtro Aceita Situacao De Outro Fluxo e o resultado esperado.
+     *
+     * @param situacao situação usada na operação
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = SituacaoSolicitacao.class,
             names = {"APROVADA", "RECUSADA", "CANCELADA"})
@@ -129,6 +153,12 @@ class SolicitacaoRetiradaControllerTest {
         verify(solicitacoes).listar(eq(30L), eq(situacao), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de coordenador Conclui Pedido e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorConcluiPedido() throws Exception {
         when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
@@ -140,6 +170,13 @@ class SolicitacaoRetiradaControllerTest {
                 .andExpect(jsonPath("$.situacao").value("CONCLUIDA"));
     }
 
+    /**
+     * Verifica o cenário de outros Perfis Recebem403 Nas Rotas e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"PARTICIPANTE", "PESQUISADOR", "ADMINISTRADOR"})
@@ -157,6 +194,12 @@ class SolicitacaoRetiradaControllerTest {
         verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de csrf Ausente Recebe403 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void csrfAusenteRecebe403() throws Exception {
         mvc.perform(post(ROTA + "/701/conclusao").with(user(autenticado)))
@@ -164,6 +207,14 @@ class SolicitacaoRetiradaControllerTest {
         verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de pedido Nao Pendente Retorna400 E Recurso Fora Do Vinculo Retorna404 e o resultado esperado.
+     *
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void pedidoNaoPendenteRetorna400ERecursoForaDoVinculoRetorna404() throws Exception {
         when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
@@ -183,6 +234,12 @@ class SolicitacaoRetiradaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Verifica o cenário de sem Sessao Recebe401 Nas Duas Rotas e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void semSessaoRecebe401NasDuasRotas() throws Exception {
         mvc.perform(get(ROTA)).andExpect(status().isUnauthorized());
@@ -193,6 +250,12 @@ class SolicitacaoRetiradaControllerTest {
         verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de filtro De Situacao Invalido Retorna400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void filtroDeSituacaoInvalidoRetorna400() throws Exception {
         mvc.perform(get(ROTA).param("situacao", "INEXISTENTE").with(user(autenticado)))
@@ -202,6 +265,13 @@ class SolicitacaoRetiradaControllerTest {
         verify(solicitacoes, never()).listar(any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de coordenador Sem Vinculo Na Listagem Recebe404 e o resultado esperado.
+     *
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorSemVinculoNaListagemRecebe404() throws Exception {
         when(solicitacoes.listar(eq(30L), any(), any(UsuarioAutenticado.class)))
@@ -213,6 +283,14 @@ class SolicitacaoRetiradaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Verifica o cenário de regras De Negocio Da Conclusao Retornam400 Com Codigo e o resultado esperado.
+     *
+     * @param codigo valor de codigo
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {"ESTADO_ESTUDO_INVALIDO", "PARTICIPACAO_JA_RETIRADA"})
     void regrasDeNegocioDaConclusaoRetornam400ComCodigo(String codigo) throws Exception {
@@ -225,6 +303,13 @@ class SolicitacaoRetiradaControllerTest {
                 .andExpect(jsonPath("$.codigo").value(codigo));
     }
 
+    /**
+     * Verifica o cenário de resposta e o resultado esperado.
+     *
+     * @param situacao situação usada na operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     private SolicitacaoRetiradaResposta resposta(SituacaoSolicitacao situacao) {
         return new SolicitacaoRetiradaResposta(
                 701L, 120L, 9L, "Participante Fictício", "Mudança de cidade",
@@ -232,6 +317,14 @@ class SolicitacaoRetiradaControllerTest {
                 situacao == SituacaoSolicitacao.PENDENTE ? null : Instant.now());
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 perfil == PerfilUsuario.COORDENADOR ? "Coordenador" : "Participante Fictício",

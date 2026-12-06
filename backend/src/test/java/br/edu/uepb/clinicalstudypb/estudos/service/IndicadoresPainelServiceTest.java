@@ -37,7 +37,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa as contagens do painel e as permissões de consulta.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -54,7 +54,11 @@ class IndicadoresPainelServiceTest {
     private Usuario coordenador;
     private Estudo estudo;
 
-    /** Prepara os usuários e o estudo utilizado nos testes. */
+    /**
+     * Prepara os usuários e o estudo utilizado nos testes.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         pesquisador = usuario(1L, "Pesquisador", PerfilUsuario.PESQUISADOR);
@@ -68,7 +72,11 @@ class IndicadoresPainelServiceTest {
         ReflectionTestUtils.setField(estudo, "id", 10L);
     }
 
-    /** Confere todas as contagens retornadas ao pesquisador responsável. */
+    /**
+     * Confere todas as contagens retornadas ao pesquisador responsável.
+     *
+     * @since 2.0
+     */
     @Test
     void pesquisadorConsultaIndicadores() {
         when(estudos.findByIdAndResponsavelId(10L, 1L))
@@ -87,7 +95,11 @@ class IndicadoresPainelServiceTest {
         verify(estudos).findByIdAndResponsavelId(10L, 1L);
     }
 
-    /** Permite a consulta pelo coordenador vinculado ao estudo. */
+    /**
+     * Permite a consulta pelo coordenador vinculado ao estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorConsultaIndicadores() {
         when(estudos.findByIdAndCoordenadorId(10L, 2L))
@@ -106,7 +118,11 @@ class IndicadoresPainelServiceTest {
         verify(estudos).findByIdAndCoordenadorId(10L, 2L);
     }
 
-    /** Confere a identificação, o estado e as contagens compartilhadas com o relatório. */
+    /**
+     * Confere a identificação, o estado e as contagens compartilhadas com o relatório.
+     *
+     * @since 2.0
+     */
     @Test
     void pesquisadorConsultaDadosDoPainel() {
         when(estudos.findByIdAndResponsavelId(10L, 1L))
@@ -125,7 +141,11 @@ class IndicadoresPainelServiceTest {
                 new IndicadoresPainelResposta(10L, 8, 5, 3, 2, 7, 4));
     }
 
-    /** Permite ao coordenador vinculado consultar os dados de um estudo encerrado. */
+    /**
+     * Permite ao coordenador vinculado consultar os dados de um estudo encerrado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorConsultaDadosDeEstudoEncerrado() {
         estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
@@ -145,7 +165,11 @@ class IndicadoresPainelServiceTest {
                 new IndicadoresPainelResposta(10L, 8, 5, 3, 2, 7, 0));
     }
 
-    /** Impede a consulta direta dos dados por coordenador sem vínculo. */
+    /**
+     * Impede a consulta direta dos dados por coordenador sem vínculo.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorSemVinculoNaoConsultaDadosDoPainel() {
         when(estudos.findByIdAndCoordenadorId(10L, 2L))
@@ -160,7 +184,11 @@ class IndicadoresPainelServiceTest {
         verifyNoInteractions(candidatos, participacoes, visitas);
     }
 
-    /** Retorna zero para todos os indicadores de um estudo sem registros. */
+    /**
+     * Retorna zero para todos os indicadores de um estudo sem registros.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoSemRegistrosRetornaContagensZeradas() {
         when(estudos.findByIdAndResponsavelId(10L, 1L))
@@ -180,7 +208,12 @@ class IndicadoresPainelServiceTest {
         verify(visitas).countByParticipacao_Estudo_IdAndSituacao(10L, SituacaoVisita.AGENDADA);
     }
 
-    /** Mantém disponíveis as contagens de candidatos durante o recrutamento. */
+    /**
+     * Mantém disponíveis as contagens de candidatos durante o recrutamento.
+     *
+     * @param perfil valor de perfil
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"PESQUISADOR", "COORDENADOR"})
@@ -208,7 +241,11 @@ class IndicadoresPainelServiceTest {
                 new IndicadoresPainelResposta(10L, 4, 0, 0, 0, 0, 0));
     }
 
-    /** Mantém disponíveis os indicadores de um estudo encerrado. */
+    /**
+     * Mantém disponíveis os indicadores de um estudo encerrado.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoEncerradoPermiteConsulta() {
         estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
@@ -227,7 +264,11 @@ class IndicadoresPainelServiceTest {
                 new IndicadoresPainelResposta(10L, 8, 5, 3, 2, 7, 0));
     }
 
-    /** Impede que o pesquisador consulte indicadores de outro estudo. */
+    /**
+     * Impede que o pesquisador consulte indicadores de outro estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void pesquisadorSemVinculoRecebe404() {
         when(estudos.findByIdAndResponsavelId(10L, 1L))
@@ -242,7 +283,11 @@ class IndicadoresPainelServiceTest {
         verifyNoInteractions(candidatos, participacoes, visitas);
     }
 
-    /** Impede a consulta por coordenador sem vínculo com o estudo. */
+    /**
+     * Impede a consulta por coordenador sem vínculo com o estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorSemVinculoRecebe404() {
         when(estudos.findByIdAndCoordenadorId(10L, 2L))
@@ -257,7 +302,11 @@ class IndicadoresPainelServiceTest {
         verifyNoInteractions(candidatos, participacoes, visitas);
     }
 
-    /** Rejeita a consulta de um estudo inexistente. */
+    /**
+     * Rejeita a consulta de um estudo inexistente.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoInexistenteRecebe404() {
         when(estudos.findByIdAndResponsavelId(99L, 1L))
@@ -272,7 +321,12 @@ class IndicadoresPainelServiceTest {
         verifyNoInteractions(candidatos, participacoes, visitas);
     }
 
-    /** Rejeita os perfis que não possuem acesso ao painel. */
+    /**
+     * Rejeita os perfis que não possuem acesso ao painel.
+     *
+     * @param perfil valor de perfil
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PARTICIPANTE"})
@@ -286,7 +340,11 @@ class IndicadoresPainelServiceTest {
         verifyNoInteractions(estudos, candidatos, participacoes, visitas);
     }
 
-    /** Rejeita a consulta sem identidade autenticada. */
+    /**
+     * Rejeita a consulta sem identidade autenticada.
+     *
+     * @since 2.0
+     */
     @Test
     void autenticacaoAusenteRecebeAcessoNegado() {
         assertThatThrownBy(() -> servico.consultar(10L, null))
@@ -299,6 +357,7 @@ class IndicadoresPainelServiceTest {
      * Configura as contagens utilizadas nos cenários de sucesso.
      *
      * @param pendentes quantidade de visitas agendadas
+     * @since 2.0
      */
     private void prepararContagens(long pendentes) {
         when(candidatos.countByEstudoId(10L)).thenReturn(8L);
@@ -317,7 +376,15 @@ class IndicadoresPainelServiceTest {
                 10L, SituacaoVisita.AGENDADA)).thenReturn(pendentes);
     }
 
-    /** Cria uma conta com identificador definido para os testes. */
+    /**
+     * Cria uma conta com identificador definido para os testes.
+     *
+     * @param id identificador do registro
+     * @param nome nome informado
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario usuario(Long id, String nome, PerfilUsuario perfil) {
         Usuario retorno = new Usuario(
                 nome, "usuario" + id + "@teste.com", "senha", perfil);

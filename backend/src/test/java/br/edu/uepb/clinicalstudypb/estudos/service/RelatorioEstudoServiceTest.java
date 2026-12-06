@@ -34,7 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa a geração do PDF e o reaproveitamento das regras de acesso do painel.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 30/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -44,7 +44,12 @@ class RelatorioEstudoServiceTest {
     @Mock private UsuarioAutenticado autenticado;
     @InjectMocks private RelatorioEstudoService servico;
 
-    /** Confere o conteúdo real do PDF, incluindo acentos e todas as contagens. */
+    /**
+     * Confere o conteúdo real do PDF, incluindo acentos e todas as contagens.
+     *
+     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @since 2.0
+     */
     @Test
     void geraPdfComDadosDoPainel() throws IOException {
         when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
@@ -72,7 +77,12 @@ class RelatorioEstudoServiceTest {
         verify(painel).consultarDados(10L, autenticado);
     }
 
-    /** Confere o relatório de estudo encerrado sem registros. */
+    /**
+     * Confere o relatório de estudo encerrado sem registros.
+     *
+     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @since 2.0
+     */
     @Test
     void geraPdfComIndicadoresZerados() throws IOException {
         when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
@@ -85,7 +95,12 @@ class RelatorioEstudoServiceTest {
                 "Visitas realizadas: 0", "Visitas pendentes: 0");
     }
 
-    /** Confere que o título com 150 caracteres não perde conteúdo. */
+    /**
+     * Confere que o título com 150 caracteres não perde conteúdo.
+     *
+     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @since 2.0
+     */
     @Test
     void preservaTituloLongo() throws IOException {
         String titulo = "W".repeat(150);
@@ -98,7 +113,12 @@ class RelatorioEstudoServiceTest {
         assertThat(texto).contains("Estado: Planejamento");
     }
 
-    /** Confere que caracteres fora da fonte não impedem a geração do arquivo. */
+    /**
+     * Confere que caracteres fora da fonte não impedem a geração do arquivo.
+     *
+     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @since 2.0
+     */
     @Test
     void representaCaractereNaoSuportado() throws IOException {
         when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
@@ -109,7 +129,12 @@ class RelatorioEstudoServiceTest {
                 .contains("Título: Estudo [U+1F9EA]", "Estado: Recrutamento");
     }
 
-    /** Confere a normalização de acentos e espaços no título. */
+    /**
+     * Confere a normalização de acentos e espaços no título.
+     *
+     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @since 2.0
+     */
     @Test
     void normalizaAcentosEEspacosDoTitulo() throws IOException {
         when(painel.consultarDados(10L, autenticado)).thenReturn(new DadosPainel(
@@ -122,7 +147,12 @@ class RelatorioEstudoServiceTest {
                 "Estado: Recrutamento", "Total de candidatos: 4", "Total de incluídos: 0");
     }
 
-    /** Confere a quebra de linhas de um título longo sem perder palavras. */
+    /**
+     * Confere a quebra de linhas de um título longo sem perder palavras.
+     *
+     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @since 2.0
+     */
     @Test
     void preservaPalavrasDoTituloAoQuebrarLinhas() throws IOException {
         String titulo = "Avaliação clínica e acompanhamento dos participantes ".repeat(2)
@@ -137,7 +167,12 @@ class RelatorioEstudoServiceTest {
                 .contains("Título: " + titulo + " Estado: Recrutamento");
     }
 
-    /** Preserva a recusa de acesso por perfil. */
+    /**
+     * Preserva a recusa de acesso por perfil.
+     *
+     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @since 2.0
+     */
     @Test
     void propagaAcessoNegado() {
         when(painel.consultarDados(10L, autenticado))
@@ -147,7 +182,12 @@ class RelatorioEstudoServiceTest {
                 .isInstanceOf(AccessDeniedException.class);
     }
 
-    /** Preserva o 404 de estudo inexistente ou fora do vínculo. */
+    /**
+     * Preserva o 404 de estudo inexistente ou fora do vínculo.
+     *
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 2.0
+     */
     @Test
     void propagaEstudoNaoEncontrado() {
         when(painel.consultarDados(10L, autenticado))
@@ -164,6 +204,7 @@ class RelatorioEstudoServiceTest {
      * @param pdf conteúdo do documento
      * @return texto extraído
      * @throws IOException quando o arquivo não puder ser lido
+     * @since 2.0
      */
     private String extrairTexto(byte[] pdf) throws IOException {
         try (PDDocument documento = Loader.loadPDF(pdf)) {

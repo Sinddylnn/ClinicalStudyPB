@@ -56,7 +56,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
  * Testa as regras do registro de retirada de participantes.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 16/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -77,6 +77,11 @@ class RetiradaParticipanteServiceTest {
     private UsuarioAutenticado coordenador;
 
     // <-------------------PREPARAÇÃO DOS CENÁRIOS------------------->
+    /**
+     * Verifica o cenário de preparar Dados e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void prepararDados() {
         LocalDate hoje = LocalDate.now();
@@ -107,6 +112,12 @@ class RetiradaParticipanteServiceTest {
 
     // <-------------------CASOS DE SUCESSO------------------->
 
+    /**
+     * Verifica o cenário de registra Retirada Em Recrutamento Ou Execucao e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
     void registraRetiradaEmRecrutamentoOuExecucao(EstadoEstudo estado) {
@@ -131,6 +142,11 @@ class RetiradaParticipanteServiceTest {
         assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
     }
 
+    /**
+     * Verifica o cenário de cancela Visitas Pendentes E Preserva Visita Finalizada e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void cancelaVisitasPendentesEPreservaVisitaFinalizada() {
         prepararVinculos();
@@ -158,6 +174,12 @@ class RetiradaParticipanteServiceTest {
         verify(visitasAgendadas).saveAll(List.of(pendente));
     }
 
+    /**
+     * Verifica o cenário de conclusao Do Pedido Usa Motivo Do Pedido E Registra Retirada Completa e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
     void conclusaoDoPedidoUsaMotivoDoPedidoERegistraRetiradaCompleta(EstadoEstudo estado) {
@@ -200,6 +222,11 @@ class RetiradaParticipanteServiceTest {
         verify(participacoes).save(participacao);
     }
 
+    /**
+     * Verifica o cenário de conclusao Sem Motivo Usa Texto Automatico Do Rf20 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void conclusaoSemMotivoUsaTextoAutomaticoDoRf20() {
         prepararConclusao(null);
@@ -216,6 +243,11 @@ class RetiradaParticipanteServiceTest {
                 .isEqualTo("Retirada voluntária solicitada pelo participante");
     }
 
+    /**
+     * Verifica o cenário de conclusao Cancela Pedidos De Reagendamento Pendente Conforme Modelagem e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void conclusaoCancelaPedidosDeReagendamentoPendenteConformeModelagem() {
         prepararConclusao(null);
@@ -236,6 +268,12 @@ class RetiradaParticipanteServiceTest {
         assertThat(reagendamento.getEncerradaEm()).isNotNull();
     }
 
+    /**
+     * Verifica o cenário de perfil Nao Coordenador Nao Acessa Repositorios Na Conclusao e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "PARTICIPANTE"})
@@ -250,6 +288,11 @@ class RetiradaParticipanteServiceTest {
                 solicitacoesRetirada, solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de autenticacao Ausente Nao Pode Concluir Solicitacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void autenticacaoAusenteNaoPodeConcluirSolicitacao() {
         assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, null))
@@ -259,6 +302,11 @@ class RetiradaParticipanteServiceTest {
                 solicitacoesRetirada, solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de pedido De Outro Estudo Recebe404 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoDeOutroEstudoRecebe404() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -273,6 +321,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de coordenador Nao Vinculado Recebe404 Na Conclusao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorNaoVinculadoRecebe404NaConclusao() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -286,6 +339,11 @@ class RetiradaParticipanteServiceTest {
                 solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de pedido Ja Concluido Nao Altera Participacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoJaConcluidoNaoAlteraParticipacao() {
         SolicitacaoRetirada pedido = prepararConclusao(null);
@@ -300,6 +358,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de conclusao Com Participacao Ja Retirada Nao Altera Pedido Visitas Nem Reagendamentos e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void conclusaoComParticipacaoJaRetiradaNaoAlteraPedidoVisitasNemReagendamentos() {
         SolicitacaoRetirada pedido = prepararConclusao("Mudança de cidade");
@@ -321,6 +384,12 @@ class RetiradaParticipanteServiceTest {
         verify(participacoes, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de estudo Em Estado Invalido Impede Conclusao e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "ENCERRADO"})
     void estudoEmEstadoInvalidoImpedeConclusao(EstadoEstudo estado) {
@@ -336,6 +405,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de retirada Direta Conclui Pedido Pendente e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void retiradaDiretaConcluiPedidoPendente() {
         prepararVinculos();
@@ -356,6 +430,12 @@ class RetiradaParticipanteServiceTest {
         assertThat(pedido.getEncerradaEm()).isNotNull();
     }
 
+    /**
+     * Verifica o cenário de aceita Motivo Nos Limites Permitidos e o resultado esperado.
+     *
+     * @param tamanho valor de tamanho
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(ints = {1, 500})
     void aceitaMotivoNosLimitesPermitidos(int tamanho) {
@@ -376,6 +456,12 @@ class RetiradaParticipanteServiceTest {
 
     // <-------------------REJEIÇÕES------------------->
 
+    /**
+     * Verifica o cenário de impede Retirada Em Estado Invalido e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "ENCERRADO"})
     void impedeRetiradaEmEstadoInvalido(EstadoEstudo estado) {
@@ -392,6 +478,12 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas);
     }
 
+    /**
+     * Verifica o cenário de perfil Sem Permissao Nao Pode Registrar Retirada e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "PARTICIPANTE"})
@@ -406,6 +498,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(estudos, participacoes, visitasAgendadas);
     }
 
+    /**
+     * Verifica o cenário de autenticacao Ausente Nao Pode Registrar Retirada e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void autenticacaoAusenteNaoPodeRegistrarRetirada() {
         assertThatThrownBy(() -> servico.registrar(
@@ -415,6 +512,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(estudos, participacoes, visitasAgendadas);
     }
 
+    /**
+     * Verifica o cenário de coordenador Nao Vinculado Recebe404 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorNaoVinculadoRecebe404() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -429,6 +531,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas);
     }
 
+    /**
+     * Verifica o cenário de participacao De Outro Estudo Recebe404 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoDeOutroEstudoRecebe404() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -450,6 +557,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(visitasAgendadas);
     }
 
+    /**
+     * Verifica o cenário de participacao Inexistente Recebe404 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoInexistenteRecebe404() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -465,6 +577,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(visitasAgendadas);
     }
 
+    /**
+     * Verifica o cenário de retirada Eh Irreversivel E Impede Segundo Registro e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void retiradaEhIrreversivelEImpedeSegundoRegistro() {
         prepararVinculos();
@@ -482,6 +599,12 @@ class RetiradaParticipanteServiceTest {
         verify(participacoes, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de rejeita Motivo Vazio Sem Alterar Participacao e o resultado esperado.
+     *
+     * @param motivo motivo informado para a operação
+     * @since 2.0
+     */
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"   "})
@@ -499,6 +622,11 @@ class RetiradaParticipanteServiceTest {
         verify(participacoes, never()).save(any());
     }
 
+    /**
+     * Verifica o cenário de rejeita Motivo Acima Do Limite e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void rejeitaMotivoAcimaDoLimite() {
         prepararVinculos();
@@ -515,12 +643,24 @@ class RetiradaParticipanteServiceTest {
 
     // <-------------------APOIO AOS CENÁRIOS------------------->
 
+    /**
+     * Verifica o cenário de preparar Vinculos e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void prepararVinculos() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
                 .thenReturn(Optional.of(estudo));
         when(participacoes.findById(20L)).thenReturn(Optional.of(participacao));
     }
 
+    /**
+     * Verifica o cenário de preparar Conclusao e o resultado esperado.
+     *
+     * @param motivo motivo informado para a operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     private SolicitacaoRetirada prepararConclusao(String motivo) {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
                 .thenReturn(Optional.of(estudo));
@@ -530,6 +670,13 @@ class RetiradaParticipanteServiceTest {
         return pedido;
     }
 
+    /**
+     * Verifica o cenário de pedido e o resultado esperado.
+     *
+     * @param motivo motivo informado para a operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     private SolicitacaoRetirada pedido(String motivo) {
         SolicitacaoRetirada pedido = new SolicitacaoRetirada(
                 participacao, motivo, Instant.now());
@@ -537,6 +684,14 @@ class RetiradaParticipanteServiceTest {
         return pedido;
     }
 
+    /**
+     * Verifica o cenário de visita e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param dataHora data e hora relacionadas à operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     private VisitaAgendada visita(Long id, Instant dataHora) {
         VisitaAgendada visita = new VisitaAgendada(
                 participacao, visitaPrevista, dataHora);

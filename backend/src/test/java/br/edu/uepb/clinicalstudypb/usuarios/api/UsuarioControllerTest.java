@@ -593,7 +593,12 @@ class UsuarioControllerTest {
         return conta;
     }
 
-    /** Preserva o perfil necessário para consultar participações históricas. */
+    /**
+     * Preserva o perfil necessário para consultar participações históricas.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void impedeRetirarPerfilDeContaComParticipacao() throws Exception {
         contas.put(2L, conta(2L, PerfilUsuario.PARTICIPANTE));

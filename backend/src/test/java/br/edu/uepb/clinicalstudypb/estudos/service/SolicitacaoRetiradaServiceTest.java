@@ -45,7 +45,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa as validações, permissões e consultas dos pedidos de retirada.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -62,6 +62,11 @@ class SolicitacaoRetiradaServiceTest {
     private UsuarioAutenticado participanteAutenticado;
     private UsuarioAutenticado coordenadorAutenticado;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         Usuario pesquisador = conta("Pesquisador", PerfilUsuario.PESQUISADOR, 2L);
@@ -78,6 +83,11 @@ class SolicitacaoRetiradaServiceTest {
         coordenadorAutenticado = new UsuarioAutenticado(coordenador);
     }
 
+    /**
+     * Verifica o cenário de cria Pedido Sem Corpo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void criaPedidoSemCorpo() {
         prepararPedidoComPersistencia();
@@ -94,6 +104,11 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(participacao.getRetiradaPor()).isNull();
     }
 
+    /**
+     * Verifica o cenário de cria Pedido Com Motivo Normalizado e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void criaPedidoComMotivoNormalizado() {
         prepararPedidoComPersistencia();
@@ -104,6 +119,11 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(resposta.motivo()).isEqualTo("Mudança de cidade");
     }
 
+    /**
+     * Verifica o cenário de motivo Em Branco Eh Tratado Como Ausente e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoEmBrancoEhTratadoComoAusente() {
         prepararPedidoComPersistencia();
@@ -114,6 +134,12 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(resposta.motivo()).isNull();
     }
 
+    /**
+     * Verifica o cenário de aceita Pedido Durante Recrutamento Ou Execucao e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
     void aceitaPedidoDuranteRecrutamentoOuExecucao(EstadoEstudo estado) {
@@ -124,6 +150,11 @@ class SolicitacaoRetiradaServiceTest {
                 .isEqualTo(SituacaoSolicitacao.PENDENTE);
     }
 
+    /**
+     * Verifica o cenário de perfil Nao Participante Nao Acessa Repositorios e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void perfilNaoParticipanteNaoAcessaRepositorios() {
         UsuarioAutenticado outroPerfil =
@@ -135,6 +166,11 @@ class SolicitacaoRetiradaServiceTest {
         verifyNoInteractions(estudos, participacoes, pedidos);
     }
 
+    /**
+     * Verifica o cenário de participante Sem Vinculo Recebe404 Sem Bloquear Estudo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void participanteSemVinculoRecebe404SemBloquearEstudo() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
@@ -148,6 +184,11 @@ class SolicitacaoRetiradaServiceTest {
         verify(participacoes, never()).findById(20L);
     }
 
+    /**
+     * Verifica o cenário de participacao De Outro Participante Nao Eh Encontrada e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoDeOutroParticipanteNaoEhEncontrada() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
@@ -159,6 +200,11 @@ class SolicitacaoRetiradaServiceTest {
         verify(estudos, never()).bloquearPorId(10L);
     }
 
+    /**
+     * Verifica o cenário de estudo Inexistente Durante Bloqueio Retorna404 Sem Criar Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoInexistenteDuranteBloqueioRetorna404SemCriarPedido() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
@@ -176,6 +222,11 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.ATIVA);
     }
 
+    /**
+     * Verifica o cenário de participacao Inexistente Depois Do Bloqueio Retorna404 Sem Criar Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoInexistenteDepoisDoBloqueioRetorna404SemCriarPedido() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
@@ -192,6 +243,11 @@ class SolicitacaoRetiradaServiceTest {
         verifyNoInteractions(pedidos);
     }
 
+    /**
+     * Verifica o cenário de bloqueia Estudo Antes De Reler Participacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void bloqueiaEstudoAntesDeRelerParticipacao() {
         prepararPedidoComPersistencia();
@@ -204,6 +260,11 @@ class SolicitacaoRetiradaServiceTest {
         ordem.verify(participacoes).findById(20L);
     }
 
+    /**
+     * Verifica o cenário de participacao Retirada Nao Pode Solicitar Novamente e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoRetiradaNaoPodeSolicitarNovamente() {
         participacao.registrarRetirada("Motivo", Instant.now(), coordenador);
@@ -216,6 +277,12 @@ class SolicitacaoRetiradaServiceTest {
         verify(pedidos, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Verifica o cenário de estado Invalido Impede Pedido e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "ENCERRADO"})
     void estadoInvalidoImpedePedido(EstadoEstudo estado) {
@@ -229,6 +296,11 @@ class SolicitacaoRetiradaServiceTest {
         verify(pedidos, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Verifica o cenário de pedido Pendente Existente Retorna Conflito e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoPendenteExistenteRetornaConflito() {
         prepararPedido();
@@ -242,6 +314,11 @@ class SolicitacaoRetiradaServiceTest {
         verify(pedidos, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Verifica o cenário de lista Pedidos Do Coordenador Sem Filtro e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void listaPedidosDoCoordenadorSemFiltro() {
         SolicitacaoRetirada pedido = pedido(30L, "Motivo");
@@ -260,6 +337,11 @@ class SolicitacaoRetiradaServiceTest {
                         org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Verifica o cenário de lista Pedidos Do Coordenador Com Filtro e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void listaPedidosDoCoordenadorComFiltro() {
         when(estudos.findByIdAndCoordenadorId(10L, 3L)).thenReturn(Optional.of(estudo));
@@ -273,6 +355,11 @@ class SolicitacaoRetiradaServiceTest {
                 .findByParticipacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(10L);
     }
 
+    /**
+     * Verifica o cenário de coordenador Nao Vinculado Recebe404 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorNaoVinculadoRecebe404() {
         when(estudos.findByIdAndCoordenadorId(10L, 3L)).thenReturn(Optional.empty());
@@ -284,6 +371,11 @@ class SolicitacaoRetiradaServiceTest {
         verifyNoInteractions(pedidos);
     }
 
+    /**
+     * Verifica o cenário de perfil Nao Coordenador Nao Pode Listar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void perfilNaoCoordenadorNaoPodeListar() {
         assertThatThrownBy(() -> servico.listar(10L, null, participanteAutenticado))
@@ -292,6 +384,11 @@ class SolicitacaoRetiradaServiceTest {
         verifyNoInteractions(estudos, pedidos);
     }
 
+    /**
+     * Verifica o cenário de preparar Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void prepararPedido() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
                 .thenReturn(Optional.of(20L));
@@ -299,6 +396,11 @@ class SolicitacaoRetiradaServiceTest {
         when(participacoes.findById(20L)).thenReturn(Optional.of(participacao));
     }
 
+    /**
+     * Verifica o cenário de preparar Pedido Com Persistencia e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void prepararPedidoComPersistencia() {
         prepararPedido();
         when(pedidos.existsByParticipacaoIdAndSituacao(
@@ -312,12 +414,29 @@ class SolicitacaoRetiradaServiceTest {
                 });
     }
 
+    /**
+     * Verifica o cenário de pedido e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param motivo motivo informado para a operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     private SolicitacaoRetirada pedido(Long id, String motivo) {
         SolicitacaoRetirada pedido = new SolicitacaoRetirada(participacao, motivo, Instant.now());
         ReflectionTestUtils.setField(pedido, "id", id);
         return pedido;
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param nome nome informado
+     * @param perfil valor de perfil
+     * @param id identificador do registro
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(String nome, PerfilUsuario perfil, Long id) {
         Usuario conta = new Usuario(nome, nome.toLowerCase() + "@teste.com", "senha", perfil);
         ReflectionTestUtils.setField(conta, "id", id);

@@ -44,7 +44,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Confere a concorrência entre respostas ao reagendamento e a retirada no PostgreSQL.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @SpringBootTest
@@ -69,6 +69,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     private Instant outraData;
     private Instant confirmacao;
 
+    /**
+     * Verifica o cenário de configurar Banco e o resultado esperado.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 2.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url",
@@ -79,6 +85,11 @@ class SolicitacaoReagendamentoConcorrenciaIT {
                 () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         transacao = new TransactionTemplate(gerenteDeTransacao);
@@ -138,6 +149,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         });
     }
 
+    /**
+     * Verifica o cenário de limpar e o resultado esperado.
+     *
+     * @throws InterruptedException quando ocorrer uma falha do tipo InterruptedException
+     * @since 2.0
+     */
     @AfterEach
     void limpar() throws InterruptedException {
         encerrarExecutor();
@@ -190,6 +207,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         ids = null;
     }
 
+    /**
+     * Verifica o cenário de somente Uma Aprovacao Simultanea Altera A Visita e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void somenteUmaAprovacaoSimultaneaAlteraAVisita() throws Exception {
         List<String> resultados = disputar(
@@ -208,6 +231,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         });
     }
 
+    /**
+     * Verifica o cenário de aprovacao E Recusa Simultaneas Nao Sobrescrevem Resposta e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void aprovacaoERecusaSimultaneasNaoSobrescrevemResposta() throws Exception {
         List<String> resultados = disputar(
@@ -227,6 +256,13 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         });
     }
 
+    /**
+     * Verifica o cenário de resposta Concorrente Com Retirada Preserva Estado Final e o resultado esperado.
+     *
+     * @param aprovar valor de aprovar
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void respostaConcorrenteComRetiradaPreservaEstadoFinal(boolean aprovar) throws Exception {
@@ -259,17 +295,39 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         });
     }
 
+    /**
+     * Verifica o cenário de aprovar e o resultado esperado.
+     *
+     * @param data valor de data
+     * @return resultado da operação
+     * @since 2.0
+     */
     private String aprovar(Instant data) {
         return reagendamentos.aprovar(ids.estudoId, ids.pedidoId,
                 new AprovacaoReagendamentoEntrada(data), autenticado).situacao().name();
     }
 
+    /**
+     * Verifica o cenário de recusar e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     private String recusar() {
         return reagendamentos.recusar(ids.estudoId, ids.pedidoId,
                 new RecusaReagendamentoEntrada("Sem disponibilidade"), autenticado).situacao().name();
     }
 
     // Cada chamada ocorre em uma thread própria e usa a transação do serviço.
+    /**
+     * Verifica o cenário de disputar e o resultado esperado.
+     *
+     * @param primeira valor de primeira
+     * @param segunda valor de segunda
+     * @return resultado da operação
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     private List<String> disputar(Callable<String> primeira, Callable<String> segunda)
             throws Exception {
         CyclicBarrier barreira = new CyclicBarrier(2);
@@ -283,6 +341,15 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         }
     }
 
+    /**
+     * Verifica o cenário de executar e o resultado esperado.
+     *
+     * @param barreira valor de barreira
+     * @param operacao valor de operacao
+     * @return resultado da operação
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     private String executar(CyclicBarrier barreira, Callable<String> operacao)
             throws Exception {
         barreira.await(30, TimeUnit.SECONDS);
@@ -293,6 +360,13 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         }
     }
 
+    /**
+     * Verifica o cenário de conferir Pedido e o resultado esperado.
+     *
+     * @param situacao situação usada na operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     private SolicitacaoReagendamento conferirPedido(SituacaoSolicitacao situacao) {
         SolicitacaoReagendamento pedido = entidades.find(SolicitacaoReagendamento.class, ids.pedidoId);
         assertThat(pedido).isNotNull();
@@ -312,6 +386,15 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         return pedido;
     }
 
+    /**
+     * Verifica o cenário de conferir Visita e o resultado esperado.
+     *
+     * @param pedido pedido relacionado à operação
+     * @param data valor de data
+     * @param situacao situação usada na operação
+     * @param presenca valor de presenca
+     * @since 2.0
+     */
     private void conferirVisita(SolicitacaoReagendamento pedido, Instant data,
             SituacaoVisita situacao, Instant presenca) {
         VisitaAgendada visita = pedido.getVisitaAgendada();
@@ -325,6 +408,13 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         assertThat(total).isEqualTo(1L);
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Teste " + perfil,
@@ -335,6 +425,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         return usuario;
     }
 
+    /**
+     * Verifica o cenário de apagar Usuario e o resultado esperado.
+     *
+     * @param usuarioId valor de usuario id
+     * @since 2.0
+     */
     private void apagarUsuario(Long usuarioId) {
         if (usuarioId != null) {
             entidades.createNativeQuery("DELETE FROM usuarios WHERE id = :id")
@@ -343,6 +439,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         }
     }
 
+    /**
+     * Verifica o cenário de encerrar Executor e o resultado esperado.
+     *
+     * @throws InterruptedException quando ocorrer uma falha do tipo InterruptedException
+     * @since 2.0
+     */
     private void encerrarExecutor() throws InterruptedException {
         if (executor == null) {
             return;
@@ -354,6 +456,13 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         executor = null;
     }
 
+    /**
+     * Agrupa verificações automatizadas de cenario ids.
+     *
+     * @author Luiz
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private static class CenarioIds {
         private Long pesquisadorId;
         private Long coordenadorId;

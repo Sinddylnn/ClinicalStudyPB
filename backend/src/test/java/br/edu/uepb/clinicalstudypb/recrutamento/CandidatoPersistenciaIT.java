@@ -41,6 +41,12 @@ class CandidatoPersistenciaIT {
     @Autowired
     private EntityManager entidades;
 
+    /**
+     * Verifica o cenário de configurar Banco e o resultado esperado.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 1.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add(
@@ -61,6 +67,11 @@ class CandidatoPersistenciaIT {
 
     // <-------------------TESTE DE PERSISTÊNCIA------------------->
 
+    /**
+     * Verifica o cenário de salva E Consulta Candidato No Banco e o resultado esperado.
+     *
+     * @since 1.0
+     */
     @Test
     void salvaEConsultaCandidatoNoBanco() {
 

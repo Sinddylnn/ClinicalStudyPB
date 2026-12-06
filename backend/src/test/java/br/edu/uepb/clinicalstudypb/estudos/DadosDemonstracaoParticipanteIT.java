@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Verifica a carga da T4063 em schemas isolados do PostgreSQL de testes.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 02/12/2026
  */
 @EnabledIfEnvironmentVariable(named = "CLINICALSTUDYPB_TEST_DB_URL", matches = ".+")
@@ -32,7 +32,7 @@ class DadosDemonstracaoParticipanteIT {
      * Verifica a participação e as visitas geradas em um banco novo.
      *
      * @throws SQLException se a conexão ou consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void migraBancoLimpoAteV13ComDadosDoParticipante() throws SQLException {
@@ -44,7 +44,7 @@ class DadosDemonstracaoParticipanteIT {
      * e a ausência de duplicação ao executar o Flyway novamente.
      *
      * @throws SQLException se a conexão ou consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void evoluiBancoV12PreservandoDadosSemDuplicarDemonstracao() throws SQLException {
@@ -56,7 +56,7 @@ class DadosDemonstracaoParticipanteIT {
      *
      * @param conta conta fictícia cujo e-mail será alterado
      * @throws SQLException se a conexão ou consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(strings = {"pesquisador", "coordenador", "participante"})
@@ -69,7 +69,7 @@ class DadosDemonstracaoParticipanteIT {
      *
      * @param conta conta fictícia que será desativada
      * @throws SQLException se a conexão ou consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(strings = {"pesquisador", "coordenador", "participante"})
@@ -83,7 +83,7 @@ class DadosDemonstracaoParticipanteIT {
      *
      * @param conta conta fictícia que terá o perfil alterado
      * @throws SQLException se a conexão ou consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(strings = {"pesquisador", "coordenador", "participante"})
@@ -98,7 +98,7 @@ class DadosDemonstracaoParticipanteIT {
      * @param conta prefixo do e-mail da conta fictícia
      * @param alteracao atribuição SQL definida pelos cenários de teste
      * @throws SQLException se a conexão ou consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     private void verificarCargaIgnorada(String conta, String alteracao) throws SQLException {
         String url = System.getenv("CLINICALSTUDYPB_TEST_DB_URL");
@@ -150,7 +150,7 @@ class DadosDemonstracaoParticipanteIT {
      * @param sql comando JDBC do schema de testes
      * @return registros ordenados por identificador, agrupados por tabela
      * @throws SQLException se alguma consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     private Map<String, List<String>> consultarRegistrosDaCarga(Statement sql) throws SQLException {
         Map<String, List<String>> registros = new LinkedHashMap<>();
@@ -168,7 +168,7 @@ class DadosDemonstracaoParticipanteIT {
      *
      * @param bancoExistente indica se a V12 deve ser aplicada antes da V13
      * @throws SQLException se a conexão ou consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     private void verificarMigracao(boolean bancoExistente) throws SQLException {
         String url = System.getenv("CLINICALSTUDYPB_TEST_DB_URL");
@@ -241,7 +241,7 @@ class DadosDemonstracaoParticipanteIT {
      * @param antes dia local antes da migração
      * @param depois dia local após a migração
      * @throws SQLException se alguma consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     private void conferirDemonstracao(Statement sql, LocalDate antes, LocalDate depois) throws SQLException {
         assertThat(contar(sql, "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '13' AND success"))
@@ -337,7 +337,7 @@ class DadosDemonstracaoParticipanteIT {
      * @param sql comando JDBC
      * @return data no fuso do acompanhamento
      * @throws SQLException se a consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     private LocalDate hojeNoBanco(Statement sql) throws SQLException {
         try (var dados = sql.executeQuery("SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'America/Recife')::date")) {
@@ -353,7 +353,7 @@ class DadosDemonstracaoParticipanteIT {
      * @param consulta consulta SQL de contagem
      * @return quantidade encontrada
      * @throws SQLException se a consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     private long contar(Statement sql, String consulta) throws SQLException {
         try (var dados = sql.executeQuery(consulta)) {
@@ -369,7 +369,7 @@ class DadosDemonstracaoParticipanteIT {
      * @param consulta consulta que retorna uma coluna textual
      * @return registros consultados
      * @throws SQLException se a consulta falhar
-     * @since 1.0
+     * @since 2.0
      */
     private List<String> consultarLinhas(Statement sql, String consulta) throws SQLException {
         List<String> linhas = new ArrayList<>();

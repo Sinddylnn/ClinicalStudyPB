@@ -35,7 +35,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa o contrato HTTP e as permissões do painel de indicadores.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 @WebMvcTest(IndicadoresPainelController.class)
@@ -62,7 +62,7 @@ class IndicadoresPainelControllerTest {
      *
      * @param perfil perfil autorizado
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -95,7 +95,7 @@ class IndicadoresPainelControllerTest {
      * Confere a resposta de um estudo sem registros.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void estudoSemRegistrosRetornaIndicadoresZerados() throws Exception {
@@ -122,7 +122,7 @@ class IndicadoresPainelControllerTest {
      *
      * @param perfil perfil sem permissão
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -144,7 +144,7 @@ class IndicadoresPainelControllerTest {
      * Confere o bloqueio de consultas sem autenticação.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaSemLoginRecebe401() throws Exception {
@@ -161,7 +161,7 @@ class IndicadoresPainelControllerTest {
      *
      * @param perfil perfil anteriormente autorizado
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -185,7 +185,7 @@ class IndicadoresPainelControllerTest {
      *
      * @param perfil perfil anteriormente autorizado
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -207,7 +207,7 @@ class IndicadoresPainelControllerTest {
      *
      * @param perfil perfil utilizado na consulta
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -232,7 +232,7 @@ class IndicadoresPainelControllerTest {
      * Rejeita identificadores de estudo com formato inválido.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void identificadorInvalidoRecebe400() throws Exception {
@@ -256,7 +256,7 @@ class IndicadoresPainelControllerTest {
      * @param id identificador do usuário
      * @param perfil perfil do usuário
      * @return usuário utilizado no teste
-     * @since 1.0
+     * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(

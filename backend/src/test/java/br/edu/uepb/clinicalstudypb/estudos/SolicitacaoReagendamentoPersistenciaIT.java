@@ -39,7 +39,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Confere as consultas e os efeitos das respostas aos pedidos no PostgreSQL real.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @SpringBootTest
@@ -56,6 +56,12 @@ class SolicitacaoReagendamentoPersistenciaIT {
     @Autowired private VisitaAgendadaRepository visitas;
     @Autowired private EntityManager entidades;
 
+    /**
+     * Verifica o cenário de configurar Banco e o resultado esperado.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 2.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url",
@@ -66,6 +72,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
                 () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Verifica o cenário de aprovacao Persiste Nova Data Na Mesma Visita E Limpa Confirmacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void aprovacaoPersisteNovaDataNaMesmaVisitaELimpaConfirmacao() {
         Cenario cenario = criarCenario();
@@ -109,6 +120,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
         assertThat(pedidoApp.encerradaEm()).isNotNull();
     }
 
+    /**
+     * Verifica o cenário de recusa Persiste Justificativa E Mantem Visita E Confirmacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void recusaPersisteJustificativaEMantemVisitaEConfirmacao() {
         Cenario cenario = criarCenario();
@@ -146,6 +162,12 @@ class SolicitacaoReagendamentoPersistenciaIT {
         assertThat(pedidoApp.justificativaRecusa()).isEqualTo("Sem disponibilidade");
     }
 
+    /**
+     * Verifica o cenário de resposta Permite Novo Pedido Para Mesma Visita e o resultado esperado.
+     *
+     * @param aprovar valor de aprovar
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void respostaPermiteNovoPedidoParaMesmaVisita(boolean aprovar) {
@@ -180,6 +202,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
                         aprovar ? SituacaoSolicitacao.APROVADA : SituacaoSolicitacao.RECUSADA);
     }
 
+    /**
+     * Verifica o cenário de listagem Filtra Ordena E Isola Estudos No Banco e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void listagemFiltraOrdenaEIsolaEstudosNoBanco() {
         Cenario cenario = criarCenario();
@@ -220,6 +247,12 @@ class SolicitacaoReagendamentoPersistenciaIT {
                 .isEmpty();
     }
 
+    /**
+     * Verifica o cenário de rejeita Resposta Ao Pedido De Outro Estudo e o resultado esperado.
+     *
+     * @param aprovar valor de aprovar
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void rejeitaRespostaAoPedidoDeOutroEstudo(boolean aprovar) {
@@ -244,6 +277,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
                 .isEqualTo(SituacaoSolicitacao.PENDENTE);
     }
 
+    /**
+     * Verifica o cenário de coordenador Sem Vinculo Nao Consulta Pedidos Do Estudo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorSemVinculoNaoConsultaPedidosDoEstudo() {
         Cenario cenario = criarCenario();
@@ -256,6 +294,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
                         erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
     }
 
+    /**
+     * Verifica o cenário de listagem Ignora Pedido Com Protocolo De Outro Estudo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void listagemIgnoraPedidoComProtocoloDeOutroEstudo() {
         Cenario cenario = criarCenario();
@@ -272,6 +315,12 @@ class SolicitacaoReagendamentoPersistenciaIT {
                 .containsExactly(validoId);
     }
 
+    /**
+     * Verifica o cenário de rejeita Resposta Ao Pedido Com Protocolo De Outro Estudo e o resultado esperado.
+     *
+     * @param aprovar valor de aprovar
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void rejeitaRespostaAoPedidoComProtocoloDeOutroEstudo(boolean aprovar) {
@@ -315,6 +364,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
         assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmacao);
     }
 
+    /**
+     * Verifica o cenário de filtro Concluida Retorna Lista Vazia e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void filtroConcluidaRetornaListaVazia() {
         Cenario cenario = criarCenario();
@@ -326,6 +380,13 @@ class SolicitacaoReagendamentoPersistenciaIT {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Verifica o cenário de criar Pedido Com Protocolo De Outro Estudo e o resultado esperado.
+     *
+     * @param cenario valor de cenario
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Long criarPedidoComProtocoloDeOutroEstudo(Cenario cenario) {
         Cenario outro = criarCenario();
 
@@ -347,6 +408,13 @@ class SolicitacaoReagendamentoPersistenciaIT {
         return pedido.getId();
     }
 
+    /**
+     * Verifica o cenário de pedir e o resultado esperado.
+     *
+     * @param cenario valor de cenario
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Long pedir(Cenario cenario) {
         recarregar();
         Long id = visitasParticipante.pedirReagendamento(cenario.visita().getId(),
@@ -356,19 +424,44 @@ class SolicitacaoReagendamentoPersistenciaIT {
         return id;
     }
 
+    /**
+     * Verifica o cenário de recarregar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void recarregar() {
         entidades.flush();
         entidades.clear();
     }
 
+    /**
+     * Verifica o cenário de coordenador e o resultado esperado.
+     *
+     * @param cenario valor de cenario
+     * @return resultado da operação
+     * @since 2.0
+     */
     private UsuarioAutenticado coordenador(Cenario cenario) {
         return new UsuarioAutenticado(cenario.coordenador());
     }
 
+    /**
+     * Verifica o cenário de participante e o resultado esperado.
+     *
+     * @param cenario valor de cenario
+     * @return resultado da operação
+     * @since 2.0
+     */
     private UsuarioAutenticado participante(Cenario cenario) {
         return new UsuarioAutenticado(cenario.participante());
     }
 
+    /**
+     * Verifica o cenário de criar Cenario e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Cenario criarCenario() {
         LocalDate hoje = LocalDate.now(ZONA);
         Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
@@ -397,6 +490,13 @@ class SolicitacaoReagendamentoPersistenciaIT {
         return new Cenario(estudo, coordenador, participante, participacao, visita);
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Teste " + perfil,
                 UUID.randomUUID() + "@example.test", "hash-ficticio", perfil);
@@ -404,6 +504,19 @@ class SolicitacaoReagendamentoPersistenciaIT {
         return usuario;
     }
 
+    /**
+     * Agrupa verificações automatizadas de cenario.
+     *
+     * @param estudo estudo relacionado à operação
+     * @param coordenador valor de coordenador
+     * @param participante valor de participante
+     * @param participacao participação relacionada à operação
+     * @param visita visita relacionada à operação
+     *
+     * @author Luiz
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private record Cenario(Estudo estudo, Usuario coordenador, Usuario participante,
                            Participacao participacao, VisitaAgendada visita) {
     }

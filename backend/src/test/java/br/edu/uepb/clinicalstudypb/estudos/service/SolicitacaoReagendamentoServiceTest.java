@@ -50,12 +50,25 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa as consultas, permissões e regras de resposta aos pedidos de reagendamento.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @ExtendWith(MockitoExtension.class)
 class SolicitacaoReagendamentoServiceTest {
 
+    /**
+     * Agrupa verificações automatizadas de acao.
+     *
+     * <ul>
+     * <li>{@code LISTAR}: valor listar</li>
+     * <li>{@code APROVAR}: valor aprovar</li>
+     * <li>{@code RECUSAR}: valor recusar</li>
+     * </ul>
+     *
+     * @author Luiz
+     * @version 2.0
+     * @since 28/11/2026
+     */
     enum Acao {
         LISTAR,
         APROVAR,
@@ -81,6 +94,11 @@ class SolicitacaoReagendamentoServiceTest {
     private Instant dataAprovada;
     private Instant confirmacao;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         LocalDate hoje = LocalDate.now(ZONA);
@@ -138,6 +156,11 @@ class SolicitacaoReagendamentoServiceTest {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Verifica o cenário de lista Pedidos Do Estudo Sem Filtro e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void listaPedidosDoEstudoSemFiltro() {
         prepararConsulta();
@@ -167,6 +190,11 @@ class SolicitacaoReagendamentoServiceTest {
         assertThat(item.encerradaEm()).isNull();
     }
 
+    /**
+     * Verifica o cenário de lista Pedidos Com Filtro De Situacao e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void listaPedidosComFiltroDeSituacao() {
         prepararConsulta();
@@ -188,6 +216,11 @@ class SolicitacaoReagendamentoServiceTest {
                 .isEqualTo("Sem disponibilidade");
     }
 
+    /**
+     * Verifica o cenário de retorna Lista Vazia Quando Nao Ha Pedidos e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void retornaListaVaziaQuandoNaoHaPedidos() {
         prepararConsulta();
@@ -200,6 +233,11 @@ class SolicitacaoReagendamentoServiceTest {
         assertThat(servico.listar(10L, null, autenticado)).isEmpty();
     }
 
+    /**
+     * Verifica o cenário de permite Consultar Pedidos Encerrados Em Estudo Encerrado e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void permiteConsultarPedidosEncerradosEmEstudoEncerrado() {
         ReflectionTestUtils.setField(
@@ -223,6 +261,12 @@ class SolicitacaoReagendamentoServiceTest {
 
     // <-------------------APROVAÇÃO------------------->
 
+    /**
+     * Verifica o cenário de aprova Pedido E Reagenda A Mesma Visita e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class,
             names = {"RECRUTAMENTO", "EXECUCAO"})
@@ -255,6 +299,11 @@ class SolicitacaoReagendamentoServiceTest {
         assertThat(visita.getPresencaConfirmadaEm()).isNull();
     }
 
+    /**
+     * Verifica o cenário de rejeita Data Aprovada Nula e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void rejeitaDataAprovadaNula() {
         prepararResposta();
@@ -267,6 +316,11 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de rejeita Data Anterior A Hoje e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void rejeitaDataAnteriorAHoje() {
         prepararResposta();
@@ -282,6 +336,11 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de rejeita Data Posterior Ao Fim Do Estudo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void rejeitaDataPosteriorAoFimDoEstudo() {
         prepararResposta();
@@ -297,6 +356,11 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de rejeita Data Anterior Ao Inicio Do Estudo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void rejeitaDataAnteriorAoInicioDoEstudo() {
         LocalDate hoje = LocalDate.now(ZONA);
@@ -317,6 +381,12 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de aceita Hoje EO Ultimo Dia Do Estudo e o resultado esperado.
+     *
+     * @param dias valor de dias
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(ints = {0, 30})
     void aceitaHojeEOUltimoDiaDoEstudo(int dias) {
@@ -335,6 +405,11 @@ class SolicitacaoReagendamentoServiceTest {
         assertThat(visita.getDataHora()).isEqualTo(data);
     }
 
+    /**
+     * Verifica o cenário de aceita Data Aprovada No Inicio Do Estudo e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void aceitaDataAprovadaNoInicioDoEstudo() {
         LocalDate inicio = LocalDate.now(ZONA).plusDays(1);
@@ -358,6 +433,12 @@ class SolicitacaoReagendamentoServiceTest {
 
     // <-------------------RECUSA------------------->
 
+    /**
+     * Verifica o cenário de recusa Pedido Sem Alterar Visita e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class,
             names = {"RECRUTAMENTO", "EXECUCAO"})
@@ -385,6 +466,12 @@ class SolicitacaoReagendamentoServiceTest {
         verificarVisitaInalterada();
     }
 
+    /**
+     * Verifica o cenário de rejeita Justificativa Ausente Ou Vazia e o resultado esperado.
+     *
+     * @param justificativa valor de justificativa
+     * @since 2.0
+     */
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {" ", "   ", "\t"})
@@ -399,6 +486,11 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de rejeita Justificativa Com Mais De500 Caracteres e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void rejeitaJustificativaComMaisDe500Caracteres() {
         prepararResposta();
@@ -411,6 +503,12 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de aceita Justificativa Nos Limites Permitidos e o resultado esperado.
+     *
+     * @param tamanho valor de tamanho
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(ints = {1, 500})
     void aceitaJustificativaNosLimitesPermitidos(int tamanho) {
@@ -431,6 +529,11 @@ class SolicitacaoReagendamentoServiceTest {
         verificarVisitaInalterada();
     }
 
+    /**
+     * Verifica o cenário de aceita Justificativa De500 Caracteres Apos Remover Espacos e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void aceitaJustificativaDe500CaracteresAposRemoverEspacos() {
         prepararResposta();
@@ -453,6 +556,12 @@ class SolicitacaoReagendamentoServiceTest {
 
     // <-------------------REGRAS COMPARTILHADAS------------------->
 
+    /**
+     * Verifica o cenário de rejeita Participacao Retirada e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = Acao.class, names = {"APROVAR", "RECUSAR"})
     void rejeitaParticipacaoRetirada(Acao acao) {
@@ -470,6 +579,12 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de rejeita Estudo Fora Dos Estados Permitidos e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = Acao.class, names = {"APROVAR", "RECUSAR"})
     void rejeitaEstudoForaDosEstadosPermitidos(Acao acao) {
@@ -488,6 +603,12 @@ class SolicitacaoReagendamentoServiceTest {
         }
     }
 
+    /**
+     * Verifica o cenário de rejeita Visita Que Nao Esta Agendada e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = Acao.class, names = {"APROVAR", "RECUSAR"})
     void rejeitaVisitaQueNaoEstaAgendada(Acao acao) {
@@ -512,6 +633,12 @@ class SolicitacaoReagendamentoServiceTest {
         }
     }
 
+    /**
+     * Verifica o cenário de rejeita Pedido Que Nao Esta Pendente e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = Acao.class, names = {"APROVAR", "RECUSAR"})
     void rejeitaPedidoQueNaoEstaPendente(Acao acao) {
@@ -534,6 +661,12 @@ class SolicitacaoReagendamentoServiceTest {
 
     // <-------------------PERMISSÕES E VÍNCULOS------------------->
 
+    /**
+     * Verifica o cenário de rejeita Perfis Nao Autorizados e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(Acao.class)
     void rejeitaPerfisNaoAutorizados(Acao acao) {
@@ -556,6 +689,11 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de listagem De Estudo Sem Vinculo Retorna404 e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void listagemDeEstudoSemVinculoRetorna404() {
         when(estudos.findByIdAndCoordenadorId(10L, 3L))
@@ -569,6 +707,12 @@ class SolicitacaoReagendamentoServiceTest {
         verifyNoInteractions(pedidos);
     }
 
+    /**
+     * Verifica o cenário de resposta De Estudo Sem Vinculo Retorna404 e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = Acao.class, names = {"APROVAR", "RECUSAR"})
     void respostaDeEstudoSemVinculoRetorna404(Acao acao) {
@@ -584,6 +728,12 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de pedido Inexistente Ou De Outro Estudo Retorna404 e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = Acao.class, names = {"APROVAR", "RECUSAR"})
     void pedidoInexistenteOuDeOutroEstudoRetorna404(Acao acao) {
@@ -601,6 +751,12 @@ class SolicitacaoReagendamentoServiceTest {
         verificarPedidoInalterado();
     }
 
+    /**
+     * Verifica o cenário de bloqueia Estudo Antes De Consultar Pedido e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = Acao.class, names = {"APROVAR", "RECUSAR"})
     void bloqueiaEstudoAntesDeConsultarPedido(Acao acao) {
@@ -619,6 +775,15 @@ class SolicitacaoReagendamentoServiceTest {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param nome nome informado
+     * @param perfil valor de perfil
+     * @param id identificador do registro
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(String nome, PerfilUsuario perfil, Long id) {
         Usuario usuario = new Usuario(
                 nome, nome.toLowerCase() + "@teste.com", "senha", perfil);
@@ -628,11 +793,21 @@ class SolicitacaoReagendamentoServiceTest {
         return usuario;
     }
 
+    /**
+     * Verifica o cenário de preparar Consulta e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void prepararConsulta() {
         when(estudos.findByIdAndCoordenadorId(10L, 3L))
                 .thenReturn(Optional.of(estudo));
     }
 
+    /**
+     * Verifica o cenário de preparar Resposta e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void prepararResposta() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 3L))
                 .thenReturn(Optional.of(estudo));
@@ -641,6 +816,13 @@ class SolicitacaoReagendamentoServiceTest {
                 .thenReturn(Optional.of(pedido));
     }
 
+    /**
+     * Verifica o cenário de executar e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @param usuario valor de usuario
+     * @since 2.0
+     */
     private void executar(Acao acao, UsuarioAutenticado usuario) {
         switch (acao) {
             case LISTAR -> servico.listar(10L, null, usuario);
@@ -655,6 +837,13 @@ class SolicitacaoReagendamentoServiceTest {
         }
     }
 
+    /**
+     * Verifica o cenário de assert Codigo e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @param codigo valor de codigo
+     * @since 2.0
+     */
     private void assertCodigo(Runnable acao, String codigo) {
         assertThatThrownBy(acao::run)
                 .isInstanceOfSatisfying(RegraNegocioException.class,
@@ -662,6 +851,11 @@ class SolicitacaoReagendamentoServiceTest {
                                 .isEqualTo(codigo));
     }
 
+    /**
+     * Verifica o cenário de verificar Visita Inalterada e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void verificarVisitaInalterada() {
         assertThat(visita.getId()).isEqualTo(40L);
         assertThat(visita.getDataHora()).isEqualTo(dataOriginal);
@@ -669,6 +863,11 @@ class SolicitacaoReagendamentoServiceTest {
         assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmacao);
     }
 
+    /**
+     * Verifica o cenário de verificar Pedido Inalterado e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void verificarPedidoInalterado() {
         assertThat(pedido.getSituacao())
                 .isEqualTo(SituacaoSolicitacao.PENDENTE);

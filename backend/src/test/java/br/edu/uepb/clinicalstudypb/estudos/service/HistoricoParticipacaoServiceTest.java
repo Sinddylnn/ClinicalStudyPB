@@ -47,7 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa o histórico completo de uma participação e as permissões de consulta.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -68,7 +68,11 @@ class HistoricoParticipacaoServiceTest {
     private Participacao participacao;
     private VisitaPrevista visitaPrevista;
 
-    /** Prepara os vínculos utilizados nos cenários. */
+    /**
+     * Prepara os vínculos utilizados nos cenários.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         pesquisador = usuario(1L, "Pesquisador", PerfilUsuario.PESQUISADOR);
@@ -88,7 +92,11 @@ class HistoricoParticipacaoServiceTest {
         ReflectionTestUtils.setField(visitaPrevista, "id", 30L);
     }
 
-    /** Confere a composição do histórico e a posição cronológica da retirada. */
+    /**
+     * Confere a composição do histórico e a posição cronológica da retirada.
+     *
+     * @since 2.0
+     */
     @Test
     void pesquisadorConsultaVisitasResultadosCorrecoesERetiradaEmOrdemCronologica() {
         permitirPesquisador();
@@ -166,7 +174,11 @@ class HistoricoParticipacaoServiceTest {
         assertThat(itemFuturo.correcoes()).isEmpty();
     }
 
-    /** Uma visita agendada não possui registro de realização, resultados nem correções. */
+    /**
+     * Uma visita agendada não possui registro de realização, resultados nem correções.
+     *
+     * @since 2.0
+     */
     @Test
     void visitaAgendadaRetornaCamposDeRegistroNulosEListasVazias() {
         permitirPesquisador();
@@ -191,7 +203,11 @@ class HistoricoParticipacaoServiceTest {
         assertThat(item.correcoes()).isEmpty();
     }
 
-    /** Confirma a leitura pelo coordenador vinculado, inclusive em estudo encerrado. */
+    /**
+     * Confirma a leitura pelo coordenador vinculado, inclusive em estudo encerrado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorVinculadoConsultaHistoricoDeEstudoEncerrado() {
         ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.ENCERRADO);
@@ -206,7 +222,11 @@ class HistoricoParticipacaoServiceTest {
         verify(estudos).findByIdAndCoordenadorId(10L, 2L);
     }
 
-    /** A consulta vazia continua válida quando a participação está ativa. */
+    /**
+     * A consulta vazia continua válida quando a participação está ativa.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoAtivaSemVisitasRetornaHistoricoVazio() {
         permitirPesquisador();
@@ -219,7 +239,11 @@ class HistoricoParticipacaoServiceTest {
         verify(visitas).findByParticipacao_IdOrderByDataHoraAsc(20L);
     }
 
-    /** Um pesquisador não pode descobrir dados de um estudo alheio. */
+    /**
+     * Um pesquisador não pode descobrir dados de um estudo alheio.
+     *
+     * @since 2.0
+     */
     @Test
     void pesquisadorSemVinculoRecebe404() {
         when(estudos.findByIdAndResponsavelId(10L, 1L)).thenReturn(Optional.empty());
@@ -228,7 +252,11 @@ class HistoricoParticipacaoServiceTest {
         verifyNoInteractions(participacoes, visitas, resultados, correcoes);
     }
 
-    /** Um coordenador não vinculado também recebe 404. */
+    /**
+     * Um coordenador não vinculado também recebe 404.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorSemVinculoRecebe404() {
         when(estudos.findByIdAndCoordenadorId(10L, 2L)).thenReturn(Optional.empty());
@@ -237,7 +265,11 @@ class HistoricoParticipacaoServiceTest {
         verifyNoInteractions(participacoes, visitas, resultados, correcoes);
     }
 
-    /** A participação precisa pertencer ao estudo indicado na URL. */
+    /**
+     * A participação precisa pertencer ao estudo indicado na URL.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoDeOutroEstudoRecebe404() {
         when(estudos.findByIdAndResponsavelId(10L, 1L)).thenReturn(Optional.of(estudo));
@@ -252,7 +284,11 @@ class HistoricoParticipacaoServiceTest {
         verifyNoInteractions(visitas, resultados, correcoes);
     }
 
-    /** Uma participação inexistente não deve iniciar buscas de dados do histórico. */
+    /**
+     * Uma participação inexistente não deve iniciar buscas de dados do histórico.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoInexistenteRecebe404() {
         when(estudos.findByIdAndResponsavelId(10L, 1L)).thenReturn(Optional.of(estudo));
@@ -262,7 +298,12 @@ class HistoricoParticipacaoServiceTest {
         verifyNoInteractions(visitas, resultados, correcoes);
     }
 
-    /** Administradores e participantes não têm acesso ao histórico de gestão. */
+    /**
+     * Administradores e participantes não têm acesso ao histórico de gestão.
+     *
+     * @param perfil valor de perfil
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"ADMINISTRADOR", "PARTICIPANTE"})
     void perfilSemPermissaoRecebe403(PerfilUsuario perfil) {
@@ -273,7 +314,11 @@ class HistoricoParticipacaoServiceTest {
         verifyNoInteractions(estudos, participacoes, visitas, resultados, correcoes);
     }
 
-    /** Uma identidade ausente é rejeitada antes de acessar o banco. */
+    /**
+     * Uma identidade ausente é rejeitada antes de acessar o banco.
+     *
+     * @since 2.0
+     */
     @Test
     void autenticacaoAusenteRecebeAcessoNegado() {
         assertThatThrownBy(() -> servico.consultar(10L, 20L, null))
@@ -281,13 +326,24 @@ class HistoricoParticipacaoServiceTest {
         verifyNoInteractions(estudos, participacoes, visitas, resultados, correcoes);
     }
 
-    /** Configura um estudo e uma participação pertencentes ao pesquisador. */
+    /**
+     * Configura um estudo e uma participação pertencentes ao pesquisador.
+     *
+     * @since 2.0
+     */
     private void permitirPesquisador() {
         when(estudos.findByIdAndResponsavelId(10L, 1L)).thenReturn(Optional.of(estudo));
         when(participacoes.findById(20L)).thenReturn(Optional.of(participacao));
     }
 
-    /** Cria uma visita identificada, vinculada à participação do cenário. */
+    /**
+     * Cria uma visita identificada, vinculada à participação do cenário.
+     *
+     * @param id identificador do registro
+     * @param instante valor de instante
+     * @return resultado da operação
+     * @since 2.0
+     */
     private VisitaAgendada visita(Long id, String instante) {
         VisitaAgendada retorno = new VisitaAgendada(
                 participacao, visitaPrevista, Instant.parse(instante));
@@ -295,19 +351,38 @@ class HistoricoParticipacaoServiceTest {
         return retorno;
     }
 
-    /** Cria uma conta para os testes com um identificador previsível. */
+    /**
+     * Cria uma conta para os testes com um identificador previsível.
+     *
+     * @param id identificador do registro
+     * @param nome nome informado
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario usuario(Long id, String nome, PerfilUsuario perfil) {
         Usuario retorno = new Usuario(nome, "usuario" + id + "@teste.com", "senha", perfil);
         ReflectionTestUtils.setField(retorno, "id", id);
         return retorno;
     }
 
-    /** Converte a conta em identidade autenticada. */
+    /**
+     * Converte a conta em identidade autenticada.
+     *
+     * @param usuario valor de usuario
+     * @return resultado da operação
+     * @since 2.0
+     */
     private UsuarioAutenticado autenticado(Usuario usuario) {
         return new UsuarioAutenticado(usuario);
     }
 
-    /** Verifica o HTTP 404 sem repetir a asserção em cada teste. */
+    /**
+     * Verifica o HTTP 404 sem repetir a asserção em cada teste.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     private void assertNaoEncontrado(org.assertj.core.api.ThrowableAssert.ThrowingCallable acao) {
         assertThatThrownBy(acao)
                 .isInstanceOfSatisfying(ResponseStatusException.class,

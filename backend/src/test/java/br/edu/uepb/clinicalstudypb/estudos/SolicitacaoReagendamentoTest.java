@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * Confere as transições de situação do pedido de reagendamento, sem banco de dados
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 class SolicitacaoReagendamentoTest {
@@ -36,7 +36,7 @@ class SolicitacaoReagendamentoTest {
      *
      * @param motivo motivo opcional do pedido
      * @return pedido de reagendamento
-     * @since 1.0
+     * @since 2.0
      */
     private SolicitacaoReagendamento novoPedido(String motivo) {
         return new SolicitacaoReagendamento(visita, DATA_DESEJADA, motivo, AGORA);
@@ -47,7 +47,7 @@ class SolicitacaoReagendamentoTest {
      *
      * @param codigo código esperado
      * @param acao ação que deve falhar
-     * @since 1.0
+     * @since 2.0
      */
     private static void rejeitaComCodigo(String codigo, ThrowingCallable acao) {
         assertThatThrownBy(acao).isInstanceOfSatisfying(RegraNegocioException.class,
@@ -57,7 +57,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que o pedido copia a data da visita e normaliza os dados iniciais
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void criaPedidoPendenteCopiandoADataAtualDaVisita() {
@@ -74,7 +74,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que motivo nulo ou composto só por espaços é tratado como ausente
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void motivoNuloOuSoComEspacosViraAusente() {
@@ -85,7 +85,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que aprovar registra o responsável, a data aprovada e o encerramento
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void aprovarRegistraResponsavelDataAprovadaEEncerramento() {
@@ -104,7 +104,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que recusar normaliza a justificativa e não define data aprovada
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void recusarRegistraJustificativaSemEspacosNasPontas() {
@@ -121,7 +121,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que justificativas inválidas não alteram a situação pendente
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void recusarComJustificativaInvalidaMantemOPedidoPendente() {
@@ -140,7 +140,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que uma justificativa de 500 caracteres é aceita
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void recusarAceitaJustificativaNoLimiteDe500Caracteres() {
@@ -154,7 +154,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que um pedido aprovado não recebe nova resposta ou cancelamento
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void pedidoAprovadoNaoRecebeNovaResposta() {
@@ -174,7 +174,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que um pedido recusado não pode ser aprovado ou cancelado
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void pedidoRecusadoNaoPodeSerAprovadoNemCancelado() {
@@ -191,7 +191,7 @@ class SolicitacaoReagendamentoTest {
     /**
      * Confere que cancelar não registra responsável e impede novas respostas
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cancelarNaoRegistraResponsavelEImpedeNovaResposta() {

@@ -45,7 +45,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa permissões por perfil, sessão e o formato das respostas das rotas do aplicativo.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @WebMvcTest(ParticipanteConsultaController.class)
@@ -68,12 +68,23 @@ class ParticipanteConsultaControllerTest {
 
     private Usuario participante;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         participante = conta(5L, PerfilUsuario.PARTICIPANTE);
         when(usuarios.findById(5L)).thenReturn(Optional.of(participante));
     }
 
+    /**
+     * Verifica o cenário de participante Consulta Estudos Sem Expor Campos De Gestao e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void participanteConsultaEstudosSemExporCamposDeGestao() throws Exception {
         when(consultas.listarEstudos(any(UsuarioAutenticado.class)))
@@ -93,6 +104,12 @@ class ParticipanteConsultaControllerTest {
                 .andExpect(jsonPath("$[0].responsavel").doesNotExist());
     }
 
+    /**
+     * Verifica o cenário de participante Consulta Proximas Visitas Sem Expor Motivo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void participanteConsultaProximasVisitasSemExporMotivo() throws Exception {
         Instant confirmada = Instant.parse("2026-11-20T12:30:00Z");
@@ -145,6 +162,12 @@ class ParticipanteConsultaControllerTest {
                         .doesNotExist());
     }
 
+    /**
+     * Verifica o cenário de participante Consulta Historico Filtrando Por Estudo Sem Expor Dados Internos e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void participanteConsultaHistoricoFiltrandoPorEstudoSemExporDadosInternos() throws Exception {
         Instant confirmada = Instant.parse("2026-11-09T12:30:00Z");
@@ -211,6 +234,13 @@ class ParticipanteConsultaControllerTest {
         verify(consultas).listarHistorico(eq(30L), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de estudo Sem Vinculo Recebe404 e o resultado esperado.
+     *
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void estudoSemVinculoRecebe404() throws Exception {
         when(consultas.listarProximasVisitas(eq(99L), any(UsuarioAutenticado.class)))
@@ -222,6 +252,12 @@ class ParticipanteConsultaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Verifica o cenário de estudo Id Nao Numerico Recebe400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void estudoIdNaoNumericoRecebe400() throws Exception {
         mvc.perform(get("/participante/visitas/historico").param("estudoId", "abc")
@@ -230,6 +266,13 @@ class ParticipanteConsultaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
     }
 
+    /**
+     * Verifica o cenário de outros Perfis Recebem403 e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "COORDENADOR"})
@@ -245,6 +288,12 @@ class ParticipanteConsultaControllerTest {
         verify(consultas, never()).listarEstudos(any());
     }
 
+    /**
+     * Verifica o cenário de sem Login Recebe401 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void semLoginRecebe401() throws Exception {
         for (String rota : ROTAS) {
@@ -252,6 +301,14 @@ class ParticipanteConsultaControllerTest {
         }
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Usuario " + id, "usuario" + id + "@teste.com",
                 "senha-ficticia", perfil);

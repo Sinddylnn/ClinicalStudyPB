@@ -52,7 +52,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
  * incluindo contrato JSON, validações, autenticação, permissões e CSRF.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 @WebMvcTest(ResultadoAtividadeController.class)
@@ -86,7 +86,7 @@ class ResultadoAtividadeControllerTest {
     /**
      * Prepara uma conta ativa de coordenador para os testes autenticados.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @BeforeEach
     void prepararDados() {
@@ -100,7 +100,7 @@ class ResultadoAtividadeControllerTest {
      * Confere a listagem e o contrato JSON dos resultados da visita.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorListaResultadosComResposta200() throws Exception {
@@ -139,7 +139,7 @@ class ResultadoAtividadeControllerTest {
      * Retorna uma lista vazia quando a visita não possui resultados.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaSemResultadosRetornaListaVazia() throws Exception {
@@ -160,7 +160,7 @@ class ResultadoAtividadeControllerTest {
      * Recusa consultas sem autenticação.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaSemLoginRecebe401() throws Exception {
@@ -176,7 +176,7 @@ class ResultadoAtividadeControllerTest {
      *
      * @param perfil perfil não autorizado
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -198,7 +198,7 @@ class ResultadoAtividadeControllerTest {
      * Retorna HTTP 404 quando a visita não existe no vínculo informado.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaDeVisitaForaDoVinculoRetorna404() throws Exception {
@@ -219,7 +219,7 @@ class ResultadoAtividadeControllerTest {
      * Converte uma negação do serviço em HTTP 403.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void consultaNegadaPeloServicoRecebe403() throws Exception {
@@ -239,7 +239,7 @@ class ResultadoAtividadeControllerTest {
      * Confere status, vínculos, conteúdo da resposta e auditoria inicial.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorCadastraResultadoComResposta201() throws Exception {
@@ -277,7 +277,7 @@ class ResultadoAtividadeControllerTest {
      * Confere que o texto é normalizado antes de chegar ao serviço.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastroRemoveEspacosNasExtremidades() throws Exception {
@@ -301,7 +301,7 @@ class ResultadoAtividadeControllerTest {
      *
      * @param tamanho quantidade de caracteres do resultado
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(ints = {1, 1000})
@@ -326,7 +326,7 @@ class ResultadoAtividadeControllerTest {
      *
      * @param corpo JSON inválido para as regras do DTO
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(strings = {
@@ -355,7 +355,7 @@ class ResultadoAtividadeControllerTest {
      * Recusa texto maior que o máximo no cadastro.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastroRejeitaTextoComMaisDeMilCaracteres() throws Exception {
@@ -376,7 +376,7 @@ class ResultadoAtividadeControllerTest {
      * Converte uma regra de cadastro não atendida em erro HTTP 400.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastroComRegraInvalidaRetorna400() throws Exception {
@@ -398,7 +398,7 @@ class ResultadoAtividadeControllerTest {
      * Verifica o contrato de duplicidade com HTTP 409.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastroDuplicadoRetorna409() throws Exception {
@@ -420,7 +420,7 @@ class ResultadoAtividadeControllerTest {
      * Confere erro HTTP 404 para estudo/visita sem vínculo no cadastro.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastroComRecursoForaDoVinculoRetorna404() throws Exception {
@@ -443,7 +443,7 @@ class ResultadoAtividadeControllerTest {
      * Confere status HTTP 200 e resposta de edição com campos de auditoria.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void coordenadorEditaResultadoComResposta200() throws Exception {
@@ -480,7 +480,7 @@ class ResultadoAtividadeControllerTest {
      * Confere que a edição remove espaços das pontas do texto.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void edicaoRemoveEspacosNasExtremidades() throws Exception {
@@ -503,7 +503,7 @@ class ResultadoAtividadeControllerTest {
      *
      * @param tamanho quantidade de caracteres do texto
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(ints = {1, 1000})
@@ -528,7 +528,7 @@ class ResultadoAtividadeControllerTest {
      *
      * @param corpo corpo JSON inválido
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(strings = {
@@ -554,7 +554,7 @@ class ResultadoAtividadeControllerTest {
      * Recusa texto maior que o limite na edição.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void edicaoRejeitaTextoComMaisDeMilCaracteres() throws Exception {
@@ -574,7 +574,7 @@ class ResultadoAtividadeControllerTest {
      * Converte regras impeditivas de edição em HTTP 400.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void edicaoComRegraInvalidaRetorna400() throws Exception {
@@ -596,7 +596,7 @@ class ResultadoAtividadeControllerTest {
      * Converte resultado ausente ou fora do vínculo em HTTP 404.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void edicaoDeResultadoForaDoVinculoRetorna404() throws Exception {
@@ -620,7 +620,7 @@ class ResultadoAtividadeControllerTest {
      *
      * @param perfil perfil sem permissão
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -645,7 +645,7 @@ class ResultadoAtividadeControllerTest {
      *
      * @param perfil perfil sem permissão
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
@@ -669,7 +669,7 @@ class ResultadoAtividadeControllerTest {
      * Exige autenticação para o cadastro.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastroSemLoginRecebe401() throws Exception {
@@ -687,7 +687,7 @@ class ResultadoAtividadeControllerTest {
      * Exige autenticação para a edição.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void edicaoSemLoginRecebe401() throws Exception {
@@ -705,7 +705,7 @@ class ResultadoAtividadeControllerTest {
      * Recusa cadastro sem token CSRF.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastroSemCsrfRecebe403() throws Exception {
@@ -723,7 +723,7 @@ class ResultadoAtividadeControllerTest {
      * Recusa edição sem token CSRF.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void edicaoSemCsrfRecebe403() throws Exception {
@@ -741,7 +741,7 @@ class ResultadoAtividadeControllerTest {
      * Recusa cadastro com token CSRF inválido.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastroComCsrfInvalidoRecebe403() throws Exception {
@@ -760,7 +760,7 @@ class ResultadoAtividadeControllerTest {
      * Recusa edição com token CSRF inválido.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void edicaoComCsrfInvalidoRecebe403() throws Exception {
@@ -779,7 +779,7 @@ class ResultadoAtividadeControllerTest {
      * Converte negação de acesso do serviço em HTTP 403.
      *
      * @throws Exception se a requisição simulada não puder ser executada
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void acessoNegadoPeloServicoRecebe403() throws Exception {
@@ -802,7 +802,7 @@ class ResultadoAtividadeControllerTest {
      * @param id identificador da conta
      * @param perfil perfil autorizado ou não autorizado
      * @return usuário configurado para autenticação no teste
-     * @since 1.0
+     * @since 2.0
      */
     private Usuario criarUsuario(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(

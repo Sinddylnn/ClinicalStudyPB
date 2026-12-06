@@ -47,7 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa permissões, CSRF, validação e respostas das ações do participante.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @WebMvcTest(VisitaParticipanteController.class)
@@ -67,12 +67,23 @@ class VisitaParticipanteControllerTest {
 
     private Usuario participante;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         participante = conta(5L, PerfilUsuario.PARTICIPANTE);
         when(usuarios.findById(5L)).thenReturn(Optional.of(participante));
     }
 
+    /**
+     * Verifica o cenário de participante Confirma Presenca e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void participanteConfirmaPresenca() throws Exception {
         Instant confirmada = Instant.parse("2026-11-28T13:30:00Z");
@@ -93,6 +104,12 @@ class VisitaParticipanteControllerTest {
         verify(visitas).confirmarPresenca(eq(40L), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de participante Pede Reagendamento Com Offset Menos Tres e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void participantePedeReagendamentoComOffsetMenosTres() throws Exception {
         Instant solicitada = Instant.parse("2026-11-28T13:30:00Z");
@@ -118,6 +135,14 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.respondidaPorId").doesNotExist());
     }
 
+    /**
+     * Verifica o cenário de participante Pede Reagendamento Com Motivo Opcional Ou No Limite e o resultado esperado.
+     *
+     * @param corpo valor de corpo
+     * @param motivoEsperado valor de motivo esperado
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("motivosOpcionaisEValidos")
     void participantePedeReagendamentoComMotivoOpcionalOuNoLimite(
@@ -147,6 +172,12 @@ class VisitaParticipanteControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de motivos Opcionais E Validos e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     private static Stream<Arguments> motivosOpcionaisEValidos() {
         String data = "{\"dataHoraDesejada\":\"2026-12-03T14:00:00-03:00\"";
         String motivoLimite = "x".repeat(500);
@@ -156,6 +187,12 @@ class VisitaParticipanteControllerTest {
                         motivoLimite));
     }
 
+    /**
+     * Verifica o cenário de sem Sessao Recebe401 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void semSessaoRecebe401() throws Exception {
         mvc.perform(post(CONFIRMACAO).with(csrf()))
@@ -168,6 +205,13 @@ class VisitaParticipanteControllerTest {
         verify(visitas, never()).pedirReagendamento(any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de outros Perfis Recebem403 e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "COORDENADOR"})
@@ -188,6 +232,14 @@ class VisitaParticipanteControllerTest {
         verify(visitas, never()).pedirReagendamento(any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de csrf Ausente Recebe403 e o resultado esperado.
+     *
+     * @param rota valor de rota
+     * @param reagendamento valor de reagendamento
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("rotasPost")
     void csrfAusenteRecebe403(String rota, boolean reagendamento) throws Exception {
@@ -201,6 +253,14 @@ class VisitaParticipanteControllerTest {
         verificarOperacaoNaoExecutada(reagendamento);
     }
 
+    /**
+     * Verifica o cenário de csrf Invalido Recebe403 e o resultado esperado.
+     *
+     * @param rota valor de rota
+     * @param reagendamento valor de reagendamento
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("rotasPost")
     void csrfInvalidoRecebe403(String rota, boolean reagendamento) throws Exception {
@@ -215,6 +275,12 @@ class VisitaParticipanteControllerTest {
         verificarOperacaoNaoExecutada(reagendamento);
     }
 
+    /**
+     * Verifica o cenário de data Ausente Recebe400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void dataAusenteRecebe400() throws Exception {
         mvc.perform(post(REAGENDAMENTO)
@@ -226,6 +292,12 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.errosCampos.dataHoraDesejada").exists());
     }
 
+    /**
+     * Verifica o cenário de motivo Acima De500 Recebe400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void motivoAcimaDe500Recebe400() throws Exception {
         mvc.perform(post(REAGENDAMENTO)
@@ -237,6 +309,12 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.errosCampos.motivo").exists());
     }
 
+    /**
+     * Verifica o cenário de json Malformado Recebe400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void jsonMalformadoRecebe400() throws Exception {
         mvc.perform(post(REAGENDAMENTO)
@@ -247,6 +325,12 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
     }
 
+    /**
+     * Verifica o cenário de visita Nao Numerica Recebe400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void visitaNaoNumericaRecebe400() throws Exception {
         mvc.perform(post("/participante/visitas/abc/confirmacao")
@@ -254,6 +338,15 @@ class VisitaParticipanteControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Verifica o cenário de erros Do Servico Mantem Codigos e o resultado esperado.
+     *
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void errosDoServicoMantemCodigos() throws Exception {
         when(visitas.confirmarPresenca(eq(40L), any(UsuarioAutenticado.class)))
@@ -287,6 +380,14 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.codigo").value("TRANSICAO_VISITA_INVALIDA"));
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Usuario " + id, "usuario" + id + "@teste.com",
@@ -295,12 +396,26 @@ class VisitaParticipanteControllerTest {
         return usuario;
     }
 
+    /**
+     * Verifica o cenário de rotas Post e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     private static Stream<Arguments> rotasPost() {
         return Stream.of(
                 Arguments.of(CONFIRMACAO, false),
                 Arguments.of(REAGENDAMENTO, true));
     }
 
+    /**
+     * Verifica o cenário de requisicao e o resultado esperado.
+     *
+     * @param rota valor de rota
+     * @param reagendamento valor de reagendamento
+     * @return resultado da operação
+     * @since 2.0
+     */
     private MockHttpServletRequestBuilder requisicao(String rota, boolean reagendamento) {
         MockHttpServletRequestBuilder requisicao = post(rota);
         if (reagendamento) {
@@ -311,6 +426,12 @@ class VisitaParticipanteControllerTest {
         return requisicao;
     }
 
+    /**
+     * Verifica o cenário de verificar Operacao Nao Executada e o resultado esperado.
+     *
+     * @param reagendamento valor de reagendamento
+     * @since 2.0
+     */
     private void verificarOperacaoNaoExecutada(boolean reagendamento) {
         if (reagendamento) {
             verify(visitas, never()).pedirReagendamento(any(), any(), any());

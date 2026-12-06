@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  * Confere as transições de situação do pedido de retirada, sem banco de dados
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 class SolicitacaoRetiradaTest {
@@ -30,7 +30,7 @@ class SolicitacaoRetiradaTest {
     /**
      * Confere a situação e os dados iniciais de um pedido sem motivo
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void criaPedidoPendenteSemMotivo() {
@@ -45,7 +45,7 @@ class SolicitacaoRetiradaTest {
     /**
      * Confere a normalização do motivo opcional
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void normalizaMotivoOpcional() {
@@ -57,7 +57,7 @@ class SolicitacaoRetiradaTest {
     /**
      * Confere que concluir registra o responsável e o instante de encerramento
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void concluirRegistraResponsavelEEncerramento() {
@@ -73,7 +73,7 @@ class SolicitacaoRetiradaTest {
     /**
      * Confere que um pedido concluído não pode ser concluído novamente e preserva a primeira resposta
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void pedidoConcluidoNaoPodeSerConcluidoDeNovo() {

@@ -28,7 +28,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.*;
 
 // <-------------------INCLUSÃO COM POSTGRESQL REAL------------------->
-/** Confere commits, histórico e concorrência em um banco exclusivo de testes. */
+/**
+ * Confere commits, histórico e concorrência em um banco exclusivo de testes.
+ *
+ * @author Georis
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @SpringBootTest
 @EnabledIfEnvironmentVariable(named = "CLINICALSTUDYPB_TEST_DB_URL", matches = ".+")
 class ConsentimentoInclusaoPersistenciaIT {
@@ -45,6 +51,12 @@ class ConsentimentoInclusaoPersistenciaIT {
     @Autowired EntityManager entidades;
     @Autowired PlatformTransactionManager transacoes;
 
+    /**
+     * Verifica o cenário de configurar Banco e o resultado esperado.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 1.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url", () -> System.getenv("CLINICALSTUDYPB_TEST_DB_URL"));
@@ -54,6 +66,11 @@ class ConsentimentoInclusaoPersistenciaIT {
 
     // <-------------------PERSISTÊNCIA E PRESERVAÇÃO DO HISTÓRICO------------------->
 
+    /**
+     * Verifica o cenário de registra Corrige Inclui E Preserva Historico e o resultado esperado.
+     *
+     * @since 1.0
+     */
     @Test
     void registraCorrigeIncluiEPreservaHistorico() {
         Cenario c = preparar(2, 1);
@@ -94,6 +111,11 @@ class ConsentimentoInclusaoPersistenciaIT {
         assertThat(servico.obterInclusao(c.estudoId(), p.candidatoId(), c.pesquisador()).incluidos()).isEqualTo(1);
     }
 
+    /**
+     * Verifica o cenário de ultima Recusa Impede Inclusao Mesmo Depois De Aceite e o resultado esperado.
+     *
+     * @since 1.0
+     */
     @Test
     void ultimaRecusaImpedeInclusaoMesmoDepoisDeAceite() {
         Cenario c = preparar(1, 1);
@@ -106,6 +128,11 @@ class ConsentimentoInclusaoPersistenciaIT {
         assertThat(servico.historico(c.estudoId(), p.candidatoId(), c.coordenador())).hasSize(2);
     }
 
+    /**
+     * Verifica o cenário de nao Confia Em Resumo Elegivel Quando Respostas Reprovam e o resultado esperado.
+     *
+     * @since 1.0
+     */
     @Test
     void naoConfiaEmResumoElegivelQuandoRespostasReprovam() {
         Cenario c = preparar(1, 1);
@@ -121,6 +148,12 @@ class ConsentimentoInclusaoPersistenciaIT {
 
     // <-------------------OPERAÇÕES SIMULTÂNEAS------------------->
 
+    /**
+     * Verifica o cenário de avaliacao E Inclusao Simultaneas Preservam Consistencia e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void avaliacaoEInclusaoSimultaneasPreservamConsistencia() throws Exception {
         Cenario c = preparar(1, 1);
@@ -198,6 +231,12 @@ class ConsentimentoInclusaoPersistenciaIT {
         }
     }
 
+    /**
+     * Verifica o cenário de duas Inclusoes Disputam Ultima Vaga Sem Ultrapassar Limite e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void duasInclusoesDisputamUltimaVagaSemUltrapassarLimite() throws Exception {
         Cenario c = preparar(1, 2);
@@ -234,6 +273,12 @@ class ConsentimentoInclusaoPersistenciaIT {
         }
     }
 
+    /**
+     * Verifica o cenário de inclusao Aguarda Encerramento E Reconfere Estado e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void inclusaoAguardaEncerramentoEReconfereEstado() throws Exception {
         Cenario c = preparar(1, 1);
@@ -272,6 +317,12 @@ class ConsentimentoInclusaoPersistenciaIT {
         }
     }
 
+    /**
+     * Verifica o cenário de inclusao Reconfere Conta Depois De Troca Concorrente De Perfil e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void inclusaoReconfereContaDepoisDeTrocaConcorrenteDePerfil() throws Exception {
         Cenario c = preparar(1, 1);
@@ -305,6 +356,14 @@ class ConsentimentoInclusaoPersistenciaIT {
 
     // <-------------------DADOS E TRANSAÇÕES INDEPENDENTES------------------->
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @param limite valor de limite
+     * @param quantidade valor de quantidade
+     * @return resultado da operação
+     * @since 1.0
+     */
     private Cenario preparar(int limite, int quantidade) {
         Cenario c = tx().execute(status -> {
             Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR, UUID.randomUUID() + "@example.test");
@@ -329,26 +388,77 @@ class ConsentimentoInclusaoPersistenciaIT {
         return c;
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @param email valor de email
+     * @return resultado da operação
+     * @since 1.0
+     */
     private Usuario conta(PerfilUsuario perfil, String email) {
         Usuario usuario = new Usuario("Pessoa de teste", email, "hash", perfil);
         entidades.persist(usuario);
         return usuario;
     }
+    /**
+     * Verifica o cenário de avaliar e o resultado esperado.
+     *
+     * @param c valor de c
+     * @param p valor de p
+     * @param resposta valor de resposta
+     * @since 1.0
+     */
     private void avaliar(Cenario c, Pessoa p, RespostaCriterio resposta) {
         elegibilidade.salvar(c.estudoId(), p.candidatoId(), new AvaliacaoElegibilidadeEntrada(List.of(
                 new RespostaCriterioEntrada(c.criterioId(), resposta))), c.coordenador());
     }
+    /**
+     * Verifica o cenário de consentir e o resultado esperado.
+     *
+     * @param c valor de c
+     * @param p valor de p
+     * @param resposta valor de resposta
+     * @since 1.0
+     */
     private void consentir(Cenario c, Pessoa p, RespostaConsentimento resposta) {
         servico.registrarConsentimento(c.estudoId(), p.candidatoId(),
                 new ConsentimentoEntrada(resposta, "Registro fictício"), c.coordenador());
     }
+    /**
+     * Verifica o cenário de incluir e o resultado esperado.
+     *
+     * @param c valor de c
+     * @param p valor de p
+     * @return resultado da operação
+     * @since 1.0
+     */
     private CandidatoResposta incluir(Cenario c, Pessoa p) {
         return servico.incluir(c.estudoId(), p.candidatoId(), new InclusaoEntrada(p.contaId()), c.coordenador());
     }
+    /**
+     * Verifica o cenário de total e o resultado esperado.
+     *
+     * @param c valor de c
+     * @return resultado da operação
+     * @since 1.0
+     */
     private long total(Cenario c) {
         return tx().execute(status -> participacoes.countByEstudoId(c.estudoId()));
     }
+    /**
+     * Verifica o cenário de tx e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     private TransactionTemplate tx() { return new TransactionTemplate(transacoes); }
+    /**
+     * Verifica o cenário de aguardar e o resultado esperado.
+     *
+     * @param sinal valor de sinal
+     * @since 1.0
+     */
     private void aguardar(CountDownLatch sinal) {
         try {
             if (!sinal.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Tempo de espera excedido.");
@@ -357,7 +467,30 @@ class ConsentimentoInclusaoPersistenciaIT {
             throw new IllegalStateException(erro);
         }
     }
+    /**
+     * Agrupa verificações automatizadas de pessoa.
+     *
+     * @param candidatoId identificador do candidato
+     * @param contaId valor de conta id
+     *
+     * @author Georis
+     * @version 1.0
+     * @since 04/11/2026
+     */
     private record Pessoa(Long candidatoId, Long contaId) { }
+    /**
+     * Agrupa verificações automatizadas de cenario.
+     *
+     * @param estudoId identificador do estudo
+     * @param pesquisador valor de pesquisador
+     * @param coordenador valor de coordenador
+     * @param criterioId valor de criterio id
+     * @param pessoas valor de pessoas
+     *
+     * @author Georis
+     * @version 1.0
+     * @since 04/11/2026
+     */
     private record Cenario(Long estudoId, UsuarioAutenticado pesquisador, UsuarioAutenticado coordenador,
             Long criterioId, List<Pessoa> pessoas) { }
 }

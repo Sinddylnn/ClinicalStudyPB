@@ -39,7 +39,7 @@ import br.edu.uepb.clinicalstudypb.recrutamento.repository.CandidatoRepository;
  * somente neste teste. A execução normal continua exigindo PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @SpringBootTest(properties = "spring.autoconfigure.exclude="
@@ -317,7 +317,12 @@ class DocumentacaoApiTest {
                 .andExpect(jsonPath("$.codigo").value("CSRF_INVALIDO"));
     }
 
-    /** Mantém o contrato das novas operações disponível para a integração da web. */
+    /**
+     * Mantém o contrato das novas operações disponível para a integração da web.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void documentaConfiguracaoCompletaDoProtocolo() throws Exception {
         JsonNode rotas = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -338,7 +343,12 @@ class DocumentacaoApiTest {
         }
     }
 
-    /** Confere as operações e limites publicados para a integração da web. */
+    /**
+     * Confere as operações e limites publicados para a integração da web.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 1.0
+     */
     @Test
     void documentaConsentimentoEInclusao() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -359,7 +369,12 @@ class DocumentacaoApiTest {
         assertThat(rotas.path(base + "/inclusao").path("post").path("responses").has("409")).isTrue();
     }
 
-    /** Confere rotas, corpos, respostas, segurança e códigos documentados das visitas. */
+    /**
+     * Confere rotas, corpos, respostas, segurança e códigos documentados das visitas.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void documentaOperacoesDeVisita() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -431,7 +446,12 @@ class DocumentacaoApiTest {
                 .contains("CORRECAO_BLOQUEADA");
     }
 
-    /** Confere rotas, schemas e erros publicados para cadastro e edição de resultados. */
+    /**
+     * Confere rotas, schemas e erros publicados para cadastro e edição de resultados.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void documentaOperacoesDeResultados() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -485,7 +505,12 @@ class DocumentacaoApiTest {
                 .contains("ESTADO_ESTUDO_INVALIDO", "RESULTADO_INVALIDO", "VALIDACAO_INVALIDA");
     }
 
-    /** Confere a consulta das participações e o schema de seus dados. */
+    /**
+     * Confere a consulta das participações e o schema de seus dados.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void documentaListagemDeParticipacoes() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -520,7 +545,12 @@ class DocumentacaoApiTest {
         }
     }
 
-    /** Confere que a retirada de participantes está publicada no contrato. */
+    /**
+     * Confere que a retirada de participantes está publicada no contrato.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void documentaRetiradaDeParticipantes() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -549,7 +579,12 @@ class DocumentacaoApiTest {
         assertThat(resposta.has("retiradaPorId")).isTrue();
     }
 
-    /** Confere que as consultas do participante estão publicadas, sem exigir CSRF. */
+    /**
+     * Confere que as consultas do participante estão publicadas, sem exigir CSRF.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void documentaConsultasDoParticipante() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -586,6 +621,12 @@ class DocumentacaoApiTest {
                 .contains("VISITAS_PENDENTES", "SOLICITACOES_PENDENTES");
     }
 
+    /**
+     * Confere os contratos de pedido e conclusão da retirada voluntária e os erros publicados.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void documentaRotasEPedidosDeRetiradaVoluntaria() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -632,7 +673,7 @@ class DocumentacaoApiTest {
      * Confere os contratos GET da visita e de seus resultados para a web.
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaConsultasDaVisitaEDosResultados() throws Exception {
@@ -697,7 +738,7 @@ class DocumentacaoApiTest {
      * Confere a publicação da consulta do histórico completo de gestão (RF15).
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaHistoricoCompletoDaParticipacao() throws Exception {
@@ -761,7 +802,7 @@ class DocumentacaoApiTest {
      * Confere a publicação do painel de indicadores (RF21).
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaPainelDeIndicadores() throws Exception {
@@ -833,7 +874,7 @@ class DocumentacaoApiTest {
      * Confere a publicação do relatório PDF do estudo (RF22).
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaRelatorioDoEstudo() throws Exception {

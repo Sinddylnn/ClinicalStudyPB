@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
  * no PostgreSQL exclusivo de testes da equipe.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 @SpringBootTest
@@ -63,7 +63,7 @@ class ResultadoAtividadePersistenciaIT {
      * Configura a conexão com o banco reservado aos testes de integração.
      *
      * @param propriedades propriedades usadas pelo contexto Spring
-     * @since 1.0
+     * @since 2.0
      */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
@@ -78,7 +78,7 @@ class ResultadoAtividadePersistenciaIT {
     /**
      * Cria dados fictícios válidos e isolados para cada teste.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @BeforeEach
     void prepararDados() {
@@ -130,7 +130,7 @@ class ResultadoAtividadePersistenciaIT {
     /**
      * Confere a gravação do resultado e da autoria inicial no banco.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastraResultadoERecuperaDadosDoPostgresql() {
@@ -154,7 +154,7 @@ class ResultadoAtividadePersistenciaIT {
     /**
      * Confere que a edição preserva o cadastro original e grava a atualização.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void editaResultadoSemAlterarAutoriaEDataOriginais() {
@@ -183,7 +183,7 @@ class ResultadoAtividadePersistenciaIT {
     /**
      * Confere que resultados parciais são aceitos, sem exigir todas as atividades.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void permiteResultadosParciaisEAtividadesDiferentes() {
@@ -211,7 +211,7 @@ class ResultadoAtividadePersistenciaIT {
      * Garante que a constraint única do PostgreSQL rejeita gravação duplicada
      * mesmo quando a validação do serviço não é utilizada.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void bancoImpedeDuplicidadePorVisitaEAtividade() {
@@ -232,7 +232,7 @@ class ResultadoAtividadePersistenciaIT {
      * Confere a consulta por resultado e visita e a unicidade independente
      * entre visitas diferentes.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void naoPermiteConsultarResultadoPorOutraVisita() {
@@ -268,7 +268,7 @@ class ResultadoAtividadePersistenciaIT {
      * @param atividadeId identificador da atividade
      * @param texto resultado fictício a registrar
      * @return dados retornados pelo serviço
-     * @since 1.0
+     * @since 2.0
      */
     private ResultadoAtividadeResposta cadastrar(Long visitaId, Long atividadeId, String texto) {
         return servico.registrar(

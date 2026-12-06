@@ -43,7 +43,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
  * Testa permissões, CSRF, validações e resposta do endpoint de retirada.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 16/11/2026
  */
 @WebMvcTest(RetiradaParticipanteController.class)
@@ -63,12 +63,23 @@ class RetiradaParticipanteControllerTest {
 
     private Usuario coordenador;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         coordenador = conta(1L, PerfilUsuario.COORDENADOR);
         when(usuarios.findById(1L)).thenReturn(Optional.of(coordenador));
     }
 
+    /**
+     * Verifica o cenário de coordenador Registra Retirada E Recebe Resposta e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorRegistraRetiradaERecebeResposta() throws Exception {
         Instant agora = Instant.parse("2026-11-16T16:00:00Z");
@@ -92,6 +103,13 @@ class RetiradaParticipanteControllerTest {
                 any(RetiradaEntrada.class), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de perfil Sem Permissao Recebe403 e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"PESQUISADOR", "ADMINISTRADOR", "PARTICIPANTE"})
@@ -109,6 +127,12 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de sem Login Recebe401 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void semLoginRecebe401() throws Exception {
         mvc.perform(post(URL)
@@ -120,6 +144,12 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de sem Csrf Recebe403 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void semCsrfRecebe403() throws Exception {
         mvc.perform(post(URL)
@@ -132,6 +162,13 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de motivo Ausente Ou Em Branco Recebe400 e o resultado esperado.
+     *
+     * @param corpo valor de corpo
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"motivo\":null}", "{\"motivo\":\"   \"}"})
     void motivoAusenteOuEmBrancoRecebe400(String corpo) throws Exception {
@@ -147,6 +184,12 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de motivo Acima De500 Caracteres Recebe400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void motivoAcimaDe500CaracteresRecebe400() throws Exception {
         mvc.perform(post(URL)
@@ -160,6 +203,12 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Verifica o cenário de motivo Com Um Caractere Eh Aceito e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void motivoComUmCaractereEhAceito() throws Exception {
         when(retiradas.registrar(eq(10L), eq(20L), any(RetiradaEntrada.class),
@@ -179,6 +228,12 @@ class RetiradaParticipanteControllerTest {
                 any(RetiradaEntrada.class), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de motivo Com Espacos Nas Pontas Eh Normalizado Antes Do Servico e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void motivoComEspacosNasPontasEhNormalizadoAntesDoServico() throws Exception {
         when(retiradas.registrar(eq(10L), eq(20L), any(RetiradaEntrada.class),
@@ -199,6 +254,14 @@ class RetiradaParticipanteControllerTest {
                 .isEqualTo("Participante desistiu");
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Usuario " + id, "usuario" + id + "@teste.com",
                 "senha-ficticia", perfil);

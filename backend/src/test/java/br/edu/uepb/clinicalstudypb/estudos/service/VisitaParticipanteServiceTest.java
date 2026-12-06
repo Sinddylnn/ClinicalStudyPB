@@ -55,12 +55,24 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa confirmação de presença e pedidos de reagendamento.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @ExtendWith(MockitoExtension.class)
 class VisitaParticipanteServiceTest {
 
+    /**
+     * Agrupa verificações automatizadas de acao.
+     *
+     * <ul>
+     * <li>{@code CONFIRMAR}: valor confirmar</li>
+     * <li>{@code PEDIR_REAGENDAMENTO}: valor pedir reagendamento</li>
+     * </ul>
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     enum Acao {
         CONFIRMAR,
         PEDIR_REAGENDAMENTO
@@ -79,6 +91,11 @@ class VisitaParticipanteServiceTest {
     private VisitaAgendada visita;
     private UsuarioAutenticado participante;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         LocalDate hoje = LocalDate.now(ZONA);
@@ -106,6 +123,12 @@ class VisitaParticipanteServiceTest {
         ReflectionTestUtils.setField(visita, "id", 40L);
     }
 
+    /**
+     * Verifica o cenário de confirma Presenca Em Recrutamento Ou Execucao e o resultado esperado.
+     *
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
     void confirmaPresencaEmRecrutamentoOuExecucao(EstadoEstudo estado) {
@@ -122,6 +145,11 @@ class VisitaParticipanteServiceTest {
         assertThat(visita.getSituacao()).isEqualTo(SituacaoVisita.AGENDADA);
     }
 
+    /**
+     * Verifica o cenário de confirmar De Novo Atualiza A Confirmacao Sem Erro e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void confirmarDeNovoAtualizaAConfirmacaoSemErro() {
         prepararVinculos();
@@ -134,6 +162,12 @@ class VisitaParticipanteServiceTest {
         assertThat(visita.getPresencaConfirmadaEm()).isAfterOrEqualTo(primeira);
     }
 
+    /**
+     * Verifica o cenário de visita De Outra Conta Retorna404 Sem Bloqueio Ou Salvamento e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoes")
     void visitaDeOutraContaRetorna404SemBloqueioOuSalvamento(Acao acao) {
@@ -149,6 +183,12 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de visita Inexistente Retorna404 Depois Do Bloqueio e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoes")
     void visitaInexistenteRetorna404DepoisDoBloqueio(Acao acao) {
@@ -164,6 +204,12 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de estudo Inexistente Retorna404 Sem Alterar Visita e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoes")
     void estudoInexistenteRetorna404SemAlterarVisita(Acao acao) {
@@ -185,6 +231,12 @@ class VisitaParticipanteServiceTest {
         assertThat(visita.getSituacao()).isEqualTo(SituacaoVisita.AGENDADA);
     }
 
+    /**
+     * Verifica o cenário de perfil Diferente E Nulo Recebem Acesso Negado Sem Interacao e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoes")
     void perfilDiferenteENuloRecebemAcessoNegadoSemInteracao(Acao acao) {
@@ -199,6 +251,12 @@ class VisitaParticipanteServiceTest {
         verifyNoInteractions(estudos, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    /**
+     * Verifica o cenário de participacao Retirada Rejeita e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoes")
     void participacaoRetiradaRejeita(Acao acao) {
@@ -210,6 +268,13 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de estudo Fora Dos Estados Permitidos Rejeita e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @param estado valor de estado
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoesEEstadosEstudoInvalidos")
     void estudoForaDosEstadosPermitidosRejeita(Acao acao, EstadoEstudo estado) {
@@ -220,6 +285,13 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de visita Nao Agendada Rejeita e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @param situacao situação usada na operação
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoesESituacoesVisitaInvalidas")
     void visitaNaoAgendadaRejeita(Acao acao, SituacaoVisita situacao) {
@@ -230,6 +302,13 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de visita Passada Hoje Ou Ontem Rejeita e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @param dataHora data e hora relacionadas à operação
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoesEInstantesPassados")
     void visitaPassadaHojeOuOntemRejeita(Acao acao, Instant dataHora) {
@@ -239,6 +318,12 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de bloqueia Estudo Antes De Reler Visita e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("acoes")
     void bloqueiaEstudoAntesDeRelerVisita(Acao acao) {
@@ -260,6 +345,11 @@ class VisitaParticipanteServiceTest {
         ordem.verify(visitasAgendadas).findById(40L);
     }
 
+    /**
+     * Verifica o cenário de pedido Pendente Mantem Visita Confirmacao E Cria Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoPendenteMantemVisitaConfirmacaoECriaPedido() {
         prepararVinculos();
@@ -289,6 +379,11 @@ class VisitaParticipanteServiceTest {
         assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmada);
     }
 
+    /**
+     * Verifica o cenário de pedido Duplicado E Rejeitado Sem Salvar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoDuplicadoERejeitadoSemSalvar() {
         prepararVinculos();
@@ -311,6 +406,11 @@ class VisitaParticipanteServiceTest {
                 org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Verifica o cenário de data Nula Rejeita No Pedido Antes Da Checagem De Pendente e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void dataNulaRejeitaNoPedidoAntesDaChecagemDePendente() {
         prepararVinculos();
@@ -328,6 +428,11 @@ class VisitaParticipanteServiceTest {
                 org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Verifica o cenário de participacao Retirada Vence Estado E Visita Invalidos No Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoRetiradaVenceEstadoEVisitaInvalidosNoPedido() {
         participacao.registrarRetirada(
@@ -344,6 +449,11 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de estado Invalido Vence Data Invalida No Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void estadoInvalidoVenceDataInvalidaNoPedido() {
         ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.PLANEJAMENTO);
@@ -357,6 +467,11 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de visita Passada Vence Data Invalida No Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void visitaPassadaVenceDataInvalidaNoPedido() {
         ReflectionTestUtils.setField(visita, "dataHora", Instant.now().minusSeconds(60));
@@ -370,6 +485,11 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de data Invalida Vence Pedido Pendente No Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void dataInvalidaVencePedidoPendenteNoPedido() {
         prepararVinculos();
@@ -385,6 +505,11 @@ class VisitaParticipanteServiceTest {
         verificarNadaGravado();
     }
 
+    /**
+     * Verifica o cenário de hoje EO Ultimo Dia Do Estudo Aceitam Pedido e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @Test
     void hojeEOUltimoDiaDoEstudoAceitamPedido() {
         prepararVinculos();
@@ -409,6 +534,11 @@ class VisitaParticipanteServiceTest {
                         org.mockito.ArgumentMatchers.any(SolicitacaoReagendamento.class));
     }
 
+    /**
+     * Verifica o cenário de preparar Vinculos e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void prepararVinculos() {
         when(visitasAgendadas.buscarEstudoIdDaVisitaDoParticipante(40L, 5L))
                 .thenReturn(Optional.of(10L));
@@ -416,10 +546,23 @@ class VisitaParticipanteServiceTest {
         when(visitasAgendadas.findById(40L)).thenReturn(Optional.of(visita));
     }
 
+    /**
+     * Verifica o cenário de executar e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @since 2.0
+     */
     private void executar(Acao acao) {
         executar(acao, participante);
     }
 
+    /**
+     * Verifica o cenário de executar e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @param autenticado usuário autenticado que solicita a operação
+     * @since 2.0
+     */
     private void executar(Acao acao, UsuarioAutenticado autenticado) {
         if (acao == Acao.CONFIRMAR) {
             servico.confirmarPresenca(40L, autenticado);
@@ -431,25 +574,54 @@ class VisitaParticipanteServiceTest {
         }
     }
 
+    /**
+     * Verifica o cenário de verificar Nada Gravado e o resultado esperado.
+     *
+     * @since 2.0
+     */
     private void verificarNadaGravado() {
         assertThat(visita.getPresencaConfirmadaEm()).isNull();
         verify(solicitacoesReagendamento, never()).saveAndFlush(any());
     }
 
+    /**
+     * Verifica o cenário de data Desejada Valida e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Instant dataDesejadaValida() {
         return LocalDate.now(ZONA).plusDays(3)
                 .atTime(14, 0).atZone(ZONA).toInstant();
     }
 
+    /**
+     * Verifica o cenário de data Desejada Invalida e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Instant dataDesejadaInvalida() {
         return LocalDate.now(ZONA).minusDays(1)
                 .atStartOfDay(ZONA).toInstant();
     }
 
+    /**
+     * Verifica o cenário de acoes e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     static Stream<Arguments> acoes() {
         return Stream.of(Acao.values()).map(Arguments::of);
     }
 
+    /**
+     * Verifica o cenário de acoes E Estados Estudo Invalidos e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     static Stream<Arguments> acoesEEstadosEstudoInvalidos() {
         return Stream.of(Acao.values())
                 .flatMap(acao -> Stream.of(EstadoEstudo.values())
@@ -458,6 +630,12 @@ class VisitaParticipanteServiceTest {
                         .map(estado -> Arguments.of(acao, estado)));
     }
 
+    /**
+     * Verifica o cenário de acoes E Situacoes Visita Invalidas e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     static Stream<Arguments> acoesESituacoesVisitaInvalidas() {
         return Stream.of(Acao.values())
                 .flatMap(acao -> Stream.of(SituacaoVisita.values())
@@ -465,6 +643,12 @@ class VisitaParticipanteServiceTest {
                         .map(situacao -> Arguments.of(acao, situacao)));
     }
 
+    /**
+     * Verifica o cenário de acoes E Instantes Passados e o resultado esperado.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     static Stream<Arguments> acoesEInstantesPassados() {
         return Stream.of(Acao.values())
                 .flatMap(acao -> Stream.of(
@@ -474,6 +658,13 @@ class VisitaParticipanteServiceTest {
                         .map(dataHora -> Arguments.of(acao, dataHora)));
     }
 
+    /**
+     * Verifica o cenário de assert Codigo e o resultado esperado.
+     *
+     * @param acao valor de acao
+     * @param codigo valor de codigo
+     * @since 2.0
+     */
     private void assertCodigo(Runnable acao, String codigo) {
         assertThatThrownBy(acao::run)
                 .isInstanceOfSatisfying(RegraNegocioException.class,

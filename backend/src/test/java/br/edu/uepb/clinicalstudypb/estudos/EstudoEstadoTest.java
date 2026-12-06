@@ -30,6 +30,7 @@ class EstudoEstadoTest {
      * Cruza os quatro estados sem usar a implementação como resultado esperado.
      *
      * @return dezesseis combinações, das quais somente cinco são permitidas
+     * @since 1.0
      */
     static Stream<Arguments> transicoes() {
         return Stream.of(EstadoEstudo.values()).flatMap(origem ->
@@ -48,6 +49,7 @@ class EstudoEstadoTest {
      * @param origem estado inicial do cenário
      * @param destino estado solicitado
      * @param permitida resultado esperado conforme o Kickoff
+     * @since 1.0
      */
     @ParameterizedTest
     @MethodSource("transicoes")
@@ -71,6 +73,7 @@ class EstudoEstadoTest {
      * Exige um motivo preenchido nos dois caminhos de encerramento antecipado.
      *
      * @param motivo texto ausente ou formado somente por espaços
+     * @since 1.0
      */
     @ParameterizedTest
     @NullAndEmptySource
@@ -84,7 +87,11 @@ class EstudoEstadoTest {
         }
     }
 
-    /** Confere os limites do texto e não exige justificativa ao encerrar a execução. */
+    /**
+     * Confere os limites do texto e não exige justificativa ao encerrar a execução.
+     *
+     * @since 1.0
+     */
     @Test
     void validaLimiteEEncerramentoNormal() {
         Estudo estudo = estudoEm(EstadoEstudo.PLANEJAMENTO);
@@ -100,7 +107,11 @@ class EstudoEstadoTest {
         assertThat(emExecucao.getJustificativaEncerramento()).isNull();
     }
 
-    /** Evita gravar uma justificativa de encerramento em outro tipo de mudança. */
+    /**
+     * Evita gravar uma justificativa de encerramento em outro tipo de mudança.
+     *
+     * @since 1.0
+     */
     @Test
     void rejeitaMotivoForaDoEncerramentoEEstadoNulo() {
         Estudo estudo = estudoEm(EstadoEstudo.PLANEJAMENTO);
@@ -111,7 +122,11 @@ class EstudoEstadoTest {
         assertThat(estudo.getEstado()).isEqualTo(EstadoEstudo.PLANEJAMENTO);
     }
 
-    /** Preserva o coordenador e a justificativa após o encerramento. */
+    /**
+     * Preserva o coordenador e a justificativa após o encerramento.
+     *
+     * @since 1.0
+     */
     @Test
     void encerradoNaoPermiteTrocarCoordenador() {
         Estudo estudo = estudoEm(EstadoEstudo.PLANEJAMENTO);
@@ -132,6 +147,7 @@ class EstudoEstadoTest {
      *
      * @param estado estado anterior à operação testada
      * @return estudo restrito à memória deste teste
+     * @since 1.0
      */
     private Estudo estudoEm(EstadoEstudo estado) {
         Usuario pesquisador = new Usuario("Pesquisa", "pesquisa@example.test", "hash", PerfilUsuario.PESQUISADOR);

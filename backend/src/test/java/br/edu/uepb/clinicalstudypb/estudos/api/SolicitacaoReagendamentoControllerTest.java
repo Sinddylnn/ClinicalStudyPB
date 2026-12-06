@@ -47,7 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
  * dos pedidos de reagendamento pelo coordenador.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @WebMvcTest(SolicitacaoReagendamentoController.class)
@@ -92,6 +92,11 @@ class SolicitacaoReagendamentoControllerTest {
 
     private UsuarioAutenticado autenticado;
 
+    /**
+     * Verifica o cenário de preparar e o resultado esperado.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         Usuario coordenador = conta(5L, PerfilUsuario.COORDENADOR);
@@ -103,6 +108,12 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Verifica o cenário de coordenador Lista Pedidos Sem Filtro e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorListaPedidosSemFiltro() throws Exception {
         when(solicitacoes.listar(
@@ -133,6 +144,13 @@ class SolicitacaoReagendamentoControllerTest {
                 eq(30L), eq(null), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de coordenador Lista Pedidos Com Filtro e o resultado esperado.
+     *
+     * @param situacao situação usada na operação
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = SituacaoSolicitacao.class,
             names = {"PENDENTE", "APROVADA", "RECUSADA", "CANCELADA"})
@@ -152,6 +170,12 @@ class SolicitacaoReagendamentoControllerTest {
                 eq(30L), eq(situacao), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de retorna Lista Vazia Quando Nao Ha Pedidos e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void retornaListaVaziaQuandoNaoHaPedidos() throws Exception {
         when(solicitacoes.listar(
@@ -163,6 +187,12 @@ class SolicitacaoReagendamentoControllerTest {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    /**
+     * Verifica o cenário de filtro Aceita Situacao Concluida De Outro Fluxo e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void filtroAceitaSituacaoConcluidaDeOutroFluxo() throws Exception {
         when(solicitacoes.listar(
@@ -182,6 +212,12 @@ class SolicitacaoReagendamentoControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de filtro Invalido Retorna400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void filtroInvalidoRetorna400() throws Exception {
         mvc.perform(get(ROTA)
@@ -196,6 +232,12 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------APROVAÇÃO------------------->
 
+    /**
+     * Verifica o cenário de coordenador Aprova Pedido Com Nova Data e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorAprovaPedidoComNovaData() throws Exception {
         when(solicitacoes.aprovar(
@@ -226,6 +268,13 @@ class SolicitacaoReagendamentoControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de data Aprovada Ausente Ou Nula Retorna400 e o resultado esperado.
+     *
+     * @param json valor de json
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {
             "{}",
@@ -246,6 +295,12 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Verifica o cenário de formato De Data Invalido Retorna400 e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void formatoDeDataInvalidoRetorna400() throws Exception {
         mvc.perform(post(APROVACAO)
@@ -259,6 +314,13 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Verifica o cenário de data Fora Do Periodo Mantem Codigo De Negocio e o resultado esperado.
+     *
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void dataForaDoPeriodoMantemCodigoDeNegocio() throws Exception {
         when(solicitacoes.aprovar(
@@ -280,6 +342,12 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------RECUSA------------------->
 
+    /**
+     * Verifica o cenário de coordenador Recusa Pedido Com Justificativa e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void coordenadorRecusaPedidoComJustificativa() throws Exception {
         when(solicitacoes.recusar(
@@ -307,6 +375,13 @@ class SolicitacaoReagendamentoControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de justificativa Invalida Mantem Codigo De Negocio e o resultado esperado.
+     *
+     * @param json valor de json
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {
             "{}",
@@ -332,6 +407,12 @@ class SolicitacaoReagendamentoControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Verifica o cenário de justificativa Acima De500 Mantem Codigo De Negocio e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void justificativaAcimaDe500MantemCodigoDeNegocio() throws Exception {
         prepararErroRecusa();
@@ -355,6 +436,12 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------AUTENTICAÇÃO E PERMISSÕES------------------->
 
+    /**
+     * Verifica o cenário de sem Sessao Recebe401 Nas Tres Rotas e o resultado esperado.
+     *
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void semSessaoRecebe401NasTresRotas() throws Exception {
         mvc.perform(get(ROTA))
@@ -371,6 +458,13 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Verifica o cenário de outros Perfis Recebem403 Nas Tres Rotas e o resultado esperado.
+     *
+     * @param perfil valor de perfil
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "PARTICIPANTE"})
@@ -401,6 +495,13 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Verifica o cenário de csrf Ausente Retorna403 e o resultado esperado.
+     *
+     * @param rota valor de rota
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {APROVACAO, RECUSA})
     void csrfAusenteRetorna403(String rota) throws Exception {
@@ -411,6 +512,13 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Verifica o cenário de csrf Invalido Retorna403 e o resultado esperado.
+     *
+     * @param rota valor de rota
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {APROVACAO, RECUSA})
     void csrfInvalidoRetorna403(String rota) throws Exception {
@@ -425,6 +533,13 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------ERROS DE VÍNCULO E REGRAS DE NEGÓCIO------------------->
 
+    /**
+     * Verifica o cenário de estudo Fora Do Vinculo Retorna404 Na Listagem e o resultado esperado.
+     *
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void estudoForaDoVinculoRetorna404NaListagem() throws Exception {
         when(solicitacoes.listar(
@@ -438,6 +553,13 @@ class SolicitacaoReagendamentoControllerTest {
                         .value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Verifica o cenário de pedido Fora Do Vinculo Retorna404 Nas Respostas e o resultado esperado.
+     *
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @Test
     void pedidoForaDoVinculoRetorna404NasRespostas() throws Exception {
         when(solicitacoes.aprovar(
@@ -467,6 +589,14 @@ class SolicitacaoReagendamentoControllerTest {
                         .value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Verifica o cenário de preserva Codigos De Negocio Nas Respostas e o resultado esperado.
+     *
+     * @param codigo valor de codigo
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {
             "SOLICITACAO_NAO_PENDENTE",
@@ -503,6 +633,13 @@ class SolicitacaoReagendamentoControllerTest {
                 .andExpect(jsonPath("$.codigo").value(codigo));
     }
 
+    /**
+     * Verifica o cenário de json Malformado Retorna400 e o resultado esperado.
+     *
+     * @param rota valor de rota
+     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {APROVACAO, RECUSA})
     void jsonMalformadoRetorna400(String rota) throws Exception {
@@ -519,6 +656,12 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Verifica o cenário de preparar Erro Recusa e o resultado esperado.
+     *
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 2.0
+     */
     private void prepararErroRecusa() {
         when(solicitacoes.recusar(
                 eq(30L), eq(701L),
@@ -529,6 +672,13 @@ class SolicitacaoReagendamentoControllerTest {
                         "Informe uma justificativa de 1 a 500 caracteres."));
     }
 
+    /**
+     * Verifica o cenário de requisicao e o resultado esperado.
+     *
+     * @param rota valor de rota
+     * @return resultado da operação
+     * @since 2.0
+     */
     private MockHttpServletRequestBuilder requisicao(String rota) {
         return post(rota)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -536,6 +686,13 @@ class SolicitacaoReagendamentoControllerTest {
                         ? JSON_APROVACAO : JSON_RECUSA);
     }
 
+    /**
+     * Verifica o cenário de resposta e o resultado esperado.
+     *
+     * @param situacao situação usada na operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     private SolicitacaoReagendamentoResposta resposta(
             SituacaoSolicitacao situacao) {
         boolean respondida = situacao == SituacaoSolicitacao.APROVADA
@@ -563,6 +720,14 @@ class SolicitacaoReagendamentoControllerTest {
                         ? "Sem disponibilidade" : null);
     }
 
+    /**
+     * Verifica o cenário de conta e o resultado esperado.
+     *
+     * @param id identificador do registro
+     * @param perfil valor de perfil
+     * @return resultado da operação
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Usuario " + id,
