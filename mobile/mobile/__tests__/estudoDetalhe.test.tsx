@@ -121,6 +121,15 @@ describe('Detalhe do estudo', () => {
     expect(screen.queryByTestId('botao-solicitar-retirada')).toBeNull();
   });
 
+  it('mostra o motivo no pedido pendente quando ele foi informado', async () => {
+    estudosMock.mockResolvedValue([
+      { ...ATIVO, solicitacoesRetirada: [{ ...PEDIDO_PENDENTE, motivo: 'Mudei de cidade' }] },
+    ]);
+    await render(<EstudoDetalheScreen />);
+
+    expect(await screen.findByText('Motivo: Mudei de cidade')).toBeTruthy();
+  });
+
   it('pede a confirmação antes de enviar e não envia ao voltar', async () => {
     await render(<EstudoDetalheScreen />);
 
@@ -133,6 +142,20 @@ describe('Detalhe do estudo', () => {
     expect(retiradaMock).not.toHaveBeenCalled();
   });
 
+  it('envia o motivo digitado junto com o pedido de retirada', async () => {
+    estudosMock
+      .mockResolvedValueOnce([ATIVO])
+      .mockResolvedValueOnce([{ ...ATIVO, solicitacoesRetirada: [PEDIDO_PENDENTE] }]);
+    await render(<EstudoDetalheScreen />);
+
+    await fireEvent.press(await screen.findByTestId('botao-solicitar-retirada'));
+    expect(await screen.findByText('Motivo (opcional)')).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('campo-motivo-retirada'), '  Mudei de cidade  ');
+    await fireEvent.press(screen.getByTestId('botao-confirmar-retirada'));
+
+    await waitFor(() => expect(retiradaMock).toHaveBeenCalledWith(1, 'Mudei de cidade'));
+  });
+
   it('envia o pedido ao confirmar e passa a mostrar o pedido pendente', async () => {
     estudosMock
       .mockResolvedValueOnce([ATIVO])
@@ -142,7 +165,7 @@ describe('Detalhe do estudo', () => {
     await fireEvent.press(await screen.findByTestId('botao-solicitar-retirada'));
     await fireEvent.press(await screen.findByTestId('botao-confirmar-retirada'));
 
-    await waitFor(() => expect(retiradaMock).toHaveBeenCalledWith(1));
+    await waitFor(() => expect(retiradaMock).toHaveBeenCalledWith(1, undefined));
     expect(await screen.findByText('Pedido de retirada')).toBeTruthy();
     expect(screen.queryByText('Solicitar retirada do estudo?')).toBeNull();
     expect(screen.queryByTestId('botao-solicitar-retirada')).toBeNull();

@@ -12,7 +12,7 @@ export type EstudoParticipante = {
   estado: string; // estado do estudo
   dataInicio: string; // AAAA-MM-DD
   dataFim: string; // AAAA-MM-DD
-    situacaoParticipacao: SituacaoParticipacao;
+  situacaoParticipacao: SituacaoParticipacao;
   dataInclusao?: string | null; // T103; AAAA-MM-DD ou instante ISO
   dataRetirada?: string | null; // CONFIRMAR o nome do campo com ParticipanteEstudoResposta.java
   solicitacoesRetirada?: PedidoRetirada[];
@@ -24,6 +24,7 @@ export type PedidoRetirada = {
   situacao: SituacaoPedido; // PENDENTE ou CONCLUIDA
   solicitadaEm: string;
   encerradaEm?: string | null;
+  motivo?: string | null;
 };
 
 // GET /participante/estudos: o servidor identifica o participante pela sessão
@@ -170,13 +171,14 @@ export async function pedirReagendamento(
   if (!res.ok) throw await erroDaApi(res, 'Falha ao pedir o reagendamento.');
 }
 
-// POST /participante/estudos/{id}/retirada-solicitacoes: o pedido fica PENDENTE, sem exigir motivo.
-// O corpo vazio atende também o caso de a API esperar um objeto (CONFIRMAR com o DTO de entrada).
-export async function pedirRetirada(estudoId: number): Promise<void> {
+// POST /participante/estudos/{id}/retirada-solicitacoes: o pedido fica PENDENTE.
+// O motivo é opcional (até 500 caracteres) e só vai no corpo quando preenchido.
+export async function pedirRetirada(estudoId: number, motivo?: string): Promise<void> {
+  const texto = motivo?.trim();
   const res = await requisitarAlteracao(`/participante/estudos/${estudoId}/retirada-solicitacoes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({}),
+    body: JSON.stringify(texto ? { motivo: texto } : {}),
   });
   if (!res.ok) throw await erroDaApi(res, 'Falha ao pedir a retirada.');
 }

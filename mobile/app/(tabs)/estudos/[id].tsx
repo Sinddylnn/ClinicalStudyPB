@@ -141,20 +141,20 @@ export default function EstudoDetalheScreen() {
     }, [carregar])
   );
 
-  const enviarPedido = async () => {
-    if (enviando) return;
-    setErroPedido(null);
-    setEnviando(true);
-    try {
-      await pedirRetirada(estudoId);
-      setConfirmando(false);
-    } catch (e) {
-      setErroPedido(mensagemDaRetirada(e));
-    } finally {
-      setEnviando(false);
-      await carregar(); // mostra o estado real: pedido pendente ou o que a API devolver
-    }
-  };
+  const enviarPedido = async (motivo: string) => {
+  if (enviando) return;
+  setErroPedido(null);
+  setEnviando(true);
+  try {
+    await pedirRetirada(estudoId, motivo || undefined);
+    setConfirmando(false);
+  } catch (e) {
+    setErroPedido(mensagemDaRetirada(e));
+  } finally {
+    setEnviando(false);
+    await carregar();
+  }
+};
 
   const estudo = dados?.estudo ?? null;
   const retirada = estudo?.situacaoParticipacao === 'RETIRADA';
@@ -257,34 +257,37 @@ export default function EstudoDetalheScreen() {
 
               {pedidoPendente ? (
                 <View style={styles.card} testID="bloco-pedido-retirada">
-                  <View style={styles.situacaoLinha}>
+                    <View style={styles.situacaoLinha}>
                     <Text style={styles.pedidoTitulo}>Pedido de retirada</Text>
                     <View style={[styles.badge, { backgroundColor: PENDENTE.fundo }]}>
-                      <View style={[styles.badgeDot, { backgroundColor: PENDENTE.ponto }]} />
-                      <Text style={[styles.badgeText, { color: PENDENTE.texto }]}>
+                        <View style={[styles.badgeDot, { backgroundColor: PENDENTE.ponto }]} />
+                        <Text style={[styles.badgeText, { color: PENDENTE.texto }]}>
                         {PENDENTE.rotulo}
-                      </Text>
+                        </Text>
                     </View>
-                  </View>
-                  <Text style={styles.textoPequeno}>
+                    </View>
+                    <Text style={styles.textoPequeno}>
                     {`Pedido feito em ${formatarDataHora(pedidoPendente.solicitadaEm)}`}
-                  </Text>
-                  <Text style={styles.textoPequeno}>Aguardando o coordenador concluir o pedido.</Text>
+                    </Text>
+                    {!!pedidoPendente.motivo && (
+                    <Text style={styles.textoPequeno}>{`Motivo: ${pedidoPendente.motivo}`}</Text>
+                    )}
+                    <Text style={styles.textoPequeno}>Aguardando o coordenador concluir o pedido.</Text>
                 </View>
-              ) : (
+                ) : (
                 <Pressable
-                  testID="botao-solicitar-retirada"
-                  accessibilityRole="button"
-                  onPress={() => {
+                    testID="botao-solicitar-retirada"
+                    accessibilityRole="button"
+                    onPress={() => {
                     setErroPedido(null);
                     setConfirmando(true);
-                  }}
-                  style={({ pressed }) => [styles.botaoRetirada, pressed && styles.pressionado]}
+                    }}
+                    style={({ pressed }) => [styles.botaoRetirada, pressed && styles.pressionado]}
                 >
-                  <Ionicons name="log-out-outline" size={16} color="#DC2626" />
-                  <Text style={styles.botaoRetiradaTexto}>Solicitar retirada do estudo</Text>
+                    <Ionicons name="log-out-outline" size={16} color="#DC2626" />
+                    <Text style={styles.botaoRetiradaTexto}>Solicitar retirada do estudo</Text>
                 </Pressable>
-              )}
+                )}
             </>
           )}
         </ScrollView>
