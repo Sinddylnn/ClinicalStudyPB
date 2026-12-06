@@ -202,6 +202,9 @@ public SecurityFilterChain securityFilterChain(
                     .requestMatchers(HttpMethod.GET, "/auth/sessao")
                     .authenticated()
 
+                    .requestMatchers(HttpMethod.PUT, "/auth/senha")
+                    .authenticated()
+
                     // Usuários
                     .requestMatchers("/usuarios", "/usuarios/**")
                     .hasRole("ADMINISTRADOR")
