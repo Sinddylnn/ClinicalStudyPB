@@ -22,7 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Implementa as operações e regras de negócio da gestão de usuários.
  *
- * <p>Centraliza cadastro, listagem, edição, desativação e reativação,
+ * <p>Centraliza cadastro, listagem, edição, troca de senha, desativação e reativação,
  * mantendo as regras de e-mail único, vínculos de estudos e proteção do último administrador ativo.</p>
  *
  * @author Luiz
@@ -304,22 +304,6 @@ public class UsuarioService {
      */
     private Usuario buscarUsuarioBloqueado(Long id) {
         return usuarios.bloquearPorIds(List.of(id)).stream().findFirst()
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuário não encontrado."
-                ));
-    }
-
-    /**
-     * Localiza um usuário pelo identificador.
-     *
-     * @param id identificador procurado
-     * @return usuário encontrado
-     * @throws ResponseStatusException quando o usuário não existe
-     * @since 1.0
-     */
-    private Usuario buscarUsuario(Long id) {
-        return usuarios.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Usuário não encontrado."
