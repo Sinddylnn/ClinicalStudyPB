@@ -12,14 +12,31 @@ export type EstudoParticipante = {
   estado: string; // estado do estudo
   dataInicio: string; // AAAA-MM-DD
   dataFim: string; // AAAA-MM-DD
-  situacaoParticipacao: SituacaoParticipacao;
+    situacaoParticipacao: SituacaoParticipacao;
+  dataInclusao?: string | null; // T103; AAAA-MM-DD ou instante ISO
+  dataRetirada?: string | null; // CONFIRMAR o nome do campo com ParticipanteEstudoResposta.java
+  solicitacoesRetirada?: PedidoRetirada[];
+};
+
+// CONFIRMAR os campos com SolicitacaoRetiradaParticipanteResposta.java
+export type PedidoRetirada = {
+  id: number;
+  situacao: SituacaoPedido; // PENDENTE ou CONCLUIDA
+  solicitadaEm: string;
+  encerradaEm?: string | null;
 };
 
 // GET /participante/estudos: o servidor identifica o participante pela sessão
 export async function listarEstudos(): Promise<EstudoParticipante[]> {
   const res = await requisitar('/participante/estudos'); // 401 volta o app ao login
   if (!res.ok) throw new Error('Falha ao listar os estudos.');
-  return res.json();
+  const dados: any[] = await res.json();
+  return dados.map((d) => ({
+    ...d,
+    dataInclusao: d.dataInclusao ?? null,
+    dataRetirada: d.dataRetirada ?? null,
+    solicitacoesRetirada: d.solicitacoesRetirada ?? [],
+  }));
 }
 
 // ---------- Visitas (#3953) ----------
@@ -88,16 +105,19 @@ function paraVisita(d: VisitaApi): VisitaParticipante {
   };
 }
 
-async function listarVisitas(caminho: string): Promise<VisitaParticipante[]> {
-  const res = await requisitar(caminho); // 401 volta o app ao login
+async function listarVisitas(caminho: string, estudoId?: number): Promise<VisitaParticipante[]> {
+  const url = estudoId === undefined ? caminho : `${caminho}?estudoId=${estudoId}`;
+  const res = await requisitar(url); // 401 volta o app ao login
   if (!res.ok) throw new Error('Falha ao listar as visitas.');
   const dados: VisitaApi[] = await res.json();
   return dados.map(paraVisita);
 }
 
 // GET /participante/visitas/proximas e /historico: o servidor usa a sessão
-export const listarProximasVisitas = () => listarVisitas('/participante/visitas/proximas');
-export const listarHistoricoVisitas = () => listarVisitas('/participante/visitas/historico');
+export const listarProximasVisitas = (estudoId?: number) =>
+  listarVisitas('/participante/visitas/proximas', estudoId);
+export const listarHistoricoVisitas = (estudoId?: number) =>
+  listarVisitas('/participante/visitas/historico', estudoId);
 
 // ---------- Ações do participante nas visitas (#4077 e #4078) ----------
 
@@ -148,4 +168,15 @@ export async function pedirReagendamento(
     body: JSON.stringify(pedido),
   });
   if (!res.ok) throw await erroDaApi(res, 'Falha ao pedir o reagendamento.');
+}
+
+// POST /participante/estudos/{id}/retirada-solicitacoes: o pedido fica PENDENTE, sem exigir motivo.
+// O corpo vazio atende também o caso de a API esperar um objeto (CONFIRMAR com o DTO de entrada).
+export async function pedirRetirada(estudoId: number): Promise<void> {
+  const res = await requisitarAlteracao(`/participante/estudos/${estudoId}/retirada-solicitacoes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+  if (!res.ok) throw await erroDaApi(res, 'Falha ao pedir a retirada.');
 }
