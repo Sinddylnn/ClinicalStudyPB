@@ -317,6 +317,12 @@ function EventoVisita({ visita, caminhoResultados }: { visita: ItemHistoricoVisi
             <dt>Data agendada</dt>
             <dd>{formatarDataHora(visita.dataHora)}</dd>
           </div>
+          {visita.presencaConfirmadaEm && (
+            <div>
+              <dt>Presença confirmada</dt>
+              <dd>{formatarDataHora(visita.presencaConfirmadaEm)}</dd>
+            </div>
+          )}
           {visita.registradoPorId !== null && visita.registradoEm && (
             <div>
               <dt>Registro</dt>

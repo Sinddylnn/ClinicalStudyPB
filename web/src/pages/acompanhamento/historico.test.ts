@@ -11,6 +11,7 @@ const visita = (id: number, dataHora: string): ItemHistoricoVisita => ({
   motivo: null,
   registradoPorId: null,
   registradoEm: null,
+  presencaConfirmadaEm: null,
   resultados: [],
   correcoes: [],
 });

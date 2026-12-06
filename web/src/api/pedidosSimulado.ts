@@ -138,6 +138,8 @@ export function criarServicoPedidosSimulado(estudos: ServicoEstudos, memoria: Me
       pedido.respondidaPorId = ID_COORDENADOR;
       pedido.encerradaEm = agoraInstant();
       // A mesma visita muda de data: mesmo ID, mesma visita prevista e ainda AGENDADA
+      // e perde a confirmação de presença, que valia para a data antiga
+      if (visita.dataHora !== dataHora) visita.presencaConfirmadaEm = null;
       visita.dataHora = dataHora;
       return paraReagendamento(pedido);
     },

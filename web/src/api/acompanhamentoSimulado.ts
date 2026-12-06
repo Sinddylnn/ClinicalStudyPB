@@ -115,6 +115,7 @@ export const PARTICIPACOES_INICIAIS: ParticipacaoSimulada[] = [
         registradoPorId: ID_COORDENADOR,
         registradoPorNome: NOME_COORDENADOR,
         registradoEm: '2026-10-30T13:10:00Z',
+        presencaConfirmadaEm: '2026-10-29T18:00:00Z',
         resultados: [
           {
             id: 1,
@@ -140,6 +141,7 @@ export const PARTICIPACOES_INICIAIS: ParticipacaoSimulada[] = [
         registradoPorId: ID_COORDENADOR,
         registradoPorNome: NOME_COORDENADOR,
         registradoEm: '2026-11-06T15:00:00Z',
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -154,6 +156,7 @@ export const PARTICIPACOES_INICIAIS: ParticipacaoSimulada[] = [
         registradoPorId: ID_COORDENADOR,
         registradoPorNome: NOME_COORDENADOR,
         registradoEm: '2026-11-11T13:00:00Z',
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -167,6 +170,7 @@ export const PARTICIPACOES_INICIAIS: ParticipacaoSimulada[] = [
         motivo: null,
         registradoPorId: null,
         registradoEm: null,
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -179,6 +183,8 @@ export const PARTICIPACOES_INICIAIS: ParticipacaoSimulada[] = [
         motivo: null,
         registradoPorId: null,
         registradoEm: null,
+        // Maria confirmou presença pelo aplicativo (fictício)
+        presencaConfirmadaEm: '2026-12-05T17:30:00Z',
         resultados: [],
         correcoes: [],
       },
@@ -204,6 +210,7 @@ export const PARTICIPACOES_INICIAIS: ParticipacaoSimulada[] = [
         registradoPorId: ID_COORDENADOR,
         registradoPorNome: NOME_COORDENADOR,
         registradoEm: '2026-11-05T13:00:00Z',
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -216,6 +223,7 @@ export const PARTICIPACOES_INICIAIS: ParticipacaoSimulada[] = [
         motivo: null,
         registradoPorId: null,
         registradoEm: null,
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -427,6 +435,7 @@ export function criarServicoAcompanhamentoSimulado(
     motivo: visita.motivo,
     registradoPorId: visita.registradoPorId,
     registradoEm: visita.registradoEm,
+    presencaConfirmadaEm: visita.presencaConfirmadaEm,
   });
 
   return {
@@ -460,6 +469,7 @@ export function criarServicoAcompanhamentoSimulado(
         registradoPorId: v.registradoPorId,
         registradoPorNome: v.registradoPorNome ?? null,
         registradoEm: v.registradoEm,
+        presencaConfirmadaEm: v.presencaConfirmadaEm,
         resultados: v.resultados.map((r) => ({
           atividadePrevistaId: r.atividadePrevistaId,
           descricaoAtividade: r.descricaoAtividade,
@@ -479,6 +489,7 @@ export function criarServicoAcompanhamentoSimulado(
         dataHora: v.dataHora,
         situacao: v.situacao,
         motivo: v.motivo,
+        presencaConfirmadaEm: v.presencaConfirmadaEm,
         possuiResultados: v.resultados.length > 0,
       }));
     },
@@ -523,6 +534,7 @@ export function criarServicoAcompanhamentoSimulado(
         motivo: null,
         registradoPorId: null,
         registradoEm: null,
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       };
@@ -548,6 +560,8 @@ export function criarServicoAcompanhamentoSimulado(
         throw recusa('TRANSICAO_VISITA_INVALIDA', 'Apenas visitas agendadas podem ser reagendadas.');
       }
       conferirData(estudo, dataHora);
+      // Como o backend: a confirmação de presença valia para a data antiga
+      if (visita.dataHora !== dataHora) visita.presencaConfirmadaEm = null;
       visita.dataHora = dataHora;
       return paraVisitaAgendada(participacaoId, visita);
     },

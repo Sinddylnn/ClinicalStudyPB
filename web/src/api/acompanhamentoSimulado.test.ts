@@ -68,6 +68,7 @@ const ENCERRADA: ParticipacaoSimulada = {
       motivo: null,
       registradoPorId: 3,
       registradoEm: '2026-11-02T13:00:00Z',
+      presencaConfirmadaEm: null,
       resultados: [],
       correcoes: [],
     },
@@ -263,6 +264,7 @@ describe('servicoAcompanhamentoSimulado: agendamento de visitas', () => {
         motivo: 'Retirada do participante',
         registradoPorId: 3,
         registradoEm: '2026-11-10T12:00:00Z',
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -311,6 +313,7 @@ describe('servicoAcompanhamentoSimulado: agendamento de visitas', () => {
       motivo: null,
       registradoPorId: null,
       registradoEm: null,
+      presencaConfirmadaEm: null,
     });
     expect(await executar(servico.listarVisitas(3, 1))).toContainEqual({
       id: 31,
@@ -318,6 +321,7 @@ describe('servicoAcompanhamentoSimulado: agendamento de visitas', () => {
       dataHora: '2026-11-20T12:30:00Z',
       situacao: 'AGENDADA',
       motivo: null,
+      presencaConfirmadaEm: null,
       possuiResultados: false,
     });
     const historico = await executar(servico.obterHistorico(3, 1));
@@ -454,6 +458,31 @@ describe('servicoAcompanhamentoSimulado: agendamento de visitas', () => {
 
     expect(visita).toMatchObject({ id: 3, visitaPrevistaId: 5, situacao: 'AGENDADA', dataHora: '2026-12-15T13:00:00Z' });
     expect((await executar(servico.listarVisitas(3, 1))).find((v) => v.id === 3)?.dataHora).toBe('2026-12-15T13:00:00Z');
+  });
+
+  it('devolve a confirmação de presença da visita e a limpa quando a data muda no reagendamento', async () => {
+    const { servico } = criarAgendamento();
+
+    // A visita final da Maria (ID 3) tem presença confirmada; a visita 5, também agendada, não
+    const antes = await executar(servico.listarVisitas(3, 1));
+    expect(antes.find((v) => v.id === 3)?.presencaConfirmadaEm).toBe('2026-12-05T17:30:00Z');
+    expect(antes.find((v) => v.id === 5)?.presencaConfirmadaEm).toBeNull();
+
+    const visita = await executar(servico.reagendarVisita(3, 1, 3, { dataHora: '2026-12-15T13:00:00Z' }));
+
+    expect(visita.presencaConfirmadaEm).toBeNull();
+    expect((await executar(servico.listarVisitas(3, 1))).find((v) => v.id === 3)?.presencaConfirmadaEm).toBeNull();
+    const historico = await executar(servico.obterHistorico(3, 1));
+    const item = historico.itens.find((i) => i.tipo === 'VISITA' && i.visitaAgendadaId === 3);
+    expect(item).toMatchObject({ presencaConfirmadaEm: null });
+  });
+
+  it('mantém a confirmação de presença quando o reagendamento repete a mesma data', async () => {
+    const { servico } = criarAgendamento();
+
+    const visita = await executar(servico.reagendarVisita(3, 1, 3, { dataHora: '2026-12-10T12:00:00Z' }));
+
+    expect(visita.presencaConfirmadaEm).toBe('2026-12-05T17:30:00Z');
   });
 
   it('recusa reagendar visita que não está AGENDADA com TRANSICAO_VISITA_INVALIDA', async () => {
@@ -608,6 +637,7 @@ describe('servicoAcompanhamentoSimulado: situação das visitas (RF13)', () => {
         motivo: 'Retirada do participante',
         registradoPorId: 3,
         registradoEm: '2026-11-10T12:00:00Z',
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -620,6 +650,7 @@ describe('servicoAcompanhamentoSimulado: situação das visitas (RF13)', () => {
         motivo: null,
         registradoPorId: null,
         registradoEm: null,
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -644,6 +675,7 @@ describe('servicoAcompanhamentoSimulado: situação das visitas (RF13)', () => {
         motivo: null,
         registradoPorId: null,
         registradoEm: null,
+        presencaConfirmadaEm: null,
         resultados: [],
         correcoes: [],
       },
@@ -876,6 +908,7 @@ describe('servicoAcompanhamentoSimulado: situação das visitas (RF13)', () => {
       motivo: 'Pedido do participante.',
       registradoPorId: 3,
       registradoEm: correcao.corrigidaEm,
+      presencaConfirmadaEm: null,
       correcoes: [
         {
           id: 1,

@@ -526,6 +526,12 @@ export default function AgendamentoVisitas({
                             <span className="agendamento-visita-nome">{v.nomeVisita}</span>
                             <span>{formatarDataHora(v.dataHora)}</span>
                             {v.motivo && <span className="agendamento-visita-motivo">Motivo: {v.motivo}</span>}
+                            {v.situacao === 'AGENDADA' && v.presencaConfirmadaEm && (
+                              <span className="agendamento-visita-presenca">
+                                <Icone nome="sucesso" tamanho={14} />
+                                Presença confirmada em {formatarDataHora(v.presencaConfirmadaEm)}
+                              </span>
+                            )}
                           </span>
                           <span className={`etiqueta etiqueta-visita-${v.situacao.toLowerCase()}`}>
                             {NOMES_SITUACAO_VISITA[v.situacao]}
