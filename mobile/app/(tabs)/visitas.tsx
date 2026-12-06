@@ -13,18 +13,26 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
+import PedidoReagendamentoModal from '../../components/PedidoReagendamentoModal';
 import {
   confirmarPresenca,
   listarHistoricoVisitas,
   listarProximasVisitas,
+  pedirReagendamento,
 } from '../../services/participanteService';
-import type { SituacaoVisita, VisitaParticipante } from '../../services/participanteService';
+import type {
+  PedidoReagendamento,
+  SituacaoVisita,
+  VisitaParticipante,
+} from '../../services/participanteService';
 
 const MSG_VAZIO_PROXIMAS = 'Você não tem visitas agendadas.';
 const MSG_VAZIO_HISTORICO = 'Você ainda não tem histórico de visitas.';
 const MSG_ERRO = 'Não foi possível carregar suas visitas. Tente novamente.';
 const MSG_ERRO_CONFIRMACAO = 'Não foi possível confirmar a presença. Tente novamente.';
 const MSG_VISITA_INDISPONIVEL = 'Esta visita não está mais disponível.';
+const MSG_ERRO_PEDIDO = 'Não foi possível enviar o pedido. Tente novamente.';
+const MSG_DATA_INVALIDA = 'A nova data não é válida para esta visita.';
 
 // Códigos de erro da API para a confirmação de presença
 const MENSAGENS_CONFIRMACAO: Record<string, string> = {
@@ -40,6 +48,32 @@ function mensagemDaConfirmacao(e: unknown): string {
   return MSG_ERRO_CONFIRMACAO;
 }
 
+// Códigos de erro da API para o pedido de reagendamento
+const MENSAGENS_PEDIDO: Record<string, string> = {
+  PARTICIPACAO_INVALIDA: 'Sua participação neste estudo não está ativa.',
+  ESTADO_ESTUDO_INVALIDO: 'Este estudo não está em andamento.',
+  TRANSICAO_VISITA_INVALIDA: 'Esta visita não aceita mais pedidos de reagendamento.',
+  SOLICITACAO_JA_PENDENTE: 'Já existe um pedido de reagendamento pendente para esta visita.',
+};
+
+function mensagemDoPedido(e: unknown): string {
+  const { status, codigo, mensagemApi, errosCampos } = (e ?? {}) as {
+    status?: number;
+    codigo?: string;
+    mensagemApi?: string;
+    errosCampos?: Record<string, string>;
+  };
+  if (codigo && MENSAGENS_PEDIDO[codigo]) return MENSAGENS_PEDIDO[codigo];
+  // A regra da data (período do estudo) fica no backend: mostra a mensagem dele
+  if (codigo === 'DATA_VISITA_INVALIDA') return mensagemApi || MSG_DATA_INVALIDA;
+  if (codigo === 'VALIDACAO_INVALIDA') {
+    const primeira = errosCampos ? Object.values(errosCampos)[0] : undefined;
+    if (primeira) return primeira;
+  }
+  if (status === 404) return MSG_VISITA_INDISPONIVEL;
+  return MSG_ERRO_PEDIDO;
+}
+
 const SITUACAO: Record<
   SituacaoVisita,
   { rotulo: string; fundo: string; texto: string; ponto: string }
@@ -52,6 +86,26 @@ const SITUACAO: Record<
 
 // Presença confirmada: a visita continua AGENDADA, só a pílula muda
 const CONFIRMADA = { rotulo: 'Confirmada', fundo: '#E0F2F3', texto: '#0E7C86', ponto: '#0E7C86' };
+
+type EstadoPedido = 'PENDENTE' | 'APROVADO' | 'RECUSADO' | 'ENCERRADO';
+
+const ESTADO_PEDIDO: Record<
+  EstadoPedido,
+  { rotulo: string; fundo: string; texto: string; ponto: string }
+> = {
+  PENDENTE: { rotulo: 'Pendente', fundo: '#FEF3C7', texto: '#B45309', ponto: '#F59E0B' },
+  APROVADO: { rotulo: 'Aprovado', fundo: '#E7F6EC', texto: '#15803D', ponto: '#16A34A' },
+  RECUSADO: { rotulo: 'Recusado', fundo: '#FEE2E2', texto: '#B91C1C', ponto: '#EF4444' },
+  ENCERRADO: { rotulo: 'Encerrado', fundo: '#F1F5F9', texto: '#64748B', ponto: '#94A3B8' },
+};
+
+// Aprovado e recusado são reconhecidos pelos dados da resposta do coordenador
+function estadoDoPedido(pedido: PedidoReagendamento): EstadoPedido {
+  if (pedido.situacao === 'PENDENTE') return 'PENDENTE';
+  if (pedido.dataHoraAprovada) return 'APROVADO';
+  if (pedido.justificativaRecusa) return 'RECUSADO';
+  return 'ENCERRADO';
+}
 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const TEM_FUSO = /(Z|[+-]\d{2}:?\d{2})$/;
@@ -78,7 +132,7 @@ function formatarDataHora(iso: string, comSemana: boolean): string {
   return `${prefixo}${data}${hora}`;
 }
 
-// Só visitas futuras podem ter a presença confirmada.
+// Só visitas futuras podem ter a presença confirmada ou o reagendamento pedido.
 // Sem fuso no texto, vale o horário de Recife (UTC-3).
 function ehFutura(iso: string): boolean {
   if (!iso) return false;
@@ -117,23 +171,61 @@ function Abas({ aba, aoTrocar }: { aba: Aba; aoTrocar: (a: Aba) => void }) {
   );
 }
 
+function BlocoPedido({ pedido }: { pedido: PedidoReagendamento }) {
+  const estado = estadoDoPedido(pedido);
+  const s = ESTADO_PEDIDO[estado];
+
+  return (
+    <View style={styles.pedido} testID="bloco-pedido-reagendamento">
+      <View style={styles.pedidoTop}>
+        <Text style={styles.pedidoTitulo}>Pedido de reagendamento</Text>
+        <View style={[styles.badge, { backgroundColor: s.fundo }]}>
+          <View style={[styles.badgeDot, { backgroundColor: s.ponto }]} />
+          <Text style={[styles.badgeText, { color: s.texto }]}>{s.rotulo}</Text>
+        </View>
+      </View>
+      <Text style={styles.pedidoTexto}>
+        {`Data pedida: ${formatarDataHora(pedido.dataHoraDesejada, true)}`}
+      </Text>
+      {!!pedido.motivo && <Text style={styles.pedidoTexto}>{`Motivo: ${pedido.motivo}`}</Text>}
+      {estado === 'PENDENTE' && (
+        <Text style={styles.pedidoTexto}>Aguardando resposta do coordenador.</Text>
+      )}
+      {estado === 'APROVADO' && !!pedido.dataHoraAprovada && (
+        <Text style={styles.pedidoTexto}>
+          {`Nova data aprovada: ${formatarDataHora(pedido.dataHoraAprovada, true)}`}
+        </Text>
+      )}
+      {estado === 'RECUSADO' && (
+        <Text style={styles.pedidoTexto}>{`Justificativa: ${pedido.justificativaRecusa}`}</Text>
+      )}
+    </View>
+  );
+}
+
 function Cartao({
   visita,
   comAcoes,
   comSemana,
   confirmando,
   aoConfirmar,
+  aoPedirReagendamento,
 }: {
   visita: VisitaParticipante;
   comAcoes: boolean;
   comSemana: boolean;
   confirmando: boolean;
   aoConfirmar: () => void;
+  aoPedirReagendamento: () => void;
 }) {
   const agendada = visita.situacao === 'AGENDADA';
   const confirmada = agendada && !!visita.presencaConfirmadaEm;
   const futura = agendada && ehFutura(visita.dataHora);
+  const pedido = visita.pedidoReagendamento ?? null;
+  const pedidoPendente = pedido?.situacao === 'PENDENTE';
   const podeConfirmar = comAcoes && futura && !confirmada;
+  // Com um pedido pendente não cabe outro: o botão some até o coordenador responder
+  const podePedir = comAcoes && futura && !pedidoPendente;
 
   const s = confirmada
     ? CONFIRMADA
@@ -159,35 +251,40 @@ function Cartao({
         <Text style={styles.rowText}>{formatarDataHora(visita.dataHora, comSemana)}</Text>
       </View>
 
-      {comAcoes && futura && (
-        <>
-          {podeConfirmar && (
-            <Pressable
-              testID="botao-confirmar-presenca"
-              accessibilityRole="button"
-              onPress={aoConfirmar}
-              disabled={confirmando}
-              style={({ pressed }) => [
-                styles.botaoPrimario,
-                (pressed || confirmando) && styles.botaoPressionado,
-              ]}
-            >
-              {confirmando ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <>
-                  <Ionicons name="checkmark-circle-outline" size={16} color="#FFFFFF" />
-                  <Text style={styles.botaoPrimarioTexto}>Confirmar presença</Text>
-                </>
-              )}
-            </Pressable>
+      {comAcoes && !!pedido && <BlocoPedido pedido={pedido} />}
+
+      {podeConfirmar && (
+        <Pressable
+          testID="botao-confirmar-presenca"
+          accessibilityRole="button"
+          onPress={aoConfirmar}
+          disabled={confirmando}
+          style={({ pressed }) => [
+            styles.botaoPrimario,
+            (pressed || confirmando) && styles.botaoPressionado,
+          ]}
+        >
+          {confirmando ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <>
+              <Ionicons name="checkmark-circle-outline" size={16} color="#FFFFFF" />
+              <Text style={styles.botaoPrimarioTexto}>Confirmar presença</Text>
+            </>
           )}
-          {/* Pedir reagendamento entra na próxima task: por enquanto sem ação */}
-          <View style={styles.botaoSecundario} accessibilityRole="button">
-            <Ionicons name="calendar-outline" size={16} color="#1E293B" />
-            <Text style={styles.botaoSecundarioTexto}>Pedir reagendamento</Text>
-          </View>
-        </>
+        </Pressable>
+      )}
+
+      {podePedir && (
+        <Pressable
+          testID="botao-pedir-reagendamento"
+          accessibilityRole="button"
+          onPress={aoPedirReagendamento}
+          style={({ pressed }) => [styles.botaoSecundario, pressed && styles.botaoPressionado]}
+        >
+          <Ionicons name="calendar-outline" size={16} color="#1E293B" />
+          <Text style={styles.botaoSecundarioTexto}>Pedir reagendamento</Text>
+        </Pressable>
       )}
     </View>
   );
@@ -232,6 +329,9 @@ export default function VisitasScreen() {
   const [atualizando, setAtualizando] = useState(false);
   const [confirmandoId, setConfirmandoId] = useState<number | null>(null);
   const [erroConfirmacao, setErroConfirmacao] = useState<string | null>(null);
+  const [alvoPedido, setAlvoPedido] = useState<VisitaParticipante | null>(null);
+  const [enviandoPedido, setEnviandoPedido] = useState(false);
+  const [erroPedido, setErroPedido] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -271,6 +371,33 @@ export default function VisitasScreen() {
       setErroConfirmacao(mensagemDaConfirmacao(e));
     } finally {
       setConfirmandoId(null);
+      await carregar();
+    }
+  };
+
+  const abrirPedido = (visita: VisitaParticipante) => {
+    setErroPedido(null);
+    setAlvoPedido(visita);
+  };
+
+  const fecharPedido = () => {
+    if (enviandoPedido) return;
+    setAlvoPedido(null);
+    setErroPedido(null);
+  };
+
+  // O pedido fica PENDENTE no servidor; as listas são recarregadas para mostrar o estado real
+  const enviarPedido = async (dataHoraDesejada: string, motivo: string) => {
+    if (!alvoPedido || enviandoPedido) return;
+    setErroPedido(null);
+    setEnviandoPedido(true);
+    try {
+      await pedirReagendamento(alvoPedido.id, { dataHoraDesejada, motivo: motivo || undefined });
+      setAlvoPedido(null);
+    } catch (e) {
+      setErroPedido(mensagemDoPedido(e));
+    } finally {
+      setEnviandoPedido(false);
       await carregar();
     }
   };
@@ -345,10 +472,23 @@ export default function VisitasScreen() {
               comSemana={aba === 'PROXIMAS'}
               confirmando={confirmandoId === visita.id}
               aoConfirmar={() => confirmar(visita)}
+              aoPedirReagendamento={() => abrirPedido(visita)}
             />
           ))}
         </ScrollView>
       </View>
+
+      {alvoPedido && (
+        <PedidoReagendamentoModal
+          key={alvoPedido.id}
+          tituloVisita={alvoPedido.titulo}
+          dataAtual={formatarDataHora(alvoPedido.dataHora, true)}
+          enviando={enviandoPedido}
+          erro={erroPedido}
+          aoEnviar={enviarPedido}
+          aoCancelar={fecharPedido}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -421,6 +561,18 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 11, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowText: { fontSize: 12, color: '#64748B' },
+
+  pedido: {
+    gap: 6,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
+  },
+  pedidoTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  pedidoTitulo: { flex: 1, fontSize: 12, fontWeight: '700', color: '#334155' },
+  pedidoTexto: { fontSize: 12, lineHeight: 17, color: '#64748B' },
 
   botaoPrimario: {
     flexDirection: 'row',

@@ -16,7 +16,7 @@ import jakarta.persistence.Table;
  * ou desativado sem que seu registro seja excluído do banco.</p>
  *
  * @author Luiz
- * @version 1.0
+ * @version 1.1
  * @since 21/10/2026
  */
 @Entity
@@ -52,6 +52,9 @@ public class Usuario {
 
     @Column(nullable = false)
     private boolean ativo = true;
+
+    @Column(name = "deve_trocar_senha", nullable = false)
+    private boolean deveTrocarSenha = false;
 
     /**
      * Construtor protegido exigido pelo JPA.
@@ -107,6 +110,26 @@ public class Usuario {
      */
     public void reativar() {
         this.ativo = true;
+    }
+
+    /**
+     * Exige a troca de senha no próximo acesso do usuário.
+     *
+     * @since 1.1
+     */
+    public void exigirTrocaDeSenha() {
+        this.deveTrocarSenha = true;
+    }
+
+    /**
+     * Atualiza o hash da senha e encerra a pendência de troca obrigatória.
+     *
+     * @param novoHash hash da nova senha
+     * @since 1.1
+     */
+    public void alterarSenha(String novoHash) {
+        this.senhaHash = novoHash;
+        this.deveTrocarSenha = false;
     }
 
     // <-------------------Métodos de acesso------------------->
@@ -169,5 +192,15 @@ public class Usuario {
      */
     public boolean isAtivo() {
         return ativo;
+    }
+
+    /**
+     * Indica se o usuário precisa alterar a senha.
+     *
+     * @return true quando existe pendência de troca de senha
+     * @since 1.1
+     */
+    public boolean isDeveTrocarSenha() {
+        return deveTrocarSenha;
     }
 }

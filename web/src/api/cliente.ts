@@ -1,5 +1,5 @@
 import axios, { isAxiosError } from 'axios';
-import { converterErro } from './erros';
+import { converterErro, lerErroEmArquivo } from './erros';
 
 // <-------------------CLIENTE HTTP------------------->
 /**
@@ -85,7 +85,9 @@ api.interceptors.response.use(
     if (ROTAS_QUE_RENOVAM_CSRF.includes(resposta.config.url ?? '')) descartarTokenCsrf();
     return resposta;
   },
-  (erro: unknown) => {
+  async (erro: unknown) => {
+    // Downloads (responseType blob) trazem o erro como arquivo: lido antes da conversão
+    await lerErroEmArquivo(erro);
     const erroRequisicao = converterErro(erro);
     const config = isAxiosError(erro) ? erro.config : undefined;
 

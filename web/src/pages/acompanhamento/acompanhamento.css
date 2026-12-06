@@ -362,3 +362,188 @@
 .pagina-interna .botao-retirar:hover {
   background: #fef2f2;
 }
+
+/* <-------------------PEDIDOS DO ESTUDO (RF19 E RF20)-------------------> */
+.pedidos-secao {
+  margin-top: 20px;
+}
+
+.pedidos-secao-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--borda-cartao);
+}
+
+.pedidos-secao-cabecalho h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pedidos-secao-contagem,
+.pedidos-sem-motivo {
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.pedidos-vazio {
+  margin: 0;
+  padding: 24px 20px;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* Um cartão por pedido; os botões descem para baixo das informações em telas estreitas */
+.pedidos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 20px 20px;
+  list-style: none;
+}
+
+.pedido-cartao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid var(--borda-cartao);
+  border-radius: 8px;
+}
+
+.pedido-dados {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pedido-identificacao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pedido-nome {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+.pedido-visita,
+.pedido-rotulo {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--texto-suave);
+}
+
+.pedido-datas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-end;
+}
+
+.pedido-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pedido-data,
+.pedido-motivo-texto {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--texto-tabela);
+}
+
+.pedido-data {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pedido-data-desejada {
+  color: var(--primaria);
+}
+
+.pedido-seta {
+  margin-bottom: 2px;
+  color: var(--icone-suave);
+}
+
+/* Motivo longo quebra em várias linhas sem estourar o cartão */
+.pedido-motivo-texto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pedido-solicitado {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--texto-suave);
+}
+
+.pedido-acoes {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .pedidos-lista {
+    padding: 12px;
+  }
+
+  .pedido-acoes {
+    flex: 1 1 100%;
+  }
+}
+
+/* Quantidade de pendentes no botão "Pedidos" da lista de participantes */
+.pedidos-contador {
+  min-width: 22px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  color: #fff;
+  text-align: center;
+  background: var(--primaria);
+  border-radius: 999px;
+}
+
+/* Motivo do pedido de retirada no diálogo de conclusão */
+.pedido-motivo {
+  margin: 0 0 16px;
+}
+
+.pedido-motivo dt {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.pedido-motivo dd {
+  margin: 0;
+  color: var(--texto-tabela);
+}

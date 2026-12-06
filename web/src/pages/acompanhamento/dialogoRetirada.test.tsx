@@ -5,9 +5,19 @@ import { ErroRequisicao } from '../../api/erros';
 import DialogoRetirada from './DialogoRetirada';
 
 // <-------------------TESTES DO DIÁLOGO DE RETIRADA------------------->
-type Opcoes = { visitasAgendadas?: number; realizadasSemResultado?: number; aoRetirar?: (motivo: string) => Promise<void> };
+type Opcoes = {
+  visitasAgendadas?: number;
+  realizadasSemResultado?: number;
+  motivoPedido?: string | null;
+  aoRetirar?: (motivo: string) => Promise<void>;
+};
 
-function abrir({ visitasAgendadas, realizadasSemResultado, aoRetirar = vi.fn().mockResolvedValue(undefined) }: Opcoes = {}) {
+function abrir({
+  visitasAgendadas,
+  realizadasSemResultado,
+  motivoPedido,
+  aoRetirar = vi.fn().mockResolvedValue(undefined),
+}: Opcoes = {}) {
   const aoCancelar = vi.fn();
   render(
     <div className="pagina-interna">
@@ -16,6 +26,7 @@ function abrir({ visitasAgendadas, realizadasSemResultado, aoRetirar = vi.fn().m
         participanteNome="Maria Souza"
         visitasAgendadas={visitasAgendadas}
         realizadasSemResultado={realizadasSemResultado}
+        motivoPedido={motivoPedido}
         aoRetirar={aoRetirar}
         aoCancelar={aoCancelar}
       />
@@ -114,5 +125,43 @@ describe('DialogoRetirada', () => {
     const { aoCancelar } = abrir();
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(aoCancelar).toHaveBeenCalled();
+  });
+});
+
+// <-------------------CONCLUSÃO DO PEDIDO DE RETIRADA (RF20)------------------->
+describe('DialogoRetirada: conclusão do pedido', () => {
+  const concluir = () => userEvent.click(screen.getByRole('button', { name: 'Concluir retirada' }));
+
+  it('mostra as mesmas consequências e o motivo do pedido, sem pedir outro motivo', async () => {
+    const { aoRetirar } = abrir({ motivoPedido: 'Mudança de cidade (fictício).' });
+
+    const dialogo = screen.getByRole('dialog', { name: 'Concluir a retirada?' });
+    expect(dialogo).toHaveAccessibleDescription('Maria Souza pediu para deixar o estudo e deixa de participar dele.');
+    expect(screen.getByText(/A retirada não pode ser desfeita/)).toBeInTheDocument();
+    expect(screen.getByText('As visitas ainda agendadas serão canceladas.')).toBeInTheDocument();
+    expect(screen.getByText('Mudança de cidade (fictício).')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+
+    await concluir();
+    expect(aoRetirar).toHaveBeenCalledWith('Mudança de cidade (fictício).');
+  });
+
+  it('sem motivo no pedido, avisa e envia o texto automático do backend', async () => {
+    const { aoRetirar } = abrir({ motivoPedido: null });
+
+    expect(screen.getByText(/^Não informado\. Fica registrado no histórico/)).toBeInTheDocument();
+    await concluir();
+    expect(aoRetirar).toHaveBeenCalledWith('Retirada voluntária solicitada pelo participante');
+  });
+
+  it('mostra o erro do backend ou a mensagem padrão e deixa tentar de novo', async () => {
+    const erro = new ErroRequisicao(400, { codigo: 'SOLICITACAO_NAO_PENDENTE', mensagem: 'O pedido já foi concluído.' });
+    abrir({ motivoPedido: null, aoRetirar: vi.fn().mockRejectedValueOnce(erro).mockRejectedValueOnce(new Error('rede')) });
+
+    await concluir();
+    expect(await screen.findByRole('alert')).toHaveTextContent('O pedido já foi concluído.');
+    await concluir();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível concluir a retirada.');
+    expect(screen.getByRole('button', { name: 'Concluir retirada' })).toBeEnabled();
   });
 });

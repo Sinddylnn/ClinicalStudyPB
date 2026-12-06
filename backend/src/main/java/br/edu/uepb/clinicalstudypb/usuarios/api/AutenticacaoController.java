@@ -2,6 +2,7 @@ package br.edu.uepb.clinicalstudypb.usuarios.api;
 
 import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
 import br.edu.uepb.clinicalstudypb.compartilhado.erro.ErroApi;
+import br.edu.uepb.clinicalstudypb.usuarios.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -28,19 +29,20 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 // <-------------------ACESSO POR SESSÃO------------------->
 /**
- * Recebe o login JSON e expõe os dados públicos da sessão e sua proteção CSRF.
+ * Recebe o login JSON, permite a troca da própria senha e expõe os dados públicos da sessão e sua proteção CSRF.
  *
  * <p>O logout é atendido pelo filtro padrão do Spring Security em
  * {@code POST /auth/logout}, invalidando a sessão no servidor.</p>
  *
  * @author Georis
- * @version 1.0
+ * @version 1.1
  * @since 21/10/2026
  */
 @RestController
@@ -51,6 +53,7 @@ public class AutenticacaoController {
     private final AuthenticationManager autenticador;
     private final SessionAuthenticationStrategy estrategiaSessao;
     private final SecurityContextRepository contextos;
+    private final UsuarioService usuarios;
 
     /**
      * Recebe os componentes responsáveis por autenticar e guardar a sessão.
@@ -58,12 +61,15 @@ public class AutenticacaoController {
      * @param autenticador conferência das credenciais
      * @param estrategiaSessao renovação da sessão e da proteção CSRF
      * @param contextos armazenamento da autenticação entre requisições
+     * @param usuarios serviço responsável pela troca de senha
      */
     public AutenticacaoController(AuthenticationManager autenticador,
-            SessionAuthenticationStrategy estrategiaSessao, SecurityContextRepository contextos) {
+            SessionAuthenticationStrategy estrategiaSessao, SecurityContextRepository contextos,
+            UsuarioService usuarios) {
         this.autenticador = autenticador;
         this.estrategiaSessao = estrategiaSessao;
         this.contextos = contextos;
+        this.usuarios = usuarios;
     }
 
     /**
@@ -95,7 +101,8 @@ public class AutenticacaoController {
     @PostMapping("/login")
     @Operation(summary = "Autenticar com e-mail e senha", description = "Usa uma conta ativa já cadastrada. "
             + "Renova a sessão e o token CSRF; não devolve senha, hash ou token Bearer. "
-            + "A senha é preservada como digitada e deve ter no máximo 72 bytes em UTF-8.",
+            + "A senha é preservada como digitada e deve ter no máximo 72 bytes em UTF-8. "
+            + "A resposta indica se a troca de senha é obrigatória.",
             parameters = @Parameter(ref = "#/components/parameters/TokenCsrf"))
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Login realizado; cookie administrado pelo navegador."),
@@ -147,5 +154,41 @@ public class AutenticacaoController {
     })
     public SessaoResposta sessao(@AuthenticationPrincipal UsuarioAutenticado usuario) {
         return SessaoResposta.de(usuario);
+    }
+
+    /**
+     * Altera a senha da própria conta e retorna a identificação atualizada.
+     *
+     * @param usuario identidade autenticada da sessão
+     * @param entrada senha atual e nova senha
+     * @return dados públicos da conta após a troca
+     * @throws br.edu.uepb.clinicalstudypb.compartilhado.erro.RegraNegocioException
+     *         se a senha atual não conferir ou a nova senha for inválida ou igual à atual
+     * @since 1.1
+     */
+    @PutMapping("/senha")
+    @Operation(summary = "Alterar a própria senha", description = "Disponível para todos os perfis, "
+            + "inclusive durante a troca obrigatória no primeiro acesso. Exige a senha atual e uma nova "
+            + "senha diferente, com pelo menos 8 caracteres e até 72 bytes em UTF-8. "
+            + "Mantém a sessão atual e retorna deveTrocarSenha = false.",
+            parameters = @Parameter(ref = "#/components/parameters/TokenCsrf"))
+    @SecurityRequirement(name = "sessao")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Senha alterada; sessão mantida e pendência removida."),
+        @ApiResponse(responseCode = "400", description = "VALIDACAO_INVALIDA, SENHA_ATUAL_INCORRETA "
+                + "ou SENHA_NOVA_IGUAL_ATUAL.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "401", description = "Sessão ausente, expirada ou conta desativada.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "403", description = "CSRF_INVALIDO: token ausente ou inválido.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class)))
+    })
+    public SessaoResposta alterarSenha(@AuthenticationPrincipal UsuarioAutenticado usuario,
+            @Valid @RequestBody SenhaAlteracaoEntrada entrada) {
+        UsuarioAutenticado identidade = new UsuarioAutenticado(
+                usuarios.alterarSenha(usuario.getId(), entrada.senhaAtual(), entrada.novaSenha()));
+        identidade.eraseCredentials();
+        // O filtro revalida a conta na próxima requisição, sem renovar a sessão.
+        return SessaoResposta.de(identidade);
     }
 }

@@ -33,7 +33,9 @@ No Windows, use `.\mvnw.cmd spring-boot:run`. Quando o servidor iniciar:
 
 Esses endereços acompanham a porta configurada para o servidor. A consulta da
 documentação por GET é pública no ambiente acadêmico local. As operações descritas
-continuam protegidas pelas regras de sessão, perfil e CSRF.
+continuam protegidas pelas regras de sessão, perfil e CSRF. Uma sessão com troca
+de senha pendente mantém acesso à documentação pública e às rotas de autenticação
+liberadas na lista abaixo, sem acesso às demais operações protegidas.
 
 > **publicar** _significa disponibilizar a documentação no próprio backend em
 execução_. Não foi criada uma hospedagem na internet.
@@ -48,15 +50,43 @@ armazenada como hash BCrypt. Os exemplos da documentação não criam essa conta
    Copie o campo `token` da resposta. O campo `headerName` informa `X-CSRF-TOKEN`.
 2. Abra **POST /auth/login** e ative **Try it out**. Cole o token no campo
    `X-CSRF-TOKEN` e informe o e-mail e a senha da conta fictícia no JSON.
-   Uma resposta `200` contém `id`, `nome`, `email` e `perfil`.
+   Uma resposta `200` contém `id`, `nome`, `email`, `perfil` e `deveTrocarSenha`.
 3. Execute novamente **GET /auth/csrf** e copie o **novo** token. Um login
    bem-sucedido renova a sessão e descarta o token CSRF anterior.
 4. Execute **GET /auth/sessao**. O navegador envia o cookie automaticamente e a API
    devolve os dados públicos da conta autenticada.
-5. Execute **POST /auth/logout**, preenchendo `X-CSRF-TOKEN` com o novo token.
+5. Se `deveTrocarSenha` for `true`, execute **PUT /auth/senha** com o novo
+   CSRF e o JSON de senha atual e nova senha (exemplo abaixo). O retorno `200`
+   traz os mesmos dados da sessão com `deveTrocarSenha: false`. A mesma sessão
+   passa a acessar as rotas permitidas ao perfil. Sem pendência, essa troca é opcional.
+6. Execute **POST /auth/logout**, preenchendo `X-CSRF-TOKEN` com o novo token.
    O resultado esperado é `204`, sem corpo de resposta.
-6. Repita **GET /auth/sessao**. Agora a resposta deve ser `401`, pois o logout
+7. Repita **GET /auth/sessao**. Agora a resposta deve ser `401`, pois o logout
    encerrou a sessão.
+
+Exemplo fictício de entrada para **PUT /auth/senha** (usar a senha atual da conta):
+
+```json
+{
+  "senhaAtual": "senha-inicial-123",
+  "novaSenha": "nova-senha-456"
+}
+```
+
+A nova senha tem no mínimo 8 caracteres, até 72 bytes em UTF-8 e deve ser diferente
+da atual. Os campos não podem ser vazios ou conter apenas espaços. Enquanto houver
+pendência, o backend libera apenas as seguintes rotas, respeitando a proteção
+aplicável a cada uma:
+
+- `GET /auth/csrf` e `GET /auth/sessao`;
+- `PUT /auth/senha`;
+- `POST /auth/login` e `POST /auth/logout`;
+- `GET /v3/api-docs`, `GET /v3/api-docs.yaml` e `GET /v3/api-docs/**`;
+- `GET /swagger-ui.html` e `GET /swagger-ui/**`.
+
+Assim, é possível recarregar o Swagger ou entrar com outra conta sem logout prévio.
+Um novo login continua exigindo credenciais válidas e CSRF, e renova a sessão e o token.
+A troca de senha vale para a própria conta, em qualquer perfil, e não encerra a sessão.
 
 O cookie `JSESSIONID` identifica a sessão e é **HttpOnly**: o navegador o administra,
 mas o JavaScript não pode ler seu valor. Não copie cookies para o botão **Authorize**
@@ -68,17 +98,19 @@ alteração foi preparada dentro da mesma sessão.
 Depois de clicar em **Execute**, confira o código e o corpo em **Server response**.
 Os exemplos genéricos de `ErroApi` ilustram a estrutura; o código real depende do erro.
 
-**Try it out faz requisições reais.** Login e logout afetam sua sessão. Cadastro,
+**Try it out faz requisições reais.** Login e logout afetam sua sessão; trocar
+a senha altera o hash no banco. Cadastro,
 edição, desativação e reativação já alteram os dados fictícios do banco.
 
 ## Testar a gestão de usuários
 
 Entre com uma conta fictícia de perfil **ADMINISTRADOR** e obtenha um novo CSRF
-após o login. Abra o grupo **Usuários** no Swagger:
+após o login. Se houver pendência, conclua a troca antes de acessar o grupo
+**Usuários** no Swagger:
 
 | Operação | O que enviar | Resultado esperado |
 |---|---|---|
-| `POST /usuarios` | CSRF e JSON com `nome`, `email`, `senha`, `perfil` | `201`, conta ativa com ID gerado |
+| `POST /usuarios` | CSRF e JSON com `nome`, `email`, `senha`, `perfil` | `201`, conta ativa com ID gerado e pendência de troca de senha no banco |
 | `GET /usuarios` | A sessão já mantida pelo navegador | `200`, lista de contas ativas e desativadas |
 | `PUT /usuarios/{id}` | ID, CSRF e JSON com `nome`, `email`, `perfil` | `200`, dados atualizados; não altera senha |
 | `PATCH /usuarios/{id}/desativar` | ID e CSRF, sem corpo JSON | `200`, `ativo: false` |
@@ -100,22 +132,31 @@ teste**, mantendo sua conta administradora disponível. Repetir o cadastro com o
 mesmo e-mail deve retornar `409`. Novas senhas precisam ter pelo menos **8 caracteres**
 e não podem conter apenas espaços. Senha curta, nome ou e-mail acima de 255 caracteres
 e senha acima de 72 bytes em UTF-8 retornam `400`. Acentos podem ocupar mais de um byte.
-O mínimo se aplica ao cadastro; não altera a autenticação de contas já existentes.
+O mínimo se aplica ao cadastro e à troca; não altera a autenticação de contas já existentes.
+Contas criadas pelo administrador precisam trocar a senha no primeiro acesso;
+as existentes e de demonstração ficam sem pendência pela migração V14. A resposta
+de gestão de usuários não expõe `deveTrocarSenha`.
 O último administrador ativo não pode ser desativado nem perder seu perfil: `400`.
 Também retorna `400 PERFIL_COM_VINCULOS` ao tentar mudar o perfil de um pesquisador
 responsável ou coordenador para um perfil incompatível com os estudos vinculados.
-Alterar nome/e-mail mantendo o perfil continua permitido. A desativação não apaga
-esses vínculos, mas impede o acesso da conta.
+Alterar o e-mail de conta com participação em estudo, inclusive retirada, retorna
+`400 EMAIL_COM_VINCULOS`. Mudanças apenas de maiúsculas ou espaços nas pontas
+não configuram troca de e-mail. Nome e perfil seguem as regras existentes.
+A desativação não apaga esses vínculos, mas impede o acesso da conta.
 
 Para conferir o perfil, encerre a sessão de administrador, obtenha outro CSRF e
-entre como o pesquisador de teste. `GET /usuarios` deve retornar `403`. Depois do
-logout, `GET /auth/sessao` deve retornar `401`. Se houver `403` em uma alteração,
-confira tanto o perfil quanto o token; o campo `codigo` distingue os dois motivos.
+entre como o pesquisador de teste. Antes da troca, `GET /usuarios` retorna
+`403 TROCA_SENHA_OBRIGATORIA`. Obtenha o novo CSRF e conclua a troca conforme o
+fluxo acima. Depois, `GET /usuarios` deve retornar `403 ACESSO_NEGADO` pelo perfil.
+Após o logout, `GET /auth/sessao` deve retornar `401`. Em caso de `403`, confira
+perfil, CSRF e pendência; o campo `codigo` distingue os motivos.
 
 ## Testar estudos e atribuição de coordenador
 
 Com o administrador, prepare contas fictícias de **PESQUISADOR** e **COORDENADOR**.
-Anote seus IDs. Depois faça logout, entre como pesquisador e obtenha o novo CSRF.
+Anote seus IDs. Depois faça logout, entre como pesquisador, obtenha o novo CSRF
+e conclua a troca de senha se houver pendência. Faça o mesmo no primeiro acesso
+das outras contas antes de testar as operações protegidas.
 O pesquisador não acessa `GET /usuarios`: existe uma consulta específica para a
 seleção do coordenador, expondo somente os dados necessários.
 
@@ -203,7 +244,7 @@ necessário apagar o banco ou o volume Docker.
 | `204` | Logout concluído, sem JSON de resposta |
 | `400` | Dados inválidos ou regra de negócio recusada, como remover o último administrador ativo |
 | `401` | Credenciais recusadas ou ausência de uma sessão autenticada válida |
-| `403` | Token CSRF ausente/inválido ou perfil sem permissão para a operação |
+| `403` | Token CSRF ausente/inválido, perfil sem permissão ou troca de senha pendente |
 | `404` | Conta inexistente ou estudo inexistente/não pertencente ao pesquisador na atribuição |
 | `409` | E-mail já cadastrado |
 
@@ -211,7 +252,12 @@ CSRF é verificado antes do controller. Por isso, um login sem token pode respon
 `403` antes mesmo de validar o e-mail e a senha. A senha aceita no login tem limite
 de **72 bytes em UTF-8**, por causa do BCrypt; bytes não equivalem sempre a caracteres.
 No cadastro, ultrapassar esse limite é uma validação `400` (`SENHA_MUITO_LONGA`);
-no login, as credenciais são recusadas com `401`.
+no login, as credenciais são recusadas com `401`. Na troca, nova senha acima do
+limite ou abaixo do mínimo resulta em `400 VALIDACAO_INVALIDA`, com `errosCampos`.
+Senha atual incorreta retorna `400 SENHA_ATUAL_INCORRETA`; nova senha igual à atual,
+`400 SENHA_NOVA_IGUAL_ATUAL`. O bloqueio de primeiro acesso usa
+`403 TROCA_SENHA_OBRIGATORIA`, distinto de `ACESSO_NEGADO` e `CSRF_INVALIDO`.
+A edição de e-mail com participação retorna `400 EMAIL_COM_VINCULOS`.
 
 Os erros controlados usam `codigo`, `mensagem` e, quando houver validação de campos,
 `errosCampos`. Campos obrigatórios usam os mesmos textos do formulário web, como
@@ -278,7 +324,8 @@ cd backend
 
 `DocumentacaoApiTest` gera e lê o contrato, acessa os recursos da interface e confere
 que a sessão, os perfis documentados e o CSRF estão descritos corretamente. Também
-confere DTOs, limites dos campos e respostas sem senha. Os testes de autenticação
+confere DTOs, limites dos campos e respostas sem senha, inclusive `PUT /auth/senha`
+e os cinco campos de `SessaoResposta`. Os testes de autenticação
 e usuários, junto de `EstudoControllerTest`, exercitam os filtros e as regras com
 repositórios simulados. Isso verifica o comportamento da API, mas não substitui a
 conferência da persistência no banco real.
@@ -299,6 +346,11 @@ as consultas filtradas, a troca de coordenador, o bloqueio de mudança de perfil
 a migração de V2 para V3 preservando um estudo existente. Também confere que a chave
 estrangeira rejeita um coordenador inexistente. Ele cria e remove um schema temporário
 no banco de testes; nunca aponte essas variáveis para seu banco de desenvolvimento.
+
+Com as mesmas variáveis, `./mvnw -Dtest=TrocaSenhaPersistenciaIT test` (Windows:
+`mvnw.cmd -B -Dtest=TrocaSenhaPersistenciaIT test`) verifica a atualização V13 para
+V14, contas de demonstração e o fluxo cadastro, login, bloqueio, troca e acesso
+liberado na mesma sessão, em schemas isolados.
 
 Em 23/10/2026, a execução local com PostgreSQL 17.11 aplicou V1 e V2 e permitiu
 conferir autenticação e gestão de usuários por HTTP real. A página Swagger também
