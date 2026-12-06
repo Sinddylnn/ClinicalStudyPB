@@ -25,7 +25,7 @@ import java.time.Instant;
  * @param dataHoraAprovada data aprovada pelo coordenador
  * @param justificativaRecusa justificativa da recusa
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record SolicitacaoReagendamentoResposta(
@@ -51,6 +51,7 @@ public record SolicitacaoReagendamentoResposta(
      *
      * @param pedido pedido de reagendamento
      * @return dados do pedido, da visita e do participante
+     * @since 2.0
      */
     public static SolicitacaoReagendamentoResposta de(
             SolicitacaoReagendamento pedido) {

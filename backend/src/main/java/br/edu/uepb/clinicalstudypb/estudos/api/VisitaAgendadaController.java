@@ -30,7 +30,7 @@ import jakarta.validation.Valid;
  * e registro da situação das visitas.
  *
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @RestController
@@ -42,10 +42,10 @@ public class VisitaAgendadaController {
     private final VisitaAgendadaService visitas;
 
     /**
-    * Inicializa o controller com o serviço de visitas.
-    *
-    * @param visitas serviço responsável pelas visitas agendadas
-    */
+     * Inicializa o controller com o serviço de visitas.
+     *
+     * @param visitas serviço responsável pelas visitas agendadas
+     */
     public VisitaAgendadaController(VisitaAgendadaService visitas) {
         this.visitas = visitas;
     }
@@ -59,7 +59,7 @@ public class VisitaAgendadaController {
      * @param visitaAgendadaId identificador da visita
      * @param autenticado usuário autenticado
      * @return dados da visita
-     * @since 1.0
+     * @since 2.0
      */
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Visita encontrada"),
@@ -94,7 +94,7 @@ public class VisitaAgendadaController {
      * @param entrada dados para o agendamento
      * @param autenticado usuário autenticado
      * @return dados da visita agendada
-     * @since 1.0
+     * @since 2.0
      */
     @Parameter(ref = "#/components/parameters/TokenCsrf")
     @ApiResponses({
@@ -141,7 +141,7 @@ public class VisitaAgendadaController {
      * @param entrada dados do reagendamento
      * @param autenticado usuário autenticado
      * @return dados atualizados da visita
-     * @since 1.0
+     * @since 2.0
      */
     @Parameter(ref = "#/components/parameters/TokenCsrf")
     @ApiResponses({
@@ -191,7 +191,7 @@ public class VisitaAgendadaController {
      * @param entrada situação e motivo do registro
      * @param autenticado usuário autenticado
      * @return dados atualizados da visita
-     * @since 1.0
+     * @since 2.0
      */
     @Parameter(ref = "#/components/parameters/TokenCsrf")
     @ApiResponses({
@@ -240,7 +240,7 @@ public class VisitaAgendadaController {
      * @param entrada dados da correção
      * @param autenticado usuário autenticado
      * @return correção registrada
-     * @since 1.0
+     * @since 2.0
      */
     @Parameter(ref = "#/components/parameters/TokenCsrf")
     @ApiResponses({

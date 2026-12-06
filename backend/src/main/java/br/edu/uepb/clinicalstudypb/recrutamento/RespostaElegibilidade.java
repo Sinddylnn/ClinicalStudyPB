@@ -14,6 +14,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 // <-------------------RESPOSTA DE ELEGIBILIDADE------------------->
+/**
+ * Vincula um critério do protocolo à resposta registrada na avaliação.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @Entity
 @Table(name = "respostas_elegibilidade")
 public class RespostaElegibilidade {
@@ -34,9 +41,19 @@ public class RespostaElegibilidade {
     @Column(nullable = false, length = 15)
     private RespostaCriterio resposta;
 
+    /**
+     * Executa a operação de resposta elegibilidade.
+     */
     protected RespostaElegibilidade() {
     }
 
+    /**
+     * Executa a operação de resposta elegibilidade.
+     *
+     * @param avaliacao valor de avaliacao
+     * @param criterio valor de criterio
+     * @param resposta valor de resposta
+     */
     public RespostaElegibilidade(
             AvaliacaoElegibilidade avaliacao,
             Criterio criterio,
@@ -47,22 +64,52 @@ public class RespostaElegibilidade {
         this.resposta = resposta;
     }
 
+    /**
+     * Atualiza resposta.
+     *
+     * @param resposta valor de resposta
+     * @since 1.0
+     */
     public void atualizarResposta(RespostaCriterio resposta) {
         this.resposta = resposta;
     }
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém avaliacao.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public AvaliacaoElegibilidade getAvaliacao() {
         return avaliacao;
     }
 
+    /**
+     * Obtém criterio.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Criterio getCriterio() {
         return criterio;
     }
 
+    /**
+     * Obtém resposta.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public RespostaCriterio getResposta() {
         return resposta;
     }

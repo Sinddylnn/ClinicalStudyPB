@@ -37,6 +37,14 @@ public class VisitaPrevistaService {
     private final VisitaPrevistaRepository visitas;
     private final AtividadePrevistaRepository atividades;
 
+    /**
+     * Executa a operação de visita prevista service.
+     *
+     * @param estudos valor de estudos
+     * @param protocolos valor de protocolos
+     * @param visitas valor de visitas
+     * @param atividades valor de atividades
+     */
     public VisitaPrevistaService(
             EstudoRepository estudos,
             ProtocoloRepository protocolos,
@@ -50,6 +58,16 @@ public class VisitaPrevistaService {
 
     // <-------------------CADASTRO DE VISITA------------------->
 
+    /**
+     * Executa a operação de cadastrar visita.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     @Transactional
     public VisitaPrevistaResposta cadastrarVisita(
             Long estudoId,
@@ -86,6 +104,17 @@ public class VisitaPrevistaService {
 
     // <-------------------CADASTRO DE ATIVIDADE------------------->
 
+    /**
+     * Executa a operação de cadastrar atividade.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     @Transactional
     public AtividadePrevistaResposta cadastrarAtividade(
             Long estudoId,
@@ -121,6 +150,15 @@ public class VisitaPrevistaService {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Consulta listar.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     @Transactional(readOnly = true)
     public List<VisitaPrevistaResposta> listar(
             Long estudoId,
@@ -150,6 +188,15 @@ public class VisitaPrevistaService {
 
     // <-------------------REGRAS AUXILIARES------------------->
 
+    /**
+     * Executa a operação de bloquear estudo proprio.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     private Estudo bloquearEstudoProprio(
             Long estudoId,
             UsuarioAutenticado autenticado) {
@@ -162,6 +209,13 @@ public class VisitaPrevistaService {
                 ));
     }
 
+    /**
+     * Valida planejamento.
+     *
+     * @param estudo estudo relacionado à operação
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     private void validarPlanejamento(Estudo estudo) {
         if (estudo.getEstado() != EstadoEstudo.PLANEJAMENTO) {
             throw new RegraNegocioException(
@@ -171,7 +225,14 @@ public class VisitaPrevistaService {
         }
     }
 
-    /** Restringe a consulta ao responsável ou ao coordenador vinculado. */
+    /**
+     * Restringe a consulta ao responsável ou ao coordenador vinculado.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     private java.util.Optional<Estudo> consultaPermitida(Long estudoId, UsuarioAutenticado autenticado) {
         return switch (autenticado.getPerfil()) {
             case PESQUISADOR -> estudos.findByIdAndResponsavelId(estudoId, autenticado.getId());
@@ -182,7 +243,17 @@ public class VisitaPrevistaService {
 
     // <-------------------EDIÇÃO E REMOÇÃO------------------->
 
-    /** Edita uma visita sem trocar seu vínculo ou suas atividades. */
+    /**
+     * Edita uma visita sem trocar seu vínculo ou suas atividades.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     @Transactional
     public VisitaPrevistaResposta editarVisita(Long estudoId, Long visitaId,
             VisitaPrevistaCadastroEntrada entrada, UsuarioAutenticado autenticado) {
@@ -197,7 +268,14 @@ public class VisitaPrevistaService {
                 .stream().map(AtividadePrevistaResposta::de).toList());
     }
 
-    /** Remove a visita e suas atividades na mesma transação. */
+    /**
+     * Remove a visita e suas atividades na mesma transação.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param autenticado usuário autenticado que solicita a operação
+     * @since 1.0
+     */
     @Transactional
     public void removerVisita(Long estudoId, Long visitaId, UsuarioAutenticado autenticado) {
         validarPlanejamento(bloquearEstudoProprio(estudoId, autenticado));
@@ -205,7 +283,17 @@ public class VisitaPrevistaService {
         visitas.delete(localizarVisita(estudoId, visitaId));
     }
 
-    /** Edita a atividade apenas dentro da visita e do estudo informados. */
+    /**
+     * Edita a atividade apenas dentro da visita e do estudo informados.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param atividadeId valor de atividade id
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @Transactional
     public AtividadePrevistaResposta editarAtividade(Long estudoId, Long visitaId, Long atividadeId,
             AtividadePrevistaCadastroEntrada entrada, UsuarioAutenticado autenticado) {
@@ -216,7 +304,15 @@ public class VisitaPrevistaService {
         return AtividadePrevistaResposta.de(atividade);
     }
 
-    /** Remove a atividade após conferir toda a cadeia de vínculos. */
+    /**
+     * Remove a atividade após conferir toda a cadeia de vínculos.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param atividadeId valor de atividade id
+     * @param autenticado usuário autenticado que solicita a operação
+     * @since 1.0
+     */
     @Transactional
     public void removerAtividade(Long estudoId, Long visitaId, Long atividadeId, UsuarioAutenticado autenticado) {
         validarPlanejamento(bloquearEstudoProprio(estudoId, autenticado));
@@ -224,12 +320,30 @@ public class VisitaPrevistaService {
         atividades.delete(localizarAtividade(visitaId, atividadeId));
     }
 
+    /**
+     * Executa a operação de localizar visita.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     private VisitaPrevista localizarVisita(Long estudoId, Long visitaId) {
         return protocolos.findByEstudoId(estudoId)
                 .flatMap(p -> visitas.findByIdAndProtocoloId(visitaId, p.getId()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Visita prevista não encontrada."));
     }
 
+    /**
+     * Executa a operação de localizar atividade.
+     *
+     * @param visitaId identificador da visita
+     * @param atividadeId valor de atividade id
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     private AtividadePrevista localizarAtividade(Long visitaId, Long atividadeId) {
         return atividades.findByIdAndVisitaPrevistaId(atividadeId, visitaId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Atividade prevista não encontrada."));

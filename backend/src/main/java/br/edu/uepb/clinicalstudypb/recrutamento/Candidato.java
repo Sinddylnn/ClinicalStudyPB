@@ -53,9 +53,19 @@ public class Candidato {
 
     // <-------------------CONSTRUTORES------------------->
 
+    /**
+     * Executa a operação de candidato.
+     */
     protected Candidato() {
     }
 
+    /**
+     * Executa a operação de candidato.
+     *
+     * @param estudo estudo relacionado à operação
+     * @param nome nome informado
+     * @param email valor de email
+     */
     public Candidato(Estudo estudo, String nome, String email) {
         this.estudo = estudo;
         this.nome = nome.strip();
@@ -66,47 +76,105 @@ public class Candidato {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém estudo.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Estudo getEstudo() {
         return estudo;
     }
 
+    /**
+     * Obtém nome.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getNome() {
         return nome;
     }
 
+    /**
+     * Obtém email.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getEmail() {
         return email;
     }
 
+    /**
+     * Obtém elegibilidade.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public SituacaoElegibilidade getElegibilidade() {
         return elegibilidade;
     }
 
+    /**
+     * Obtém consentimento.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public SituacaoConsentimento getConsentimento() {
         return consentimento;
     }
 
     // Atualiza a situação após avaliar os critérios.
+    /**
+     * Atualiza elegibilidade.
+     *
+     * @param situacao situação usada na operação
+     * @since 1.0
+     */
     public void atualizarElegibilidade(SituacaoElegibilidade situacao) {
         this.elegibilidade = java.util.Objects.requireNonNull(situacao);
     }
 
     // <-------------------CONSENTIMENTO E INCLUSÃO------------------->
 
-    /** Atualiza o resumo do candidato junto do registro histórico de consentimento. */
+    /**
+     * Atualiza o resumo do candidato junto do registro histórico de consentimento.
+     *
+     * @param resposta valor de resposta
+     * @since 1.0
+     */
     public void registrarConsentimento(RespostaConsentimento resposta) {
         this.consentimento = SituacaoConsentimento.valueOf(resposta.name());
     }
 
-    /** Mantém os dois lados do vínculo na memória após uma inclusão validada. */
+    /**
+     * Mantém os dois lados do vínculo na memória após uma inclusão validada.
+     *
+     * @param participacao participação relacionada à operação
+     * @since 1.0
+     */
     public void registrarParticipacao(br.edu.uepb.clinicalstudypb.estudos.Participacao participacao) {
         this.participacao = participacao;
     }
 
+    /**
+     * Obtém participacao.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public br.edu.uepb.clinicalstudypb.estudos.Participacao getParticipacao() {
         return participacao;
     }

@@ -14,7 +14,7 @@ import org.springframework.data.repository.query.Param;
  * Consulta inclusões históricas, sem depender da situação futura de retirada.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 29/10/2026
  */
 public interface ParticipacaoRepository extends JpaRepository<Participacao, Long> {
@@ -23,13 +23,26 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
      *
      * @param estudoId identificador do estudo
      * @return se há ao menos uma participação registrada
+     * @since 1.0
      */
     boolean existsByEstudoId(Long estudoId);
 
-    /** Verifica a inclusão histórica do candidato, mesmo após uma futura retirada. */
+    /**
+     * Verifica a inclusão histórica do candidato, mesmo após uma futura retirada.
+     *
+     * @param candidatoId identificador do candidato
+     * @return resultado da operação
+     * @since 1.0
+     */
     boolean existsByCandidatoId(Long candidatoId);
 
-    /** Conta inclusões históricas; uma retirada não libera a vaga. */
+    /**
+     * Conta inclusões históricas; uma retirada não libera a vaga.
+     *
+     * @param estudoId identificador do estudo
+     * @return resultado da operação
+     * @since 1.0
+     */
     long countByEstudoId(Long estudoId);
 
     /**
@@ -38,12 +51,27 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
      * @param estudoId identificador do estudo
      * @param situacao situação da participação
      * @return quantidade de participações encontradas
-     * @since 1.1
+     * @since 2.0
      */
     long countByEstudoIdAndSituacao(Long estudoId, SituacaoParticipacao situacao);
 
+    /**
+     * Indica se ists By Estudo Id And Participante Id.
+     *
+     * @param estudoId identificador do estudo
+     * @param participanteId valor de participante id
+     * @return resultado da operação
+     * @since 1.0
+     */
     boolean existsByEstudoIdAndParticipanteId(Long estudoId, Long participanteId);
 
+    /**
+     * Indica se ists By Participante Id.
+     *
+     * @param participanteId valor de participante id
+     * @return resultado da operação
+     * @since 1.0
+     */
     boolean existsByParticipanteId(Long participanteId);
 
     /**
@@ -52,7 +80,7 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
      * @param estudoId identificador do estudo
      * @param participanteId identificador da conta participante
      * @return identificador da participação, ou resultado vazio
-     * @since 1.2
+     * @since 2.0
      */
     @Query("""
             SELECT p.id FROM Participacao p
@@ -62,7 +90,13 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
             @Param("estudoId") Long estudoId,
             @Param("participanteId") Long participanteId);
 
-    /** Lista as participações de um estudo, incluindo as retiradas. */
+    /**
+     * Lista as participações de um estudo, incluindo as retiradas.
+     *
+     * @param estudoId identificador do estudo
+     * @return resultado da operação
+     * @since 2.0
+     */
     List<Participacao> findByEstudoIdOrderByIdAsc(Long estudoId);
 
     // <-------------------CONSULTAS DO PARTICIPANTE------------------->
@@ -72,7 +106,7 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
      *
      * @param participanteId identificador da conta de participante
      * @return participações em ordem crescente de identificador
-     * @since 1.1
+     * @since 2.0
      */
     @EntityGraph(attributePaths = "estudo")
     List<Participacao> findByParticipanteIdOrderByIdAsc(Long participanteId);

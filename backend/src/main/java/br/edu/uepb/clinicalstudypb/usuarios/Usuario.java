@@ -111,26 +111,62 @@ public class Usuario {
 
     // <-------------------Métodos de acesso------------------->
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém nome.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getNome() {
         return nome;
     }
 
+    /**
+     * Obtém email.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getEmail() {
         return email;
     }
 
+    /**
+     * Obtém senha hash.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getSenhaHash() {
         return senhaHash;
     }
 
+    /**
+     * Obtém perfil.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public PerfilUsuario getPerfil() {
         return perfil;
     }
 
+    /**
+     * Indica se  Ativo.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public boolean isAtivo() {
         return ativo;
     }

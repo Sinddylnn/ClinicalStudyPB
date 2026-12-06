@@ -112,22 +112,52 @@ public class Estudo {
 
     // <-------------------Métodos de acesso------------------->
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém titulo.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getTitulo() {
         return titulo;
     }
 
+    /**
+     * Obtém objetivo.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getObjetivo() {
         return objetivo;
     }
 
+    /**
+     * Obtém responsavel.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Usuario getResponsavel() {
         return responsavel;
     }
 
+    /**
+     * Obtém coordenador.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Usuario getCoordenador() {
         return coordenador;
     }
@@ -136,6 +166,7 @@ public class Estudo {
      * Atribui ou substitui o coordenador previamente validado pelo serviço.
      *
      * @param coordenador conta ativa com perfil de coordenador
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
      * @since 1.0
      */
     public void atribuirCoordenador(Usuario coordenador) {
@@ -146,18 +177,42 @@ public class Estudo {
         this.coordenador = java.util.Objects.requireNonNull(coordenador);
     }
 
+    /**
+     * Obtém data inicio.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public LocalDate getDataInicio() {
         return dataInicio;
     }
 
+    /**
+     * Obtém data fim.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public LocalDate getDataFim() {
         return dataFim;
     }
 
+    /**
+     * Obtém limite participantes.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Integer getLimiteParticipantes() {
         return limiteParticipantes;
     }
 
+    /**
+     * Obtém estado.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public EstadoEstudo getEstado() {
         return estado;
     }
@@ -201,6 +256,12 @@ public class Estudo {
         this.justificativaEncerramento = motivo;
     }
 
+    /**
+     * Obtém justificativa encerramento.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getJustificativaEncerramento() {
         return justificativaEncerramento;
     }

@@ -28,6 +28,11 @@ public record CriterioCadastroEntrada(
         String descricao
 ) {
 
+    /**
+     * Executa a operação de criterio cadastro entrada.
+     * @param tipo finalidade do critério
+     * @param descricao descrição do critério
+     */
     public CriterioCadastroEntrada {
         if (descricao != null) {
             descricao = descricao.strip();

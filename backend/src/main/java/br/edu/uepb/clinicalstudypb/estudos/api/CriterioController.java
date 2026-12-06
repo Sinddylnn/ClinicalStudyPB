@@ -47,12 +47,26 @@ public class CriterioController {
 
     private final CriterioService criterios;
 
+    /**
+     * Executa a operação de criterio controller.
+     *
+     * @param criterios valor de criterios
+     */
     public CriterioController(CriterioService criterios) {
         this.criterios = criterios;
     }
 
     // <-------------------CADASTRO------------------->
 
+    /**
+     * Executa a operação de cadastrar.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada dados recebidos para a operação
+     * @param usuarioAutenticado valor de usuario autenticado
+     * @return resultado da operação
+     * @since 1.0
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
@@ -81,6 +95,15 @@ public class CriterioController {
 
     // <-------------------CONFIGURAÇÃO DE EXCLUSÃO------------------->
 
+    /**
+     * Executa a operação de configurar exclusao.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada dados recebidos para a operação
+     * @param usuarioAutenticado valor de usuario autenticado
+     * @return resultado da operação
+     * @since 1.0
+     */
     @PutMapping("/exclusao")
     @Operation(
             summary = "Configurar critérios de exclusão",
@@ -113,6 +136,14 @@ public class CriterioController {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Consulta listar.
+     *
+     * @param estudoId identificador do estudo
+     * @param usuarioAutenticado valor de usuario autenticado
+     * @return resultado da operação
+     * @since 1.0
+     */
     @GetMapping
     @Operation(
             summary = "Listar critérios",
@@ -136,6 +167,14 @@ public class CriterioController {
 
     // <-------------------CONSULTA DA DECLARAÇÃO------------------->
 
+    /**
+     * Consulta exclusao.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @ApiResponse(responseCode = "404", description = "Estudo inexistente ou fora do vínculo permitido.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
     @GetMapping("/exclusao")
@@ -148,6 +187,16 @@ public class CriterioController {
 
     // <-------------------EDIÇÃO E REMOÇÃO------------------->
 
+    /**
+     * Atualiza editar.
+     *
+     * @param estudoId identificador do estudo
+     * @param criterioId valor de criterio id
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -163,6 +212,14 @@ public class CriterioController {
         return criterios.editar(estudoId, criterioId, entrada, autenticado);
     }
 
+    /**
+     * Executa a operação de remover.
+     *
+     * @param estudoId identificador do estudo
+     * @param criterioId valor de criterio id
+     * @param autenticado usuário autenticado que solicita a operação
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),

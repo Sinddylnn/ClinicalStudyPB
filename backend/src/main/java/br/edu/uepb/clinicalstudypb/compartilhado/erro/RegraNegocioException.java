@@ -7,9 +7,9 @@ package br.edu.uepb.clinicalstudypb.compartilhado.erro;
  * <p>Os serviços podem lançar esta exceção para gerar uma resposta HTTP 400.
  * A mensagem deve ser adequada ao usuário, sem SQL, senhas ou detalhes internos.</p>
  *
+ * @see TratadorErrosApi#tratarRegraNegocio(RegraNegocioException)
  * @author Georis
  * @version 1.0
- * @see TratadorErrosApi#tratarRegraNegocio(RegraNegocioException)
  * @since 20/10/2026
  */
 public class RegraNegocioException extends RuntimeException {
@@ -27,6 +27,12 @@ public class RegraNegocioException extends RuntimeException {
         this.codigo = codigo;
     }
 
+    /**
+     * Obtém codigo.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getCodigo() {
         return codigo;
     }

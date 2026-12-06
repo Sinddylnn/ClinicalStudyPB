@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Expõe a confirmação de presença e o pedido de reagendamento do participante.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @RestController
@@ -59,6 +59,7 @@ public class VisitaParticipanteController {
      * @param visitaId identificador da visita
      * @param autenticado participante conectado
      * @return dados da confirmação
+     * @since 2.0
      */
     @PostMapping("/{visitaId}/confirmacao")
     @Operation(
@@ -90,6 +91,7 @@ public class VisitaParticipanteController {
      * @param entrada nova data e motivo do pedido
      * @param autenticado participante conectado
      * @return pedido criado
+     * @since 2.0
      */
     @PostMapping("/{visitaId}/reagendamentos")
     @ResponseStatus(HttpStatus.CREATED)

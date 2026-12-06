@@ -40,6 +40,9 @@ public record UsuarioEdicaoEntrada(
 
     /**
      * Remove espaços das extremidades antes da validação dos campos textuais.
+     * @param nome nome atualizado do usuário
+     * @param email endereço de e-mail atualizado
+     * @param perfil perfil de acesso atribuído ao usuário
      */
     public UsuarioEdicaoEntrada {
         if (nome != null) {

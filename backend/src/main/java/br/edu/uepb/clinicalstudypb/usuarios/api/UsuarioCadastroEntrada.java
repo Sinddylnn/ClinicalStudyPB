@@ -46,6 +46,10 @@ public record UsuarioCadastroEntrada(
 
     /**
      * Remove espaços das extremidades antes da validação dos campos textuais.
+     * @param nome nome do usuário
+     * @param email endereço de e-mail utilizado no acesso
+     * @param senha senha inicial informada para a nova conta
+     * @param perfil perfil de acesso atribuído ao usuário
      */
     public UsuarioCadastroEntrada {
         if (nome != null) {

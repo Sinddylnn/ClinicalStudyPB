@@ -18,7 +18,7 @@ import java.time.Instant;
  * @param justificativaRecusa justificativa da recusa
  * @param encerradaEm instante de encerramento do pedido
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record SolicitacaoReagendamentoParticipanteResposta(
@@ -37,6 +37,7 @@ public record SolicitacaoReagendamentoParticipanteResposta(
      *
      * @param pedido pedido persistido
      * @return dados públicos do pedido
+     * @since 2.0
      */
     public static SolicitacaoReagendamentoParticipanteResposta de(
             SolicitacaoReagendamento pedido) {

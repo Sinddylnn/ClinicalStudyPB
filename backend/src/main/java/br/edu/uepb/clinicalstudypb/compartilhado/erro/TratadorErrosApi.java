@@ -29,10 +29,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * utilizem o mesmo formato de resposta. Falhas inesperadas recebem uma mensagem
  * genérica, sem expor detalhes internos ao cliente.</p>
  *
- * @author Georis
- * @version 1.0
  * @see ErroApi
  * @see RegraNegocioException
+ * @author Georis
+ * @version 2.0
  * @since 20/10/2026
  */
 @RestControllerAdvice
@@ -108,6 +108,7 @@ public class TratadorErrosApi extends ResponseEntityExceptionHandler {
      *
      * @param exception violação de integridade informada pela persistência
      * @return conflito de e-mail ou erro interno para uma restrição não reconhecida
+     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
      * @since 1.0
      */
     @ExceptionHandler(DataIntegrityViolationException.class)

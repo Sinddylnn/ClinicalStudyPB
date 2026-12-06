@@ -23,6 +23,14 @@ public record VisitaPrevistaResposta(
         List<AtividadePrevistaResposta> atividades
 ) {
 
+    /**
+     * Executa a operação de de.
+     *
+     * @param visita visita relacionada à operação
+     * @param atividades valor de atividades
+     * @return resultado da operação
+     * @since 1.0
+     */
     public static VisitaPrevistaResposta de(
             VisitaPrevista visita,
             List<AtividadePrevistaResposta> atividades) {

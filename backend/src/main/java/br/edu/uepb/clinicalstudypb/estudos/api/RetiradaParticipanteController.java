@@ -25,7 +25,7 @@ import jakarta.validation.Valid;
  * Expõe o registro da retirada de um participante do estudo.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 16/11/2026
  */
 @RestController
@@ -59,6 +59,7 @@ public class RetiradaParticipanteController {
      * @param entrada motivo da retirada
      * @param autenticado coordenador conectado
      * @return dados da retirada registrada
+     * @since 2.0
      */
     @PostMapping
     @Operation(

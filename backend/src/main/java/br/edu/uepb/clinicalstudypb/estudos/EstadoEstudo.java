@@ -6,6 +6,13 @@ package br.edu.uepb.clinicalstudypb.estudos;
  * <p>O estudo inicia em PLANEJAMENTO e pode avançar conforme
  * as regras de negócio definidas para cada etapa.</p>
  *
+ *
+ * <ul>
+ * <li>{@code PLANEJAMENTO}: estudo em fase de configuração</li>
+ * <li>{@code RECRUTAMENTO}: estudo recebendo participantes</li>
+ * <li>{@code EXECUCAO}: estudo em acompanhamento</li>
+ * <li>{@code ENCERRADO}: estudo finalizado</li>
+ * </ul>
  * @author Luiz
  * @version 1.0
  * @since 21/10/2026

@@ -112,7 +112,7 @@ public class UsuarioService {
      * @return dados atualizados do usuário
      * @throws ConflitoException quando o e-mail já pertence a outra conta
      * @throws RegraNegocioException quando a alteração retiraria o perfil
-     *         do último administrador ativo ou tornaria vínculos incompatíveis
+     * do último administrador ativo ou tornaria vínculos incompatíveis
      * @since 1.0
      */
     @Transactional
@@ -145,7 +145,7 @@ public class UsuarioService {
      * @param id identificador do usuário que será desativado
      * @return dados da conta após a desativação
      * @throws RegraNegocioException quando a operação tentaria desativar
-     *         o último administrador ativo
+     * o último administrador ativo
      * @since 1.0
      */
     @Transactional
@@ -278,7 +278,7 @@ public class UsuarioService {
      * @param usuario usuário que está sendo editado
      * @param novoPerfil perfil solicitado na edição
      * @throws RegraNegocioException quando a alteração deixaria o sistema
-     *         sem administradores ativos
+     * sem administradores ativos
      * @since 1.0
      */
     private void validarAlteracaoDoUltimoAdministrador(
@@ -304,7 +304,7 @@ public class UsuarioService {
      *
      * @param usuario usuário que será desativado
      * @throws RegraNegocioException quando a operação deixaria o sistema
-     *         sem administradores ativos
+     * sem administradores ativos
      * @since 1.0
      */
     private void validarDesativacaoDoUltimoAdministrador(Usuario usuario) {

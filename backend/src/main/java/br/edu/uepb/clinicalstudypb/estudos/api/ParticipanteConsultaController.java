@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Expõe as consultas do participante, identificado pela sessão e sem id na URL.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @RestController
@@ -57,6 +57,7 @@ public class ParticipanteConsultaController {
      *
      * @param autenticado participante conectado
      * @return estudos em que está ou esteve incluído
+     * @since 2.0
      */
     @GetMapping("/estudos")
     @Operation(summary = "Listar estudos do participante",
@@ -77,6 +78,7 @@ public class ParticipanteConsultaController {
      * @param estudoId estudo opcional
      * @param autenticado participante conectado
      * @return visitas AGENDADA de hoje em diante
+     * @since 2.0
      */
     @GetMapping("/visitas/proximas")
     @Operation(summary = "Listar próximas visitas do participante",
@@ -106,6 +108,7 @@ public class ParticipanteConsultaController {
      * @param estudoId estudo opcional
      * @param autenticado participante conectado
      * @return visitas realizadas, ausentes e canceladas
+     * @since 2.0
      */
     @GetMapping("/visitas/historico")
     @Operation(summary = "Listar histórico de comparecimento do participante",

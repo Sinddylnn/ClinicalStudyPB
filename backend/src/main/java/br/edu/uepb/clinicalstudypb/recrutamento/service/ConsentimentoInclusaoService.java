@@ -28,6 +28,8 @@ import org.springframework.web.server.ResponseStatusException;
  * Compartilha o bloqueio do estudo com avaliações, configuração e mudanças de estado.
  *
  * @author Georis
+ * @version 1.0
+ * @since 04/11/2026
  */
 @Service
 public class ConsentimentoInclusaoService {
@@ -39,7 +41,17 @@ public class ConsentimentoInclusaoService {
     private final AvaliacaoElegibilidadeRepository avaliacoes;
     private final AvaliacaoElegibilidadeService elegibilidade;
 
-    /** Recebe as consultas e a validação de elegibilidade usadas dentro da transação. */
+    /**
+     * Recebe as consultas e a validação de elegibilidade usadas dentro da transação.
+     *
+     * @param estudos valor de estudos
+     * @param usuarios valor de usuarios
+     * @param candidatos valor de candidatos
+     * @param consentimentos valor de consentimentos
+     * @param participacoes valor de participacoes
+     * @param avaliacoes valor de avaliacoes
+     * @param elegibilidade valor de elegibilidade
+     */
     public ConsentimentoInclusaoService(EstudoRepository estudos, UsuarioRepository usuarios,
             CandidatoRepository candidatos, ConsentimentoRepository consentimentos,
             ParticipacaoRepository participacoes, AvaliacaoElegibilidadeRepository avaliacoes,
@@ -55,7 +67,17 @@ public class ConsentimentoInclusaoService {
 
     // <-------------------REGISTRO E HISTÓRICO------------------->
 
-    /** Registra ou corrige a resposta, preservando todos os registros anteriores. */
+    /**
+     * Registra ou corrige a resposta, preservando todos os registros anteriores.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     @Transactional
     public RegistroConsentimentoResposta registrarConsentimento(Long estudoId, Long candidatoId,
             ConsentimentoEntrada entrada, UsuarioAutenticado autenticado) {
@@ -76,7 +98,15 @@ public class ConsentimentoInclusaoService {
         return respostaConsentimento(candidato, registro);
     }
 
-    /** Consulta a resposta atual, mantendo PENDENTE quando ainda não houver registro. */
+    /**
+     * Consulta a resposta atual, mantendo PENDENTE quando ainda não houver registro.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @Transactional(readOnly = true)
     public RegistroConsentimentoResposta obterConsentimento(Long estudoId, Long candidatoId,
             UsuarioAutenticado autenticado) {
@@ -86,7 +116,15 @@ public class ConsentimentoInclusaoService {
                 consentimentos.findFirstByCandidatoIdOrderByIdDesc(candidatoId).orElse(null));
     }
 
-    /** Disponibiliza a trilha de respostas e correções, da mais recente para a mais antiga. */
+    /**
+     * Disponibiliza a trilha de respostas e correções, da mais recente para a mais antiga.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @Transactional(readOnly = true)
     public List<HistoricoConsentimentoResposta> historico(Long estudoId, Long candidatoId,
             UsuarioAutenticado autenticado) {
@@ -98,7 +136,15 @@ public class ConsentimentoInclusaoService {
 
     // <-------------------CONFERÊNCIA E INCLUSÃO------------------->
 
-    /** Fornece os dados para a tela, sem reservar vaga nem autorizar a inclusão antecipadamente. */
+    /**
+     * Fornece os dados para a tela, sem reservar vaga nem autorizar a inclusão antecipadamente.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @Transactional(readOnly = true)
     public DadosInclusaoResposta obterInclusao(Long estudoId, Long candidatoId, UsuarioAutenticado autenticado) {
         conferirConsulta(estudoId, autenticado);
@@ -114,7 +160,18 @@ public class ConsentimentoInclusaoService {
                 participacoes.countByEstudoId(estudoId), contas);
     }
 
-    /** Confere e ocupa a vaga de forma indivisível, usando os dados atuais do banco. */
+    /**
+     * Confere e ocupa a vaga de forma indivisível, usando os dados atuais do banco.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     @Transactional
     public CandidatoResposta incluir(Long estudoId, Long candidatoId, InclusaoEntrada entrada,
             UsuarioAutenticado autenticado) {
@@ -150,7 +207,15 @@ public class ConsentimentoInclusaoService {
 
     // <-------------------VÍNCULOS E BLOQUEIOS------------------->
 
-    /** Mantém as contas estáveis até a gravação terminar e reconfere o coordenador. */
+    /**
+     * Mantém as contas estáveis até a gravação terminar e reconfere o coordenador.
+     *
+     * @param autenticado usuário autenticado que solicita a operação
+     * @param participanteId valor de participante id
+     * @return resultado da operação
+     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @since 1.0
+     */
     private List<Usuario> bloquearContas(UsuarioAutenticado autenticado, Long participanteId) {
         if (autenticado.getPerfil() != PerfilUsuario.COORDENADOR) {
             throw new AccessDeniedException("Somente coordenadores podem registrar consentimento e inclusão.");
@@ -166,6 +231,16 @@ public class ConsentimentoInclusaoService {
         return contas;
     }
 
+    /**
+     * Executa a operação de bloquear recrutamento.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     private Estudo bloquearRecrutamento(Long estudoId, UsuarioAutenticado autenticado) {
         Estudo estudo = estudos.bloquearPorIdECoordenadorId(estudoId, autenticado.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Estudo não encontrado."));
@@ -176,6 +251,15 @@ public class ConsentimentoInclusaoService {
         return estudo;
     }
 
+    /**
+     * Executa a operação de conferir consulta.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     private void conferirConsulta(Long estudoId, UsuarioAutenticado autenticado) {
         var estudo = switch (autenticado.getPerfil()) {
             case PESQUISADOR -> estudos.findByIdAndResponsavelId(estudoId, autenticado.getId());
@@ -185,11 +269,28 @@ public class ConsentimentoInclusaoService {
         estudo.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Estudo não encontrado."));
     }
 
+    /**
+     * Consulta candidato.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     private Candidato buscarCandidato(Long estudoId, Long candidatoId) {
         return candidatos.findById(candidatoId).filter(c -> c.getEstudo().getId().equals(estudoId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidato não encontrado."));
     }
 
+    /**
+     * Executa a operação de resposta consentimento.
+     *
+     * @param candidato valor de candidato
+     * @param registro valor de registro
+     * @return resultado da operação
+     * @since 1.0
+     */
     private RegistroConsentimentoResposta respostaConsentimento(Candidato candidato, Consentimento registro) {
         return new RegistroConsentimentoResposta(CandidatoResposta.de(candidato),
                 registro == null ? null : registro.getObservacao(),
@@ -197,6 +298,13 @@ public class ConsentimentoInclusaoService {
                 registro == null ? null : registro.getRegistradoEm());
     }
 
+    /**
+     * Executa a operação de conta invalida.
+     *
+     * @return resultado da operação
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     private RegraNegocioException contaInvalida() {
         return new RegraNegocioException("CONTA_INVALIDA",
                 "Escolha uma conta ativa de participante com o mesmo e-mail do candidato.");

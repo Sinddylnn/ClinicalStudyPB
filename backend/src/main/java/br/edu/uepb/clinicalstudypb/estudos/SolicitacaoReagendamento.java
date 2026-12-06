@@ -24,8 +24,9 @@ import java.util.Objects;
  * troca é feita pelo serviço na mesma visita, sem criar outra. Os serviços conferem o
  * estado atual da visita antes de chamar {@link #aprovar}, {@link #recusar} ou
  * {@link #cancelar}.</p>
+ *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 25/11/2026
  */
 @Entity
@@ -69,7 +70,9 @@ public class SolicitacaoReagendamento {
     @Column(name = "justificativa_recusa", length = 500)
     private String justificativaRecusa;
 
-    /** Construtor protegido utilizado pelo JPA. */
+    /**
+     * Construtor protegido utilizado pelo JPA.
+     */
     protected SolicitacaoReagendamento() {
     }
 
@@ -95,46 +98,112 @@ public class SolicitacaoReagendamento {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém visita agendada.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public VisitaAgendada getVisitaAgendada() {
         return visitaAgendada;
     }
 
+    /**
+     * Obtém data hora original.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getDataHoraOriginal() {
         return dataHoraOriginal;
     }
 
+    /**
+     * Obtém data hora desejada.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getDataHoraDesejada() {
         return dataHoraDesejada;
     }
 
+    /**
+     * Obtém motivo.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public String getMotivo() {
         return motivo;
     }
 
+    /**
+     * Obtém situacao.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public SituacaoSolicitacao getSituacao() {
         return situacao;
     }
 
+    /**
+     * Obtém solicitada em.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getSolicitadaEm() {
         return solicitadaEm;
     }
 
+    /**
+     * Obtém respondida por.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Usuario getRespondidaPor() {
         return respondidaPor;
     }
 
+    /**
+     * Obtém encerrada em.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getEncerradaEm() {
         return encerradaEm;
     }
 
+    /**
+     * Obtém data hora aprovada.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getDataHoraAprovada() {
         return dataHoraAprovada;
     }
 
+    /**
+     * Obtém justificativa recusa.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public String getJustificativaRecusa() {
         return justificativaRecusa;
     }
@@ -150,6 +219,7 @@ public class SolicitacaoReagendamento {
      * @param responsavel coordenador vinculado ao estudo
      * @param dataHoraAprovada nova data e hora, que pode diferir da desejada
      * @param encerradaEm instante da resposta
+     * @since 2.0
      */
     public void aprovar(Usuario responsavel, Instant dataHoraAprovada, Instant encerradaEm) {
         exigirPendente();
@@ -165,6 +235,8 @@ public class SolicitacaoReagendamento {
      * @param responsavel coordenador vinculado ao estudo
      * @param justificativa explicação obrigatória, de 1 a 500 caracteres
      * @param encerradaEm instante da resposta
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 2.0
      */
     public void recusar(Usuario responsavel, String justificativa, Instant encerradaEm) {
         exigirPendente();
@@ -186,6 +258,7 @@ public class SolicitacaoReagendamento {
      * Cancela o pedido sem resposta do coordenador, por exemplo na retirada do participante.
      *
      * @param encerradaEm instante do cancelamento
+     * @since 2.0
      */
     public void cancelar(Instant encerradaEm) {
         exigirPendente();
@@ -196,6 +269,12 @@ public class SolicitacaoReagendamento {
     // <-------------------REGRAS INTERNAS------------------->
 
     // somente pedidos pendentes podem receber resposta ou cancelamento
+    /**
+     * Executa a operação de exigir pendente.
+     *
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 2.0
+     */
     private void exigirPendente() {
         if (situacao != SituacaoSolicitacao.PENDENTE) {
             throw new RegraNegocioException("SOLICITACAO_NAO_PENDENTE",
@@ -204,6 +283,13 @@ public class SolicitacaoReagendamento {
     }
 
     // texto opcional: espaços das pontas retirados e valor vazio tratado como ausente
+    /**
+     * Executa a operação de texto opcional.
+     *
+     * @param texto valor de texto
+     * @return resultado da operação
+     * @since 2.0
+     */
     private static String textoOpcional(String texto) {
         if (texto == null) {
             return null;

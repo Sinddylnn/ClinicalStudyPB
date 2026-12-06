@@ -14,6 +14,13 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 // <-------------------AVALIAÇÃO DE ELEGIBILIDADE------------------->
+/**
+ * Registra a avaliação de um candidato e o usuário responsável por realizá-la.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @Entity
 @Table(name = "avaliacoes_elegibilidade")
 public class AvaliacaoElegibilidade {
@@ -33,9 +40,18 @@ public class AvaliacaoElegibilidade {
     @Column(name = "avaliado_em", nullable = false)
     private LocalDateTime avaliadoEm;
 
+    /**
+     * Executa a operação de avaliacao elegibilidade.
+     */
     protected AvaliacaoElegibilidade() {
     }
 
+    /**
+     * Executa a operação de avaliacao elegibilidade.
+     *
+     * @param candidato valor de candidato
+     * @param avaliadoPor valor de avaliado por
+     */
     public AvaliacaoElegibilidade(Candidato candidato, Usuario avaliadoPor) {
         this.candidato = candidato;
         this.avaliadoPor = avaliadoPor;
@@ -43,23 +59,53 @@ public class AvaliacaoElegibilidade {
     }
 
     // Atualiza quem realizou a última avaliação.
+    /**
+     * Atualiza registro.
+     *
+     * @param avaliadoPor valor de avaliado por
+     * @since 1.0
+     */
     public void atualizarRegistro(Usuario avaliadoPor) {
         this.avaliadoPor = avaliadoPor;
         this.avaliadoEm = LocalDateTime.now();
     }
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém candidato.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Candidato getCandidato() {
         return candidato;
     }
 
+    /**
+     * Obtém avaliado por.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Usuario getAvaliadoPor() {
         return avaliadoPor;
     }
 
+    /**
+     * Obtém avaliado em.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public LocalDateTime getAvaliadoEm() {
         return avaliadoEm;
     }

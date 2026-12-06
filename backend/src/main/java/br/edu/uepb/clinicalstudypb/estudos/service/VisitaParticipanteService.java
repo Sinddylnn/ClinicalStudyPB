@@ -29,7 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Confirma presença e recebe pedidos de reagendamento do participante.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -64,6 +64,7 @@ public class VisitaParticipanteService {
      * @throws AccessDeniedException se o perfil não for participante
      * @throws ResponseStatusException se o vínculo ou a visita não existir
      * @throws RegraNegocioException se a ação não estiver permitida pelo estado atual
+     * @since 2.0
      */
     @Transactional
     public ConfirmacaoPresencaResposta confirmarPresenca(
@@ -99,6 +100,7 @@ public class VisitaParticipanteService {
      * @throws ResponseStatusException se o vínculo ou a visita não existir
      * @throws RegraNegocioException se o estado ou a data não permitirem o pedido
      * @throws ConflitoException se já existir pedido pendente
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoReagendamentoParticipanteResposta pedirReagendamento(
@@ -137,6 +139,15 @@ public class VisitaParticipanteService {
         return SolicitacaoReagendamentoParticipanteResposta.de(pedido);
     }
 
+    /**
+     * Consulta estudo Id Da Visita.
+     *
+     * @param visitaId identificador da visita
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 2.0
+     */
     private Long buscarEstudoIdDaVisita(
             Long visitaId, UsuarioAutenticado autenticado) {
         return visitasAgendadas
@@ -146,6 +157,15 @@ public class VisitaParticipanteService {
                         "Visita agendada não encontrada."));
     }
 
+    /**
+     * Valida acao.
+     *
+     * @param visita visita relacionada à operação
+     * @param estudo estudo relacionado à operação
+     * @param agora valor de agora
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 2.0
+     */
     private void validarAcao(
             VisitaAgendada visita, Estudo estudo, Instant agora) {
         if (visita.getParticipacao().getSituacao() != SituacaoParticipacao.ATIVA) {
@@ -169,6 +189,13 @@ public class VisitaParticipanteService {
         }
     }
 
+    /**
+     * Executa a operação de exigir participante.
+     *
+     * @param autenticado usuário autenticado que solicita a operação
+     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @since 2.0
+     */
     private void exigirParticipante(UsuarioAutenticado autenticado) {
         if (autenticado == null
                 || autenticado.getPerfil() != PerfilUsuario.PARTICIPANTE) {

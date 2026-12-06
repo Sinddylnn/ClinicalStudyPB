@@ -18,6 +18,7 @@ import jakarta.persistence.Table;
  *
  * <p>Os serviços de configuração bloqueiam o
  * estudo e conferem PLANEJAMENTO antes de alterar o protocolo ou seus itens.</p>
+ *
  * @author Georis
  * @version 1.0
  * @since 29/10/2026
@@ -41,7 +42,9 @@ public class Criterio {
     @Column(nullable = false, length = 1000)
     private String descricao;
 
-    /** Construtor protegido utilizado pelo JPA. */
+    /**
+     * Construtor protegido utilizado pelo JPA.
+     */
     protected Criterio() {
     }
 
@@ -60,25 +63,55 @@ public class Criterio {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém protocolo.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Protocolo getProtocolo() {
         return protocolo;
     }
 
+    /**
+     * Obtém tipo.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public TipoCriterio getTipo() {
         return tipo;
     }
 
+    /**
+     * Obtém descricao.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getDescricao() {
         return descricao;
     }
 
     // <-------------------EDIÇÃO DOS DADOS------------------->
 
-    /** Atualiza os dados já validados, preservando o identificador e o vínculo. */
+    /**
+     * Atualiza os dados já validados, preservando o identificador e o vínculo.
+     *
+     * @param tipo valor de tipo
+     * @param descricao descrição informada
+     * @since 1.0
+     */
     public void editar(TipoCriterio tipo, String descricao) {
         this.tipo = tipo;
         this.descricao = descricao.strip();

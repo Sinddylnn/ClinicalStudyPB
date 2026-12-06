@@ -8,12 +8,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * Devolve apenas os dados necessários para identificar quem está conectado.
  *
- * @author Georis
- * @version 1.0
  * @param id identificador do usuário
  * @param nome nome para apresentação na interface
  * @param email e-mail cadastrado
  * @param perfil perfil da conta autenticada
+ * @author Georis
+ * @version 1.0
  * @since 21/10/2026
  */
 public record SessaoResposta(

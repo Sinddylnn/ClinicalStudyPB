@@ -9,8 +9,16 @@ package br.edu.uepb.clinicalstudypb.estudos;
  * {@code CONCLUIDA}, pois não existe recusa. Cada tabela restringe as situações
  * válidas com uma restrição CHECK.</p>
  *
+ *
+ * <ul>
+ * <li>{@code PENDENTE}: pedido aguardando resposta</li>
+ * <li>{@code APROVADA}: pedido aprovado</li>
+ * <li>{@code RECUSADA}: pedido recusado</li>
+ * <li>{@code CONCLUIDA}: pedido concluído</li>
+ * <li>{@code CANCELADA}: pedido cancelado porque a visita deixou de estar agendada</li>
+ * </ul>
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 25/11/2026
  */
 public enum SituacaoSolicitacao {

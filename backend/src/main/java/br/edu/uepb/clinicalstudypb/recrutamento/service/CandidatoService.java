@@ -30,6 +30,12 @@ public class CandidatoService {
     private final EstudoRepository estudos;
     private final CandidatoRepository candidatos;
 
+    /**
+     * Executa a operação de candidato service.
+     *
+     * @param estudos valor de estudos
+     * @param candidatos valor de candidatos
+     */
     public CandidatoService(
             EstudoRepository estudos,
             CandidatoRepository candidatos) {
@@ -40,6 +46,18 @@ public class CandidatoService {
 
     // <-------------------CADASTRO------------------->
 
+    /**
+     * Executa a operação de cadastrar.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
+     * @since 1.0
+     */
     @Transactional
     public CandidatoResposta cadastrar(
             Long estudoId,
@@ -83,6 +101,15 @@ public class CandidatoService {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Consulta listar.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     @Transactional(readOnly = true)
     public List<CandidatoResposta> listar(
             Long estudoId,
@@ -102,7 +129,14 @@ public class CandidatoService {
 
     // <-------------------PERMISSÃO DE CONSULTA------------------->
 
-    /** Permite leitura ao pesquisador responsável ou ao coordenador vinculado. */
+    /**
+     * Permite leitura ao pesquisador responsável ou ao coordenador vinculado.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     private java.util.Optional<Estudo> consultarEstudoPermitido(Long estudoId, UsuarioAutenticado autenticado) {
         return switch (autenticado.getPerfil()) {
             case PESQUISADOR -> estudos.findByIdAndResponsavelId(estudoId, autenticado.getId());

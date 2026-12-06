@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  * ao coordenador vinculado ao estudo.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @RestController
@@ -63,7 +63,7 @@ public class SolicitacaoReagendamentoController {
      * @param situacao filtro opcional de situação
      * @param autenticado coordenador conectado
      * @return pedidos do mais recente para o mais antigo
-     * @since 1.0
+     * @since 2.0
      */
     @GetMapping
     @Operation(
@@ -101,7 +101,7 @@ public class SolicitacaoReagendamentoController {
      * @param entrada nova data e hora aprovada
      * @param autenticado coordenador conectado
      * @return pedido aprovado
-     * @since 1.0
+     * @since 2.0
      */
     @PostMapping("/{solicitacaoId}/aprovacao")
     @Operation(
@@ -146,7 +146,7 @@ public class SolicitacaoReagendamentoController {
      * @param entrada justificativa da recusa
      * @param autenticado coordenador conectado
      * @return pedido recusado
-     * @since 1.0
+     * @since 2.0
      */
     @PostMapping("/{solicitacaoId}/recusa")
     @Operation(

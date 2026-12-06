@@ -29,7 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Cria pedidos do participante e lista os pedidos do coordenador vinculado.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -66,6 +66,7 @@ public class SolicitacaoRetiradaService {
      * @throws ResponseStatusException se estudo ou participação não forem encontrados
      * @throws RegraNegocioException se a participação ou o estudo não permitirem o pedido
      * @throws ConflitoException se já existir pedido pendente
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoRetiradaParticipanteResposta pedir(
@@ -115,6 +116,7 @@ public class SolicitacaoRetiradaService {
      * @return pedidos do mais recente para o mais antigo
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o coordenador não estiver vinculado ao estudo
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<SolicitacaoRetiradaResposta> listar(
@@ -133,6 +135,13 @@ public class SolicitacaoRetiradaService {
         return resultado.stream().map(SolicitacaoRetiradaResposta::de).toList();
     }
 
+    /**
+     * Valida estado.
+     *
+     * @param estudo estudo relacionado à operação
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 2.0
+     */
     private void validarEstado(Estudo estudo) {
         if (estudo.getEstado() != EstadoEstudo.RECRUTAMENTO
                 && estudo.getEstado() != EstadoEstudo.EXECUCAO) {
@@ -142,6 +151,13 @@ public class SolicitacaoRetiradaService {
         }
     }
 
+    /**
+     * Executa a operação de exigir participante.
+     *
+     * @param autenticado usuário autenticado que solicita a operação
+     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @since 2.0
+     */
     private void exigirParticipante(UsuarioAutenticado autenticado) {
         if (autenticado == null || autenticado.getPerfil() != PerfilUsuario.PARTICIPANTE) {
             throw new AccessDeniedException(
@@ -149,6 +165,13 @@ public class SolicitacaoRetiradaService {
         }
     }
 
+    /**
+     * Executa a operação de exigir coordenador.
+     *
+     * @param autenticado usuário autenticado que solicita a operação
+     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @since 2.0
+     */
     private void exigirCoordenador(UsuarioAutenticado autenticado) {
         if (autenticado == null || autenticado.getPerfil() != PerfilUsuario.COORDENADOR) {
             throw new AccessDeniedException(

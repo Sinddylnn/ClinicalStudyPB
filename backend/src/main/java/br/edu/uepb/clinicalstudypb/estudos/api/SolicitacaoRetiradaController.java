@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Expõe a listagem e a conclusão de pedidos ao coordenador vinculado.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @RestController
@@ -65,6 +65,7 @@ public class SolicitacaoRetiradaController {
      * @param situacao filtro opcional de situação
      * @param autenticado coordenador conectado
      * @return pedidos do mais recente para o mais antigo
+     * @since 2.0
      */
     @GetMapping
     @Operation(summary = "Listar pedidos de retirada",
@@ -92,6 +93,7 @@ public class SolicitacaoRetiradaController {
      * @param solicitacaoId identificador do pedido
      * @param autenticado coordenador conectado
      * @return pedido concluído
+     * @since 2.0
      */
     @PostMapping("/{solicitacaoId}/conclusao")
     @Operation(

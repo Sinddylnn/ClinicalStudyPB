@@ -13,7 +13,7 @@ import java.time.Instant;
  * @param retiradaPorId identificador do responsável pela retirada
  * @param retiradaPorNome nome do responsável pela retirada
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 18/11/2026
  */
 public record ItemHistoricoRetiradaResposta(
@@ -31,7 +31,6 @@ public record ItemHistoricoRetiradaResposta(
      * @param dataRetirada data e hora da retirada
      * @param motivo motivo informado na retirada
      * @param retiradaPorId identificador do responsável pela retirada
-     * @since 1.0
      */
     public ItemHistoricoRetiradaResposta(
             String tipo,
@@ -46,7 +45,7 @@ public record ItemHistoricoRetiradaResposta(
      *
      * @param participacao participação com retirada registrada
      * @return item correspondente à retirada
-     * @since 1.0
+     * @since 2.0
      */
     public static ItemHistoricoRetiradaResposta de(Participacao participacao) {
         Usuario responsavel = participacao.getRetiradaPor();

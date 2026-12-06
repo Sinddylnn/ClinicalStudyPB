@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  * consultar somente os estudos aos quais estão vinculados.</p>
  *
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @RestController

@@ -40,14 +40,32 @@ public class UsuarioAutenticado extends User {
         this.perfil = usuario.getPerfil();
     }
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém nome.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public String getNome() {
         return nome;
     }
 
+    /**
+     * Obtém perfil.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public PerfilUsuario getPerfil() {
         return perfil;
     }

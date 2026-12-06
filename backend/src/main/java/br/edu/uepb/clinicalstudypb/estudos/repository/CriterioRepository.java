@@ -20,6 +20,7 @@ public interface CriterioRepository extends JpaRepository<Criterio, Long> {
      * @param protocoloId identificador do protocolo
      * @param tipo        finalidade do critério
      * @return se existe pelo menos um critério desse tipo
+     * @since 1.0
      */
     boolean existsByProtocoloIdAndTipo(Long protocoloId, TipoCriterio tipo);
 
@@ -28,8 +29,17 @@ public interface CriterioRepository extends JpaRepository<Criterio, Long> {
      *
      * @param protocoloId identificador do protocolo
      * @return critérios vinculados ao protocolo
+     * @since 1.0
      */
     List<Criterio> findByProtocoloIdOrderByIdAsc(Long protocoloId);
 
+    /**
+     * Consulta by Id And Protocolo Id.
+     *
+     * @param id identificador do registro
+     * @param protocoloId valor de protocolo id
+     * @return resultado da operação
+     * @since 1.0
+     */
     java.util.Optional<Criterio> findByIdAndProtocoloId(Long id, Long protocoloId);
 }

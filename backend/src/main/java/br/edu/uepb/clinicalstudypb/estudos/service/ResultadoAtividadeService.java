@@ -33,7 +33,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
  * Gerencia o registro, a edição e a consulta de resultados fictícios das atividades.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 @Service
@@ -73,7 +73,7 @@ public class ResultadoAtividadeService {
      * @return resultados da visita, ou lista vazia quando não houver registros
      * @throws AccessDeniedException se o usuário não for coordenador
      * @throws ResponseStatusException se o estudo ou a visita não estiver no vínculo
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<ResultadoAtividadeResposta> listarResultados(
@@ -124,7 +124,7 @@ public class ResultadoAtividadeService {
      * @throws ResponseStatusException se algum vínculo não for encontrado
      * @throws RegraNegocioException se o registro não for permitido
      * @throws ConflitoException se a atividade já possuir resultado
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional
     public ResultadoAtividadeResposta registrar(
@@ -232,7 +232,7 @@ public class ResultadoAtividadeService {
      * @throws AccessDeniedException se o usuário não for coordenador
      * @throws ResponseStatusException se o estudo, a visita ou o resultado não existir no vínculo
      * @throws RegraNegocioException se o estado ou o texto impedir a edição
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional
     public ResultadoAtividadeResposta editar(

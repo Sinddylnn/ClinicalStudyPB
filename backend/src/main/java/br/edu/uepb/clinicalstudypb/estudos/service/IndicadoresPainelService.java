@@ -20,7 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Consulta os indicadores do painel de acompanhamento de um estudo.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 @Service
@@ -60,7 +60,7 @@ public class IndicadoresPainelService {
      * @return indicadores do estudo
      * @throws AccessDeniedException quando o perfil não permite a consulta
      * @throws ResponseStatusException quando o estudo não existe ou não está vinculado
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public IndicadoresPainelResposta consultar(
@@ -77,7 +77,7 @@ public class IndicadoresPainelService {
      * @return dados do estudo e indicadores utilizados no painel e no relatório
      * @throws AccessDeniedException quando o perfil não permite a consulta
      * @throws ResponseStatusException quando o estudo não existe ou não está vinculado
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public DadosPainel consultarDados(
@@ -124,7 +124,7 @@ public class IndicadoresPainelService {
      * @param estado estado atual do estudo
      * @param indicadores contagens do painel, incluindo o identificador do estudo
      * @author Luiz
-     * @version 1.0
+     * @version 2.0
      * @since 30/11/2026
      */
     public record DadosPainel(

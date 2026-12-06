@@ -18,7 +18,7 @@ import org.springframework.data.repository.query.Param;
  * <p>Disponibiliza consultas dos pedidos por visita, participação e estudo.</p>
  *
  * @author Georis
- * @version 1.3
+ * @version 2.0
  * @since 29/11/2026
  */
 public interface SolicitacaoReagendamentoRepository
@@ -29,7 +29,7 @@ public interface SolicitacaoReagendamentoRepository
      *
      * @param visitaIds identificadores das visitas
      * @return pedidos das visitas, com todos os estados encerrados
-     * @since 1.0
+     * @since 2.0
      */
     List<SolicitacaoReagendamento> findByVisitaAgendadaIdInOrderBySolicitadaEmDescIdDesc(
             Collection<Long> visitaIds);
@@ -40,6 +40,7 @@ public interface SolicitacaoReagendamentoRepository
      * @param visitaAgendadaId identificador da visita
      * @param situacao situação procurada
      * @return se existe ao menos um pedido nessa situação
+     * @since 2.0
      */
     boolean existsByVisitaAgendadaIdAndSituacao(Long visitaAgendadaId, SituacaoSolicitacao situacao);
 
@@ -49,7 +50,7 @@ public interface SolicitacaoReagendamentoRepository
      * @param estudoId identificador do estudo
      * @param situacao situação dos pedidos
      * @return quantidade de pedidos encontrados
-     * @since 1.3
+     * @since 2.0
      */
     long countByVisitaAgendada_Participacao_Estudo_IdAndSituacao(
             Long estudoId, SituacaoSolicitacao situacao);
@@ -59,7 +60,7 @@ public interface SolicitacaoReagendamentoRepository
      *
      * @param visitaAgendadaId identificador da visita
      * @return o pedido pendente, se existir
-     * @since 1.1
+     * @since 2.0
      */
     @Query("""
             SELECT s FROM SolicitacaoReagendamento s
@@ -75,6 +76,7 @@ public interface SolicitacaoReagendamentoRepository
      * @param participacaoId identificador da participação
      * @param situacao situação procurada
      * @return pedidos encontrados, do mais antigo para o mais recente
+     * @since 2.0
      */
     List<SolicitacaoReagendamento> findByVisitaAgendada_Participacao_IdAndSituacaoOrderByIdAsc(
             Long participacaoId, SituacaoSolicitacao situacao);
@@ -84,7 +86,7 @@ public interface SolicitacaoReagendamentoRepository
      *
      * @param estudoId identificador do estudo
      * @return pedidos do mais recente para o mais antigo
-     * @since 1.2
+     * @since 2.0
      */
     @EntityGraph(attributePaths = {
             "visitaAgendada",
@@ -108,7 +110,7 @@ public interface SolicitacaoReagendamentoRepository
      * @param estudoId identificador do estudo
      * @param situacao situação procurada
      * @return pedidos do mais recente para o mais antigo
-     * @since 1.2
+     * @since 2.0
      */
     @EntityGraph(attributePaths = {
             "visitaAgendada",
@@ -133,7 +135,7 @@ public interface SolicitacaoReagendamentoRepository
      * @param id identificador do pedido
      * @param estudoId identificador do estudo
      * @return pedido encontrado, se pertencer ao estudo
-     * @since 1.2
+     * @since 2.0
      */
     @Query("""
             SELECT s FROM SolicitacaoReagendamento s

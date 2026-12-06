@@ -10,12 +10,12 @@ import java.util.Map;
  *
  * <p>O mapa de campos é omitido da resposta quando está vazio.</p>
  *
- * @author Georis
- * @version 1.0
  * @param codigo identificador do erro que pode ser reconhecido pelas interfaces
  * @param mensagem explicação do problema para o usuário
  * @param errosCampos mensagens de validação associadas aos campos do formulário
  * @see TratadorErrosApi
+ * @author Georis
+ * @version 1.0
  * @since 20/10/2026
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)

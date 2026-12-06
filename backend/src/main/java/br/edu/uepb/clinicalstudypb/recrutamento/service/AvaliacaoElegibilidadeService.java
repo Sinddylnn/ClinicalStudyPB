@@ -39,6 +39,13 @@ import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import org.springframework.security.access.AccessDeniedException;
 
 // <-------------------AVALIAÇÃO DE ELEGIBILIDADE------------------->
+/**
+ * Aplica as regras de negócio relacionadas a avaliacao elegibilidade.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @Service
 public class AvaliacaoElegibilidadeService {
 
@@ -51,6 +58,18 @@ public class AvaliacaoElegibilidadeService {
     private final UsuarioRepository usuarios;
     private final ParticipacaoRepository participacoes;
 
+    /**
+     * Executa a operação de avaliacao elegibilidade service.
+     *
+     * @param estudos valor de estudos
+     * @param candidatos valor de candidatos
+     * @param protocolos valor de protocolos
+     * @param criterios valor de criterios
+     * @param avaliacoes valor de avaliacoes
+     * @param respostas valor de respostas
+     * @param usuarios valor de usuarios
+     * @param participacoes valor de participacoes
+     */
     public AvaliacaoElegibilidadeService(
             EstudoRepository estudos,
             CandidatoRepository candidatos,
@@ -73,6 +92,16 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------CONSULTAR AVALIAÇÃO------------------->
 
+    /**
+     * Consulta obter.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     @Transactional(readOnly = true)
     public AvaliacaoElegibilidadeResposta obter(
             Long estudoId,
@@ -117,6 +146,19 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------SALVAR AVALIAÇÃO------------------->
 
+    /**
+     * Registra salvar.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     @Transactional
     public AvaliacaoElegibilidadeResposta salvar(
             Long estudoId,
@@ -237,6 +279,15 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------BUSCAR CANDIDATO------------------->
 
+    /**
+     * Consulta candidato.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 1.0
+     */
     private Candidato buscarCandidato(
             Long estudoId,
             Long candidatoId) {
@@ -251,6 +302,13 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------LISTAR CRITÉRIOS------------------->
 
+    /**
+     * Consulta criterios.
+     *
+     * @param estudoId identificador do estudo
+     * @return resultado da operação
+     * @since 1.0
+     */
     private List<Criterio> listarCriterios(Long estudoId) {
 
         var protocolo = protocolos.findByEstudoId(estudoId);
@@ -278,6 +336,15 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------VALIDAR RESPOSTAS------------------->
 
+    /**
+     * Valida respostas.
+     *
+     * @param entrada dados recebidos para a operação
+     * @param itens valor de itens
+     * @return resultado da operação
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
+     */
     private Map<Long, RespostaCriterio> validarRespostas(
             AvaliacaoElegibilidadeEntrada entrada,
             List<Criterio> itens) {
@@ -351,6 +418,14 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------VALIDAR TIPO DA RESPOSTA------------------->
 
+    /**
+     * Executa a operação de resposta valida.
+     *
+     * @param tipo valor de tipo
+     * @param resposta valor de resposta
+     * @return resultado da operação
+     * @since 1.0
+     */
     private boolean respostaValida(
             TipoCriterio tipo,
             RespostaCriterio resposta) {
@@ -370,6 +445,14 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------CALCULAR ELEGIBILIDADE------------------->
 
+    /**
+     * Executa a operação de calcular situacao.
+     *
+     * @param itens valor de itens
+     * @param valores valor de valores
+     * @return resultado da operação
+     * @since 1.0
+     */
     private SituacaoElegibilidade calcularSituacao(
             List<Criterio> itens,
             Map<Long, RespostaCriterio> valores) {
@@ -412,6 +495,17 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------MONTAR RESPOSTA DA API------------------->
 
+    /**
+     * Executa a operação de montar resposta.
+     *
+     * @param candidato valor de candidato
+     * @param criterios valor de criterios
+     * @param valores valor de valores
+     * @param avaliadoPor valor de avaliado por
+     * @param avaliadoEm valor de avaliado em
+     * @return resultado da operação
+     * @since 1.0
+     */
     private AvaliacaoElegibilidadeResposta montarResposta(
             Candidato candidato,
             List<Criterio> criterios,
@@ -439,7 +533,14 @@ public class AvaliacaoElegibilidadeService {
 
     // <-------------------PERMISSÃO DE CONSULTA------------------->
 
-    /** Permite leitura ao pesquisador responsável ou ao coordenador vinculado. */
+    /**
+     * Permite leitura ao pesquisador responsável ou ao coordenador vinculado.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     private java.util.Optional<Estudo> consultarEstudoPermitido(Long estudoId, UsuarioAutenticado autenticado) {
         return switch (autenticado.getPerfil()) {
             case PESQUISADOR -> estudos.findByIdAndResponsavelId(estudoId, autenticado.getId());
@@ -453,6 +554,10 @@ public class AvaliacaoElegibilidadeService {
     /**
      * Reconfere as respostas persistidas, sem confiar apenas no resumo do candidato.
      * A inclusão chama este método depois de bloquear o estudo na mesma transação.
+     *
+     * @param candidato valor de candidato
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 1.0
      */
     @Transactional(readOnly = true)
     public void validarParaInclusao(Candidato candidato) {

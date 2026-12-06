@@ -34,7 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Consulta o histórico completo de visitas e retirada de uma participação.
  *
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @Service
@@ -78,7 +78,7 @@ public class HistoricoParticipacaoService {
      * @return histórico completo da participação
      * @throws AccessDeniedException se o perfil não puder consultar o histórico
      * @throws ResponseStatusException se o estudo ou a participação não estiver no vínculo
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public HistoricoParticipacaoResposta consultar(
@@ -149,7 +149,7 @@ public class HistoricoParticipacaoService {
      *
      * @param item item do histórico
      * @return data de referência do item
-     * @since 1.0
+     * @since 2.0
      */
     private static Instant dataDoItem(ItemHistoricoResposta item) {
         if (item instanceof ItemHistoricoVisitaResposta visita) {

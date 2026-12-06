@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Disponibiliza os indicadores do painel de um estudo.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 @RestController
@@ -47,7 +47,7 @@ public class IndicadoresPainelController {
      * @param estudoId identificador do estudo
      * @param autenticado usuário autenticado
      * @return indicadores do estudo
-     * @since 1.0
+     * @since 2.0
      */
     @GetMapping
     @Operation(

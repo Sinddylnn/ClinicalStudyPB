@@ -54,12 +54,26 @@ public class CandidatoController {
 
     private final CandidatoService candidatos;
 
+    /**
+     * Executa a operação de candidato controller.
+     *
+     * @param candidatos valor de candidatos
+     */
     public CandidatoController(CandidatoService candidatos) {
         this.candidatos = candidatos;
     }
 
     // <-------------------CADASTRO------------------->
 
+    /**
+     * Executa a operação de cadastrar.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
@@ -100,6 +114,14 @@ public class CandidatoController {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Consulta listar.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @GetMapping
     @Operation(
             summary = "Listar candidatos",

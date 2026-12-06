@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Expõe o pedido de retirada voluntária pela sessão do participante.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @RestController
@@ -61,6 +61,7 @@ public class SolicitacaoRetiradaParticipanteController {
      * @param entrada motivo opcional do pedido
      * @param autenticado participante conectado
      * @return pedido pendente criado
+     * @since 2.0
      */
     @PostMapping("/{estudoId}/retirada-solicitacoes")
     @ResponseStatus(HttpStatus.CREATED)

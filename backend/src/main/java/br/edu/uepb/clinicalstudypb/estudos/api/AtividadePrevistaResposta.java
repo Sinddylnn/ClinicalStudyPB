@@ -16,6 +16,13 @@ public record AtividadePrevistaResposta(
         String descricao
 ) {
 
+    /**
+     * Executa a operação de de.
+     *
+     * @param atividade valor de atividade
+     * @return resultado da operação
+     * @since 1.0
+     */
     public static AtividadePrevistaResposta de(AtividadePrevista atividade) {
         return new AtividadePrevistaResposta(
                 atividade.getId(),

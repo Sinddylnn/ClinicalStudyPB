@@ -28,7 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Lista e responde aos pedidos de reagendamento pelo coordenador vinculado ao estudo.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -61,7 +61,7 @@ public class SolicitacaoReagendamentoService {
      * @return pedidos do mais recente para o mais antigo
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o coordenador não estiver vinculado ao estudo
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<SolicitacaoReagendamentoResposta> listar(
@@ -98,8 +98,8 @@ public class SolicitacaoReagendamentoService {
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o estudo ou pedido estiver fora do vínculo autorizado
      * @throws RegraNegocioException se o pedido, a visita, a participação,
-     *         o estudo ou a data não permitirem a aprovação
-     * @since 1.0
+     * o estudo ou a data não permitirem a aprovação
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoReagendamentoResposta aprovar(
@@ -139,8 +139,8 @@ public class SolicitacaoReagendamentoService {
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o estudo ou pedido estiver fora do vínculo autorizado
      * @throws RegraNegocioException se o pedido, a visita, a participação,
-     *         o estudo ou a justificativa não permitirem a recusa
-     * @since 1.0
+     * o estudo ou a justificativa não permitirem a recusa
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoReagendamentoResposta recusar(
@@ -164,6 +164,13 @@ public class SolicitacaoReagendamentoService {
 
     // <-------------------REGRAS INTERNAS------------------->
 
+    /**
+     * Executa a operação de exigir coordenador.
+     *
+     * @param autenticado usuário autenticado que solicita a operação
+     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @since 2.0
+     */
     private void exigirCoordenador(UsuarioAutenticado autenticado) {
         if (autenticado == null
                 || autenticado.getPerfil() != PerfilUsuario.COORDENADOR) {
@@ -172,6 +179,15 @@ public class SolicitacaoReagendamentoService {
         }
     }
 
+    /**
+     * Executa a operação de bloquear estudo.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 2.0
+     */
     private Estudo bloquearEstudo(
             Long estudoId, UsuarioAutenticado autenticado) {
         return estudos.bloquearPorIdECoordenadorId(estudoId, autenticado.getId())
@@ -179,6 +195,15 @@ public class SolicitacaoReagendamentoService {
                         HttpStatus.NOT_FOUND, "Estudo não encontrado."));
     }
 
+    /**
+     * Consulta pedido.
+     *
+     * @param estudoId identificador do estudo
+     * @param solicitacaoId identificador do pedido
+     * @return resultado da operação
+     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @since 2.0
+     */
     private SolicitacaoReagendamento buscarPedido(
             Long estudoId, Long solicitacaoId) {
         return pedidos.buscarPorIdEEstudoId(solicitacaoId, estudoId)
@@ -186,6 +211,14 @@ public class SolicitacaoReagendamentoService {
                         HttpStatus.NOT_FOUND, "Pedido de reagendamento não encontrado."));
     }
 
+    /**
+     * Valida resposta.
+     *
+     * @param estudo estudo relacionado à operação
+     * @param pedido pedido relacionado à operação
+     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @since 2.0
+     */
     private void validarResposta(
             Estudo estudo, SolicitacaoReagendamento pedido) {
         if (pedido.getSituacao() != SituacaoSolicitacao.PENDENTE) {

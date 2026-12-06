@@ -16,7 +16,7 @@ import java.time.Instant;
  * @param situacao situação da visita
  * @param presencaConfirmadaEm instante da confirmação
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record ConfirmacaoPresencaResposta(
@@ -33,6 +33,7 @@ public record ConfirmacaoPresencaResposta(
      *
      * @param visita visita confirmada
      * @return dados públicos da confirmação
+     * @since 2.0
      */
     public static ConfirmacaoPresencaResposta de(VisitaAgendada visita) {
         return new ConfirmacaoPresencaResposta(

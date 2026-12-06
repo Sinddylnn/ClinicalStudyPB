@@ -39,7 +39,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
  * nem apaga visitas já registradas ou seus resultados.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -90,6 +90,7 @@ public class RetiradaParticipanteService {
      * @throws AccessDeniedException se o usuário não for coordenador
      * @throws ResponseStatusException se o estudo ou a participação não forem encontrados
      * @throws RegraNegocioException se o estado do estudo ou a situação da participação forem inválidos
+     * @since 2.0
      */
     @Transactional
     public RetiradaResposta registrar(
@@ -144,6 +145,7 @@ public class RetiradaParticipanteService {
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o estudo ou pedido não pertencer ao vínculo da rota
      * @throws RegraNegocioException se o pedido, estudo ou participação não permitirem conclusão
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoRetiradaResposta concluirSolicitacao(
@@ -187,6 +189,15 @@ public class RetiradaParticipanteService {
         return SolicitacaoRetiradaResposta.de(pedido);
     }
 
+    /**
+     * Executa a operação de efetivar retirada.
+     *
+     * @param participacao participação relacionada à operação
+     * @param motivo motivo informado para a operação
+     * @param responsavel valor de responsavel
+     * @param agora valor de agora
+     * @since 2.0
+     */
     private void efetivarRetirada(
             Participacao participacao,
             String motivo,

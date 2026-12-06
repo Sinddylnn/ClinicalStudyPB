@@ -9,7 +9,7 @@ import br.edu.uepb.clinicalstudypb.estudos.ResultadoAtividade;
  * @param descricaoAtividade descricao da atividade
  * @param texto resultado ficticio registrado
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 18/11/2026
  */
 public record ResultadoHistoricoResposta(
@@ -23,7 +23,7 @@ public record ResultadoHistoricoResposta(
      *
      * @param resultado resultado registrado
      * @return dados do resultado para o historico
-     * @since 1.0
+     * @since 2.0
      */
     public static ResultadoHistoricoResposta de(ResultadoAtividade resultado) {
         return new ResultadoHistoricoResposta(

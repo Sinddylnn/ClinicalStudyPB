@@ -15,7 +15,7 @@ import org.springframework.data.repository.query.Param;
  * Repositório responsável pelos pedidos de retirada voluntária.
  *
  * @author Georis
- * @version 1.3
+ * @version 2.0
  * @since 29/11/2026
  */
 public interface SolicitacaoRetiradaRepository
@@ -27,6 +27,7 @@ public interface SolicitacaoRetiradaRepository
      * @param participacaoId identificador da participação
      * @param situacao situação procurada
      * @return se existe ao menos um pedido nessa situação
+     * @since 2.0
      */
     boolean existsByParticipacaoIdAndSituacao(Long participacaoId, SituacaoSolicitacao situacao);
 
@@ -36,7 +37,7 @@ public interface SolicitacaoRetiradaRepository
      * @param estudoId identificador do estudo
      * @param situacao situação dos pedidos
      * @return quantidade de pedidos encontrados
-     * @since 1.3
+     * @since 2.0
      */
     long countByParticipacao_Estudo_IdAndSituacao(Long estudoId, SituacaoSolicitacao situacao);
 
@@ -45,7 +46,7 @@ public interface SolicitacaoRetiradaRepository
      *
      * @param participacaoId identificador da participação
      * @return o pedido pendente, se existir
-     * @since 1.1
+     * @since 2.0
      */
     @Query("""
             SELECT s FROM SolicitacaoRetirada s
@@ -55,17 +56,47 @@ public interface SolicitacaoRetiradaRepository
     Optional<SolicitacaoRetirada> buscarPendentePorParticipacao(
             @Param("participacaoId") Long participacaoId);
 
+    /**
+     * Consulta by Participacao Id In Order By Solicitada Em Desc Id Desc.
+     *
+     * @param participacaoIds valor de participacao ids
+     * @return resultado da operação
+     * @since 2.0
+     */
     List<SolicitacaoRetirada> findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(
             Collection<Long> participacaoIds);
 
+    /**
+     * Consulta by Participacao Estudo Id Order By Solicitada Em Desc Id Desc.
+     *
+     * @param estudoId identificador do estudo
+     * @return resultado da operação
+     * @since 2.0
+     */
     @EntityGraph(attributePaths = {"participacao", "participacao.participante"})
     List<SolicitacaoRetirada> findByParticipacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(
             Long estudoId);
 
+    /**
+     * Consulta by Participacao Estudo Id And Situacao Order By Solicitada Em Desc Id Desc.
+     *
+     * @param estudoId identificador do estudo
+     * @param situacao situação usada na operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     @EntityGraph(attributePaths = {"participacao", "participacao.participante"})
     List<SolicitacaoRetirada> findByParticipacao_Estudo_IdAndSituacaoOrderBySolicitadaEmDescIdDesc(
             Long estudoId, SituacaoSolicitacao situacao);
 
+    /**
+     * Consulta por Id E Estudo Id.
+     *
+     * @param id identificador do registro
+     * @param estudoId identificador do estudo
+     * @return resultado da operação
+     * @since 2.0
+     */
     @Query("""
             SELECT s FROM SolicitacaoRetirada s
             WHERE s.id = :id AND s.participacao.estudo.id = :estudoId

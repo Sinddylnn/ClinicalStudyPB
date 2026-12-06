@@ -8,7 +8,7 @@ import java.util.List;
  * @param participacaoId identificador da participacao
  * @param itens visitas e retirada em ordem cronologica
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 18/11/2026
  */
 public record HistoricoParticipacaoResposta(

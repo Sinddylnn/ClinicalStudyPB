@@ -17,7 +17,7 @@ import java.time.Instant;
  * Registra o resultado fictício de uma atividade realizada em uma visita.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 11/11/2026
  */
 @Entity
@@ -53,6 +53,9 @@ public class ResultadoAtividade {
     @Column(name = "atualizado_em")
     private Instant atualizadoEm;
 
+    /**
+     * Executa a operação de resultado atividade.
+     */
     protected ResultadoAtividade() {
     }
 
@@ -80,34 +83,82 @@ public class ResultadoAtividade {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém visita agendada.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public VisitaAgendada getVisitaAgendada() {
         return visitaAgendada;
     }
 
+    /**
+     * Obtém atividade prevista.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public AtividadePrevista getAtividadePrevista() {
         return atividadePrevista;
     }
 
+    /**
+     * Obtém texto.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public String getTexto() {
         return texto;
     }
 
+    /**
+     * Obtém registrado por.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Usuario getRegistradoPor() {
         return registradoPor;
     }
 
+    /**
+     * Obtém registrado em.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getRegistradoEm() {
         return registradoEm;
     }
 
+    /**
+     * Obtém atualizado por.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Usuario getAtualizadoPor() {
         return atualizadoPor;
     }
 
+    /**
+     * Obtém atualizado em.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getAtualizadoEm() {
         return atualizadoEm;
     }
@@ -118,6 +169,7 @@ public class ResultadoAtividade {
      * @param texto texto atualizado, previamente validado pelo serviço
      * @param atualizadoPor usuário que realizou a atualização
      * @param atualizadoEm instante da atualização
+     * @since 2.0
      */
     public void atualizar(String texto, Usuario atualizadoPor, Instant atualizadoEm) {
         this.texto = texto == null ? null : texto.strip();

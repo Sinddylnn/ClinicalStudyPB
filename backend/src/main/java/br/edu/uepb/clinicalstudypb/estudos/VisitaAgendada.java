@@ -21,8 +21,9 @@ import java.util.Objects;
  *
  * <p>A confirmação de presença (RF19) guarda apenas a data em que o participante confirmou;
  * a visita continua {@code AGENDADA} e só vira {@code REALIZADA} pelo registro do coordenador.</p>
+ *
  * @author Georis
- * @version 1.2
+ * @version 2.0
  * @since 29/11/2026
  */
 @Entity
@@ -62,6 +63,9 @@ public class VisitaAgendada {
     @Column(name = "presenca_confirmada_em")
     private Instant presencaConfirmadaEm;
 
+    /**
+     * Executa a operação de visita agendada.
+     */
     protected VisitaAgendada() {
     }
 
@@ -81,38 +85,92 @@ public class VisitaAgendada {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém participacao.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Participacao getParticipacao() {
         return participacao;
     }
 
+    /**
+     * Obtém visita prevista.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public VisitaPrevista getVisitaPrevista() {
         return visitaPrevista;
     }
 
+    /**
+     * Obtém data hora.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getDataHora() {
         return dataHora;
     }
 
+    /**
+     * Obtém situacao.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public SituacaoVisita getSituacao() {
         return situacao;
     }
 
+    /**
+     * Obtém motivo.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public String getMotivo() {
         return motivo;
     }
 
+    /**
+     * Obtém registrado por.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Usuario getRegistradoPor() {
         return registradoPor;
     }
 
+    /**
+     * Obtém registrado em.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getRegistradoEm() {
         return registradoEm;
     }
 
+    /**
+     * Obtém presenca confirmada em.
+     *
+     * @return resultado da operação
+     * @since 2.0
+     */
     public Instant getPresencaConfirmadaEm() {
         return presencaConfirmadaEm;
     }
@@ -121,6 +179,7 @@ public class VisitaAgendada {
      * Atualiza a data e hora de uma visita agendada.
      *
      * @param dataHora nova data e hora, previamente validada pelo serviço
+     * @since 2.0
      */
     public void reagendar(Instant dataHora) {
         if (!Objects.equals(this.dataHora, dataHora)) {
@@ -137,6 +196,7 @@ public class VisitaAgendada {
      * @param motivo motivo do cancelamento ou da ausência, quando aplicável
      * @param registradoPor usuário que registrou a situação
      * @param registradoEm instante do registro
+     * @since 2.0
      */
     public void registrarSituacao(
             SituacaoVisita situacao, String motivo, Usuario registradoPor, Instant registradoEm) {
@@ -152,7 +212,7 @@ public class VisitaAgendada {
      * Guarda a confirmação de presença do participante sem alterar a situação da visita.
      *
      * @param confirmadaEm instante da confirmação, após o serviço validar visita futura e AGENDADA
-     * @since 1.1
+     * @since 2.0
      */
     public void confirmarPresenca(Instant confirmadaEm) {
         this.presencaConfirmadaEm = confirmadaEm;
@@ -161,7 +221,7 @@ public class VisitaAgendada {
     /**
      * Remove a confirmação quando a data da visita muda, para o participante confirmar de novo.
      *
-     * @since 1.1
+     * @since 2.0
      */
     public void limparConfirmacaoPresenca() {
         this.presencaConfirmadaEm = null;

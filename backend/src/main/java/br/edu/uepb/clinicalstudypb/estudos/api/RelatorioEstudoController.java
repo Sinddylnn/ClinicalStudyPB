@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Disponibiliza o relatório PDF de um estudo com as permissões do painel.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 30/11/2026
  */
 @RestController
@@ -53,7 +53,7 @@ public class RelatorioEstudoController {
      * @param estudoId identificador do estudo
      * @param autenticado usuário autenticado
      * @return arquivo PDF para download
-     * @since 1.0
+     * @since 2.0
      */
     @GetMapping
     @Operation(

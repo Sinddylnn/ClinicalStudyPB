@@ -12,7 +12,7 @@ import java.time.Instant;
  * @param dataHoraDesejada nova data e hora desejadas
  * @param motivo explicação opcional do pedido
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record PedidoReagendamentoEntrada(
@@ -28,6 +28,8 @@ public record PedidoReagendamentoEntrada(
 ) {
     /**
      * Retira espaços das pontas do motivo opcional.
+     * @param dataHoraDesejada nova data e hora desejadas
+     * @param motivo explicação opcional do pedido
      */
     public PedidoReagendamentoEntrada {
         if (motivo != null) {

@@ -56,12 +56,26 @@ public class VisitaPrevistaController {
 
     private final VisitaPrevistaService visitas;
 
+    /**
+     * Executa a operação de visita prevista controller.
+     *
+     * @param visitas valor de visitas
+     */
     public VisitaPrevistaController(VisitaPrevistaService visitas) {
         this.visitas = visitas;
     }
 
     // <-------------------CADASTRO DE VISITA------------------->
 
+    /**
+     * Executa a operação de cadastrar visita.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada dados recebidos para a operação
+     * @param usuarioAutenticado valor de usuario autenticado
+     * @return resultado da operação
+     * @since 1.0
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
@@ -101,6 +115,16 @@ public class VisitaPrevistaController {
 
     // <-------------------CADASTRO DE ATIVIDADE------------------->
 
+    /**
+     * Executa a operação de cadastrar atividade.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param entrada dados recebidos para a operação
+     * @param usuarioAutenticado valor de usuario autenticado
+     * @return resultado da operação
+     * @since 1.0
+     */
     @PostMapping("/{visitaId}/atividades")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
@@ -142,6 +166,14 @@ public class VisitaPrevistaController {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Consulta listar.
+     *
+     * @param estudoId identificador do estudo
+     * @param usuarioAutenticado valor de usuario autenticado
+     * @return resultado da operação
+     * @since 1.0
+     */
     @GetMapping
     @Operation(
             summary = "Listar visitas previstas",
@@ -169,6 +201,16 @@ public class VisitaPrevistaController {
 
     // <-------------------EDIÇÃO E REMOÇÃO DE VISITA------------------->
 
+    /**
+     * Atualiza visita.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -184,6 +226,14 @@ public class VisitaPrevistaController {
         return visitas.editarVisita(estudoId, visitaId, entrada, autenticado);
     }
 
+    /**
+     * Executa a operação de remover visita.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param autenticado usuário autenticado que solicita a operação
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -202,6 +252,17 @@ public class VisitaPrevistaController {
 
     // <-------------------EDIÇÃO E REMOÇÃO DE ATIVIDADE------------------->
 
+    /**
+     * Atualiza atividade.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param atividadeId valor de atividade id
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -217,6 +278,15 @@ public class VisitaPrevistaController {
         return visitas.editarAtividade(estudoId, visitaId, atividadeId, entrada, autenticado);
     }
 
+    /**
+     * Executa a operação de remover atividade.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param atividadeId valor de atividade id
+     * @param autenticado usuário autenticado que solicita a operação
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),

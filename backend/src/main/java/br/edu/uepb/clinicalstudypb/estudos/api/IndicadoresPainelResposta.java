@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param visitasRealizadas quantidade de visitas realizadas
  * @param visitasPendentes quantidade de visitas agendadas, inclusive com data passada
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 @Schema(description = "Indicadores de recrutamento e acompanhamento de um estudo.")

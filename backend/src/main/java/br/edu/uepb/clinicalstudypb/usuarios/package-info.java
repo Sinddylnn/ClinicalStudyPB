@@ -6,7 +6,7 @@
  * Criar os subpacotes quando houver código.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 20/10/2026
  */
 package br.edu.uepb.clinicalstudypb.usuarios;

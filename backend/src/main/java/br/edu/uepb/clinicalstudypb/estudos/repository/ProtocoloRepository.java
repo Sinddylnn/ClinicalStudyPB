@@ -18,6 +18,7 @@ public interface ProtocoloRepository extends JpaRepository<Protocolo, Long> {
      *
      * @param estudoId identificador do estudo
      * @return protocolo existente ou resultado vazio
+     * @since 1.0
      */
     Optional<Protocolo> findByEstudoId(Long estudoId);
 }

@@ -11,13 +11,16 @@ import java.time.ZoneId;
  * Valida datas de visitas segundo o período do estudo.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public final class RegraDataVisita {
 
     private static final ZoneId ZONA = ZoneId.of("America/Recife");
 
+    /**
+     * Executa a operação de regra data visita.
+     */
     private RegraDataVisita() {
     }
 
@@ -27,6 +30,7 @@ public final class RegraDataVisita {
      * @param estudo estudo ao qual a visita pertence
      * @param dataHora data e hora desejada
      * @throws RegraNegocioException se a data for nula ou estiver fora do período
+     * @since 2.0
      */
     public static void validar(Estudo estudo, Instant dataHora) {
         if (dataHora == null) {

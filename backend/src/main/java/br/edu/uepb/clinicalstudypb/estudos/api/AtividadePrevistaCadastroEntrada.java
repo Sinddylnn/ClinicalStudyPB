@@ -20,6 +20,10 @@ public record AtividadePrevistaCadastroEntrada(
         String descricao
 ) {
 
+    /**
+     * Executa a operação de atividade prevista cadastro entrada.
+     * @param descricao descrição da atividade
+     */
     public AtividadePrevistaCadastroEntrada {
         if (descricao != null) {
             descricao = descricao.strip();

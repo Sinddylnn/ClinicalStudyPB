@@ -23,7 +23,7 @@ import java.util.List;
  * @param dataInclusao instante em que a participação foi incluída no estudo
  * @param solicitacoesRetirada pedidos de retirada, do mais recente para o mais antigo
  * @author Georis
- * @version 1.2
+ * @version 2.0
  * @since 29/11/2026
  */
 public record ParticipanteEstudoResposta(
@@ -44,6 +44,7 @@ public record ParticipanteEstudoResposta(
      * @param participacao participação da conta autenticada
      * @param solicitacoesRetirada pedidos de retirada da participação, do mais recente para o mais antigo
      * @return estudo com a situação da participação e os pedidos de retirada
+     * @since 2.0
      */
     public static ParticipanteEstudoResposta de(
             Participacao participacao,

@@ -21,6 +21,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 // <-------------------AVALIAÇÃO DE ELEGIBILIDADE------------------->
+/**
+ * Expõe as operações HTTP relacionadas a avaliacao elegibilidade.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @RestController
 @RequestMapping("/estudos/{estudoId}/candidatos/{candidatoId}/elegibilidade")
 @Tag(
@@ -44,6 +51,11 @@ public class AvaliacaoElegibilidadeController {
 
     private final AvaliacaoElegibilidadeService avaliacoes;
 
+    /**
+     * Executa a operação de avaliacao elegibilidade controller.
+     *
+     * @param avaliacoes valor de avaliacoes
+     */
     public AvaliacaoElegibilidadeController(
             AvaliacaoElegibilidadeService avaliacoes) {
         this.avaliacoes = avaliacoes;
@@ -51,6 +63,15 @@ public class AvaliacaoElegibilidadeController {
 
     // <-------------------CONSULTAR AVALIAÇÃO------------------->
 
+    /**
+     * Consulta consultar.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @GetMapping
     @Operation(
             summary = "Consultar avaliação de elegibilidade",
@@ -80,6 +101,16 @@ public class AvaliacaoElegibilidadeController {
 
     // <-------------------SALVAR AVALIAÇÃO------------------->
 
+    /**
+     * Registra salvar.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @PutMapping
     @Operation(
             summary = "Salvar avaliação de elegibilidade",

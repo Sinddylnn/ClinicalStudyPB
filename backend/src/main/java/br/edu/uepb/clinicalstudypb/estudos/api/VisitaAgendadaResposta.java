@@ -18,7 +18,7 @@ import java.time.Instant;
  * @param registradoEm instante do registro da situação
  * @param presencaConfirmadaEm instante da confirmação de presença, quando houver
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 public record VisitaAgendadaResposta(
@@ -34,6 +34,13 @@ public record VisitaAgendadaResposta(
         Instant presencaConfirmadaEm
 ) {
 
+    /**
+     * Executa a operação de de.
+     *
+     * @param visita visita relacionada à operação
+     * @return resultado da operação
+     * @since 2.0
+     */
     public static VisitaAgendadaResposta de(VisitaAgendada visita) {
         return new VisitaAgendadaResposta(
                 visita.getId(),

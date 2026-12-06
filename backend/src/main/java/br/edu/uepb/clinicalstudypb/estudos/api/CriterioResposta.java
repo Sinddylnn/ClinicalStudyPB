@@ -24,6 +24,7 @@ public record CriterioResposta(
      *
      * @param criterio critério persistido
      * @return representação dos dados do critério
+     * @since 1.0
      */
     public static CriterioResposta de(Criterio criterio) {
         return new CriterioResposta(

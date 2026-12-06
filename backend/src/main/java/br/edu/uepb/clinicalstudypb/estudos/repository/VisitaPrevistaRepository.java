@@ -22,6 +22,7 @@ public interface VisitaPrevistaRepository extends JpaRepository<VisitaPrevista, 
      *
      * @param protocoloId identificador do protocolo
      * @return se existe ao menos uma visita
+     * @since 1.0
      */
     boolean existsByProtocoloId(Long protocoloId);
 
@@ -30,18 +31,51 @@ public interface VisitaPrevistaRepository extends JpaRepository<VisitaPrevista, 
      *
      * @param protocoloId identificador do protocolo
      * @return nomes das visitas sem atividade, na ordem de apresentação
+     * @since 1.0
      */
     @Query("select v.nome from VisitaPrevista v where v.protocolo.id = :protocoloId "
             + "and not exists (select a.id from AtividadePrevista a where a.visitaPrevista.id = v.id) "
             + "order by v.ordem")
     List<String> buscarNomesSemAtividades(@Param("protocoloId") Long protocoloId);
 
+    /**
+     * Consulta by Protocolo Id Order By Ordem Asc.
+     *
+     * @param protocoloId valor de protocolo id
+     * @return resultado da operação
+     * @since 1.0
+     */
     List<VisitaPrevista> findByProtocoloIdOrderByOrdemAsc(Long protocoloId);
 
+    /**
+     * Indica se ists By Protocolo Id And Ordem.
+     *
+     * @param protocoloId valor de protocolo id
+     * @param ordem posição na sequência
+     * @return resultado da operação
+     * @since 1.0
+     */
     boolean existsByProtocoloIdAndOrdem(Long protocoloId, Integer ordem);
 
+    /**
+     * Consulta by Id And Protocolo Id.
+     *
+     * @param id identificador do registro
+     * @param protocoloId valor de protocolo id
+     * @return resultado da operação
+     * @since 1.0
+     */
     java.util.Optional<VisitaPrevista> findByIdAndProtocoloId(Long id, Long protocoloId);
 
 
+    /**
+     * Indica se ists By Protocolo Id And Ordem And Id Not.
+     *
+     * @param protocoloId valor de protocolo id
+     * @param ordem posição na sequência
+     * @param id identificador do registro
+     * @return resultado da operação
+     * @since 1.0
+     */
     boolean existsByProtocoloIdAndOrdemAndIdNot(Long protocoloId, Integer ordem, Long id);
 }

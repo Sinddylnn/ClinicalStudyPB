@@ -33,6 +33,12 @@ public record VisitaPrevistaCadastroEntrada(
         Integer ordem
 ) {
 
+    /**
+     * Executa a operação de visita prevista cadastro entrada.
+     * @param nome nome da visita
+     * @param descricao descrição opcional
+     * @param ordem posição da visita no protocolo
+     */
     public VisitaPrevistaCadastroEntrada {
         if (nome != null) {
             nome = nome.strip();

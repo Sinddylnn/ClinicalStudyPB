@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
  * Repositório responsável pelas correções de situação das visitas.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 15/11/2026
  */
 public interface CorrecaoVisitaRepository
@@ -21,7 +21,7 @@ public interface CorrecaoVisitaRepository
      *
      * @param participacaoId identificador da participação
      * @return correções ordenadas da mais antiga para a mais recente
-     * @since 1.0
+     * @since 2.0
      */
     @Query("""
             SELECT c FROM CorrecaoVisita c

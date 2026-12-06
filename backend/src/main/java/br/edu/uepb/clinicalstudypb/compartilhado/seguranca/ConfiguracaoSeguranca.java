@@ -38,7 +38,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * Sprint 1.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 21/10/2026
  */
 @Configuration

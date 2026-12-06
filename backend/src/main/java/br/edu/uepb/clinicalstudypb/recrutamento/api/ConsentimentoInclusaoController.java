@@ -18,7 +18,13 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 // <-------------------CONSENTIMENTO E INCLUSÃO NA API------------------->
-/** Expõe os registros simulados e a inclusão com as condições do RF10 e do RF11. */
+/**
+ * Expõe os registros simulados e a inclusão com as condições do RF10 e do RF11.
+ *
+ * @author Georis
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @RestController
 @RequestMapping("/estudos/{estudoId}/candidatos/{candidatoId}")
 @Tag(name = "Consentimento e inclusão")
@@ -36,13 +42,26 @@ import org.springframework.web.bind.annotation.*;
 public class ConsentimentoInclusaoController {
     private final ConsentimentoInclusaoService servico;
 
+    /**
+     * Executa a operação de consentimento inclusao controller.
+     *
+     * @param servico valor de servico
+     */
     public ConsentimentoInclusaoController(ConsentimentoInclusaoService servico) {
         this.servico = servico;
     }
 
     // <-------------------CONSENTIMENTO------------------->
 
-    /** Consulta o registro atual ou a situação pendente do candidato. */
+    /**
+     * Consulta o registro atual ou a situação pendente do candidato.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @GetMapping("/consentimento")
     @Operation(summary = "Consultar consentimento simulado",
             description = "Leitura pelo pesquisador responsável ou coordenador vinculado, inclusive após inclusão.")
@@ -51,7 +70,16 @@ public class ConsentimentoInclusaoController {
         return servico.obterConsentimento(estudoId, candidatoId, autenticado);
     }
 
-    /** Registra a resposta e preserva as correções anteriores no histórico. */
+    /**
+     * Registra a resposta e preserva as correções anteriores no histórico.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @PutMapping("/consentimento")
     @Operation(summary = "Registrar ou corrigir consentimento simulado",
             description = "Coordenador vinculado, durante recrutamento, após registrar avaliação e antes da inclusão. "
@@ -63,7 +91,15 @@ public class ConsentimentoInclusaoController {
         return servico.registrarConsentimento(estudoId, candidatoId, entrada, autenticado);
     }
 
-    /** Lista a trilha das respostas sem permitir alterações nos registros antigos. */
+    /**
+     * Lista a trilha das respostas sem permitir alterações nos registros antigos.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @GetMapping("/consentimento/historico")
     @Operation(summary = "Consultar histórico de consentimento",
             description = "Pesquisador responsável ou coordenador vinculado; registros do mais recente para o mais antigo.")
@@ -74,7 +110,15 @@ public class ConsentimentoInclusaoController {
 
     // <-------------------INCLUSÃO------------------->
 
-    /** Mostra as condições e a conta ativa cujo e-mail corresponde ao candidato. */
+    /**
+     * Mostra as condições e a conta ativa cujo e-mail corresponde ao candidato.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @GetMapping("/inclusao")
     @Operation(summary = "Consultar condições de inclusão",
             description = "Pesquisador responsável ou coordenador vinculado. A consulta não reserva vaga.")
@@ -83,7 +127,16 @@ public class ConsentimentoInclusaoController {
         return servico.obterInclusao(estudoId, candidatoId, autenticado);
     }
 
-    /** Inclui somente após reconferir todas as condições na mesma transação. */
+    /**
+     * Inclui somente após reconferir todas as condições na mesma transação.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param entrada dados recebidos para a operação
+     * @param autenticado usuário autenticado que solicita a operação
+     * @return resultado da operação
+     * @since 1.0
+     */
     @PostMapping("/inclusao")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Incluir candidato como participante",

@@ -14,7 +14,7 @@ import java.time.Instant;
  * @param solicitadaEm instante em que o pedido foi feito
  * @param encerradaEm instante em que o pedido foi concluído, ou {@code null}
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record SolicitacaoRetiradaParticipanteResposta(
@@ -29,6 +29,7 @@ public record SolicitacaoRetiradaParticipanteResposta(
      *
      * @param pedido pedido de retirada
      * @return dados públicos do pedido
+     * @since 2.0
      */
     public static SolicitacaoRetiradaParticipanteResposta de(SolicitacaoRetirada pedido) {
         return new SolicitacaoRetiradaParticipanteResposta(

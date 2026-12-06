@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
  *
  * <p>Os cadastros serão implementados nos serviços próprios. Eles deverão bloquear o
  * estudo e conferir PLANEJAMENTO antes de alterar o protocolo ou seus itens.</p>
+ *
  * @author Georis
  * @version 1.0
  * @since 29/10/2026
@@ -35,7 +36,9 @@ public class Protocolo {
     @Column(name = "sem_criterios_exclusao", nullable = false)
     private boolean semCriteriosExclusao;
 
-    /** Construtor protegido utilizado pelo JPA. */
+    /**
+     * Construtor protegido utilizado pelo JPA.
+     */
     protected Protocolo() {
     }
 
@@ -52,18 +55,42 @@ public class Protocolo {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+    /**
+     * Obtém id.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Obtém estudo.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public Estudo getEstudo() {
         return estudo;
     }
 
+    /**
+     * Indica se  Sem Criterios Exclusao.
+     *
+     * @return resultado da operação
+     * @since 1.0
+     */
     public boolean isSemCriteriosExclusao() {
         return semCriteriosExclusao;
     }
 
+    /**
+     * Executa a operação de definir sem criterios exclusao.
+     *
+     * @param semCriteriosExclusao valor de sem criterios exclusao
+     * @since 1.0
+     */
     public void definirSemCriteriosExclusao(boolean semCriteriosExclusao) {
         this.semCriteriosExclusao = semCriteriosExclusao;
     }

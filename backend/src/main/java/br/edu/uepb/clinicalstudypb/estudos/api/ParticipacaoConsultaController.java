@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Disponibiliza a consulta de participações de um estudo.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 13/11/2026
  */
 @RestController
@@ -53,7 +53,7 @@ public class ParticipacaoConsultaController {
      * @param estudoId identificador do estudo
      * @param autenticado usuário autenticado
      * @return participações ativas e retiradas do estudo
-     * @since 1.0
+     * @since 2.0
      */
     @GetMapping
     @Operation(
