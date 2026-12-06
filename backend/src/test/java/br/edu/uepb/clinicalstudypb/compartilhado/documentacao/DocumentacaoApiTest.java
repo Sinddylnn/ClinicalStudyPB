@@ -145,6 +145,8 @@ class DocumentacaoApiTest {
             assertThat(camposSessao.has(campo)).isTrue();
         }
         assertThat(camposSessao.path("deveTrocarSenha").path("type").asText()).isEqualTo("boolean");
+        assertThat(camposSessao.has("senha")).isFalse();
+        assertThat(camposSessao.has("senhaHash")).isFalse();
         assertThat(componentes.path("schemas").has("ErroApi")).isTrue();
 
         // O logout é atendido pelo filtro de segurança e também precisa estar documentado
@@ -268,6 +270,10 @@ class DocumentacaoApiTest {
                 .path("application/json").path("schema").path("$ref").asText())
                 .endsWith("/UsuarioEdicaoEntrada");
 
+        assertThat(rotas.path("/usuarios/{id}").path("put").path("responses").path("400")
+                .path("description").asText()).contains("EMAIL_COM_VINCULOS");
+        assertThat(rotas.path("/usuarios/{id}").path("put").path("responses").path("403")
+                .path("description").asText()).contains("TROCA_SENHA_OBRIGATORIA");
         JsonNode schemas = contrato.path("components").path("schemas");
         JsonNode cadastro = schemas.path("UsuarioCadastroEntrada").path("properties");
         assertThat(cadastro.path("senha").path("writeOnly").asBoolean()).isTrue();
