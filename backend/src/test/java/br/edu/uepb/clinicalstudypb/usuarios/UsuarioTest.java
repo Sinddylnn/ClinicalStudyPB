@@ -8,12 +8,16 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Verifica o controle da pendência de troca de senha na entidade de usuário.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 05/12/2026
  */
 class UsuarioTest {
 
-    /** Confere que o construtor não exige a troca de senha automaticamente. */
+    /**
+     * Confirma que a conta começa sem pendência de troca obrigatória.
+     *
+     * @since 2.0
+     */
     @Test
     void iniciaSemPendenciaDeTrocaDeSenha() {
         Usuario usuario = new Usuario("Participante", "participante@example.com",
@@ -22,7 +26,11 @@ class UsuarioTest {
         assertThat(usuario.isDeveTrocarSenha()).isFalse();
     }
 
-    /** Confere que a exigência de troca não modifica o hash atual. */
+    /**
+     * Confirma que exigir a troca não modifica o hash atual.
+     *
+     * @since 2.0
+     */
     @Test
     void exigeTrocaDeSenhaSemAlterarHash() {
         Usuario usuario = new Usuario("Participante", "participante@example.com",
@@ -34,7 +42,11 @@ class UsuarioTest {
         assertThat(usuario.getSenhaHash()).isEqualTo("hashInicial");
     }
 
-    /** Confere que a troca substitui o hash e encerra a pendência. */
+    /**
+     * Confirma que alterar a senha atualiza o hash e encerra a pendência.
+     *
+     * @since 2.0
+     */
     @Test
     void alteraHashELimpaPendencia() {
         Usuario usuario = new Usuario("Participante", "participante@example.com",

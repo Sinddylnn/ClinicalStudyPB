@@ -36,7 +36,7 @@ import org.springframework.test.util.ReflectionTestUtils;
  * Verifica a troca de senha e a preservação de e-mails de contas com participação.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 05/12/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -54,11 +54,22 @@ class UsuarioServiceTest {
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
     private UsuarioService servico;
 
+    /**
+     * Inicializa o serviço com repositórios simulados para cada cenário.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         servico = new UsuarioService(usuarios, encoder, estudos, participacoes);
     }
 
+    /**
+     * Confirma que o cadastro marca a troca obrigatória para todos os perfis.
+     *
+     * @param perfil perfil da conta cadastrada
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(PerfilUsuario.class)
     void cadastroExigeTrocaDeSenha(PerfilUsuario perfil) {
@@ -75,6 +86,12 @@ class UsuarioServiceTest {
         assertThat(encoder.matches(SENHA_ATUAL, cadastrada.getSenhaHash())).isTrue();
     }
 
+    /**
+     * Confirma que a troca obrigatória atualiza a senha e encerra a pendência.
+     *
+     * @param perfil perfil da conta autenticada
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(PerfilUsuario.class)
     void trocaSenhaObrigatoriaEmTodosOsPerfis(PerfilUsuario perfil) {
@@ -91,6 +108,12 @@ class UsuarioServiceTest {
         assertThat(encoder.matches(SENHA_ATUAL, usuario.getSenhaHash())).isFalse();
     }
 
+    /**
+     * Aceita troca voluntária com senhas dentro do limite de bytes permitido.
+     *
+     * @param novaSenha senha nova válida
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("senhasNoLimite")
     void aceitaTrocaVoluntariaComSenhaNoLimite(String novaSenha) {
@@ -104,6 +127,11 @@ class UsuarioServiceTest {
         assertThat(encoder.matches(novaSenha, usuario.getSenhaHash())).isTrue();
     }
 
+    /**
+     * Mantém hash e pendência quando a senha atual não confere.
+     *
+     * @since 2.0
+     */
     @Test
     void recusaSenhaAtualIncorretaSemAlterarConta() {
         Usuario usuario = conta(PerfilUsuario.PARTICIPANTE);
@@ -118,6 +146,11 @@ class UsuarioServiceTest {
         assertThat(usuario.isDeveTrocarSenha()).isTrue();
     }
 
+    /**
+     * Mantém a conta inalterada quando a senha nova repete a senha atual.
+     *
+     * @since 2.0
+     */
     @Test
     void recusaNovaSenhaIgualAAtualSemAlterarConta() {
         Usuario usuario = conta(PerfilUsuario.PARTICIPANTE);
@@ -132,6 +165,12 @@ class UsuarioServiceTest {
         assertThat(usuario.isDeveTrocarSenha()).isTrue();
     }
 
+    /**
+     * Rejeita novas senhas inválidas antes de consultar ou persistir a conta.
+     *
+     * @param novaSenha senha nova inválida
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("novasSenhasInvalidas")
     void recusaNovaSenhaInvalidaAntesDaPersistencia(String novaSenha) {
@@ -141,6 +180,12 @@ class UsuarioServiceTest {
         verifyNoInteractions(usuarios, estudos, participacoes);
     }
 
+    /**
+     * Rejeita senha atual nula, vazia ou composta apenas por espaços.
+     *
+     * @param senhaAtual valor recebido para a senha atual
+     * @since 2.0
+     */
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "   ")
@@ -151,6 +196,11 @@ class UsuarioServiceTest {
         verifyNoInteractions(usuarios, estudos, participacoes);
     }
 
+    /**
+     * Mantém a conta sem alterações quando a senha atual excede 72 bytes.
+     *
+     * @since 2.0
+     */
     @Test
     void recusaSenhaAtualAcimaDoLimiteSemAlterarConta() {
         Usuario usuario = conta(PerfilUsuario.PARTICIPANTE);
@@ -165,6 +215,11 @@ class UsuarioServiceTest {
         assertThat(usuario.isDeveTrocarSenha()).isTrue();
     }
 
+    /**
+     * Impede alterar o e-mail de uma conta que possui participação.
+     *
+     * @since 2.0
+     */
     @Test
     void impedeAlterarEmailDeContaComParticipacao() {
         Usuario usuario = conta(PerfilUsuario.PARTICIPANTE);
@@ -180,6 +235,11 @@ class UsuarioServiceTest {
         assertThat(usuario.getPerfil()).isEqualTo(PerfilUsuario.PARTICIPANTE);
     }
 
+    /**
+     * Permite manter o e-mail equivalente após a normalização, sem consultar vínculos.
+     *
+     * @since 2.0
+     */
     @Test
     void aceitaEmailEquivalenteAposNormalizacao() {
         Usuario usuario = conta(PerfilUsuario.PARTICIPANTE);
@@ -195,6 +255,12 @@ class UsuarioServiceTest {
         verifyNoInteractions(participacoes);
     }
 
+    /**
+     * Permite atualizar o e-mail de contas sem participação.
+     *
+     * @param perfil perfil da conta editada
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"PESQUISADOR", "COORDENADOR", "PARTICIPANTE"})
     void permiteAlterarEmailDeContaSemParticipacao(PerfilUsuario perfil) {
@@ -211,20 +277,45 @@ class UsuarioServiceTest {
         verify(participacoes).existsByParticipanteId(ID);
     }
 
+    /**
+     * Fornece senhas com oito caracteres e com exatamente 72 bytes UTF-8.
+     *
+     * @return senhas válidas no limite testado
+     * @since 2.0
+     */
     private static Stream<String> senhasNoLimite() {
         return Stream.of("12345678", "a".repeat(72), "é".repeat(36));
     }
 
+    /**
+     * Fornece senhas nulas, vazias, curtas ou acima do limite de bytes.
+     *
+     * @return valores que devem ser rejeitados
+     * @since 2.0
+     */
     private static Stream<String> novasSenhasInvalidas() {
         return Stream.of(null, "", "        ", "1234567", "a".repeat(73), "é".repeat(36) + "a");
     }
 
+    /**
+     * Cria uma conta simulada com senha codificada e identificador conhecido.
+     *
+     * @param perfil perfil atribuído à conta
+     * @return conta usada no cenário
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Pessoa fictícia", EMAIL, encoder.encode(SENHA_ATUAL), perfil);
         ReflectionTestUtils.setField(usuario, "id", ID);
         return usuario;
     }
 
+    /**
+     * Configura o repositório para devolver a conta bloqueada durante a operação.
+     *
+     * @param usuario conta que será retornada pelo bloqueio
+     * @since 2.0
+     */
     private void prepararBloqueio(Usuario usuario) {
         when(usuarios.bloquearPorIds(List.of(ID))).thenReturn(List.of(usuario));
     }
