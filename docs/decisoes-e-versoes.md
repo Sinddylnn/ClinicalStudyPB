@@ -24,7 +24,7 @@ apresentadas como se todos os seus detalhes estivessem expressos no enunciado.
 | D09: coordenador registra avaliação, consentimento e inclusão; API verifica elegibilidade, aceite e vagas | Cadastro, avaliação, consentimento com histórico e inclusão implementados. O RF11 reconfere respostas, aceite, conta, duplicidade e limite na mesma transação |
 | D10: coordenador registra visitas, avaliações e retirada e responde às solicitações do app | Previsto para acompanhamento; confirmação de presença não comprova comparecimento |
 | D11: relatório filtrado por estudo e exportado em PDF | Implementado na RF22 (task #4062), com as contagens e permissões da RF21; sem exportação CSV |
-| D12: registrar alterações e permitir consulta pelo administrador, sem editar/apagar o log pela interface | Conforme combinado com a professora na Sprint 3, auditoria permanece no backlog; não foi adicionada à task de autenticação, ao contrato OpenAPI ou à T104 |
+| D12: registrar alterações e permitir consulta pelo administrador, sem editar/apagar o log pela interface | Conforme combinado com a professora na Sprint 3, auditoria permanece no backlog; não foi adicionada à task de autenticação, ao contrato OpenAPI ou à task 4059|
 | D13: configurações por arquivos/variáveis; ações do participante limitadas aos fluxos previstos | Não adicionar questionários clínicos nem funcionalidades que não foram combinadas |
 
 ## Detalhes técnicos concretizados no backend
@@ -298,8 +298,7 @@ O download utiliza `application/pdf`, `Content-Disposition` e
 `Cache-Control: no-store`. A configuração CORS expõe o cabeçalho de download
 às origens autorizadas. O contrato está em
 [Painel de indicadores e relatório](api/painel-de-indicadores.md).
-
-### 06/12/2026 - Decisões do acompanhamento e do painel (T104)
+### 06/12/2026 - Decisões do acompanhamento e do painel (task 4059)
 
 No RF19, o pedido de reagendamento permanece `PENDENTE` e não altera a data da
 visita até a resposta. Há no máximo um pedido pendente por visita, garantido
@@ -326,7 +325,7 @@ consulta do painel e mantém as mesmas contagens, o filtro pelo estudo e as
 permissões. A geração do PDF no backend já estava registrada em 30/11/2026
 (AB#4062).
 
-### 06/12/2026 - Javadoc e versão da Release 2 (T104)
+### 06/12/2026 - Javadoc e versão da Release 2 (task 4059)
 
 O Javadoc foi completado e padronizado no código principal e nos testes, com
 documentação de tipos, métodos, construtores, records e pacotes. A auditoria
