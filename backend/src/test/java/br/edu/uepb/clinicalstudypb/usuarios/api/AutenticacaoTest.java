@@ -523,6 +523,38 @@ class AutenticacaoTest {
     }
 
     /**
+     * Permite autenticar outra conta durante a pendência, sem dispensar CSRF.
+     *
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @Test
+    void permiteNovoLoginComTrocaPendente() throws Exception {
+        Usuario conta = contas.get((long) PerfilUsuario.PESQUISADOR.ordinal() + 1);
+        conta.exigirTrocaDeSenha();
+        MockHttpSession sessao = entrar(PerfilUsuario.PESQUISADOR);
+        String idAnterior = sessao.getId();
+        String credenciaisAdministrador = credenciais(email(PerfilUsuario.ADMINISTRADOR), SENHA_FICTICIA);
+        mvc.perform(post("/auth/login").session(sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(credenciaisAdministrador))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("CSRF_INVALIDO"));
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(comCsrf(post("/auth/login"), sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(credenciaisAdministrador))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.perfil").value(PerfilUsuario.ADMINISTRADOR.name()))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false));
+        assertThat(sessao.getId()).isNotEqualTo(idAnterior);
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(contas.get((long) PerfilUsuario.ADMINISTRADOR.ordinal() + 1).getId()))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false));
+        mvc.perform(get("/usuarios").session(sessao)).andExpect(status().isOk());
+        assertThat(conta.isDeveTrocarSenha()).isTrue();
+    }
+
+    /**
      * Serializa as credenciais fictícias usadas nos testes de troca.
      *
      * @param atual senha atual

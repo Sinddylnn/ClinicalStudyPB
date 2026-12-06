@@ -101,8 +101,17 @@ não o expõe. A pendência é informada no login e na consulta da sessão.
 
 Enquanto a pendência estiver ativa, o filtro bloqueia as demais rotas com
 `403 TROCA_SENHA_OBRIGATORIA`. Permanecem disponíveis, respeitando a autenticação
-e o CSRF aplicáveis: `GET /auth/csrf`, `GET /auth/sessao`, `PUT /auth/senha` e
-`POST /auth/logout`. O bloqueio é aplicado no backend, inclusive em sessões já abertas.
+e o CSRF aplicáveis:
+
+- `GET /auth/csrf` e `GET /auth/sessao`;
+- `PUT /auth/senha`;
+- `POST /auth/login` e `POST /auth/logout`;
+- `GET /v3/api-docs`, `GET /v3/api-docs.yaml` e `GET /v3/api-docs/**`;
+- `GET /swagger-ui.html` e `GET /swagger-ui/**`.
+
+O login permite entrar com outra conta sem logout prévio, mediante credenciais
+válidas e CSRF. A documentação pública continua acessível, sem liberar as
+operações protegidas. O bloqueio é aplicado no backend, inclusive em sessões já abertas.
 
 Na troca bem-sucedida, o novo hash BCrypt é persistido e a pendência é removida.
 A sessão atual continua válida; as outras sessões da mesma conta não são encerradas

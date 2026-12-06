@@ -26,7 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
  * mantendo as regras de e-mail único, vínculos de estudos e proteção do último administrador ativo.</p>
  *
  * @author Luiz
- * @version 1.2
+ * @version 1.1
  * @since 23/10/2026
  */
 @Service

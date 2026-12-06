@@ -90,7 +90,7 @@ public class FiltroUsuarioAtivo extends OncePerRequestFilter {
     }
 
     /**
-     * Identifica as operações disponíveis durante a troca obrigatória.
+     * Identifica as operações de autenticação e documentação disponíveis durante a troca obrigatória.
      *
      * @param request requisição em processamento
      * @return true somente para os métodos e caminhos liberados
@@ -100,8 +100,12 @@ public class FiltroUsuarioAtivo extends OncePerRequestFilter {
         String caminho = request.getRequestURI().substring(request.getContextPath().length());
         String metodo = request.getMethod();
         return (HttpMethod.GET.matches(metodo)
-                && ("/auth/csrf".equals(caminho) || "/auth/sessao".equals(caminho)))
+                && ("/auth/csrf".equals(caminho) || "/auth/sessao".equals(caminho)
+                        || "/v3/api-docs".equals(caminho) || "/v3/api-docs.yaml".equals(caminho)
+                        || caminho.startsWith("/v3/api-docs/") || "/swagger-ui.html".equals(caminho)
+                        || "/swagger-ui".equals(caminho) || caminho.startsWith("/swagger-ui/")))
                 || (HttpMethod.PUT.matches(metodo) && "/auth/senha".equals(caminho))
-                || (HttpMethod.POST.matches(metodo) && "/auth/logout".equals(caminho));
+                || (HttpMethod.POST.matches(metodo)
+                        && ("/auth/login".equals(caminho) || "/auth/logout".equals(caminho)));
     }
 }

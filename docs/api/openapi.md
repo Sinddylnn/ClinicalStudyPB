@@ -34,7 +34,8 @@ No Windows, use `.\mvnw.cmd spring-boot:run`. Quando o servidor iniciar:
 Esses endereços acompanham a porta configurada para o servidor. A consulta da
 documentação por GET é pública no ambiente acadêmico local. As operações descritas
 continuam protegidas pelas regras de sessão, perfil e CSRF. Uma sessão com troca
-de senha pendente fica restrita às quatro rotas de autenticação liberadas.
+de senha pendente mantém acesso à documentação pública e às rotas de autenticação
+liberadas na lista abaixo, sem acesso às demais operações protegidas.
 
 > **publicar** _significa disponibilizar a documentação no próprio backend em
 execução_. Não foi criada uma hospedagem na internet.
@@ -74,9 +75,18 @@ Exemplo fictício de entrada para **PUT /auth/senha** (usar a senha atual da con
 
 A nova senha tem no mínimo 8 caracteres, até 72 bytes em UTF-8 e deve ser diferente
 da atual. Os campos não podem ser vazios ou conter apenas espaços. Enquanto houver
-pendência, o backend libera apenas `GET /auth/csrf`, `GET /auth/sessao`,
-`PUT /auth/senha` e `POST /auth/logout`, respeitando a proteção aplicável a cada rota.
-A troca vale para a própria conta, em qualquer perfil, e não encerra a sessão.
+pendência, o backend libera apenas as seguintes rotas, respeitando a proteção
+aplicável a cada uma:
+
+- `GET /auth/csrf` e `GET /auth/sessao`;
+- `PUT /auth/senha`;
+- `POST /auth/login` e `POST /auth/logout`;
+- `GET /v3/api-docs`, `GET /v3/api-docs.yaml` e `GET /v3/api-docs/**`;
+- `GET /swagger-ui.html` e `GET /swagger-ui/**`.
+
+Assim, é possível recarregar o Swagger ou entrar com outra conta sem logout prévio.
+Um novo login continua exigindo credenciais válidas e CSRF, e renova a sessão e o token.
+A troca de senha vale para a própria conta, em qualquer perfil, e não encerra a sessão.
 
 O cookie `JSESSIONID` identifica a sessão e é **HttpOnly**: o navegador o administra,
 mas o JavaScript não pode ler seu valor. Não copie cookies para o botão **Authorize**

@@ -6,6 +6,15 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.CriterioRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaPrevistaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
+import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
+import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
+import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
+import java.util.Optional;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextImpl;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +33,7 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRe
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -360,6 +370,47 @@ class DocumentacaoApiTest {
                 .andExpect(jsonPath("$.url").value("/v3/api-docs"))
                 .andExpect(jsonPath("$.withCredentials").value(true));
         mvc.perform(get("/v3/api-docs.yaml")).andExpect(status().isOk());
+    }
+
+    /**
+     * Mantém o Swagger e o OpenAPI acessíveis sem liberar as operações protegidas.
+     *
+     * @throws Exception se alguma requisição falhar
+     * @since 1.1
+     */
+    @Test
+    void disponibilizaDocumentacaoComTrocaPendente() throws Exception {
+        Usuario conta = new Usuario("Pessoa fictícia", "pendente@example.test", "hash-ficticio",
+                PerfilUsuario.PESQUISADOR);
+        ReflectionTestUtils.setField(conta, "id", 99L);
+        conta.exigirTrocaDeSenha();
+        when(usuarios.findById(99L)).thenReturn(Optional.of(conta));
+        UsuarioAutenticado identidade = new UsuarioAutenticado(conta);
+        identidade.eraseCredentials();
+        var autenticacao = UsernamePasswordAuthenticationToken.authenticated(
+                identidade, null, identidade.getAuthorities());
+        MockHttpSession sessao = new MockHttpSession();
+        sessao.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                new SecurityContextImpl(autenticacao));
+
+        mvc.perform(get("/swagger-ui.html").session(sessao)).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/swagger-ui/index.html").session(sessao))
+                .andExpect(status().isOk()).andExpect(content().contentTypeCompatibleWith("text/html"));
+        mvc.perform(get("/swagger-ui/swagger-ui-bundle.js").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/v3/api-docs").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("ClinicalStudyPB API"));
+        mvc.perform(get("/v3/api-docs/swagger-config").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value("/v3/api-docs"));
+        mvc.perform(get("/v3/api-docs.yaml").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.deveTrocarSenha").value(true));
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(get("/v3/api-docs-extra").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(get("/swagger-ui-extra").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        assertThat(conta.isDeveTrocarSenha()).isTrue();
     }
 
     /**
