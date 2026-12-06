@@ -15,7 +15,7 @@ import org.springframework.security.core.userdetails.User;
  * desta cópia após autenticar; o hash persistido no banco não é alterado.</p>
  *
  * @author Georis
- * @version 1.0
+ * @version 1.1
  * @since 21/10/2026
  */
 public class UsuarioAutenticado extends User {
@@ -26,6 +26,7 @@ public class UsuarioAutenticado extends User {
     private final Long id;
     private final String nome;
     private final PerfilUsuario perfil;
+    private final boolean deveTrocarSenha;
 
     /**
      * Prepara a identidade e a permissão correspondente ao perfil da conta.
@@ -38,6 +39,7 @@ public class UsuarioAutenticado extends User {
         this.id = usuario.getId();
         this.nome = usuario.getNome();
         this.perfil = usuario.getPerfil();
+        this.deveTrocarSenha = usuario.isDeveTrocarSenha();
     }
 
     public Long getId() {
@@ -50,5 +52,15 @@ public class UsuarioAutenticado extends User {
 
     public PerfilUsuario getPerfil() {
         return perfil;
+    }
+
+    /**
+     * Indica se a conta precisa alterar a senha antes de acessar o sistema.
+     *
+     * @return true quando a troca de senha está pendente
+     * @since 1.1
+     */
+    public boolean isDeveTrocarSenha() {
+        return deveTrocarSenha;
     }
 }

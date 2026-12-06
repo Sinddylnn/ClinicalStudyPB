@@ -7,6 +7,10 @@ import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
 import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
 import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
+import br.edu.uepb.clinicalstudypb.usuarios.service.UsuarioService;
+import br.edu.uepb.clinicalstudypb.estudos.repository.EstudoRepository;
+import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -42,29 +46,31 @@ import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // <-------------------FLUXO HTTP REAL DE SEGURANÇA COM BANCO SIMULADO------------------->
 /**
- * Verifica login, sessão, logout, CSRF, CORS e perfis usando os filtros reais.
+ * Verifica login, sessão, logout, CSRF, CORS, perfis e troca de senha usando os filtros reais.
  *
- * <p>Somente o repositório é simulado. Estes testes não substituem a execução
+ * <p>Os repositórios são simulados. Estes testes não substituem a execução
  * das migrações e da consulta SQL em PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.0
+ * @version 1.1
  * @since 21/10/2026
  */
 @WebMvcTest(controllers = {AutenticacaoController.class, AutenticacaoTest.RotasProtegidas.class})
-@Import({ConfiguracaoSeguranca.class, AutenticacaoService.class, RespostaErroSeguranca.class,
+@Import({ConfiguracaoSeguranca.class, AutenticacaoService.class, UsuarioService.class, RespostaErroSeguranca.class,
         AutenticacaoTest.RotasProtegidas.class})
 class AutenticacaoTest {
 
@@ -78,6 +84,10 @@ class AutenticacaoTest {
     private PasswordEncoder senhas;
     @MockitoBean
     private UsuarioRepository usuarios;
+    @MockitoBean
+    private EstudoRepository estudos;
+    @MockitoBean
+    private ParticipacaoRepository participacoes;
 
     private final Map<Long, Usuario> contas = new HashMap<>();
 
@@ -101,6 +111,10 @@ class AutenticacaoTest {
         });
         when(usuarios.findById(anyLong())).thenAnswer(invocacao ->
                 Optional.ofNullable(contas.get(invocacao.<Long>getArgument(0))));
+        when(usuarios.bloquearPorIds(anyList())).thenAnswer(invocacao -> {
+            List<Long> ids = invocacao.getArgument(0);
+            return ids.stream().map(contas::get).filter(java.util.Objects::nonNull).toList();
+        });
     }
 
     // <-------------------LOGIN E PERSISTÊNCIA DA SESSÃO------------------->
@@ -144,6 +158,7 @@ class AutenticacaoTest {
         mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.perfil").value(perfil.name()))
                 .andExpect(jsonPath("$.email").value(email(perfil)))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false))
                 .andExpect(jsonPath("$.senha").doesNotExist())
                 .andExpect(jsonPath("$.senhaHash").doesNotExist());
         SecurityContext contexto = (SecurityContext) sessao.getAttribute(
@@ -350,6 +365,207 @@ class AutenticacaoTest {
                 .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
+    // <-------------------TROCA DA PRÓPRIA SENHA------------------->
+    /**
+     * Confere a troca obrigatória por todos os perfis, sem renovar a sessão.
+     *
+     * @param perfil perfil da conta fictícia
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @ParameterizedTest
+    @EnumSource(PerfilUsuario.class)
+    void alteraSenhaComSessaoMantida(PerfilUsuario perfil) throws Exception {
+        Usuario conta = contas.get((long) perfil.ordinal() + 1);
+        conta.exigirTrocaDeSenha();
+        MockHttpSession sessao = entrar(perfil);
+        String idSessao = sessao.getId();
+        String rotaProtegida = switch (perfil) {
+            case ADMINISTRADOR -> "/usuarios";
+            case PESQUISADOR, COORDENADOR -> "/estudos";
+            case PARTICIPANTE -> "/participante/estudos";
+        };
+        mvc.perform(get(rotaProtegida).session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(get("/auth/csrf").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.deveTrocarSenha").value(true));
+        mvc.perform(comCsrf(put("/auth/senha"), sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(corpoSenha(SENHA_FICTICIA, "Nova-senha-456")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(conta.getId()))
+                .andExpect(jsonPath("$.perfil").value(perfil.name()))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false))
+                .andExpect(jsonPath("$.senha").doesNotExist())
+                .andExpect(jsonPath("$.senhaHash").doesNotExist());
+        assertThat(sessao.getId()).isEqualTo(idSessao);
+        assertThat(senhas.matches("Nova-senha-456", conta.getSenhaHash())).isTrue();
+        assertThat(conta.isDeveTrocarSenha()).isFalse();
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false));
+        mvc.perform(get(rotaProtegida).session(sessao)).andExpect(status().isOk());
+    }
+
+    /**
+     * Rejeita senhas incorretas e iguais sem invalidar a sessão ou alterar a conta.
+     *
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @Test
+    void recusaTrocasInvalidasSemEncerrarSessao() throws Exception {
+        Usuario conta = contas.get((long) PerfilUsuario.PESQUISADOR.ordinal() + 1);
+        conta.exigirTrocaDeSenha();
+        String hash = conta.getSenhaHash();
+        MockHttpSession sessao = entrar(PerfilUsuario.PESQUISADOR);
+        mvc.perform(comCsrf(put("/auth/senha"), sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(corpoSenha("incorreta", "Nova-senha-456")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("SENHA_ATUAL_INCORRETA"));
+        mvc.perform(comCsrf(put("/auth/senha"), sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(corpoSenha(SENHA_FICTICIA, SENHA_FICTICIA)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("SENHA_NOVA_IGUAL_ATUAL"));
+        assertThat(conta.getSenhaHash()).isEqualTo(hash);
+        assertThat(conta.isDeveTrocarSenha()).isTrue();
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+    }
+
+    /**
+     * Confere a validação de campos, inclusive o limite em bytes UTF-8.
+     *
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @Test
+    void validaCamposDaTroca() throws Exception {
+        MockHttpSession sessao = entrar(PerfilUsuario.PESQUISADOR);
+        for (String novaSenha : List.of("curta", "á".repeat(37))) {
+            mvc.perform(comCsrf(put("/auth/senha"), sessao).contentType(MediaType.APPLICATION_JSON)
+                            .content(corpoSenha(SENHA_FICTICIA, novaSenha)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.codigo").value("VALIDACAO_INVALIDA"))
+                    .andExpect(jsonPath("$.errosCampos.novaSenha").exists());
+        }
+    }
+
+    /**
+     * Exige sessão autenticada quando o token CSRF é válido.
+     *
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @Test
+    void recusaTrocaSemAutenticacao() throws Exception {
+        mvc.perform(comCsrf(put("/auth/senha"), new MockHttpSession())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpoSenha(SENHA_FICTICIA, "Nova-senha-456")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("AUTENTICACAO_NECESSARIA"));
+    }
+
+    /**
+     * Exige token CSRF mesmo para uma sessão autenticada.
+     *
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @Test
+    void recusaTrocaSemCsrf() throws Exception {
+        contas.get((long) PerfilUsuario.PESQUISADOR.ordinal() + 1).exigirTrocaDeSenha();
+        MockHttpSession sessao = entrar(PerfilUsuario.PESQUISADOR);
+        mvc.perform(put("/auth/senha").session(sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(corpoSenha(SENHA_FICTICIA, "Nova-senha-456")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("CSRF_INVALIDO"));
+    }
+
+    /**
+     * Aplica a pendência a sessões que estavam abertas antes da mudança.
+     *
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @Test
+    void bloqueiaSessaoAbertaQuandoSurgePendencia() throws Exception {
+        MockHttpSession sessao = entrar(PerfilUsuario.PESQUISADOR);
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isOk());
+        contas.get((long) PerfilUsuario.PESQUISADOR.ordinal() + 1).exigirTrocaDeSenha();
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(comCsrf(post("/estudos"), sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(get("/auth/senha").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.deveTrocarSenha").value(true));
+        assertThat(sessao.isInvalid()).isFalse();
+    }
+
+    /**
+     * Permite sair durante a troca obrigatória, mas mantém a proteção CSRF.
+     *
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @Test
+    void permiteLogoutComTrocaPendente() throws Exception {
+        contas.get((long) PerfilUsuario.PESQUISADOR.ordinal() + 1).exigirTrocaDeSenha();
+        MockHttpSession sessao = entrar(PerfilUsuario.PESQUISADOR);
+        mvc.perform(post("/auth/logout").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("CSRF_INVALIDO"));
+        mvc.perform(comCsrf(post("/auth/logout"), sessao)).andExpect(status().isNoContent());
+        assertThat(sessao.isInvalid()).isTrue();
+        mvc.perform(get("/auth/sessao")).andExpect(status().isUnauthorized());
+    }
+
+    /**
+     * Permite autenticar outra conta durante a pendência, sem dispensar CSRF.
+     *
+     * @throws Exception se a requisição simulada falhar
+     * @since 1.1
+     */
+    @Test
+    void permiteNovoLoginComTrocaPendente() throws Exception {
+        Usuario conta = contas.get((long) PerfilUsuario.PESQUISADOR.ordinal() + 1);
+        conta.exigirTrocaDeSenha();
+        MockHttpSession sessao = entrar(PerfilUsuario.PESQUISADOR);
+        String idAnterior = sessao.getId();
+        String credenciaisAdministrador = credenciais(email(PerfilUsuario.ADMINISTRADOR), SENHA_FICTICIA);
+        mvc.perform(post("/auth/login").session(sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(credenciaisAdministrador))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("CSRF_INVALIDO"));
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(comCsrf(post("/auth/login"), sessao).contentType(MediaType.APPLICATION_JSON)
+                        .content(credenciaisAdministrador))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.perfil").value(PerfilUsuario.ADMINISTRADOR.name()))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false));
+        assertThat(sessao.getId()).isNotEqualTo(idAnterior);
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(contas.get((long) PerfilUsuario.ADMINISTRADOR.ordinal() + 1).getId()))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(false));
+        mvc.perform(get("/usuarios").session(sessao)).andExpect(status().isOk());
+        assertThat(conta.isDeveTrocarSenha()).isTrue();
+    }
+
+    /**
+     * Serializa as credenciais fictícias usadas nos testes de troca.
+     *
+     * @param atual senha atual
+     * @param nova nova senha
+     * @return corpo JSON da requisição
+     * @since 1.1
+     */
+    private String corpoSenha(String atual, String nova) {
+        return json.writeValueAsString(Map.of("senhaAtual", atual, "novaSenha", nova));
+    }
+
     // <-------------------APOIO AOS CENÁRIOS------------------->
     /**
      * Executa o login real com CSRF e preserva a sessão entre requisições simuladas.
@@ -363,7 +579,8 @@ class AutenticacaoTest {
         MockHttpSession sessao = new MockHttpSession();
         mvc.perform(comCsrf(post("/auth/login"), sessao).contentType(MediaType.APPLICATION_JSON)
                         .content(credenciais(email(perfil), SENHA_FICTICIA)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.perfil").value(perfil.name()));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.perfil").value(perfil.name()))
+                .andExpect(jsonPath("$.deveTrocarSenha").value(contas.get((long) perfil.ordinal() + 1).isDeveTrocarSenha()));
         return sessao;
     }
 
@@ -437,6 +654,17 @@ class AutenticacaoTest {
          */
         @GetMapping("/estudos")
         String estudos() {
+            return "permitido";
+        }
+
+        /**
+         * Representa uma consulta protegida do participante.
+         *
+         * @return marcador de acesso permitido
+         * @since 1.1
+         */
+        @GetMapping("/participante/estudos")
+        String estudosParticipante() {
             return "permitido";
         }
 

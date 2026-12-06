@@ -44,7 +44,8 @@ Estes detalhes implementam as decisões acima e permanecem sujeitos à revisão 
   `http://localhost:8080`. Execução compartilhada deve usar HTTPS e cookie Secure.
 - O OpenAPI é servido pelo backend, com consulta pública por GET à documentação.
   Isso permite ler o contrato antes do login. Os endpoints de negócio conservam
-  suas próprias permissões e proteção CSRF.
+  suas próprias permissões e proteção CSRF. Sessões com troca de senha pendente
+  estão sujeitas ao bloqueio descrito na decisão de 02/12/2026.
 - A gestão de usuários usa `/usuarios`, sem prefixo `/api`. POST cadastra; GET lista;
   PUT edita nome, e-mail e perfil; PATCH desativa ou reativa. Todas exigem administrador
   e as alterações exigem CSRF. Os DTOs de resposta não expõem senha ou hash.
@@ -66,8 +67,9 @@ Estes detalhes implementam as decisões acima e permanecem sujeitos à revisão 
   retorna `400 COORDENADOR_INVALIDO`. A resposta de estudo inclui `coordenadorId`,
   que pode ser `null`. Nenhum coordenador é escolhido automaticamente.
 - A edição de usuários retorna `400 PERFIL_COM_VINCULOS` se a mudança de perfil
-  tornar incompatível um vínculo como responsável ou coordenador. Nome/e-mail
-  continuam editáveis. A desativação preserva vínculos e impede o acesso da conta.
+  tornar incompatível um vínculo como responsável ou coordenador. Nome continua
+  editável; a edição de e-mail segue a restrição de participação da decisão de
+  02/12/2026. A desativação preserva vínculos e impede o acesso da conta.
 - A criação/atribuição de vínculos e a edição de perfil usam bloqueio das contas
   na transação para não aprovar decisões concorrentes incompatíveis.
 - A V3 acrescenta a chave estrangeira `estudos.coordenador_id` e seu índice.
@@ -290,3 +292,29 @@ O download utiliza `application/pdf`, `Content-Disposition` e
 `Cache-Control: no-store`. A configuração CORS expõe o cabeçalho de download
 às origens autorizadas. O contrato está em
 [Painel de indicadores e relatório](api/painel-de-indicadores.md).
+
+## 02/12/2026 - Troca de senha, primeiro acesso e vínculos da conta (RF01, RF02 e RF11)
+
+Decisões definidas na [modelagem da mudança de senha](modelagem/feat_mudanca_senha.md#10-decisões-desta-modelagem), que complementam o Kickoff:
+
+| ID | Decisão | Motivo |
+|---|---|---|
+| D-AA | A troca no primeiro acesso é obrigatória para todos os perfis, e o backend a impõe com `403 TROCA_SENHA_OBRIGATORIA`. | O administrador conhece a senha inicial; a regra não pode depender só da tela (Kickoff 4.4). |
+| D-BB | A pendência é um campo da conta, `true` só em contas criadas pelo administrador. | Evita exigir a troca de contas já existentes e de demonstração. |
+| D-CC | A senha atual incorreta responde `400`, e o bloqueio usa código próprio no `403`. | O cliente web trata 401 como sessão expirada e `ACESSO_NEGADO` como falta de permissão. |
+| D-DD | Não há redefinição de senha pelo administrador nem recuperação por e-mail. | Fora do escopo desta entrega; quem esquecer a senha depende de nova conta, e isso fica como limitação conhecida. |
+| D-EE | Outras sessões da mesma conta não são encerradas ao trocar a senha. | Expiram em 30 minutos sem uso (D05). |
+| D-FF | O nome divergente gera só aviso; o vínculo continua pelo e-mail (8.3). | O Kickoff exige apenas o e-mail; o aviso evita a ligação equivocada por descuido sem criar regra nova. |
+| D-GG | O bloqueio de e-mail vale só para conta com participação, em qualquer situação. | Mantém conta e candidato coerentes sem engessar a edição de outros perfis. |
+| D-HH | Complemento de RF01, RF02 e RF11, sem RF novo. | Não altera o escopo dos 22 requisitos. |
+
+No backend, a migração V14 acrescenta `deve_trocar_senha BOOLEAN NOT NULL DEFAULT FALSE`
+à tabela `usuarios`, preservando a V13 e as contas existentes. O cadastro administrativo
+ativa a pendência, e `PUT /auth/senha` permite trocar a própria senha com cookie de
+sessão e CSRF. Login, sessão e troca retornam `deveTrocarSenha`. A edição de e-mail
+respeita D-GG, inclusive participações retiradas.
+
+O contrato está em [autenticação](api/autenticacao.md). As decisões referentes às
+interfaces, incluindo o aviso de nome divergente (D-FF), registram o comportamento
+acordado na modelagem; não comprovam a implementação das telas pela web ou mobile.
+A integração dessas camadas é tratada nas respectivas entregas.

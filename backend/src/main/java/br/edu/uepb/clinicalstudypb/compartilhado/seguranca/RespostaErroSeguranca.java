@@ -19,7 +19,7 @@ import tools.jackson.databind.ObjectMapper;
  * Mantém o contrato JSON de erros também nas recusas anteriores ao controller.
  *
  * @author Georis
- * @version 1.0
+ * @version 1.1
  * @since 21/10/2026
  */
 @Component
@@ -68,6 +68,18 @@ public class RespostaErroSeguranca implements AuthenticationEntryPoint, AccessDe
                 ? new ErroApi("CSRF_INVALIDO", "Atualize a proteção da sessão e tente novamente.")
                 : new ErroApi("ACESSO_NEGADO", "Seu perfil não permite esta operação.");
         escrever(response, 403, erro);
+    }
+
+    /**
+     * Informa que a conta precisa trocar a senha antes de acessar outras rotas.
+     *
+     * @param response resposta que receberá o erro
+     * @throws IOException se não for possível escrever a resposta
+     * @since 1.1
+     */
+    public void trocaSenhaObrigatoria(HttpServletResponse response) throws IOException {
+        escrever(response, 403, new ErroApi("TROCA_SENHA_OBRIGATORIA",
+                "Altere sua senha para continuar."));
     }
 
     /**
