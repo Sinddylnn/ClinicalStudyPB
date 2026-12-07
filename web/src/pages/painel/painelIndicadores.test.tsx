@@ -10,8 +10,8 @@ import type { ServicoRelatorio } from '../../api/relatorio';
 import PainelIndicadores from './PainelIndicadores';
 
 // <-------------------TESTES DO PAINEL DE INDICADORES (RF21)------------------->
-const COORDENADOR: UsuarioSessao = { id: 3, nome: 'Carlos Coordenador', email: 'carlos@exemplo.com', perfil: 'COORDENADOR' };
-const PESQUISADORA: UsuarioSessao = { id: 2, nome: 'Paula Pesquisadora', email: 'paula@exemplo.com', perfil: 'PESQUISADOR' };
+const COORDENADOR: UsuarioSessao = { id: 3, nome: 'Carlos Coordenador', email: 'carlos@exemplo.com', perfil: 'COORDENADOR', deveTrocarSenha: false };
+const PESQUISADORA: UsuarioSessao = { id: 2, nome: 'Paula Pesquisadora', email: 'paula@exemplo.com', perfil: 'PESQUISADOR', deveTrocarSenha: false };
 
 const HABITOS: Estudo = {
   id: 3,

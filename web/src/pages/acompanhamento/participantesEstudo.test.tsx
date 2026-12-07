@@ -10,8 +10,8 @@ import type { ServicoPedidos } from '../../api/pedidos';
 import ParticipantesEstudo from './ParticipantesEstudo';
 
 // <-------------------TESTES DA LISTA DE PARTICIPANTES------------------->
-const COORDENADOR: UsuarioSessao = { id: 3, nome: 'Carlos Coordenador', email: 'carlos@exemplo.com', perfil: 'COORDENADOR' };
-const PESQUISADORA: UsuarioSessao = { id: 2, nome: 'Paula Pesquisadora', email: 'paula@exemplo.com', perfil: 'PESQUISADOR' };
+const COORDENADOR: UsuarioSessao = { id: 3, nome: 'Carlos Coordenador', email: 'carlos@exemplo.com', perfil: 'COORDENADOR', deveTrocarSenha: false };
+const PESQUISADORA: UsuarioSessao = { id: 2, nome: 'Paula Pesquisadora', email: 'paula@exemplo.com', perfil: 'PESQUISADOR', deveTrocarSenha: false };
 
 const ESTUDO: Estudo = {
   id: 3,

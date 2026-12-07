@@ -24,6 +24,8 @@ export type Autenticacao = {
   sair: () => Promise<void>;
   /** Recarrega o usuário da sessão (GET /auth/sessao). Repassa falhas que não sejam 401. */
   atualizarSessao: () => Promise<void>;
+  /** Aplica a sessão devolvida por PUT /auth/senha, sem nova consulta ao servidor. */
+  atualizarUsuario: (sessao: UsuarioSessao) => void;
 };
 
 // Valor fora do ProvedorAutenticacao: permite renderizar telas isoladas nos testes,
@@ -36,6 +38,7 @@ const SEM_PROVEDOR: Autenticacao = {
   entrar: () => Promise.reject(new Error('ProvedorAutenticacao ausente.')),
   sair: () => Promise.resolve(),
   atualizarSessao: () => Promise.resolve(),
+  atualizarUsuario: () => undefined,
 };
 
 export const ContextoAutenticacao = createContext<Autenticacao>(SEM_PROVEDOR);

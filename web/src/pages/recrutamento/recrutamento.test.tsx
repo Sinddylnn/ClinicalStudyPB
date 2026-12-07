@@ -15,6 +15,7 @@ const COORDENADOR: UsuarioSessao = {
   nome: 'Carlos Coordenador',
   email: 'carlos.coordenador@exemplo.com',
   perfil: 'COORDENADOR',
+  deveTrocarSenha: false,
 };
 
 const ESTUDO: Estudo = {

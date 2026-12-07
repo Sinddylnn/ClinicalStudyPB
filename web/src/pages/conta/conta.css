@@ -1,0 +1,83 @@
+/* <-------------------CONTA: ALTERAR SENHA------------------->
+   Sem quadro próprio no protótipo: segue as medidas das telas de formulário de usuários.
+   A base comum (cores, botões, avisos, trilha, entradas e campos) está em estilos/comum.css. */
+.conta-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 80px 32px;
+}
+
+/* <-------------------CABEÇALHO-------------------> */
+.conta-cabecalho {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100px;
+}
+
+.conta-cabecalho h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 31px;
+}
+
+.conta-subtitulo {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--texto-suave);
+}
+
+.conta-aviso {
+  max-width: 560px;
+  margin: 0;
+}
+
+/* <-------------------FORMULÁRIO-------------------> */
+.conta-cartao {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--borda-cartao);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+}
+
+.conta-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 560px;
+  padding: 28px 32px;
+}
+
+.conta-acoes {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.conta-pagina .botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* <-------------------TELAS ESTREITAS-------------------> */
+@media (max-width: 900px) {
+  .conta-conteudo {
+    padding: 16px 16px 32px;
+  }
+
+  .conta-cabecalho {
+    min-height: 0;
+  }
+
+  .conta-formulario {
+    padding: 20px 16px;
+  }
+}

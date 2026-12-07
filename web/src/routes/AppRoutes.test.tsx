@@ -7,7 +7,12 @@ import AppRoutes from './AppRoutes';
 
 // <-------------------SIMULAÇÕES------------------->
 // A sessão vem de GET /auth/sessao, aqui simulada
-vi.mock('../api/autenticacao', () => ({ login: vi.fn(), logout: vi.fn(), sessaoAtual: vi.fn() }));
+vi.mock('../api/autenticacao', () => ({
+  login: vi.fn(),
+  logout: vi.fn(),
+  sessaoAtual: vi.fn(),
+  alterarSenha: vi.fn(),
+}));
 vi.mock('../api/cliente', () => ({ registrarTratadoresSessao: vi.fn() }));
 vi.mock('../api/usuarios', () => ({ servicoUsuarios: { listar: vi.fn().mockResolvedValue([]) } }));
 // Estudos e protocolo simulados aqui: o web/.env local pode apontar para o backend real
@@ -47,6 +52,7 @@ const PAULA: UsuarioSessao = {
   nome: 'Paula Pesquisadora',
   email: 'paula@exemplo.com',
   perfil: 'PESQUISADOR',
+  deveTrocarSenha: false,
 };
 
 // <-------------------TESTES DAS ROTAS------------------->
@@ -210,6 +216,39 @@ describe('AppRoutes', () => {
       expect(screen.queryByRole('link', { name: 'Painel' })).not.toBeInTheDocument();
     },
   );
+
+  // <-------------------TROCA DE SENHA------------------->
+  it.each(['/', '/estudos', '/painel', '/usuarios', '/estudos/1/pedidos'])(
+    'com a troca de senha pendente, %s leva à tela de troca em modo obrigatório',
+    async (caminho) => {
+      vi.mocked(sessaoAtual).mockResolvedValue({ ...PAULA, deveTrocarSenha: true });
+      renderizarEm(caminho);
+
+      expect(await screen.findByRole('heading', { name: 'Alterar senha' })).toBeInTheDocument();
+      expect(screen.getByText(/Sua senha inicial foi criada pelo administrador/)).toBeInTheDocument();
+      expect(screen.queryByRole('navigation', { name: 'Menu principal' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('navigation', { name: 'Trilha de navegação' })).not.toBeInTheDocument();
+    },
+  );
+
+  it.each(['ADMINISTRADOR', 'PESQUISADOR', 'COORDENADOR', 'PARTICIPANTE'] as const)(
+    'sem pendência, abre /conta/senha para o perfil %s em modo voluntário',
+    async (perfil) => {
+      vi.mocked(sessaoAtual).mockResolvedValue({ ...PAULA, perfil });
+      renderizarEm('/conta/senha');
+
+      expect(await screen.findByRole('heading', { name: 'Alterar senha' })).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: 'Trilha de navegação' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
+      expect(screen.queryByText(/Sua senha inicial foi criada pelo administrador/)).not.toBeInTheDocument();
+    },
+  );
+
+  it('leva ao login quem abre /conta/senha sem sessão', async () => {
+    vi.mocked(sessaoAtual).mockResolvedValue(null);
+    renderizarEm('/conta/senha');
+    expect(await screen.findByRole('heading', { name: 'Entrar na sua conta' })).toBeInTheDocument();
+  });
 
   it('leva ao login quem abre o painel sem sessão', async () => {
     vi.mocked(sessaoAtual).mockResolvedValue(null);

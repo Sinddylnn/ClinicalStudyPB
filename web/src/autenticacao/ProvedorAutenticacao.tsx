@@ -5,8 +5,15 @@ import { registrarTratadoresSessao } from '../api/cliente';
 import { ErroRequisicao } from '../api/erros';
 import { ContextoAutenticacao, type Autenticacao, type AvisoSessao } from './contextoAutenticacao';
 
+// Sem deveTrocarSenha aqui, a tela não perceberia a troca pendente nem a concluída em outra aba
 function mesmosDados(a: UsuarioSessao | null, b: UsuarioSessao): boolean {
-  return a?.id === b.id && a.nome === b.nome && a.email === b.email && a.perfil === b.perfil;
+  return (
+    a?.id === b.id &&
+    a.nome === b.nome &&
+    a.email === b.email &&
+    a.perfil === b.perfil &&
+    a.deveTrocarSenha === b.deveTrocarSenha
+  );
 }
 
 // <-------------------PROVEDOR DE AUTENTICAÇÃO------------------->
@@ -51,6 +58,14 @@ export default function ProvedorAutenticacao({ children }: { children: ReactNode
     [encerrarSessaoExpirada],
   );
 
+  // 403 TROCA_SENHA_OBRIGATORIA: o backend já sabe da pendência (ex.: sessão aberta antes de a
+  // conta ser marcada). Marcar na tela basta para a RotaProtegida levar a /conta/senha;
+  // a próxima revalidação confirma com GET /auth/sessao
+  const marcarTrocaPendente = useCallback(() => {
+    if (saindo.current) return;
+    setUsuario((atual) => (atual && !atual.deveTrocarSenha ? { ...atual, deveTrocarSenha: true } : atual));
+  }, []);
+
   // <-------------------SESSÃO AO ABRIR A PÁGINA------------------->
   // Recupera a identificação após recarregar. 401 já vira null em sessaoAtual();
   // outra falha (ex.: SEM_CONEXAO) também leva ao login, mas com aviso
@@ -74,13 +89,20 @@ export default function ProvedorAutenticacao({ children }: { children: ReactNode
   // <-------------------TRATADORES DO CLIENTE HTTP------------------->
   // 401: limpa o usuário e a RotaProtegida leva ao /login guardando a página atual.
   // 403 ACESSO_NEGADO: leva à tela de acesso negado.
+  // 403 TROCA_SENHA_OBRIGATORIA: marca a pendência e a RotaProtegida leva a /conta/senha.
   useEffect(() => {
     registrarTratadoresSessao({
       naoAutenticado: encerrarSessaoExpirada,
       acessoNegado: () => navigate('/acesso-negado'),
+      trocaSenhaObrigatoria: marcarTrocaPendente,
     });
-    return () => registrarTratadoresSessao({ naoAutenticado: undefined, acessoNegado: undefined });
-  }, [navigate, encerrarSessaoExpirada]);
+    return () =>
+      registrarTratadoresSessao({
+        naoAutenticado: undefined,
+        acessoNegado: undefined,
+        trocaSenhaObrigatoria: undefined,
+      });
+  }, [navigate, encerrarSessaoExpirada, marcarTrocaPendente]);
 
   // <-------------------REVALIDAÇÃO DA SESSÃO------------------->
   // Telas que não chamam a API não recebem 401: sem isso, quem teve a sessão encerrada
@@ -170,9 +192,26 @@ export default function ProvedorAutenticacao({ children }: { children: ReactNode
     if (geracao === geracaoSessao.current) aplicarSessao(atual); // ignora se entrou ou saiu
   }, [aplicarSessao]);
 
+  // Depois de PUT /auth/senha: a resposta já é a sessão atualizada (deveTrocarSenha = false).
+  // Muda a geração para descartar uma revalidação iniciada antes da troca, que ainda traria
+  // a pendência e mandaria a pessoa de volta para /conta/senha
+  const atualizarUsuario = useCallback((sessao: UsuarioSessao) => {
+    geracaoSessao.current += 1;
+    setUsuario(sessao);
+  }, []);
+
   const valor = useMemo<Autenticacao>(
-    () => ({ usuario, carregando, avisoSessao, saidaVoluntaria, entrar, sair, atualizarSessao }),
-    [usuario, carregando, avisoSessao, saidaVoluntaria, entrar, sair, atualizarSessao],
+    () => ({
+      usuario,
+      carregando,
+      avisoSessao,
+      saidaVoluntaria,
+      entrar,
+      sair,
+      atualizarSessao,
+      atualizarUsuario,
+    }),
+    [usuario, carregando, avisoSessao, saidaVoluntaria, entrar, sair, atualizarSessao, atualizarUsuario],
   );
 
   return <ContextoAutenticacao.Provider value={valor}>{children}</ContextoAutenticacao.Provider>;

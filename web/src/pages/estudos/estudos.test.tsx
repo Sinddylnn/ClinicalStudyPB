@@ -14,6 +14,7 @@ const PESQUISADORA: UsuarioSessao = {
   nome: 'Paula Pesquisadora',
   email: 'paula.pesquisadora@exemplo.com',
   perfil: 'PESQUISADOR',
+  deveTrocarSenha: false,
 };
 
 const COORDENADOR: UsuarioSessao = {
@@ -21,6 +22,7 @@ const COORDENADOR: UsuarioSessao = {
   nome: 'Carlos Coordenador',
   email: 'carlos.coordenador@exemplo.com',
   perfil: 'COORDENADOR',
+  deveTrocarSenha: false,
 };
 
 const ESTUDOS: Estudo[] = [

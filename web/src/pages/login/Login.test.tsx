@@ -16,6 +16,7 @@ const PAULA: UsuarioSessao = {
   nome: 'Paula Pesquisadora',
   email: 'paula@exemplo.com',
   perfil: 'PESQUISADOR',
+  deveTrocarSenha: false,
 };
 
 async function renderizarLogin() {
