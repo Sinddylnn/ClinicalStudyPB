@@ -380,7 +380,7 @@ respostas `200`, `400`, `401`, `403` e `404`. A rota exige pesquisador responsá
 sessão e CSRF. `EstudoResposta` inclui `justificativaEncerramento`, e a atribuição
 de coordenador documenta o bloqueio para estudos encerrados.
 
-Consulte [as regras e os exemplos de mudança de estado](../estados-estudo.md).
+Consulte [as regras e os exemplos de mudança de estado](../modelagem/estados-estudo.md).
 
 ## Configuração do protocolo, RF05 e RF06
 
