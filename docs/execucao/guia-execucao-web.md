@@ -794,6 +794,148 @@ A retirada repetida (`PARTICIPACAO_JA_RETIRADA`) fica sem captura, porque a tela
 
 A única pasta em vermelho é `src`, com 0%, por causa do `App.tsx`, explicado na evidência 18 da Release 1.
 
+## Evidências da Sprint 4
+
+As capturas foram feitas no modo simulado, com as quatro variáveis `VITE_*_API=simulado`, o login pelo backend local e só dados fictícios. Elas seguem os roteiros "Coordenador", "Pedidos do estudo (Sprint 4)" e "Pesquisador" da seção [Testar o acompanhamento (Sprint 3)](#testar-o-acompanhamento-sprint-3), no estudo "Acompanhamento de hábitos", com Maria Souza e João Pereira. Os arquivos estão em [`releases/release2/evidencias/web/`](../../releases/release2/evidencias/web/).
+
+Como na Sprint 3, a barra superior mostra a conta do backend ("Coordenador Demo"), e o histórico mostra "Carlos Coordenador", o nome fixo do serviço simulado. Os dados voltam ao estado inicial ao recarregar a página, por isso a recusa (evidência 46) foi capturada com os dados iniciais, e não depois da aprovação.
+
+## RF19: confirmação de presença e reagendamento
+
+### Sucesso
+
+#### 34. Presença confirmada na lista de visitas
+
+![Presença confirmada na lista de visitas agendadas](../../releases/release2/evidencias/web/34-rf19-presenca-confirmada-lista.png)
+
+**Mostra:** a tela "Agendamento de visitas" de Maria Souza. Em "Visitas agendadas", a "Visita final" de 10/12/2026 às 09:00, ainda "Agendada", mostra abaixo da data "Presença confirmada em 05/12/2026 às 14:30". As outras visitas, sem confirmação, não mostram a linha.
+**Comprova:** RF19. A confirmação de presença feita pelo participante no aplicativo aparece para o coordenador junto da visita agendada, no horário de Recife.
+
+#### 35. Presença confirmada no histórico
+
+![Presença confirmada no histórico do participante](../../releases/release2/evidencias/web/35-rf19-presenca-confirmada-historico.png)
+
+**Mostra:** a tela "Histórico do participante" de Maria Souza, rolada até as visitas. A "Visita inicial", "Realizada", mostra "Presença confirmada" em 29/10/2026 às 15:00, ao lado do registro e dos resultados. A "Visita final", "Agendada", mostra "Presença confirmada" em 05/12/2026 às 14:30. As visitas sem confirmação não mostram o campo.
+**Comprova:** RF19. O histórico mostra a confirmação de presença qualquer que seja a situação da visita, e só quando o participante confirmou.
+
+#### 36. Lista com o botão Pedidos
+
+![Lista de participantes com o botão Pedidos](../../releases/release2/evidencias/web/36-rf19-rf20-lista-botao-pedidos.png)
+
+**Mostra:** a tela "Participantes incluídos" do coordenador, com Maria Souza e João Pereira "Ativo" e as ações "Ver histórico", "Gerenciar visitas" e "Retirar". No topo, o botão "Pedidos" mostra o número 2.
+**Comprova:** RF19 e RF20. O coordenador vê na lista quantos pedidos dos participantes estão pendentes e chega à tela de pedidos a partir dela.
+
+#### 37. Pedidos do estudo
+
+![Tela Pedidos do estudo](../../releases/release2/evidencias/web/37-rf19-rf20-pedidos-do-estudo.png)
+
+**Mostra:** a tela "Pedidos do estudo", com o aviso "Pedidos feitos pelos participantes no aplicativo. Datas e horas no horário de Recife.". A seção "Reagendamento" traz o pedido de Maria Souza para a "Visita final", com a data atual (10/12/2026 às 09:00), a data desejada (12/12/2026 às 14:00), o motivo, a data do pedido e os botões "Aprovar" e "Recusar". A seção "Retirada" traz o pedido de João Pereira, com o motivo "Mudança de cidade (fictício).", a data do pedido e o botão "Concluir retirada". Cada seção indica "1 pedido pendente".
+**Comprova:** RF19 e RF20. O coordenador vê os pedidos pendentes separados por tipo, com os dados de que precisa para responder.
+
+#### 39. Diálogo de aprovação
+
+![Diálogo de aprovação do reagendamento](../../releases/release2/evidencias/web/39-rf19-aprovacao-dialogo.png)
+
+**Mostra:** o diálogo "Aprovar o reagendamento?" da "Visita final" de Maria Souza. Ele avisa que a visita muda para a data aprovada sem criar outra visita, que o participante precisa confirmar a presença de novo e que o pedido é encerrado. Os campos "Data" e "Hora" já vêm com a data desejada pelo participante, 12/12/2026 às 14:00.
+**Comprova:** RF19. O coordenador vê as consequências antes de aprovar e pode manter ou alterar a data pedida.
+
+#### 41. Reagendamento aprovado
+
+![Reagendamento aprovado](../../releases/release2/evidencias/web/41-rf19-aprovacao-sucesso.png)
+
+**Mostra:** a notificação "Reagendamento de Maria Souza aprovado: Visita final em 12/12/2026 às 14:00.". A seção "Reagendamento" passa a mostrar "Nenhum pedido pendente", e o pedido de retirada continua na sua seção.
+**Comprova:** RF19. A aprovação encerra o pedido, que sai da lista de pendentes.
+
+#### 42. Visita reagendada
+
+![Visita final com a nova data](../../releases/release2/evidencias/web/42-rf19-visita-reagendada.png)
+
+**Mostra:** a tela "Agendamento de visitas" de Maria Souza depois da aprovação. A "Visita final" continua uma só, "Agendada", agora em 12/12/2026 às 14:00, e sem a linha "Presença confirmada" que aparecia na evidência 34.
+**Comprova:** RF19. A aprovação muda a data da mesma visita, sem criar outra, e a confirmação de presença anterior deixa de valer para o novo horário.
+
+#### 46. Reagendamento recusado
+
+![Reagendamento recusado](../../releases/release2/evidencias/web/46-rf19-recusa-sucesso.png)
+
+**Mostra:** a notificação "Pedido de reagendamento de Maria Souza recusado.". A seção "Reagendamento" mostra "Nenhum pedido pendente", e o pedido de retirada de João Pereira continua pendente.
+**Comprova:** RF19. A recusa com justificativa encerra o pedido sem mudar a data da visita.
+
+### Erro e validação
+
+#### 38. Recusa sem justificativa
+
+![Recusa sem justificativa](../../releases/release2/evidencias/web/38-rf19-recusa-erro-justificativa.png)
+
+**Mostra:** o diálogo "Recusar o reagendamento?", com o resumo do pedido ("Maria Souza pediu para mudar a Visita final para 12/12/2026 às 14:00.") e as consequências: a visita continua na data atual, o participante vê a justificativa no aplicativo e pode fazer um novo pedido, e o pedido é encerrado. O campo "Justificativa da recusa (obrigatória)" está vazio e destacado, com a mensagem "Informe a justificativa da recusa." e o contador em 0/500.
+**Comprova:** RF19. A justificativa é obrigatória na recusa, com até 500 caracteres, e a web valida antes de enviar.
+
+#### 40. Aprovação com data anterior a hoje
+
+![Aprovação com data anterior a hoje](../../releases/release2/evidencias/web/40-rf19-aprovacao-erro-data-passada.png)
+
+**Mostra:** o diálogo de aprovação com a data trocada para 01/12/2026. O campo fica destacado com a mensagem "A data da visita não pode ser anterior a hoje.".
+**Comprova:** RF19. A data aprovada segue as mesmas regras do agendamento (RF12): não pode ser anterior a hoje, no fuso de Recife.
+
+## RF20: retirada pedida pelo participante
+
+#### 43. Diálogo de conclusão da retirada
+
+![Diálogo de conclusão da retirada](../../releases/release2/evidencias/web/43-rf20-conclusao-dialogo.png)
+
+**Mostra:** o diálogo "Concluir a retirada?", com "João Pereira pediu para deixar o estudo e deixa de participar dele.". Ele lista as mesmas consequências da retirada direta (RF16): a retirada não pode ser desfeita, as visitas ainda agendadas serão canceladas, não será mais possível agendar visitas nem lançar resultados, e as visitas realizadas, os resultados, o histórico, a conta e os outros estudos do participante são preservados. Abaixo aparece o "Motivo informado pelo participante": "Mudança de cidade (fictício).".
+**Comprova:** RF20. O coordenador vê as consequências e o motivo do participante antes de concluir a retirada.
+
+#### 44. Retirada concluída
+
+![Retirada concluída](../../releases/release2/evidencias/web/44-rf20-conclusao-sucesso.png)
+
+**Mostra:** a notificação "Retirada de João Pereira concluída.". As seções "Reagendamento" e "Retirada" mostram "Nenhum pedido pendente".
+**Comprova:** RF20. A conclusão encerra o pedido de retirada, que sai da lista de pendentes.
+
+#### 45. Participante retirado na lista
+
+![Participante retirado na lista](../../releases/release2/evidencias/web/45-rf20-participante-retirado.png)
+
+**Mostra:** a tela "Participantes incluídos" depois da conclusão. João Pereira aparece como "Retirado", só com a ação "Ver histórico". Maria Souza continua "Ativo", e o botão "Pedidos" fica sem número.
+**Comprova:** RF20. A conclusão do pedido faz a mesma retirada do RF16: o participante continua na lista, mas sem agendamento nem nova retirada.
+
+## Pesquisador
+
+#### 47. Pedidos negados ao pesquisador
+
+![Acesso negado ao pesquisador](../../releases/release2/evidencias/web/47-rf19-rf20-pesquisador-acesso-negado.png)
+
+**Mostra:** a tela "Acesso negado" (Erro 403) com a conta "Pesquisador Demo", com a mensagem "Seu perfil não tem permissão para acessar esta página." e o botão "Voltar ao início". A captura segue o passo 4 do roteiro do pesquisador, com o endereço `/estudos/3/pedidos`, que não aparece na imagem.
+**Comprova:** RF19 e RF20. Só o coordenador responde aos pedidos dos participantes. O pesquisador não vê o botão "Pedidos" e não abre a tela pelo endereço.
+
+## Testes e cobertura da Sprint 4
+
+#### 48. Testes
+
+![Resultado do npm test](../../releases/release2/evidencias/web/48-sprint4-testes.png)
+
+**Mostra:** o fim da execução do `npm test -- --run`: **51 arquivos e 757 testes passando**. Aparecem os testes novos da Sprint 4, como a tela de pedidos (`PedidosEstudo`: recusa e conclusão da retirada), `pedidos`, `pedidosSimulado`, `salvarArquivo` e `pdfSimples`.
+**Comprova:** as telas e as regras dos pedidos, da confirmação de presença, do painel e do relatório têm testes automatizados (Vitest e Testing Library).
+
+#### 49. Cobertura
+
+![Relatório de cobertura em HTML](../../releases/release2/evidencias/web/49-sprint4-cobertura.png)
+
+**Mostra:** o relatório em HTML do Istanbul (`web/coverage/index.html`), com o total e a cobertura de cada pasta, incluindo a nova pasta `src/pages/painel`.
+**Comprova:** a cobertura da web ao fim da Sprint 4:
+
+| Escopo                                          | Linhas cobertas |
+| ----------------------------------------------- | --------------- |
+| Toda a web                                      | **99,49%**      |
+| Acompanhamento (`src/pages/acompanhamento`)     | 99,72%          |
+| Painel e relatório (`src/pages/painel`)         | 100%            |
+| Configuração do estudo (`src/pages/protocolo`)  | 99,26%          |
+| Estudos (`src/pages/estudos`)                   | 100%            |
+| Recrutamento (`src/pages/recrutamento`)         | 99,5%           |
+| Serviços da API (`src/api`)                     | 99,88%          |
+
+A única pasta em vermelho continua sendo `src`, com 0%, por causa do `App.tsx`, explicado na evidência 18 da Release 1.
+
 ## Testes E2E (Playwright)
 
 Os testes E2E abrem o navegador, entram como coordenador e percorrem o agendamento e o registro de visitas com o backend real. Os dados são fictícios e criados pela própria suíte, então ela pode rodar várias vezes.
