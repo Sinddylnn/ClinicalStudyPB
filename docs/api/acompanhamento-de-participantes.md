@@ -764,7 +764,7 @@ Estas consultas se baseiam na sessão e não recebem identificador de participan
 
 | Método | Caminho | Conteúdo |
 |---|---|---|
-| GET | `/participante/estudos` | Estudos em que está incluído, inclusive os retirados, em ordem crescente do id da participação, com `dataInclusao` |
+| GET | `/participante/estudos` | Estudos em que está incluído, inclusive os retirados, em ordem crescente do id da participação, com `dataInclusao` e `dataRetirada` |
 | GET | `/participante/visitas/proximas` | Visitas `AGENDADA` com dia de hoje em diante (fuso `America/Recife`), em ordem crescente de data |
 | GET | `/participante/visitas/historico` | Visitas `REALIZADA`, `AUSENTE` e `CANCELADA`, da mais recente para a mais antiga |
 
@@ -887,6 +887,7 @@ Exemplo de `GET /participante/estudos`:
     "dataFim": "2026-12-01",
     "situacaoParticipacao": "ATIVA",
     "dataInclusao": "2026-11-10T12:00:00Z",
+    "dataRetirada": null,
     "solicitacoesRetirada": [
       {
         "id": 701,
@@ -901,6 +902,8 @@ Exemplo de `GET /participante/estudos`:
 ```
 
 `dataInclusao` é o instante em que a participação foi incluída no estudo. O campo é histórico e também permanece disponível quando `situacaoParticipacao` é `RETIRADA`.
+
+`dataRetirada` é o instante em que o coordenador registrou a retirada (RF16). É `null` enquanto `situacaoParticipacao` é `ATIVA` e não depende da existência de um pedido em `solicitacoesRetirada`.
 
 `solicitacoesRetirada` contém os pedidos da participação, do mais recente ao mais antigo, incluindo os encerrados. Cada item contém `id`, `situacao`, `motivo`, `solicitadaEm` e `encerradaEm`; a lista fica vazia quando não há pedidos. O app nunca recebe `respondidaPor` nem `respondidaPorId`.
 

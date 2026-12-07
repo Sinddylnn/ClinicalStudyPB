@@ -21,6 +21,7 @@ import java.util.List;
  * @param dataFim data prevista de término
  * @param situacaoParticipacao situação da participação no estudo
  * @param dataInclusao instante em que a participação foi incluída no estudo
+ * @param dataRetirada instante em que a retirada foi registrada, ou null enquanto a participação estiver ativa
  * @param solicitacoesRetirada pedidos de retirada, do mais recente para o mais antigo
  * @author Georis
  * @version 2.0
@@ -35,6 +36,7 @@ public record ParticipanteEstudoResposta(
         LocalDate dataFim,
         SituacaoParticipacao situacaoParticipacao,
         Instant dataInclusao,
+        Instant dataRetirada,
         List<SolicitacaoRetiradaParticipanteResposta> solicitacoesRetirada
 ) {
 
@@ -58,6 +60,7 @@ public record ParticipanteEstudoResposta(
                 participacao.getEstudo().getDataFim(),
                 participacao.getSituacao(),
                 participacao.getDataInclusao(),
+                participacao.getDataRetirada(),
                 solicitacoesRetirada
         );
     }
