@@ -12,8 +12,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { listarEstudos } from '../../../services/participanteService'
-import type { EstudoParticipante } from '../../../services/participanteService'
+import { listarEstudos, listarProximasVisitas } from '../../../services/participanteService';
+import type { EstudoParticipante, VisitaParticipante } from '../../../services/participanteService';
 
 // Rótulos do Figma. Se a equipe preferir "Incluído", é só trocar aqui.
 const ROTULO_ATIVA = 'Participação ativa';
@@ -29,6 +29,51 @@ const ROTULO_ESTADO: Record<string, string> = {
 
 const MSG_VAZIO = 'Você ainda não está incluída em nenhum estudo.';
 const MSG_ERRO = 'Não foi possível carregar seus estudos. Tente novamente.';
+
+// Datas no fuso America/Recife (UTC-3, sem horário de verão)
+const TEM_FUSO = /(Z|[+-]\d{2}:?\d{2})$/;
+const dois = (n: number) => String(n).padStart(2, '0');
+
+function emRecife(iso: string): Date {
+  if (TEM_FUSO.test(iso)) return new Date(new Date(iso).getTime() - 3 * 60 * 60 * 1000);
+  const [dia, hora] = iso.split('T');
+  const [a, m, d] = dia.split('-').map(Number);
+  const [h = 0, min = 0] = (hora ?? '').split(':').map(Number);
+  return new Date(Date.UTC(a, m - 1, d, h, min));
+}
+
+function formatarData(iso: string): string {
+  const d = emRecife(iso);
+  return `${dois(d.getUTCDate())}/${dois(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+}
+
+function formatarDataHora(iso: string): string {
+  const d = emRecife(iso);
+  return `${formatarData(iso)} às ${dois(d.getUTCHours())}:${dois(d.getUTCMinutes())}`;
+}
+
+// Próxima visita futura de cada estudo, a partir das visitas agendadas
+function proximaPorEstudo(visitas: VisitaParticipante[]): Record<number, string> {
+  const agora = Date.now();
+  const mapa: Record<number, string> = {};
+  for (const v of visitas) {
+    if (v.estudoId === undefined) continue;
+    const instante = new Date(v.dataHora).getTime();
+    if (instante <= agora) continue;
+    const atual = mapa[v.estudoId];
+    if (!atual || instante < new Date(atual).getTime()) mapa[v.estudoId] = v.dataHora;
+  }
+  return mapa;
+}
+
+// O cartão aparece mesmo se a consulta das próximas visitas falhar
+async function proximasOuVazio(): Promise<VisitaParticipante[]> {
+  try {
+    return (await listarProximasVisitas()) ?? [];
+  } catch {
+    return [];
+  }
+}
 
 function rotuloEstado(estado: string): string {
   const chave = (estado ?? '').toUpperCase();
@@ -50,7 +95,7 @@ function Linha({
   );
 }
 
-function CartaoEstudo({ estudo }: { estudo: EstudoParticipante }) {
+function CartaoEstudo({ estudo, proxima }: { estudo: EstudoParticipante; proxima?: string }) {
   const retirada = estudo.situacaoParticipacao === 'RETIRADA';
 
   return (
@@ -80,8 +125,17 @@ function CartaoEstudo({ estudo }: { estudo: EstudoParticipante }) {
 
       <View style={styles.divider} />
 
+      {!retirada && !!estudo.dataInclusao && (
+        <Linha icone="calendar-outline" texto={`Incluída em ${formatarData(estudo.dataInclusao)}`} />
+      )}
+      {!retirada && !!proxima && (
+        <Linha icone="time-outline" texto={`Próxima visita: ${formatarDataHora(proxima)}`} />
+      )}
+      {retirada && !!estudo.dataRetirada && (
+        <Linha icone="calendar-outline" texto={`Saída registrada em ${formatarData(estudo.dataRetirada)}`} />
+      )}
+      {retirada && <Linha icone="document-text-outline" texto="Histórico de visitas disponível" />}
       <Linha icone="pulse-outline" texto={`Estado do estudo: ${rotuloEstado(estudo.estado)}`} />
-        {retirada && <Linha icone="document-text-outline" texto="Histórico de visitas disponível" />}
     </Pressable>
   );
 }
@@ -105,12 +159,15 @@ function CartaoCarregando() {
 
 export default function EstudosScreen() {
   const [estudos, setEstudos] = useState<EstudoParticipante[] | null>(null);
+  const [proximas, setProximas] = useState<Record<number, string>>({});
   const [erro, setErro] = useState(false);
   const [atualizando, setAtualizando] = useState(false);
 
   const carregar = useCallback(async () => {
     try {
-      setEstudos(await listarEstudos());
+      const [lista, visitas] = await Promise.all([listarEstudos(), proximasOuVazio()]);
+      setEstudos(lista);
+      setProximas(proximaPorEstudo(visitas));
       setErro(false);
     } catch {
       setErro(true);
@@ -173,7 +230,7 @@ export default function EstudosScreen() {
           )}
 
           {estudos?.map((estudo) => (
-            <CartaoEstudo key={estudo.estudoId} estudo={estudo} />
+            <CartaoEstudo key={estudo.estudoId} estudo={estudo} proxima={proximas[estudo.estudoId]} />
           ))}
         </ScrollView>
       </View>
