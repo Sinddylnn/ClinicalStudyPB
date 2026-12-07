@@ -13,18 +13,17 @@ export type EstudoParticipante = {
   dataInicio: string; // AAAA-MM-DD
   dataFim: string; // AAAA-MM-DD
   situacaoParticipacao: SituacaoParticipacao;
-  dataInclusao?: string | null; // T103; AAAA-MM-DD ou instante ISO
-  dataRetirada?: string | null; // CONFIRMAR o nome do campo com ParticipanteEstudoResposta.java
+  dataInclusao?: string | null; // instante ISO (Instant)
+  dataRetirada?: string | null; // a API ainda não envia: pedido ao backend (task 4058)
   solicitacoesRetirada?: PedidoRetirada[];
 };
 
-// CONFIRMAR os campos com SolicitacaoRetiradaParticipanteResposta.java
 export type PedidoRetirada = {
   id: number;
   situacao: SituacaoPedido; // PENDENTE ou CONCLUIDA
+  motivo?: string | null;
   solicitadaEm: string;
   encerradaEm?: string | null;
-  motivo?: string | null;
 };
 
 // GET /participante/estudos: o servidor identifica o participante pela sessão
@@ -144,8 +143,8 @@ async function erroDaApi(res: Response, mensagem: string): Promise<ErroDaApi> {
   return erro;
 }
 
-// POST /participante/visitas/{id}/confirmacao (200 com ConfirmacaoPresencaResposta).
-// A visita continua AGENDADA. O corpo da resposta não é usado: a tela recarrega as listas.
+// POST /participante/estudos/{id}/retirada-solicitacoes (201): o pedido fica PENDENTE.
+// O corpo e o motivo são opcionais na API; o app envia um objeto vazio.
 export async function confirmarPresenca(visitaId: number): Promise<void> {
   const res = await requisitarAlteracao(`/participante/visitas/${visitaId}/confirmacao`);
   if (!res.ok) throw await erroDaApi(res, 'Falha ao confirmar a presença.');
