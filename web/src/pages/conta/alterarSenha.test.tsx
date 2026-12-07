@@ -303,6 +303,8 @@ describe('AlterarSenha: modos', () => {
     expect(screen.queryByRole('navigation', { name: 'Menu principal' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument();
     expect(screen.queryAllByRole('link')).toHaveLength(0);
+    // Conteúdo centralizado pela classe modificadora
+    expect(document.querySelector('.conta-pagina')).toHaveClass('conta-pagina--obrigatoria');
   });
 
   it('no modo voluntário tem trilha e menu principal, sem o texto do primeiro acesso', () => {
@@ -312,6 +314,8 @@ describe('AlterarSenha: modos', () => {
     expect(trilha).toHaveTextContent('InícioAlterar senha');
     expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
     expect(screen.queryByText(/Sua senha inicial foi criada pelo administrador/)).not.toBeInTheDocument();
+    // Alinhada às outras páginas, sem a centralização do primeiro acesso
+    expect(document.querySelector('.conta-pagina')).not.toHaveClass('conta-pagina--obrigatoria');
   });
 
   it('"Cancelar" volta para a página anterior', async () => {

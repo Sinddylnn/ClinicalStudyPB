@@ -67,6 +67,25 @@
   cursor: wait;
 }
 
+/* <-------------------MODO OBRIGATÓRIO------------------->
+   Primeiro acesso: sem trilha nem menu, o conteúdo fica centralizado na página.
+   O cabeçalho, o aviso e o cartão ocupam a mesma coluna de até 560 px do cartão. */
+.conta-pagina--obrigatoria .conta-conteudo {
+  align-items: center;
+}
+
+.conta-pagina--obrigatoria .conta-cabecalho,
+.conta-pagina--obrigatoria .conta-aviso,
+.conta-pagina--obrigatoria .conta-formulario {
+  width: 100%;
+  max-width: 560px;
+}
+
+.conta-pagina--obrigatoria .conta-cabecalho {
+  align-items: center;
+  text-align: center;
+}
+
 /* <-------------------TELAS ESTREITAS-------------------> */
 @media (max-width: 900px) {
   .conta-conteudo {

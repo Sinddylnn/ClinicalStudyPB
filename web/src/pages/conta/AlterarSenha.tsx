@@ -108,7 +108,8 @@ export default function AlterarSenha({ alterar = alterarSenha, usuario: usuarioP
   });
 
   return (
-    <div className="pagina-interna conta-pagina">
+    // No primeiro acesso a tela fica centralizada; na troca voluntária, alinhada às outras páginas
+    <div className={`pagina-interna conta-pagina${obrigatoria ? ' conta-pagina--obrigatoria' : ''}`}>
       <BarraNavegacao usuario={usuario} />
 
       <main className="conta-conteudo">
