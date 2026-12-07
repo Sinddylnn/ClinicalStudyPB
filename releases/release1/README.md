@@ -127,7 +127,7 @@ perfil compatível, vínculo com o estudo e token CSRF. As regras de negócio s�
 </p>
 
 
-Documentação: [configuração do protocolo](../../docs/api/configuracao-protocolo.md) • [estados do estudo](../../docs/estados-estudo.md).
+Documentação: [configuração do protocolo](../../docs/api/configuracao-protocolo.md) • [estados do estudo](../../docs/modelagem/estados-estudo.md).
 
 
 #### Recrutamento (RF08 e RF09) • Luiz
