@@ -145,8 +145,8 @@ async function erroDaApi(res: Response, mensagem: string): Promise<ErroDaApi> {
   return erro;
 }
 
-// POST /participante/estudos/{id}/retirada-solicitacoes (201): o pedido fica PENDENTE.
-// O corpo e o motivo são opcionais na API; o app envia um objeto vazio.
+// POST /participante/visitas/{id}/confirmacao (200 com ConfirmacaoPresencaResposta).
+// A visita continua AGENDADA. O corpo da resposta não é usado: a tela recarrega as listas.
 export async function confirmarPresenca(visitaId: number): Promise<void> {
   const res = await requisitarAlteracao(`/participante/visitas/${visitaId}/confirmacao`);
   if (!res.ok) throw await erroDaApi(res, 'Falha ao confirmar a presença.');
