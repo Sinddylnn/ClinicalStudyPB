@@ -48,9 +48,9 @@ public class CriterioController {
     private final CriterioService criterios;
 
     /**
-     * Executa a operação de criterio controller.
+     * Inicializa o controller com o serviço de critérios.
      *
-     * @param criterios valor de criterios
+     * @param criterios serviço que cadastra, consulta, edita e remove critérios
      */
     public CriterioController(CriterioService criterios) {
         this.criterios = criterios;
@@ -59,12 +59,12 @@ public class CriterioController {
     // <-------------------CADASTRO------------------->
 
     /**
-     * Executa a operação de cadastrar.
+     * Cadastra um critério de inclusão ou exclusão no protocolo de um estudo em planejamento.
      *
      * @param estudoId identificador do estudo
-     * @param entrada dados recebidos para a operação
-     * @param usuarioAutenticado valor de usuario autenticado
-     * @return resultado da operação
+     * @param entrada tipo e descrição do critério
+     * @param usuarioAutenticado pesquisador responsável autenticado
+     * @return dados do critério cadastrado
      * @since 1.0
      */
     @PostMapping
@@ -96,12 +96,12 @@ public class CriterioController {
     // <-------------------CONFIGURAÇÃO DE EXCLUSÃO------------------->
 
     /**
-     * Executa a operação de configurar exclusao.
+     * Atualiza a declaração de ausência de critérios de exclusão do protocolo.
      *
      * @param estudoId identificador do estudo
-     * @param entrada dados recebidos para a operação
-     * @param usuarioAutenticado valor de usuario autenticado
-     * @return resultado da operação
+     * @param entrada declaração sobre a existência de critérios de exclusão
+     * @param usuarioAutenticado pesquisador responsável autenticado
+     * @return configuração atualizada do protocolo
      * @since 1.0
      */
     @PutMapping("/exclusao")
@@ -137,11 +137,11 @@ public class CriterioController {
     // <-------------------LISTAGEM------------------->
 
     /**
-     * Consulta listar.
+     * Lista os critérios do protocolo de um estudo acessível ao usuário autenticado.
      *
      * @param estudoId identificador do estudo
-     * @param usuarioAutenticado valor de usuario autenticado
-     * @return resultado da operação
+     * @param usuarioAutenticado pesquisador responsável ou coordenador vinculado
+     * @return critérios em ordem crescente de identificador, ou lista vazia
      * @since 1.0
      */
     @GetMapping
@@ -168,11 +168,11 @@ public class CriterioController {
     // <-------------------CONSULTA DA DECLARAÇÃO------------------->
 
     /**
-     * Consulta exclusao.
+     * Consulta a declaração de ausência de critérios de exclusão do protocolo.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return declaração atual, ou {@code false} quando ainda não houver protocolo
      * @since 1.0
      */
     @ApiResponse(responseCode = "404", description = "Estudo inexistente ou fora do vínculo permitido.",
@@ -188,13 +188,13 @@ public class CriterioController {
     // <-------------------EDIÇÃO E REMOÇÃO------------------->
 
     /**
-     * Atualiza editar.
+     * Atualiza o tipo e a descrição de um critério do estudo.
      *
      * @param estudoId identificador do estudo
-     * @param criterioId valor de criterio id
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param criterioId identificador do critério a editar
+     * @param entrada novo tipo e descrição do critério
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return dados atualizados do critério
      * @since 1.0
      */
     @ApiResponses({
@@ -213,11 +213,11 @@ public class CriterioController {
     }
 
     /**
-     * Executa a operação de remover.
+     * Remove um critério do protocolo do estudo.
      *
      * @param estudoId identificador do estudo
-     * @param criterioId valor de criterio id
-     * @param autenticado usuário autenticado que solicita a operação
+     * @param criterioId identificador do critério a remover
+     * @param autenticado pesquisador responsável pelo estudo
      * @since 1.0
      */
     @ApiResponses({

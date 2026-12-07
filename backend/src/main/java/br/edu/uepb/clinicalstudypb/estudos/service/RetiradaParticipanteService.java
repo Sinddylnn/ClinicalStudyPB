@@ -190,12 +190,12 @@ public class RetiradaParticipanteService {
     }
 
     /**
-     * Executa a operação de efetivar retirada.
+     * Registra a retirada e cancela visitas agendadas e pedidos de reagendamento pendentes.
      *
-     * @param participacao participação relacionada à operação
-     * @param motivo motivo informado para a operação
-     * @param responsavel valor de responsavel
-     * @param agora valor de agora
+     * @param participacao participação que será retirada
+     * @param motivo motivo registrado para a retirada
+     * @param responsavel coordenador que efetiva a retirada
+     * @param agora instante usado nos registros de retirada e cancelamento
      * @since 2.0
      */
     private void efetivarRetirada(

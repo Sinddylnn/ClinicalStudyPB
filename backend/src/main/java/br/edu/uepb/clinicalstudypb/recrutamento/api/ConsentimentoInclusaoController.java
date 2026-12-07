@@ -43,9 +43,9 @@ public class ConsentimentoInclusaoController {
     private final ConsentimentoInclusaoService servico;
 
     /**
-     * Executa a operação de consentimento inclusao controller.
+     * Inicializa o controller com o serviço de consentimento e inclusão.
      *
-     * @param servico valor de servico
+     * @param servico serviço que consulta consentimento e processa inclusão
      */
     public ConsentimentoInclusaoController(ConsentimentoInclusaoService servico) {
         this.servico = servico;
@@ -58,8 +58,8 @@ public class ConsentimentoInclusaoController {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return resposta atual do consentimento, inclusive a situação pendente
      * @since 1.0
      */
     @GetMapping("/consentimento")
@@ -75,9 +75,9 @@ public class ConsentimentoInclusaoController {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param entrada resposta e observação do consentimento
+     * @param autenticado coordenador vinculado ao estudo
+     * @return resposta registrada do consentimento
      * @since 1.0
      */
     @PutMapping("/consentimento")
@@ -96,8 +96,8 @@ public class ConsentimentoInclusaoController {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return registros de consentimento do mais recente para o mais antigo
      * @since 1.0
      */
     @GetMapping("/consentimento/historico")
@@ -115,8 +115,8 @@ public class ConsentimentoInclusaoController {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return candidato, dados de avaliação, consentimento e contas elegíveis para inclusão
      * @since 1.0
      */
     @GetMapping("/inclusao")
@@ -132,9 +132,9 @@ public class ConsentimentoInclusaoController {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param entrada identificação da conta participante selecionada
+     * @param autenticado coordenador vinculado ao estudo
+     * @return candidato incluído com a data de inclusão
      * @since 1.0
      */
     @PostMapping("/inclusao")

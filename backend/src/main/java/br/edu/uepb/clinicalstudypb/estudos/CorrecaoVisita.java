@@ -59,7 +59,7 @@ public class CorrecaoVisita {
     private Instant corrigidaEm;
 
     /**
-     * Executa a operação de correcao visita.
+     * Inicializa a entidade de correção para uso pelo JPA.
      */
     protected CorrecaoVisita() {
     }

@@ -29,7 +29,8 @@ public record CriterioCadastroEntrada(
 ) {
 
     /**
-     * Executa a operação de criterio cadastro entrada.
+     * Remove espaços das extremidades da descrição, quando informada.
+     *
      * @param tipo finalidade do critério
      * @param descricao descrição do critério
      */

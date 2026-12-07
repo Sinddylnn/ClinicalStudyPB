@@ -136,10 +136,10 @@ public class SolicitacaoRetiradaService {
     }
 
     /**
-     * Valida estado.
+     * Exige que o estudo esteja em recrutamento ou execução para aceitar pedidos de retirada.
      *
-     * @param estudo estudo relacionado à operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param estudo estudo em que o participante solicitou a retirada
+     * @throws RegraNegocioException se o estudo não estiver em recrutamento nem execução
      * @since 2.0
      */
     private void validarEstado(Estudo estudo) {
@@ -152,10 +152,10 @@ public class SolicitacaoRetiradaService {
     }
 
     /**
-     * Executa a operação de exigir participante.
+     * Restringe a criação de pedidos de retirada ao perfil participante.
      *
-     * @param autenticado usuário autenticado que solicita a operação
-     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @param autenticado usuário que tenta criar o pedido
+     * @throws AccessDeniedException se o usuário não estiver autenticado como participante
      * @since 2.0
      */
     private void exigirParticipante(UsuarioAutenticado autenticado) {
@@ -166,10 +166,10 @@ public class SolicitacaoRetiradaService {
     }
 
     /**
-     * Executa a operação de exigir coordenador.
+     * Restringe a gestão dos pedidos de retirada ao perfil coordenador.
      *
-     * @param autenticado usuário autenticado que solicita a operação
-     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @param autenticado usuário que tenta consultar os pedidos
+     * @throws AccessDeniedException se o usuário não estiver autenticado como coordenador
      * @since 2.0
      */
     private void exigirCoordenador(UsuarioAutenticado autenticado) {

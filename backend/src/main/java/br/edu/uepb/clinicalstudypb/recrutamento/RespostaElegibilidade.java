@@ -42,17 +42,17 @@ public class RespostaElegibilidade {
     private RespostaCriterio resposta;
 
     /**
-     * Executa a operação de resposta elegibilidade.
+     * Inicializa a entidade de resposta de elegibilidade para uso pelo JPA.
      */
     protected RespostaElegibilidade() {
     }
 
     /**
-     * Executa a operação de resposta elegibilidade.
+     * Cria uma resposta para um critério da avaliação de elegibilidade.
      *
-     * @param avaliacao valor de avaliacao
-     * @param criterio valor de criterio
-     * @param resposta valor de resposta
+     * @param avaliacao avaliação à qual a resposta pertence
+     * @param criterio critério avaliado
+     * @param resposta resposta informada para o critério avaliado
      */
     public RespostaElegibilidade(
             AvaliacaoElegibilidade avaliacao,
@@ -65,9 +65,9 @@ public class RespostaElegibilidade {
     }
 
     /**
-     * Atualiza resposta.
+     * Substitui o valor registrado para o critério.
      *
-     * @param resposta valor de resposta
+     * @param resposta nova resposta registrada para o critério avaliado
      * @since 1.0
      */
     public void atualizarResposta(RespostaCriterio resposta) {

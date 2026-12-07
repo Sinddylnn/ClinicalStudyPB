@@ -55,9 +55,9 @@ public class CandidatoController {
     private final CandidatoService candidatos;
 
     /**
-     * Executa a operação de candidato controller.
+     * Inicializa o controller com o serviço de candidatos.
      *
-     * @param candidatos valor de candidatos
+     * @param candidatos serviço que cadastra e lista candidatos
      */
     public CandidatoController(CandidatoService candidatos) {
         this.candidatos = candidatos;
@@ -66,12 +66,12 @@ public class CandidatoController {
     // <-------------------CADASTRO------------------->
 
     /**
-     * Executa a operação de cadastrar.
+     * Cadastra um candidato em estudo em recrutamento pelo coordenador vinculado.
      *
      * @param estudoId identificador do estudo
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param entrada nome e e-mail do candidato
+     * @param autenticado coordenador vinculado ao estudo
+     * @return dados do candidato cadastrado
      * @since 1.0
      */
     @PostMapping
@@ -115,11 +115,11 @@ public class CandidatoController {
     // <-------------------LISTAGEM------------------->
 
     /**
-     * Consulta listar.
+     * Lista os candidatos de um estudo acessível ao usuário autenticado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return candidatos ordenados pelo identificador, ou lista vazia
      * @since 1.0
      */
     @GetMapping

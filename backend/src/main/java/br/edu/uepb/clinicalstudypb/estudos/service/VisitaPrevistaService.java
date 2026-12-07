@@ -38,12 +38,12 @@ public class VisitaPrevistaService {
     private final AtividadePrevistaRepository atividades;
 
     /**
-     * Executa a operação de visita prevista service.
+     * Inicializa o serviço com os repositórios dos estudos, protocolos e itens previstos.
      *
-     * @param estudos valor de estudos
-     * @param protocolos valor de protocolos
-     * @param visitas valor de visitas
-     * @param atividades valor de atividades
+     * @param estudos repositório para localizar e bloquear estudos
+     * @param protocolos repositório dos protocolos
+     * @param visitas repositório das visitas previstas
+     * @param atividades repositório das atividades previstas
      */
     public VisitaPrevistaService(
             EstudoRepository estudos,
@@ -59,13 +59,14 @@ public class VisitaPrevistaService {
     // <-------------------CADASTRO DE VISITA------------------->
 
     /**
-     * Executa a operação de cadastrar visita.
+     * Cadastra uma visita prevista no protocolo de um estudo em planejamento.
      *
      * @param estudoId identificador do estudo
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param entrada nome, descrição e ordem da visita prevista
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return visita prevista cadastrada, sem atividades associadas
+     * @throws RegraNegocioException se o estudo não estiver em planejamento
+     * ou a ordem já estiver em uso no protocolo
      * @since 1.0
      */
     @Transactional
@@ -105,14 +106,15 @@ public class VisitaPrevistaService {
     // <-------------------CADASTRO DE ATIVIDADE------------------->
 
     /**
-     * Executa a operação de cadastrar atividade.
+     * Cadastra uma atividade na visita prevista do protocolo do estudo.
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param entrada descrição da atividade prevista
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return atividade prevista cadastrada
+     * @throws ResponseStatusException se o estudo, o protocolo ou a visita não forem encontrados
+     * @throws RegraNegocioException se o estudo não estiver em planejamento
      * @since 1.0
      */
     @Transactional
@@ -151,12 +153,12 @@ public class VisitaPrevistaService {
     // <-------------------LISTAGEM------------------->
 
     /**
-     * Consulta listar.
+     * Lista as visitas previstas e suas atividades para um estudo acessível ao usuário.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return visitas ordenadas por ordem, com suas atividades, ou lista vazia
+     * @throws ResponseStatusException se o estudo não existir ou não estiver acessível ao usuário
      * @since 1.0
      */
     @Transactional(readOnly = true)
@@ -189,12 +191,12 @@ public class VisitaPrevistaService {
     // <-------------------REGRAS AUXILIARES------------------->
 
     /**
-     * Executa a operação de bloquear estudo proprio.
+     * Localiza e bloqueia para escrita um estudo do pesquisador autenticado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return estudo bloqueado para escrita
+     * @throws ResponseStatusException se o estudo não existir ou pertencer a outro pesquisador
      * @since 1.0
      */
     private Estudo bloquearEstudoProprio(
@@ -210,10 +212,10 @@ public class VisitaPrevistaService {
     }
 
     /**
-     * Valida planejamento.
+     * Exige que o estudo esteja em planejamento para alterar visitas ou atividades.
      *
-     * @param estudo estudo relacionado à operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param estudo estudo cujo estado será verificado antes de alterar visitas ou atividades
+     * @throws RegraNegocioException se o estudo estiver em outro estado
      * @since 1.0
      */
     private void validarPlanejamento(Estudo estudo) {
@@ -229,8 +231,8 @@ public class VisitaPrevistaService {
      * Restringe a consulta ao responsável ou ao coordenador vinculado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado usuário que consulta o protocolo
+     * @return estudo quando o usuário for pesquisador responsável ou coordenador vinculado
      * @since 1.0
      */
     private java.util.Optional<Estudo> consultaPermitida(Long estudoId, UsuarioAutenticado autenticado) {
@@ -248,10 +250,11 @@ public class VisitaPrevistaService {
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param entrada novos dados da visita, incluindo nome, descrição e ordem
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return visita atualizada e atividades atualmente vinculadas
+     * @throws RegraNegocioException se o estudo não estiver em planejamento
+     * ou a nova ordem já pertencer a outra visita
      * @since 1.0
      */
     @Transactional
@@ -273,7 +276,7 @@ public class VisitaPrevistaService {
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param autenticado usuário autenticado que solicita a operação
+     * @param autenticado pesquisador responsável pelo estudo
      * @since 1.0
      */
     @Transactional
@@ -288,10 +291,12 @@ public class VisitaPrevistaService {
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param atividadeId valor de atividade id
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param atividadeId identificador da atividade prevista
+     * @param entrada nova descrição da atividade
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return atividade prevista atualizada
+     * @throws ResponseStatusException se o estudo, a visita ou a atividade não forem encontrados
+     * @throws RegraNegocioException se o estudo não estiver em planejamento
      * @since 1.0
      */
     @Transactional
@@ -309,8 +314,10 @@ public class VisitaPrevistaService {
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param atividadeId valor de atividade id
-     * @param autenticado usuário autenticado que solicita a operação
+     * @param atividadeId identificador da atividade prevista
+     * @param autenticado pesquisador responsável pelo estudo
+     * @throws ResponseStatusException se o estudo, a visita ou a atividade não forem encontrados
+     * @throws RegraNegocioException se o estudo não estiver em planejamento
      * @since 1.0
      */
     @Transactional
@@ -321,12 +328,12 @@ public class VisitaPrevistaService {
     }
 
     /**
-     * Executa a operação de localizar visita.
+     * Localiza uma visita prevista no protocolo do estudo informado.
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @return visita pertencente ao protocolo do estudo
+     * @throws ResponseStatusException se o protocolo ou a visita não existir nesse estudo
      * @since 1.0
      */
     private VisitaPrevista localizarVisita(Long estudoId, Long visitaId) {
@@ -336,12 +343,12 @@ public class VisitaPrevistaService {
     }
 
     /**
-     * Executa a operação de localizar atividade.
+     * Localiza uma atividade vinculada à visita prevista informada.
      *
      * @param visitaId identificador da visita
-     * @param atividadeId valor de atividade id
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param atividadeId identificador da atividade prevista
+     * @return atividade pertencente à visita
+     * @throws ResponseStatusException se a atividade não existir nessa visita
      * @since 1.0
      */
     private AtividadePrevista localizarAtividade(Long visitaId, Long atividadeId) {

@@ -31,10 +31,10 @@ public class CandidatoService {
     private final CandidatoRepository candidatos;
 
     /**
-     * Executa a operação de candidato service.
+     * Inicializa o serviço com os repositórios de estudos e candidatos.
      *
-     * @param estudos valor de estudos
-     * @param candidatos valor de candidatos
+     * @param estudos repositório para localizar e bloquear estudos
+     * @param candidatos repositório para consultar e persistir candidatos
      */
     public CandidatoService(
             EstudoRepository estudos,
@@ -47,15 +47,15 @@ public class CandidatoService {
     // <-------------------CADASTRO------------------->
 
     /**
-     * Executa a operação de cadastrar.
+     * Cadastra um candidato em estudo em recrutamento, validando vínculo e e-mail.
      *
      * @param estudoId identificador do estudo
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
-     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
+     * @param entrada nome e e-mail do candidato a cadastrar
+     * @param autenticado coordenador vinculado ao estudo
+     * @return dados do candidato criado com as situações iniciais de elegibilidade e consentimento
+     * @throws ResponseStatusException se o estudo não existir ou não estiver vinculado ao coordenador
+     * @throws RegraNegocioException se o estudo não estiver em recrutamento
+     * @throws ConflitoException se o e-mail já estiver cadastrado no estudo
      * @since 1.0
      */
     @Transactional
@@ -102,12 +102,12 @@ public class CandidatoService {
     // <-------------------LISTAGEM------------------->
 
     /**
-     * Consulta listar.
+     * Lista os candidatos de um estudo autorizado ao usuário autenticado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return candidatos ordenados pelo identificador
+     * @throws ResponseStatusException se o estudo não existir ou não estiver acessível ao usuário
      * @since 1.0
      */
     @Transactional(readOnly = true)
@@ -133,8 +133,8 @@ public class CandidatoService {
      * Permite leitura ao pesquisador responsável ou ao coordenador vinculado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado usuário que consulta o estudo
+     * @return estudo quando o usuário for pesquisador responsável ou coordenador vinculado
      * @since 1.0
      */
     private java.util.Optional<Estudo> consultarEstudoPermitido(Long estudoId, UsuarioAutenticado autenticado) {

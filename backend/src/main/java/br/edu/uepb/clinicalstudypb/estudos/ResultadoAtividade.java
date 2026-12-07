@@ -54,7 +54,7 @@ public class ResultadoAtividade {
     private Instant atualizadoEm;
 
     /**
-     * Executa a operação de resultado atividade.
+     * Inicializa a entidade de resultado para uso pelo JPA.
      */
     protected ResultadoAtividade() {
     }

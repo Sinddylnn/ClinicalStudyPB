@@ -86,9 +86,10 @@ public class Protocolo {
     }
 
     /**
-     * Executa a operação de definir sem criterios exclusao.
+     * Define se o protocolo declara não possuir critérios de exclusão.
      *
-     * @param semCriteriosExclusao valor de sem criterios exclusao
+     * @param semCriteriosExclusao {@code true} quando o pesquisador declarou
+     * que o protocolo não possui critérios de exclusão
      * @since 1.0
      */
     public void definirSemCriteriosExclusao(boolean semCriteriosExclusao) {

@@ -21,7 +21,8 @@ public record AtividadePrevistaCadastroEntrada(
 ) {
 
     /**
-     * Executa a operação de atividade prevista cadastro entrada.
+     * Remove espaços das extremidades da descrição, quando informada.
+     *
      * @param descricao descrição da atividade
      */
     public AtividadePrevistaCadastroEntrada {

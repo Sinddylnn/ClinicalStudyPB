@@ -235,7 +235,8 @@ public class SolicitacaoReagendamento {
      * @param responsavel coordenador vinculado ao estudo
      * @param justificativa explicação obrigatória, de 1 a 500 caracteres
      * @param encerradaEm instante da resposta
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws RegraNegocioException se o pedido não estiver PENDENTE ou
+     * a justificativa estiver ausente, vazia ou exceder 500 caracteres
      * @since 2.0
      */
     public void recusar(Usuario responsavel, String justificativa, Instant encerradaEm) {
@@ -270,9 +271,9 @@ public class SolicitacaoReagendamento {
 
     // somente pedidos pendentes podem receber resposta ou cancelamento
     /**
-     * Executa a operação de exigir pendente.
+     * Impede responder ou cancelar um pedido que já não esteja pendente.
      *
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws RegraNegocioException se o pedido já tiver sido respondido ou cancelado
      * @since 2.0
      */
     private void exigirPendente() {

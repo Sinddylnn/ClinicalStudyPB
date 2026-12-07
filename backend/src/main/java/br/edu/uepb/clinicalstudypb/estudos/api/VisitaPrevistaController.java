@@ -57,9 +57,9 @@ public class VisitaPrevistaController {
     private final VisitaPrevistaService visitas;
 
     /**
-     * Executa a operação de visita prevista controller.
+     * Inicializa o controller com o serviço de visitas previstas.
      *
-     * @param visitas valor de visitas
+     * @param visitas serviço que gerencia visitas previstas e suas atividades
      */
     public VisitaPrevistaController(VisitaPrevistaService visitas) {
         this.visitas = visitas;
@@ -68,12 +68,12 @@ public class VisitaPrevistaController {
     // <-------------------CADASTRO DE VISITA------------------->
 
     /**
-     * Executa a operação de cadastrar visita.
+     * Cadastra uma visita prevista no protocolo de um estudo em planejamento.
      *
      * @param estudoId identificador do estudo
-     * @param entrada dados recebidos para a operação
-     * @param usuarioAutenticado valor de usuario autenticado
-     * @return resultado da operação
+     * @param entrada nome, descrição e ordem da visita
+     * @param usuarioAutenticado pesquisador responsável autenticado
+     * @return visita prevista cadastrada, inicialmente sem atividades
      * @since 1.0
      */
     @PostMapping
@@ -116,13 +116,13 @@ public class VisitaPrevistaController {
     // <-------------------CADASTRO DE ATIVIDADE------------------->
 
     /**
-     * Executa a operação de cadastrar atividade.
+     * Cadastra uma atividade na visita prevista do protocolo do estudo.
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param entrada dados recebidos para a operação
-     * @param usuarioAutenticado valor de usuario autenticado
-     * @return resultado da operação
+     * @param entrada descrição da atividade
+     * @param usuarioAutenticado pesquisador responsável autenticado
+     * @return atividade prevista cadastrada
      * @since 1.0
      */
     @PostMapping("/{visitaId}/atividades")
@@ -167,11 +167,11 @@ public class VisitaPrevistaController {
     // <-------------------LISTAGEM------------------->
 
     /**
-     * Consulta listar.
+     * Lista as visitas previstas do protocolo e as atividades de cada visita.
      *
      * @param estudoId identificador do estudo
-     * @param usuarioAutenticado valor de usuario autenticado
-     * @return resultado da operação
+     * @param usuarioAutenticado pesquisador responsável ou coordenador vinculado
+     * @return visitas em ordem crescente, ou lista vazia
      * @since 1.0
      */
     @GetMapping
@@ -202,13 +202,13 @@ public class VisitaPrevistaController {
     // <-------------------EDIÇÃO E REMOÇÃO DE VISITA------------------->
 
     /**
-     * Atualiza visita.
+     * Atualiza nome, descrição e ordem de uma visita prevista.
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param entrada nome, descrição e ordem atualizados da visita prevista
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return visita atualizada e suas atividades
      * @since 1.0
      */
     @ApiResponses({
@@ -227,11 +227,11 @@ public class VisitaPrevistaController {
     }
 
     /**
-     * Executa a operação de remover visita.
+     * Remove uma visita prevista e as atividades associadas.
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param autenticado usuário autenticado que solicita a operação
+     * @param autenticado pesquisador responsável pelo estudo
      * @since 1.0
      */
     @ApiResponses({
@@ -253,14 +253,14 @@ public class VisitaPrevistaController {
     // <-------------------EDIÇÃO E REMOÇÃO DE ATIVIDADE------------------->
 
     /**
-     * Atualiza atividade.
+     * Atualiza a descrição de uma atividade prevista da visita informada.
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param atividadeId valor de atividade id
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param atividadeId identificador da atividade prevista
+     * @param entrada nova descrição da atividade
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return atividade prevista atualizada
      * @since 1.0
      */
     @ApiResponses({
@@ -279,12 +279,12 @@ public class VisitaPrevistaController {
     }
 
     /**
-     * Executa a operação de remover atividade.
+     * Remove uma atividade prevista da visita informada.
      *
      * @param estudoId identificador do estudo
      * @param visitaId identificador da visita
-     * @param atividadeId valor de atividade id
-     * @param autenticado usuário autenticado que solicita a operação
+     * @param atividadeId identificador da atividade prevista
+     * @param autenticado pesquisador responsável pelo estudo
      * @since 1.0
      */
     @ApiResponses({

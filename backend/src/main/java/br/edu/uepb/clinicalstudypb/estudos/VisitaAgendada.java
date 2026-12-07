@@ -64,7 +64,7 @@ public class VisitaAgendada {
     private Instant presencaConfirmadaEm;
 
     /**
-     * Executa a operação de visita agendada.
+     * Inicializa a entidade de visita agendada para uso pelo JPA.
      */
     protected VisitaAgendada() {
     }

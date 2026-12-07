@@ -41,16 +41,16 @@ public class AvaliacaoElegibilidade {
     private LocalDateTime avaliadoEm;
 
     /**
-     * Executa a operação de avaliacao elegibilidade.
+     * Inicializa a entidade de avaliação de elegibilidade para uso pelo JPA.
      */
     protected AvaliacaoElegibilidade() {
     }
 
     /**
-     * Executa a operação de avaliacao elegibilidade.
+     * Cria uma avaliação vinculada ao candidato e registra responsável e instante atual.
      *
-     * @param candidato valor de candidato
-     * @param avaliadoPor valor de avaliado por
+     * @param candidato candidato cuja elegibilidade será avaliada
+     * @param avaliadoPor usuário que iniciou a avaliação
      */
     public AvaliacaoElegibilidade(Candidato candidato, Usuario avaliadoPor) {
         this.candidato = candidato;
@@ -60,9 +60,9 @@ public class AvaliacaoElegibilidade {
 
     // Atualiza quem realizou a última avaliação.
     /**
-     * Atualiza registro.
+     * Atualiza o responsável e o instante da avaliação.
      *
-     * @param avaliadoPor valor de avaliado por
+     * @param avaliadoPor usuário que realizou a atualização da avaliação
      * @since 1.0
      */
     public void atualizarRegistro(Usuario avaliadoPor) {

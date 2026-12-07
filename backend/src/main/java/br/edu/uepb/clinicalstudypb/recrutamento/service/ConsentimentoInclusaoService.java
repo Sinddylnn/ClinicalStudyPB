@@ -44,13 +44,13 @@ public class ConsentimentoInclusaoService {
     /**
      * Recebe as consultas e a validação de elegibilidade usadas dentro da transação.
      *
-     * @param estudos valor de estudos
-     * @param usuarios valor de usuarios
-     * @param candidatos valor de candidatos
-     * @param consentimentos valor de consentimentos
-     * @param participacoes valor de participacoes
-     * @param avaliacoes valor de avaliacoes
-     * @param elegibilidade valor de elegibilidade
+     * @param estudos repositório para localizar e bloquear estudos
+     * @param usuarios repositório para bloquear e validar contas
+     * @param candidatos repositório de candidatos do estudo
+     * @param consentimentos repositório dos registros históricos de consentimento
+     * @param participacoes repositório para consultar e persistir inclusões
+     * @param avaliacoes repositório das avaliações de elegibilidade
+     * @param elegibilidade serviço que valida a avaliação antes da inclusão
      */
     public ConsentimentoInclusaoService(EstudoRepository estudos, UsuarioRepository usuarios,
             CandidatoRepository candidatos, ConsentimentoRepository consentimentos,
@@ -72,10 +72,14 @@ public class ConsentimentoInclusaoService {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param entrada resposta e observação informadas para o consentimento
+     * @param autenticado coordenador ativo vinculado ao estudo
+     * @return resposta registrada com o estado atual do consentimento
+     * @throws AccessDeniedException se o usuário não for coordenador ativo
+     * @throws ResponseStatusException se o estudo ou candidato não existir
+     * ou não estiverem vinculados ao coordenador
+     * @throws RegraNegocioException se o candidato já tiver sido incluído
+     * ou ainda não possuir avaliação registrada
      * @since 1.0
      */
     @Transactional
@@ -103,8 +107,10 @@ public class ConsentimentoInclusaoService {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return resposta atual, com situação pendente quando ainda não houver registro
+     * @throws AccessDeniedException se o perfil não puder consultar o recrutamento
+     * @throws ResponseStatusException se o estudo ou candidato não existir ou estiver fora do vínculo
      * @since 1.0
      */
     @Transactional(readOnly = true)
@@ -121,8 +127,10 @@ public class ConsentimentoInclusaoService {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return registros históricos do mais recente para o mais antigo
+     * @throws AccessDeniedException se o perfil não puder consultar o recrutamento
+     * @throws ResponseStatusException se o estudo ou candidato não existir ou estiver fora do vínculo
      * @since 1.0
      */
     @Transactional(readOnly = true)
@@ -141,8 +149,10 @@ public class ConsentimentoInclusaoService {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return candidato, datas da avaliação e consentimento, total de inclusões e contas compatíveis
+     * @throws AccessDeniedException se o perfil não puder consultar o recrutamento
+     * @throws ResponseStatusException se o estudo ou candidato não existir ou estiver fora do vínculo
      * @since 1.0
      */
     @Transactional(readOnly = true)
@@ -165,11 +175,16 @@ public class ConsentimentoInclusaoService {
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param entrada identificador da conta ativa de participante a vincular ao candidato
+     * @param autenticado coordenador ativo vinculado ao estudo
+     * @return candidato incluído com a participação criada
+     * @throws AccessDeniedException se o usuário não for coordenador ativo
+     * @throws ResponseStatusException se o estudo ou candidato não existir
+     * ou não estiverem vinculados ao coordenador
+     * @throws ConflitoException se o candidato ou a conta já tiver sido incluído,
+     * ou se o limite de participantes tiver sido atingido
+     * @throws RegraNegocioException se o estudo não estiver em recrutamento,
+     * a conta não for compatível, a avaliação não for elegível ou o consentimento não tiver sido aceito
      * @since 1.0
      */
     @Transactional
@@ -210,10 +225,12 @@ public class ConsentimentoInclusaoService {
     /**
      * Mantém as contas estáveis até a gravação terminar e reconfere o coordenador.
      *
-     * @param autenticado usuário autenticado que solicita a operação
-     * @param participanteId valor de participante id
-     * @return resultado da operação
-     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @param autenticado coordenador que solicita o bloqueio
+     * @param participanteId identificador da conta participante a bloquear, ou {@code null}
+     * quando a operação não selecionar uma conta participante
+     * @return contas bloqueadas, incluindo o coordenador e, quando informado, o participante
+     * @throws AccessDeniedException se a conta do coordenador não estiver ativa
+     * ou não tiver perfil de coordenador
      * @since 1.0
      */
     private List<Usuario> bloquearContas(UsuarioAutenticado autenticado, Long participanteId) {
@@ -232,13 +249,13 @@ public class ConsentimentoInclusaoService {
     }
 
     /**
-     * Executa a operação de bloquear recrutamento.
+     * Localiza e bloqueia o estudo vinculado ao coordenador durante o recrutamento.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param autenticado coordenador vinculado ao estudo
+     * @return estudo bloqueado para escrita
+     * @throws ResponseStatusException se o estudo não existir ou não estiver vinculado ao coordenador
+     * @throws RegraNegocioException se o estudo não estiver em recrutamento
      * @since 1.0
      */
     private Estudo bloquearRecrutamento(Long estudoId, UsuarioAutenticado autenticado) {
@@ -252,12 +269,12 @@ public class ConsentimentoInclusaoService {
     }
 
     /**
-     * Executa a operação de conferir consulta.
+     * Valida se o perfil e o vínculo permitem consultar o recrutamento do estudo.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param autenticado pesquisador responsável ou coordenador que consulta
+     * @throws AccessDeniedException se o perfil não for autorizado a consultar o recrutamento
+     * @throws ResponseStatusException se o estudo não existir ou não estiver vinculado ao usuário
      * @since 1.0
      */
     private void conferirConsulta(Long estudoId, UsuarioAutenticado autenticado) {
@@ -270,12 +287,12 @@ public class ConsentimentoInclusaoService {
     }
 
     /**
-     * Consulta candidato.
+     * Localiza o candidato dentro do estudo informado.
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @return candidato associado ao estudo
+     * @throws ResponseStatusException se o candidato não existir ou pertencer a outro estudo
      * @since 1.0
      */
     private Candidato buscarCandidato(Long estudoId, Long candidatoId) {
@@ -284,11 +301,11 @@ public class ConsentimentoInclusaoService {
     }
 
     /**
-     * Executa a operação de resposta consentimento.
+     * Monta a resposta do consentimento com dados do candidato e do último registro.
      *
-     * @param candidato valor de candidato
-     * @param registro valor de registro
-     * @return resultado da operação
+     * @param candidato candidato cujo consentimento será apresentado
+     * @param registro registro de consentimento mais recente, ou {@code null} se ausente
+     * @return dados do candidato e do registro, com campos de registro nulos quando não houver resposta
      * @since 1.0
      */
     private RegistroConsentimentoResposta respostaConsentimento(Candidato candidato, Consentimento registro) {
@@ -299,10 +316,9 @@ public class ConsentimentoInclusaoService {
     }
 
     /**
-     * Executa a operação de conta invalida.
+     * Cria a exceção usada quando a conta selecionada não pode ser vinculada ao candidato.
      *
-     * @return resultado da operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @return exceção que identifica a conta como incompatível
      * @since 1.0
      */
     private RegraNegocioException contaInvalida() {

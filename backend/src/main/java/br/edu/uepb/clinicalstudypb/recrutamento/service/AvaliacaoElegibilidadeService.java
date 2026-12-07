@@ -59,16 +59,16 @@ public class AvaliacaoElegibilidadeService {
     private final ParticipacaoRepository participacoes;
 
     /**
-     * Executa a operação de avaliacao elegibilidade service.
+     * Inicializa o serviço com os repositórios e serviços usados na avaliação.
      *
-     * @param estudos valor de estudos
-     * @param candidatos valor de candidatos
-     * @param protocolos valor de protocolos
-     * @param criterios valor de criterios
-     * @param avaliacoes valor de avaliacoes
-     * @param respostas valor de respostas
-     * @param usuarios valor de usuarios
-     * @param participacoes valor de participacoes
+     * @param estudos repositório para consultar estudos e vínculos de acesso
+     * @param candidatos repositório de candidatos do estudo
+     * @param protocolos repositório dos protocolos
+     * @param criterios repositório dos critérios de elegibilidade
+     * @param avaliacoes repositório das avaliações
+     * @param respostas repositório das respostas por critério
+     * @param usuarios repositório usado para validar e bloquear o coordenador
+     * @param participacoes repositório usado para impedir alteração após inclusão
      */
     public AvaliacaoElegibilidadeService(
             EstudoRepository estudos,
@@ -93,13 +93,14 @@ public class AvaliacaoElegibilidadeService {
     // <-------------------CONSULTAR AVALIAÇÃO------------------->
 
     /**
-     * Consulta obter.
+     * Consulta critérios, respostas registradas e situação de elegibilidade do candidato.
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param autenticado pesquisador responsável ou coordenador vinculado ao estudo
+     * @return avaliação com critérios, respostas e situação atual do candidato
+     * @throws ResponseStatusException se o estudo ou candidato não existir
+     * ou o usuário não tiver vínculo de consulta
      * @since 1.0
      */
     @Transactional(readOnly = true)
@@ -147,16 +148,18 @@ public class AvaliacaoElegibilidadeService {
     // <-------------------SALVAR AVALIAÇÃO------------------->
 
     /**
-     * Registra salvar.
+     * Salva as respostas dos critérios e recalcula a situação de elegibilidade.
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param entrada respostas informadas para os critérios da avaliação
+     * @param autenticado coordenador vinculado e ativo
+     * @return avaliação atualizada com respostas e situação calculada
+     * @throws AccessDeniedException se o usuário não for coordenador ativo
+     * @throws ResponseStatusException se o estudo ou candidato não existir
+     * ou o estudo não estiver vinculado ao coordenador
+     * @throws RegraNegocioException se o candidato já tiver sido incluído,
+     * o estudo não estiver em recrutamento ou as respostas forem inválidas
      * @since 1.0
      */
     @Transactional
@@ -280,12 +283,12 @@ public class AvaliacaoElegibilidadeService {
     // <-------------------BUSCAR CANDIDATO------------------->
 
     /**
-     * Consulta candidato.
+     * Localiza um candidato pertencente ao estudo informado.
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @return candidato associado ao estudo
+     * @throws ResponseStatusException se o candidato não existir ou pertencer a outro estudo
      * @since 1.0
      */
     private Candidato buscarCandidato(
@@ -303,10 +306,10 @@ public class AvaliacaoElegibilidadeService {
     // <-------------------LISTAR CRITÉRIOS------------------->
 
     /**
-     * Consulta criterios.
+     * Lista os critérios do protocolo do estudo, priorizando inclusão antes de exclusão.
      *
      * @param estudoId identificador do estudo
-     * @return resultado da operação
+     * @return critérios ordenados por tipo e identificador, ou lista vazia sem protocolo
      * @since 1.0
      */
     private List<Criterio> listarCriterios(Long estudoId) {
@@ -337,12 +340,13 @@ public class AvaliacaoElegibilidadeService {
     // <-------------------VALIDAR RESPOSTAS------------------->
 
     /**
-     * Valida respostas.
+     * Valida e indexa as respostas por identificador de critério.
      *
-     * @param entrada dados recebidos para a operação
-     * @param itens valor de itens
-     * @return resultado da operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param entrada respostas enviadas pelo coordenador
+     * @param itens critérios pertencentes ao protocolo do estudo
+     * @return respostas associadas aos critérios válidos
+     * @throws RegraNegocioException se não houver respostas, houver critério inválido
+     * ou repetido, resposta incompatível com o tipo do critério, ou nenhuma resposta marcada
      * @since 1.0
      */
     private Map<Long, RespostaCriterio> validarRespostas(
@@ -419,11 +423,11 @@ public class AvaliacaoElegibilidadeService {
     // <-------------------VALIDAR TIPO DA RESPOSTA------------------->
 
     /**
-     * Executa a operação de resposta valida.
+     * Confere se a resposta é permitida para o tipo do critério.
      *
-     * @param tipo valor de tipo
-     * @param resposta valor de resposta
-     * @return resultado da operação
+     * @param tipo tipo de critério, inclusão ou exclusão
+     * @param resposta resposta registrada, que pode estar ausente
+     * @return {@code true} quando a resposta for nula ou compatível com o tipo
      * @since 1.0
      */
     private boolean respostaValida(
@@ -446,11 +450,12 @@ public class AvaliacaoElegibilidadeService {
     // <-------------------CALCULAR ELEGIBILIDADE------------------->
 
     /**
-     * Executa a operação de calcular situacao.
+     * Determina a elegibilidade, priorizando avaliações incompletas.
      *
-     * @param itens valor de itens
-     * @param valores valor de valores
-     * @return resultado da operação
+     * @param itens critérios de inclusão e exclusão do protocolo
+     * @param valores respostas indexadas pelo identificador do critério
+     * @return {@code INCOMPLETA} se faltar resposta, {@code INELEGIVEL}
+     * se algum critério reprovar, ou {@code ELEGIVEL} caso contrário
      * @since 1.0
      */
     private SituacaoElegibilidade calcularSituacao(
@@ -496,14 +501,14 @@ public class AvaliacaoElegibilidadeService {
     // <-------------------MONTAR RESPOSTA DA API------------------->
 
     /**
-     * Executa a operação de montar resposta.
+     * Monta a resposta da avaliação com dados do candidato, critérios e responsável.
      *
-     * @param candidato valor de candidato
-     * @param criterios valor de criterios
-     * @param valores valor de valores
-     * @param avaliadoPor valor de avaliado por
-     * @param avaliadoEm valor de avaliado em
-     * @return resultado da operação
+     * @param candidato candidato avaliado
+     * @param criterios critérios incluídos na avaliação
+     * @param valores respostas por identificador de critério
+     * @param avaliadoPor nome do responsável pela avaliação, ou {@code null} se ainda não avaliado
+     * @param avaliadoEm instante da avaliação, ou {@code null} se ainda não avaliado
+     * @return DTO com o resumo de elegibilidade e as respostas por critério
      * @since 1.0
      */
     private AvaliacaoElegibilidadeResposta montarResposta(
@@ -537,8 +542,8 @@ public class AvaliacaoElegibilidadeService {
      * Permite leitura ao pesquisador responsável ou ao coordenador vinculado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado usuário que consulta a avaliação
+     * @return estudo quando o usuário for pesquisador responsável ou coordenador vinculado
      * @since 1.0
      */
     private java.util.Optional<Estudo> consultarEstudoPermitido(Long estudoId, UsuarioAutenticado autenticado) {
@@ -555,8 +560,9 @@ public class AvaliacaoElegibilidadeService {
      * Reconfere as respostas persistidas, sem confiar apenas no resumo do candidato.
      * A inclusão chama este método depois de bloquear o estudo na mesma transação.
      *
-     * @param candidato valor de candidato
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param candidato candidato cuja inclusão está sendo validada
+     * @throws RegraNegocioException se não houver avaliação completa e elegível
+     * com critérios de inclusão definidos
      * @since 1.0
      */
     @Transactional(readOnly = true)

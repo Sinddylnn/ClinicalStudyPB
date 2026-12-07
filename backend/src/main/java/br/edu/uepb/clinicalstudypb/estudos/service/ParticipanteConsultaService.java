@@ -189,7 +189,8 @@ public class ParticipanteConsultaService {
      * @param estudoId estudo opcional
      * @param autenticado participante conectado
      * @return identificadores das participações permitidas
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws ResponseStatusException se o filtro indicar um estudo sem participação
+     * da conta autenticada
      * @since 2.0
      */
     private List<Long> idsDasParticipacoes(Long estudoId, UsuarioAutenticado autenticado) {
@@ -212,10 +213,10 @@ public class ParticipanteConsultaService {
     }
 
     /**
-     * Executa a operação de agrupar pedidos.
+     * Agrupa as solicitações de reagendamento por visita e converte-as em respostas.
      *
-     * @param visitas valor de visitas
-     * @return resultado da operação
+     * @param visitas visitas cujas solicitações devem ser consultadas
+     * @return solicitações de cada visita, indexadas pelo identificador da visita
      * @since 2.0
      */
     private Map<Long, List<SolicitacaoReagendamentoParticipanteResposta>>

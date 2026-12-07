@@ -36,11 +36,11 @@ public class CriterioService {
     private final CriterioRepository criterios;
 
     /**
-     * Executa a operação de criterio service.
+     * Inicializa o serviço com os repositórios de estudos, protocolos e critérios.
      *
-     * @param estudos valor de estudos
-     * @param protocolos valor de protocolos
-     * @param criterios valor de criterios
+     * @param estudos repositório usado para consultar e bloquear estudos
+     * @param protocolos repositório dos protocolos dos estudos
+     * @param criterios repositório dos critérios dos protocolos
      */
     public CriterioService(
             EstudoRepository estudos,
@@ -57,7 +57,7 @@ public class CriterioService {
      * Cadastra um critério no protocolo de um estudo do pesquisador autenticado.
      *
      * @param estudoId identificador do estudo
-     * @param entrada dados do critério
+     * @param entrada tipo e descrição do critério a cadastrar
      * @param autenticado pesquisador conectado
      * @return critério cadastrado
      * @since 1.0
@@ -94,7 +94,8 @@ public class CriterioService {
      * @param entrada configuração informada
      * @param autenticado pesquisador conectado
      * @return configuração atualizada
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws RegraNegocioException se o estudo não estiver em planejamento
+     * ou a configuração de exclusão for incompatível com os critérios cadastrados
      * @since 1.0
      */
     @Transactional
@@ -140,7 +141,8 @@ public class CriterioService {
      * @param estudoId identificador do estudo
      * @param autenticado pesquisador conectado
      * @return critérios cadastrados
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @throws ResponseStatusException se o estudo não existir ou não estiver
+     * acessível ao pesquisador responsável ou coordenador vinculado
      * @since 1.0
      */
     @Transactional(readOnly = true)
@@ -166,12 +168,12 @@ public class CriterioService {
     // <-------------------REGRAS AUXILIARES------------------->
 
     /**
-     * Executa a operação de bloquear estudo proprio.
+     * Localiza e bloqueia para escrita um estudo do pesquisador autenticado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return estudo bloqueado para escrita
+     * @throws ResponseStatusException se o estudo não existir ou pertencer a outro pesquisador
      * @since 1.0
      */
     private Estudo bloquearEstudoProprio(
@@ -187,10 +189,10 @@ public class CriterioService {
     }
 
     /**
-     * Valida planejamento.
+     * Exige que o estudo esteja em planejamento para alterar o protocolo.
      *
-     * @param estudo estudo relacionado à operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param estudo estudo cujo estado será verificado antes de alterar os critérios
+     * @throws RegraNegocioException se o estudo estiver em outro estado
      * @since 1.0
      */
     private void validarPlanejamento(Estudo estudo) {
@@ -206,8 +208,8 @@ public class CriterioService {
      * Restringe a consulta ao responsável ou ao coordenador vinculado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado usuário que consulta o protocolo
+     * @return estudo quando o usuário for pesquisador responsável ou coordenador vinculado
      * @since 1.0
      */
     private java.util.Optional<Estudo> consultaPermitida(Long estudoId, UsuarioAutenticado autenticado) {
@@ -224,9 +226,9 @@ public class CriterioService {
      * Consulta a declaração sem criar um protocolo durante a leitura.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return declaração de ausência de exclusões, ou {@code false} se não houver protocolo
+     * @throws ResponseStatusException se o estudo não existir ou não estiver acessível ao usuário
      * @since 1.0
      */
     @Transactional(readOnly = true)
@@ -243,10 +245,10 @@ public class CriterioService {
      * Edita o critério mantendo as mesmas regras de vínculo e planejamento do cadastro.
      *
      * @param estudoId identificador do estudo
-     * @param criterioId valor de criterio id
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param criterioId identificador do critério a editar
+     * @param entrada novo tipo e descrição do critério
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return critério editado
      * @since 1.0
      */
     @Transactional
@@ -264,8 +266,8 @@ public class CriterioService {
      * Remove o critério sem transformar a lista vazia em uma declaração de ausência.
      *
      * @param estudoId identificador do estudo
-     * @param criterioId valor de criterio id
-     * @param autenticado usuário autenticado que solicita a operação
+     * @param criterioId identificador do critério a remover
+     * @param autenticado pesquisador responsável pelo estudo
      * @since 1.0
      */
     @Transactional
@@ -276,12 +278,12 @@ public class CriterioService {
     }
 
     /**
-     * Executa a operação de localizar criterio.
+     * Localiza o critério dentro do protocolo do estudo informado.
      *
      * @param estudoId identificador do estudo
-     * @param criterioId valor de criterio id
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param criterioId identificador do critério
+     * @return critério pertencente ao protocolo do estudo
+     * @throws ResponseStatusException se o protocolo ou critério não existir nesse estudo
      * @since 1.0
      */
     private Criterio localizarCriterio(Long estudoId, Long criterioId) {
@@ -291,11 +293,12 @@ public class CriterioService {
     }
 
     /**
-     * Valida exclusao.
+     * Impede cadastrar ou editar critério de exclusão após declarar que não há exclusões.
      *
-     * @param protocolo valor de protocolo
-     * @param tipo valor de tipo
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param protocolo protocolo ao qual o critério pertence
+     * @param tipo finalidade do critério que será cadastrada ou mantida
+     * @throws RegraNegocioException se o tipo for {@code EXCLUSAO} e o protocolo
+     * estiver declarado sem critérios de exclusão
      * @since 1.0
      */
     private void validarExclusao(Protocolo protocolo, TipoCriterio tipo) {

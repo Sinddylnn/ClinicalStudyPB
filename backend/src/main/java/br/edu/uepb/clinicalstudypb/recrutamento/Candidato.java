@@ -54,17 +54,21 @@ public class Candidato {
     // <-------------------CONSTRUTORES------------------->
 
     /**
-     * Executa a operação de candidato.
+     * Inicializa a entidade de candidato para uso pelo JPA.
      */
     protected Candidato() {
     }
 
     /**
-     * Executa a operação de candidato.
+     * Cria um candidato com situações iniciais de elegibilidade e consentimento.
      *
-     * @param estudo estudo relacionado à operação
-     * @param nome nome informado
-     * @param email valor de email
+     * <p>Remove espaços das extremidades do nome e do e-mail, converte o e-mail
+     * para minúsculas e define elegibilidade como {@code NAO_AVALIADO} e
+     * consentimento como {@code PENDENTE}.</p>
+     *
+     * @param estudo estudo ao qual o candidato está vinculado
+     * @param nome nome informado para o candidato
+     * @param email e-mail informado para contato e possível inclusão
      */
     public Candidato(Estudo estudo, String nome, String email) {
         this.estudo = estudo;
@@ -138,9 +142,9 @@ public class Candidato {
 
     // Atualiza a situação após avaliar os critérios.
     /**
-     * Atualiza elegibilidade.
+     * Substitui a situação de elegibilidade registrada para o candidato.
      *
-     * @param situacao situação usada na operação
+     * @param situacao nova situação de elegibilidade
      * @since 1.0
      */
     public void atualizarElegibilidade(SituacaoElegibilidade situacao) {
@@ -152,7 +156,7 @@ public class Candidato {
     /**
      * Atualiza o resumo do candidato junto do registro histórico de consentimento.
      *
-     * @param resposta valor de resposta
+     * @param resposta nova situação do consentimento
      * @since 1.0
      */
     public void registrarConsentimento(RespostaConsentimento resposta) {
@@ -162,7 +166,7 @@ public class Candidato {
     /**
      * Mantém os dois lados do vínculo na memória após uma inclusão validada.
      *
-     * @param participacao participação relacionada à operação
+     * @param participacao participação recém-criada para o candidato
      * @since 1.0
      */
     public void registrarParticipacao(br.edu.uepb.clinicalstudypb.estudos.Participacao participacao) {

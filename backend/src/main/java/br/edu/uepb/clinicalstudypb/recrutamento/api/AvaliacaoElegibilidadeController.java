@@ -52,9 +52,9 @@ public class AvaliacaoElegibilidadeController {
     private final AvaliacaoElegibilidadeService avaliacoes;
 
     /**
-     * Executa a operação de avaliacao elegibilidade controller.
+     * Inicializa o controller com o serviço de avaliação de elegibilidade.
      *
-     * @param avaliacoes valor de avaliacoes
+     * @param avaliacoes serviço que consulta e registra avaliações
      */
     public AvaliacaoElegibilidadeController(
             AvaliacaoElegibilidadeService avaliacoes) {
@@ -64,12 +64,12 @@ public class AvaliacaoElegibilidadeController {
     // <-------------------CONSULTAR AVALIAÇÃO------------------->
 
     /**
-     * Consulta consultar.
+     * Consulta critérios, respostas e situação de elegibilidade do candidato.
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return avaliação e situação de elegibilidade do candidato
      * @since 1.0
      */
     @GetMapping
@@ -102,13 +102,13 @@ public class AvaliacaoElegibilidadeController {
     // <-------------------SALVAR AVALIAÇÃO------------------->
 
     /**
-     * Registra salvar.
+     * Registra as respostas dos critérios e recalcula a elegibilidade do candidato.
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato
-     * @param entrada dados recebidos para a operação
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
+     * @param entrada respostas informadas para os critérios avaliados
+     * @param autenticado coordenador vinculado ao estudo
+     * @return avaliação salva com a situação de elegibilidade atualizada
      * @since 1.0
      */
     @PutMapping

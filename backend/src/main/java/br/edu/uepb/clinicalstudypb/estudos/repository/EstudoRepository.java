@@ -104,20 +104,20 @@ public interface EstudoRepository extends JpaRepository<Estudo, Long> {
     /**
      * Localiza o estudo apenas quando o coordenador está vinculado a ele.
      *
-     * @param id identificador do registro
+     * @param id identificador do estudo a localizar
      * @param coordenadorId identificador do coordenador
-     * @return resultado da operação
+     * @return estudo somente quando o identificador e o vínculo do coordenador corresponderem
      * @since 1.0
      */
     Optional<Estudo> findByIdAndCoordenadorId(Long id, Long coordenadorId);
 
     // Bloqueia o estudo vinculado ao coordenador durante o cadastro.
     /**
-     * Executa a operação de bloquear por id e coordenador id.
+     * Busca e bloqueia para escrita o estudo associado ao coordenador informado.
      *
-     * @param id identificador do registro
+     * @param id identificador do estudo a localizar e bloquear
      * @param coordenadorId identificador do coordenador
-     * @return resultado da operação
+     * @return estudo bloqueado quando existir e pertencer ao coordenador
      * @since 1.0
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

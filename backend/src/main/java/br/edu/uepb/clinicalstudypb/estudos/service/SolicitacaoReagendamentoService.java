@@ -165,10 +165,10 @@ public class SolicitacaoReagendamentoService {
     // <-------------------REGRAS INTERNAS------------------->
 
     /**
-     * Executa a operação de exigir coordenador.
+     * Exige que o usuário autenticado tenha perfil de coordenador.
      *
-     * @param autenticado usuário autenticado que solicita a operação
-     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
+     * @param autenticado usuário que tenta gerenciar os pedidos
+     * @throws AccessDeniedException se o usuário não estiver autenticado como coordenador
      * @since 2.0
      */
     private void exigirCoordenador(UsuarioAutenticado autenticado) {
@@ -180,12 +180,12 @@ public class SolicitacaoReagendamentoService {
     }
 
     /**
-     * Executa a operação de bloquear estudo.
+     * Localiza e bloqueia o estudo vinculado ao coordenador autenticado.
      *
      * @param estudoId identificador do estudo
-     * @param autenticado usuário autenticado que solicita a operação
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @param autenticado coordenador que deve estar vinculado ao estudo
+     * @return estudo bloqueado para escrita
+     * @throws ResponseStatusException se o estudo não existir ou não estiver vinculado ao coordenador
      * @since 2.0
      */
     private Estudo bloquearEstudo(
@@ -196,12 +196,12 @@ public class SolicitacaoReagendamentoService {
     }
 
     /**
-     * Consulta pedido.
+     * Localiza o pedido de reagendamento pertencente ao estudo informado.
      *
      * @param estudoId identificador do estudo
      * @param solicitacaoId identificador do pedido
-     * @return resultado da operação
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
+     * @return pedido associado ao estudo
+     * @throws ResponseStatusException se o pedido não existir ou pertencer a outro estudo
      * @since 2.0
      */
     private SolicitacaoReagendamento buscarPedido(
@@ -212,11 +212,13 @@ public class SolicitacaoReagendamentoService {
     }
 
     /**
-     * Valida resposta.
+     * Confere se o pedido, a visita, a participação e o estudo permitem uma resposta.
      *
-     * @param estudo estudo relacionado à operação
-     * @param pedido pedido relacionado à operação
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @param estudo estudo ao qual pertence a visita
+     * @param pedido pedido que será aprovado ou recusado
+     * @throws RegraNegocioException se o pedido não estiver pendente,
+     * a visita não estiver agendada, a participação não estiver ativa
+     * ou o estudo não estiver em recrutamento ou execução
      * @since 2.0
      */
     private void validarResposta(
