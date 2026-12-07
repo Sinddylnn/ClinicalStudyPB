@@ -1,7 +1,7 @@
 package br.edu.uepb.clinicalstudypb.estudos;
 
 /**
- * Define os valores de situacao visita.
+ * Define os valores de situação visita.
  *
  * <ul>
  * <li>{@code AGENDADA}: visita com situação agendada</li>

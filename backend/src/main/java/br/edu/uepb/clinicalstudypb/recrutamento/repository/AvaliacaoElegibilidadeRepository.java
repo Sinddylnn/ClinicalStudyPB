@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 // <-------------------REPOSITÓRIO DE AVALIAÇÕES------------------->
 /**
- * Define consultas de persistência para avaliacao elegibilidade.
+ * Define consultas de persistência para avaliação elegibilidade.
  *
  * @author Luiz
  * @version 1.0
@@ -17,10 +17,10 @@ public interface AvaliacaoElegibilidadeRepository
 
     // Busca a avaliação vinculada ao candidato.
     /**
-     * Consulta by Candidato Id.
+     * Localiza a avaliação de elegibilidade registrada para o candidato.
      *
      * @param candidatoId identificador do candidato
-     * @return resultado da operação
+     * @return avaliação encontrada, ou {@code Optional.empty()} se ainda não houver avaliação
      * @since 1.0
      */
     Optional<AvaliacaoElegibilidade> findByCandidatoId(Long candidatoId);

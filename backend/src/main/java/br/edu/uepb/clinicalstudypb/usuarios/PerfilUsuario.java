@@ -7,8 +7,8 @@ package br.edu.uepb.clinicalstudypb.usuarios;
  * <ul>
  * <li>{@code ADMINISTRADOR}: perfil de administração das contas</li>
  * <li>{@code PESQUISADOR}: perfil responsável por seus estudos</li>
- * <li>{@code COORDENADOR}: perfil vinculado para gerir atividades do estudo</li>
- * <li>{@code PARTICIPANTE}: perfil de usuário incluído em um estudo</li>
+ * <li>{@code Coordenador}: perfil vinculado para gerir atividades do estudo</li>
+ * <li>{@code Participante}: perfil de usuário incluído em um estudo</li>
  * </ul>
  * @author Luiz
  * @version 1.0

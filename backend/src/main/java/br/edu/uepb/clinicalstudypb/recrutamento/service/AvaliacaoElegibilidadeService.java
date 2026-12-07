@@ -40,7 +40,7 @@ import org.springframework.security.access.AccessDeniedException;
 
 // <-------------------AVALIAÇÃO DE ELEGIBILIDADE------------------->
 /**
- * Aplica as regras de negócio relacionadas a avaliacao elegibilidade.
+ * Aplica as regras de negócio relacionadas a avaliação elegibilidade.
  *
  * @author Luiz
  * @version 1.0
@@ -454,8 +454,8 @@ public class AvaliacaoElegibilidadeService {
      *
      * @param itens critérios de inclusão e exclusão do protocolo
      * @param valores respostas indexadas pelo identificador do critério
-     * @return {@code INCOMPLETA} se faltar resposta, {@code INELEGIVEL}
-     * se algum critério reprovar, ou {@code ELEGIVEL} caso contrário
+     * @return {@code INCOMPLETA} se faltar resposta, {@code Inelegível}
+     * se algum critério reprovar, ou {@code Elegível} caso contrário
      * @since 1.0
      */
     private SituacaoElegibilidade calcularSituacao(

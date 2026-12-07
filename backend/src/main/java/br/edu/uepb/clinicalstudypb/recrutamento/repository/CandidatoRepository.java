@@ -16,21 +16,21 @@ public interface CandidatoRepository extends JpaRepository<Candidato, Long> {
 
     // Lista os candidatos vinculados ao estudo.
     /**
-     * Consulta by Estudo Id Order By Id Asc.
+     * Lista os candidatos cadastrados no estudo em ordem crescente de identificador.
      *
      * @param estudoId identificador do estudo
-     * @return resultado da operação
+     * @return candidatos vinculados ao estudo
      * @since 1.0
      */
     List<Candidato> findByEstudoIdOrderByIdAsc(Long estudoId);
 
     // Verifica se o e-mail já foi cadastrado no mesmo estudo.
     /**
-     * Indica se ists By Estudo Id And Email Ignore Case.
+     * Verifica se o e-mail já está cadastrado no estudo, sem distinguir maiúsculas de minúsculas.
      *
      * @param estudoId identificador do estudo
-     * @param email valor de email
-     * @return resultado da operação
+     * @param email endereço de e-mail a verificar
+     * @return {@code true} se o estudo já tiver um candidato com esse e-mail
      * @since 1.0
      */
     boolean existsByEstudoIdAndEmailIgnoreCase(Long estudoId, String email);

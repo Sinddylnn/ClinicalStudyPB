@@ -85,92 +85,47 @@ public class VisitaAgendada {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém participacao.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Participacao getParticipacao() {
         return participacao;
     }
 
-    /**
-     * Obtém visita prevista.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public VisitaPrevista getVisitaPrevista() {
         return visitaPrevista;
     }
 
-    /**
-     * Obtém data hora.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getDataHora() {
         return dataHora;
     }
 
-    /**
-     * Obtém situacao.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public SituacaoVisita getSituacao() {
         return situacao;
     }
 
-    /**
-     * Obtém motivo.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getMotivo() {
         return motivo;
     }
 
-    /**
-     * Obtém registrado por.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Usuario getRegistradoPor() {
         return registradoPor;
     }
 
-    /**
-     * Obtém registrado em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getRegistradoEm() {
         return registradoEm;
     }
 
-    /**
-     * Obtém presenca confirmada em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getPresencaConfirmadaEm() {
         return presencaConfirmadaEm;
     }

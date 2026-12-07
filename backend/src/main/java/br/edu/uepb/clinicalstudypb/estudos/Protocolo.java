@@ -55,32 +55,17 @@ public class Protocolo {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém estudo.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Estudo getEstudo() {
         return estudo;
     }
 
-    /**
-     * Indica se  Sem Criterios Exclusao.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public boolean isSemCriteriosExclusao() {
         return semCriteriosExclusao;
     }

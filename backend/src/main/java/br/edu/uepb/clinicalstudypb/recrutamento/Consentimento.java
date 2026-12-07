@@ -46,11 +46,11 @@ public class Consentimento {
     /**
      * Registra dados validados pelo serviço, sem permitir edição do histórico.
      *
-     * @param candidato valor de candidato
-     * @param resposta valor de resposta
-     * @param observacao valor de observacao
-     * @param registradoPor valor de registrado por
-     * @param registradoEm valor de registrado em
+     * @param candidato candidato ao qual o consentimento se refere
+     * @param resposta decisão de consentimento registrada
+     * @param observacao observação associada à resposta, quando informada
+     * @param registradoPor usuário que registrou a resposta
+     * @param registradoEm instante do registro
      */
     public Consentimento(Candidato candidato, RespostaConsentimento resposta, String observacao,
             Usuario registradoPor, Instant registradoEm) {
@@ -62,46 +62,16 @@ public class Consentimento {
     }
 
     // <-------------------CONSULTA DOS DADOS------------------->
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() { return id; }
-    /**
-     * Obtém candidato.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Candidato getCandidato() { return candidato; }
-    /**
-     * Obtém resposta.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public RespostaConsentimento getResposta() { return resposta; }
-    /**
-     * Obtém observacao.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public String getObservacao() { return observacao; }
-    /**
-     * Obtém registrado por.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Usuario getRegistradoPor() { return registradoPor; }
-    /**
-     * Obtém registrado em.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Instant getRegistradoEm() { return registradoEm; }
 }

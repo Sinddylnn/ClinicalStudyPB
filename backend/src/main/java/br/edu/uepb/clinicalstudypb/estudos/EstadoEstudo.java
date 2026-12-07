@@ -30,7 +30,7 @@ public enum     EstadoEstudo {
      * Confere o caminho da transição, sem substituir as condições de negócio do serviço.
      *
      * @param destino estado solicitado
-     * @return {@code true} somente para os cinco caminhos definidos no Kickoff
+     * @return {@code true} quando a transição para o estado solicitado é permitida
      * @since 1.0
      */
     public boolean permiteTransicaoPara(EstadoEstudo destino) {

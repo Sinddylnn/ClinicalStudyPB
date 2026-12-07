@@ -77,7 +77,7 @@ public class SolicitacaoReagendamento {
     }
 
     /**
-     * Cria o pedido PENDENTE a partir de dados já validados pelo serviço.
+     * Cria o pedido Pendente a partir de dados já validados pelo serviço.
      *
      * <p>A data atual da visita é copiada para {@code dataHoraOriginal}. Um motivo só com
      * espaços é tratado como ausente, pois o campo é opcional.</p>
@@ -98,112 +98,57 @@ public class SolicitacaoReagendamento {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém visita agendada.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public VisitaAgendada getVisitaAgendada() {
         return visitaAgendada;
     }
 
-    /**
-     * Obtém data hora original.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getDataHoraOriginal() {
         return dataHoraOriginal;
     }
 
-    /**
-     * Obtém data hora desejada.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getDataHoraDesejada() {
         return dataHoraDesejada;
     }
 
-    /**
-     * Obtém motivo.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getMotivo() {
         return motivo;
     }
 
-    /**
-     * Obtém situacao.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public SituacaoSolicitacao getSituacao() {
         return situacao;
     }
 
-    /**
-     * Obtém solicitada em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getSolicitadaEm() {
         return solicitadaEm;
     }
 
-    /**
-     * Obtém respondida por.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Usuario getRespondidaPor() {
         return respondidaPor;
     }
 
-    /**
-     * Obtém encerrada em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getEncerradaEm() {
         return encerradaEm;
     }
 
-    /**
-     * Obtém data hora aprovada.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getDataHoraAprovada() {
         return dataHoraAprovada;
     }
 
-    /**
-     * Obtém justificativa recusa.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getJustificativaRecusa() {
         return justificativaRecusa;
     }
@@ -235,7 +180,7 @@ public class SolicitacaoReagendamento {
      * @param responsavel coordenador vinculado ao estudo
      * @param justificativa explicação obrigatória, de 1 a 500 caracteres
      * @param encerradaEm instante da resposta
-     * @throws RegraNegocioException se o pedido não estiver PENDENTE ou
+     * @throws RegraNegocioException se o pedido não estiver Pendente ou
      * a justificativa estiver ausente, vazia ou exceder 500 caracteres
      * @since 2.0
      */

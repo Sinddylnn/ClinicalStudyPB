@@ -70,42 +70,22 @@ public class AvaliacaoElegibilidade {
         this.avaliadoEm = LocalDateTime.now();
     }
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém candidato.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Candidato getCandidato() {
         return candidato;
     }
 
-    /**
-     * Obtém avaliado por.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Usuario getAvaliadoPor() {
         return avaliadoPor;
     }
 
-    /**
-     * Obtém avaliado em.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public LocalDateTime getAvaliadoEm() {
         return avaliadoEm;
     }

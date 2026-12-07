@@ -4,7 +4,7 @@ package br.edu.uepb.clinicalstudypb.recrutamento;
  * Situação do consentimento registrado para um candidato.
  *
  * <ul>
- * <li>{@code PENDENTE}: ainda não há resposta de consentimento registrada</li>
+ * <li>{@code Pendente}: ainda não há resposta de consentimento registrada</li>
  * <li>{@code ACEITOU}: consentimento aceito</li>
  * <li>{@code RECUSOU}: consentimento recusado</li>
  * </ul>

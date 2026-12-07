@@ -103,7 +103,7 @@ public class ConsentimentoInclusaoService {
     }
 
     /**
-     * Consulta a resposta atual, mantendo PENDENTE quando ainda não houver registro.
+     * Consulta a resposta atual, mantendo Pendente quando ainda não houver registro.
      *
      * @param estudoId identificador do estudo
      * @param candidatoId identificador do candidato

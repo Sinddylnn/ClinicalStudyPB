@@ -39,42 +39,42 @@ public interface VisitaPrevistaRepository extends JpaRepository<VisitaPrevista, 
     List<String> buscarNomesSemAtividades(@Param("protocoloId") Long protocoloId);
 
     /**
-     * Consulta by Protocolo Id Order By Ordem Asc.
+     * Lista as visitas previstas do protocolo na ordem definida.
      *
-     * @param protocoloId valor de protocolo id
-     * @return resultado da operação
+     * @param protocoloId identificador do protocolo
+     * @return visitas previstas ordenadas pela posição no protocolo
      * @since 1.0
      */
     List<VisitaPrevista> findByProtocoloIdOrderByOrdemAsc(Long protocoloId);
 
     /**
-     * Indica se ists By Protocolo Id And Ordem.
+     * Verifica se o protocolo já contém uma visita na ordem indicada.
      *
-     * @param protocoloId valor de protocolo id
+     * @param protocoloId identificador do protocolo
      * @param ordem posição na sequência
-     * @return resultado da operação
+     * @return {@code true} se já houver visita nessa ordem
      * @since 1.0
      */
     boolean existsByProtocoloIdAndOrdem(Long protocoloId, Integer ordem);
 
     /**
-     * Consulta by Id And Protocolo Id.
+     * Localiza uma visita prevista pelo identificador e pelo protocolo ao qual pertence.
      *
-     * @param id identificador do registro
-     * @param protocoloId valor de protocolo id
-     * @return resultado da operação
+     * @param id identificador da visita prevista
+     * @param protocoloId identificador do protocolo
+     * @return visita encontrada, ou {@code Optional.empty()} se não pertencer ao protocolo
      * @since 1.0
      */
     java.util.Optional<VisitaPrevista> findByIdAndProtocoloId(Long id, Long protocoloId);
 
 
     /**
-     * Indica se ists By Protocolo Id And Ordem And Id Not.
+     * Verifica se outra visita do protocolo já utiliza a ordem indicada.
      *
-     * @param protocoloId valor de protocolo id
+     * @param protocoloId identificador do protocolo
      * @param ordem posição na sequência
-     * @param id identificador do registro
-     * @return resultado da operação
+     * @param id identificador da visita excluída da verificação
+     * @return {@code true} se outra visita já utilizar essa ordem
      * @since 1.0
      */
     boolean existsByProtocoloIdAndOrdemAndIdNot(Long protocoloId, Integer ordem, Long id);

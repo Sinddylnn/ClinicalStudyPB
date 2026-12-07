@@ -35,7 +35,7 @@ public interface SolicitacaoReagendamentoRepository
             Collection<Long> visitaIds);
 
     /**
-     * Confere se a visita já tem um pedido na situação informada (use PENDENTE).
+     * Confere se a visita já tem um pedido na situação informada (use Pendente).
      *
      * @param visitaAgendadaId identificador da visita
      * @param situacao situação procurada

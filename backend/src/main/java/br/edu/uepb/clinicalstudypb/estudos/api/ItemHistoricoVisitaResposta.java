@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Representa uma visita no histórico completo da participação.
  *
- * @param tipo tipo do item, identificado como VISITA
+ * @param tipo tipo do item, identificado como Visita
  * @param visitaAgendadaId identificador da visita
  * @param nomeVisita nome da visita prevista
  * @param dataHora data e hora agendadas

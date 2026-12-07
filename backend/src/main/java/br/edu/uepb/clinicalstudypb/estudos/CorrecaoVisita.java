@@ -97,67 +97,22 @@ public class CorrecaoVisita {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Long getId() { return id; }
-    /**
-     * Obtém visita agendada.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public VisitaAgendada getVisitaAgendada() { return visitaAgendada; }
-    /**
-     * Obtém situacao anterior.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public SituacaoVisita getSituacaoAnterior() { return situacaoAnterior; }
-    /**
-     * Obtém situacao nova.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public SituacaoVisita getSituacaoNova() { return situacaoNova; }
-    /**
-     * Obtém justificativa.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getJustificativa() { return justificativa; }
-    /**
-     * Obtém motivo anterior.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getMotivoAnterior() { return motivoAnterior; }
-    /**
-     * Obtém motivo novo.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getMotivoNovo() { return motivoNovo; }
-    /**
-     * Obtém corrigida por.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Usuario getCorrigidaPor() { return corrigidaPor; }
-    /**
-     * Obtém corrigida em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getCorrigidaEm() { return corrigidaEm; }
 }

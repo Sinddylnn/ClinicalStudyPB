@@ -64,7 +64,7 @@ public class Candidato {
      *
      * <p>Remove espaços das extremidades do nome e do e-mail, converte o e-mail
      * para minúsculas e define elegibilidade como {@code NAO_AVALIADO} e
-     * consentimento como {@code PENDENTE}.</p>
+     * consentimento como {@code Pendente}.</p>
      *
      * @param estudo estudo ao qual o candidato está vinculado
      * @param nome nome informado para o candidato
@@ -80,62 +80,32 @@ public class Candidato {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém estudo.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Estudo getEstudo() {
         return estudo;
     }
 
-    /**
-     * Obtém nome.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public String getNome() {
         return nome;
     }
 
-    /**
-     * Obtém email.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public String getEmail() {
         return email;
     }
 
-    /**
-     * Obtém elegibilidade.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public SituacaoElegibilidade getElegibilidade() {
         return elegibilidade;
     }
 
-    /**
-     * Obtém consentimento.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public SituacaoConsentimento getConsentimento() {
         return consentimento;
     }
@@ -173,12 +143,7 @@ public class Candidato {
         this.participacao = participacao;
     }
 
-    /**
-     * Obtém participacao.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public br.edu.uepb.clinicalstudypb.estudos.Participacao getParticipacao() {
         return participacao;
     }

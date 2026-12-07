@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 // <-------------------AVALIAÇÃO DE ELEGIBILIDADE------------------->
 /**
- * Expõe as operações HTTP relacionadas a avaliacao elegibilidade.
+ * Expõe as operações HTTP relacionadas a avaliação elegibilidade.
  *
  * @author Luiz
  * @version 1.0

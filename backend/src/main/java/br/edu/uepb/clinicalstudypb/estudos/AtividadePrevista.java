@@ -55,32 +55,17 @@ public class AtividadePrevista {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém visita prevista.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public VisitaPrevista getVisitaPrevista() {
         return visitaPrevista;
     }
 
-    /**
-     * Obtém descricao.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public String getDescricao() {
         return descricao;
     }

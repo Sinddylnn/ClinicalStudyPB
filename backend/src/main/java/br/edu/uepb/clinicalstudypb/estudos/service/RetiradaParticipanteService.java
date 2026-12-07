@@ -80,7 +80,7 @@ public class RetiradaParticipanteService {
 
     // <-------------------REGISTRO DA RETIRADA------------------->
     /**
-     * Marca a participação como RETIRADA e cancela as visitas AGENDADA na mesma transação.
+     * Marca a participação como Retirada e cancela as visitas AGENDADA na mesma transação.
      *
      * @param estudoId identificador do estudo
      * @param participacaoId identificador da participação

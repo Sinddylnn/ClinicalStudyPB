@@ -34,11 +34,11 @@ public interface CriterioRepository extends JpaRepository<Criterio, Long> {
     List<Criterio> findByProtocoloIdOrderByIdAsc(Long protocoloId);
 
     /**
-     * Consulta by Id And Protocolo Id.
+     * Localiza um critério pelo identificador e pelo protocolo ao qual pertence.
      *
-     * @param id identificador do registro
-     * @param protocoloId valor de protocolo id
-     * @return resultado da operação
+     * @param id identificador do critério
+     * @param protocoloId identificador do protocolo
+     * @return critério encontrado, ou {@code Optional.empty()} se não pertencer ao protocolo
      * @since 1.0
      */
     java.util.Optional<Criterio> findByIdAndProtocoloId(Long id, Long protocoloId);

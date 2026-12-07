@@ -7,7 +7,7 @@ import java.time.Instant;
 /**
  * Representa a retirada de um participante no histórico.
  *
- * @param tipo tipo do item, identificado como RETIRADA
+ * @param tipo tipo do item, identificado como Retirada
  * @param dataRetirada data e hora da retirada
  * @param motivo motivo informado na retirada
  * @param retiradaPorId identificador do responsável pela retirada

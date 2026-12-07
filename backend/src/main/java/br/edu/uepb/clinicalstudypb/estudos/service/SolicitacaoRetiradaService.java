@@ -56,7 +56,7 @@ public class SolicitacaoRetiradaService {
     }
 
     /**
-     * Registra um pedido PENDENTE para a participação da conta autenticada.
+     * Registra um pedido Pendente para a participação da conta autenticada.
      *
      * @param estudoId identificador do estudo
      * @param entrada motivo opcional do pedido

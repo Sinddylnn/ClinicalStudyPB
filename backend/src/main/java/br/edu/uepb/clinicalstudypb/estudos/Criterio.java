@@ -63,42 +63,22 @@ public class Criterio {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém protocolo.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Protocolo getProtocolo() {
         return protocolo;
     }
 
-    /**
-     * Obtém tipo.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public TipoCriterio getTipo() {
         return tipo;
     }
 
-    /**
-     * Obtém descricao.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public String getDescricao() {
         return descricao;
     }
@@ -108,7 +88,7 @@ public class Criterio {
     /**
      * Atualiza os dados já validados, preservando o identificador e o vínculo.
      *
-     * @param tipo valor de tipo
+     * @param tipo tipo de critério de inclusão ou exclusão
      * @param descricao descrição informada
      * @since 1.0
      */

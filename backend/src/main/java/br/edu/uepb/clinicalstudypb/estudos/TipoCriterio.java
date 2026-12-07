@@ -6,8 +6,8 @@ package br.edu.uepb.clinicalstudypb.estudos;
  *
  *
  * <ul>
- * <li>{@code INCLUSAO}: critério de inclusão</li>
- * <li>{@code EXCLUSAO}: critério de exclusão</li>
+ * <li>{@code Inclusão}: critério de inclusão</li>
+ * <li>{@code Exclusão}: critério de exclusão</li>
  * </ul>
  * @author Georis
  * @version 1.0

@@ -15,18 +15,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface ConsentimentoRepository extends JpaRepository<Consentimento, Long> {
     /**
-     * Consulta first By Candidato Id Order By Id Desc.
+     * Localiza o registro de consentimento mais recente do candidato.
      *
      * @param candidatoId identificador do candidato
-     * @return resultado da operação
+     * @return registro mais recente, ou {@code Optional.empty()} se o candidato ainda não tiver respondido
      * @since 1.0
      */
     Optional<Consentimento> findFirstByCandidatoIdOrderByIdDesc(Long candidatoId);
     /**
-     * Consulta by Candidato Id Order By Id Desc.
+     * Lista o histórico de consentimento do candidato, do registro mais recente ao mais antigo.
      *
      * @param candidatoId identificador do candidato
-     * @return resultado da operação
+     * @return registros de consentimento ordenados por identificador decrescente
      * @since 1.0
      */
     List<Consentimento> findByCandidatoIdOrderByIdDesc(Long candidatoId);

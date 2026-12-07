@@ -18,21 +18,21 @@ public interface RespostaElegibilidadeRepository
 
     // Lista as respostas registradas em uma avaliação.
     /**
-     * Consulta by Avaliacao Id.
+     * Lista as respostas registradas na avaliação indicada.
      *
-     * @param avaliacaoId valor de avaliacao id
-     * @return resultado da operação
+     * @param avaliacaoId identificador da avaliação
+     * @return respostas associadas à avaliação
      * @since 1.0
      */
     List<RespostaElegibilidade> findByAvaliacaoId(Long avaliacaoId);
 
     // Busca a resposta de um critério específico.
     /**
-     * Consulta by Avaliacao Id And Criterio Id.
+     * Localiza a resposta de um critério na avaliação indicada.
      *
-     * @param avaliacaoId valor de avaliacao id
-     * @param criterioId valor de criterio id
-     * @return resultado da operação
+     * @param avaliacaoId identificador da avaliação
+     * @param criterioId identificador do critério avaliado
+     * @return resposta encontrada, ou {@code Optional.empty()} se ainda não houver resposta
      * @since 1.0
      */
     Optional<RespostaElegibilidade> findByAvaliacaoIdAndCriterioId(

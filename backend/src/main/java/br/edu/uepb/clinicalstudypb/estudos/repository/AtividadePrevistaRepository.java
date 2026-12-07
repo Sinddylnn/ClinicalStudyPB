@@ -16,20 +16,20 @@ public interface AtividadePrevistaRepository
         extends JpaRepository<AtividadePrevista, Long> {
 
     /**
-     * Consulta by Visita Prevista Id Order By Id Asc.
+     * Lista as atividades da visita prevista em ordem crescente de identificador.
      *
      * @param visitaPrevistaId identificador da visita prevista
-     * @return resultado da operação
+     * @return atividades vinculadas à visita indicada
      * @since 1.0
      */
     List<AtividadePrevista> findByVisitaPrevistaIdOrderByIdAsc(Long visitaPrevistaId);
 
     /**
-     * Consulta by Id And Visita Prevista Id.
+     * Localiza uma atividade pelo identificador e pela visita à qual pertence.
      *
-     * @param id identificador do registro
+     * @param id identificador da atividade prevista
      * @param visitaPrevistaId identificador da visita prevista
-     * @return resultado da operação
+     * @return atividade encontrada, ou {@code Optional.empty()} se não pertencer à visita
      * @since 1.0
      */
     java.util.Optional<AtividadePrevista> findByIdAndVisitaPrevistaId(Long id, Long visitaPrevistaId);

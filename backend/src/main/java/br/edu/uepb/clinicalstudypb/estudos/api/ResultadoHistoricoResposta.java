@@ -3,10 +3,10 @@ package br.edu.uepb.clinicalstudypb.estudos.api;
 import br.edu.uepb.clinicalstudypb.estudos.ResultadoAtividade;
 
 /**
- * Representa o resultado de uma atividade no historico da visita.
+ * Representa o resultado de uma atividade no histórico da visita.
  *
  * @param atividadePrevistaId identificador da atividade prevista
- * @param descricaoAtividade descricao da atividade
+ * @param descricaoAtividade descrição da atividade
  * @param texto resultado ficticio registrado
  * @author Luiz
  * @version 2.0
@@ -19,10 +19,10 @@ public record ResultadoHistoricoResposta(
 ) {
 
     /**
-     * Converte um resultado para o historico da visita.
+     * Converte um resultado para o histórico da visita.
      *
      * @param resultado resultado registrado
-     * @return dados do resultado para o historico
+     * @return dados do resultado para o histórico
      * @since 2.0
      */
     public static ResultadoHistoricoResposta de(ResultadoAtividade resultado) {

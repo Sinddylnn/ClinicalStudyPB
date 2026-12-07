@@ -108,7 +108,6 @@ public class TratadorErrosApi extends ResponseEntityExceptionHandler {
      *
      * @param exception violação de integridade informada pela persistência
      * @return conflito de e-mail ou erro interno para uma restrição não reconhecida
-     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
      * @since 1.0
      */
     @ExceptionHandler(DataIntegrityViolationException.class)

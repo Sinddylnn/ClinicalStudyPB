@@ -74,42 +74,22 @@ public class RespostaElegibilidade {
         this.resposta = resposta;
     }
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém avaliacao.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public AvaliacaoElegibilidade getAvaliacao() {
         return avaliacao;
     }
 
-    /**
-     * Obtém criterio.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Criterio getCriterio() {
         return criterio;
     }
 
-    /**
-     * Obtém resposta.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public RespostaCriterio getResposta() {
         return resposta;
     }

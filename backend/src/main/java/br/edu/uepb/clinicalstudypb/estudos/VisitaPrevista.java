@@ -65,52 +65,27 @@ public class VisitaPrevista {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém protocolo.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Protocolo getProtocolo() {
         return protocolo;
     }
 
-    /**
-     * Obtém nome.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public String getNome() {
         return nome;
     }
 
-    /**
-     * Obtém descricao.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public String getDescricao() {
         return descricao;
     }
 
-    /**
-     * Obtém ordem.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Integer getOrdem() {
         return ordem;
     }

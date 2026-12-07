@@ -83,82 +83,42 @@ public class ResultadoAtividade {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém visita agendada.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public VisitaAgendada getVisitaAgendada() {
         return visitaAgendada;
     }
 
-    /**
-     * Obtém atividade prevista.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public AtividadePrevista getAtividadePrevista() {
         return atividadePrevista;
     }
 
-    /**
-     * Obtém texto.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getTexto() {
         return texto;
     }
 
-    /**
-     * Obtém registrado por.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Usuario getRegistradoPor() {
         return registradoPor;
     }
 
-    /**
-     * Obtém registrado em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getRegistradoEm() {
         return registradoEm;
     }
 
-    /**
-     * Obtém atualizado por.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Usuario getAtualizadoPor() {
         return atualizadoPor;
     }
 
-    /**
-     * Obtém atualizado em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getAtualizadoEm() {
         return atualizadoEm;
     }

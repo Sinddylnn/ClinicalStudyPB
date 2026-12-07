@@ -297,7 +297,7 @@ public class CriterioService {
      *
      * @param protocolo protocolo ao qual o critério pertence
      * @param tipo finalidade do critério que será cadastrada ou mantida
-     * @throws RegraNegocioException se o tipo for {@code EXCLUSAO} e o protocolo
+     * @throws RegraNegocioException se o tipo for {@code Exclusão} e o protocolo
      * estiver declarado sem critérios de exclusão
      * @since 1.0
      */

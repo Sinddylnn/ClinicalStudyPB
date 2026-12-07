@@ -6,8 +6,8 @@ package br.edu.uepb.clinicalstudypb.recrutamento;
  * <ul>
  * <li>{@code NAO_AVALIADO}: candidato ainda sem avaliação</li>
  * <li>{@code INCOMPLETA}: falta resposta para um ou mais critérios</li>
- * <li>{@code ELEGIVEL}: avaliação elegível</li>
- * <li>{@code INELEGIVEL}: avaliação inelegível</li>
+ * <li>{@code Elegível}: avaliação elegível</li>
+ * <li>{@code Inelegível}: avaliação inelegível</li>
  * </ul>
  *
  * @author Luiz

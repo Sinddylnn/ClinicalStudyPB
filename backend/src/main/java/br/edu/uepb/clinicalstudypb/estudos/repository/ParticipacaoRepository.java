@@ -31,7 +31,7 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
      * Verifica a inclusão histórica do candidato, mesmo após uma futura retirada.
      *
      * @param candidatoId identificador do candidato
-     * @return resultado da operação
+     * @return {@code true} se o candidato tiver uma participação registrada
      * @since 1.0
      */
     boolean existsByCandidatoId(Long candidatoId);
@@ -40,7 +40,7 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
      * Conta inclusões históricas; uma retirada não libera a vaga.
      *
      * @param estudoId identificador do estudo
-     * @return resultado da operação
+     * @return quantidade de participações históricas do estudo
      * @since 1.0
      */
     long countByEstudoId(Long estudoId);
@@ -56,20 +56,20 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
     long countByEstudoIdAndSituacao(Long estudoId, SituacaoParticipacao situacao);
 
     /**
-     * Indica se ists By Estudo Id And Participante Id.
+     * Verifica se a conta participou do estudo indicado.
      *
      * @param estudoId identificador do estudo
-     * @param participanteId valor de participante id
-     * @return resultado da operação
+     * @param participanteId identificador da conta participante
+     * @return {@code true} se houver participação dessa conta no estudo
      * @since 1.0
      */
     boolean existsByEstudoIdAndParticipanteId(Long estudoId, Long participanteId);
 
     /**
-     * Indica se ists By Participante Id.
+     * Verifica se a conta possui participação em algum estudo.
      *
-     * @param participanteId valor de participante id
-     * @return resultado da operação
+     * @param participanteId identificador da conta participante
+     * @return {@code true} se houver participação dessa conta
      * @since 1.0
      */
     boolean existsByParticipanteId(Long participanteId);
@@ -94,7 +94,7 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, Long
      * Lista as participações de um estudo, incluindo as retiradas.
      *
      * @param estudoId identificador do estudo
-     * @return resultado da operação
+     * @return participações do estudo em ordem crescente de identificador
      * @since 2.0
      */
     List<Participacao> findByEstudoIdOrderByIdAsc(Long estudoId);

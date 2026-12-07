@@ -88,42 +88,22 @@ public class Participacao {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém estudo.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Estudo getEstudo() {
         return estudo;
     }
 
-    /**
-     * Obtém participante.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Usuario getParticipante() {
         return participante;
     }
 
-    /**
-     * Obtém data inclusao.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Instant getDataInclusao() {
         return dataInclusao;
     }
@@ -144,52 +124,27 @@ public class Participacao {
         candidato.registrarParticipacao(this);
     }
 
-    /**
-     * Obtém candidato.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public Candidato getCandidato() {
         return candidato;
     }
 
-    /**
-     * Obtém situacao.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public SituacaoParticipacao getSituacao() {
         return situacao;
     }
 
-    /**
-     * Obtém data retirada.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getDataRetirada() {
         return dataRetirada;
     }
 
-    /**
-     * Obtém motivo retirada.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getMotivoRetirada() {
         return motivoRetirada;
     }
 
-    /**
-     * Obtém retirada por.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Usuario getRetiradaPor() {
         return retiradaPor;
     }
@@ -202,7 +157,8 @@ public class Participacao {
      * @param motivo motivo informado para a retirada
      * @param dataRetirada instante em que a retirada foi registrada
      * @param responsavel usuário que registrou a retirada
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws RegraNegocioException se a participação não estiver ativa ou se o motivo tiver menos de 1
+     * ou mais de 500 caracteres
      * @since 2.0
      */
     public void registrarRetirada(String motivo, Instant dataRetirada, Usuario responsavel) {

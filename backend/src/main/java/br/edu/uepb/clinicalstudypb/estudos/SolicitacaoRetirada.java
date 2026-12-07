@@ -21,7 +21,7 @@ import java.util.Objects;
  * Registra o pedido do participante para sair de um estudo; não processa a retirada sozinho.
  *
  * <p>A retirada em si é feita pelo coordenador com a operação do RF16
- * ({@link Participacao#registrarRetirada}), e só então o pedido passa a {@code CONCLUIDA}.
+ * ({@link Participação#registrarRetirada}), e só então o pedido passa a {@code CONCLUIDA}.
  * Não existe recusa da retirada voluntária.</p>
  *
  * @author Georis
@@ -64,7 +64,7 @@ public class SolicitacaoRetirada {
     }
 
     /**
-     * Cria o pedido PENDENTE a partir de dados já validados pelo serviço.
+     * Cria o pedido Pendente a partir de dados já validados pelo serviço.
      *
      * <p>O motivo é opcional; um texto só com espaços é tratado como ausente.</p>
      *
@@ -80,72 +80,37 @@ public class SolicitacaoRetirada {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
-    /**
-     * Obtém id.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Long getId() {
         return id;
     }
 
-    /**
-     * Obtém participacao.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Participacao getParticipacao() {
         return participacao;
     }
 
-    /**
-     * Obtém motivo.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public String getMotivo() {
         return motivo;
     }
 
-    /**
-     * Obtém situacao.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public SituacaoSolicitacao getSituacao() {
         return situacao;
     }
 
-    /**
-     * Obtém solicitada em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getSolicitadaEm() {
         return solicitadaEm;
     }
 
-    /**
-     * Obtém respondida por.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Usuario getRespondidaPor() {
         return respondidaPor;
     }
 
-    /**
-     * Obtém encerrada em.
-     *
-     * @return resultado da operação
-     * @since 2.0
-     */
+
     public Instant getEncerradaEm() {
         return encerradaEm;
     }
@@ -157,7 +122,7 @@ public class SolicitacaoRetirada {
      *
      * @param responsavel coordenador que efetivou a retirada
      * @param encerradaEm instante da conclusão
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
+     * @throws RegraNegocioException se o pedido não estiver pendente
      * @since 2.0
      */
     public void concluir(Usuario responsavel, Instant encerradaEm) {

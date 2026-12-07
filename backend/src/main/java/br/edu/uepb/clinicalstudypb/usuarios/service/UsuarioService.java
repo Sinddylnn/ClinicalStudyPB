@@ -188,8 +188,7 @@ public class UsuarioService {
      *
      * @param id identificador do usuário que será desativado
      * @return dados da conta após a desativação
-     * @throws RegraNegocioException quando a operação tentaria desativar
-     * o último administrador ativo
+     * @throws RegraNegocioException se o usuário for o último administrador ativo
      * @since 1.0
      */
     @Transactional
@@ -364,8 +363,7 @@ public class UsuarioService {
      * Impede a desativação do último administrador ativo.
      *
      * @param usuario usuário que será desativado
-     * @throws RegraNegocioException quando a operação deixaria o sistema
-     * sem administradores ativos
+     * @throws RegraNegocioException se o usuário for o último administrador ativo
      * @since 1.0
      */
     private void validarDesativacaoDoUltimoAdministrador(Usuario usuario) {

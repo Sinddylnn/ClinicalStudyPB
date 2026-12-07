@@ -2,7 +2,7 @@ package br.edu.uepb.clinicalstudypb.recrutamento;
 
 // <-------------------RESPOSTAS DO CONSENTIMENTO------------------->
 /**
- * PENDENTE representa ausência de registro e não pode ser enviado como resposta.
+ * Pendente representa ausência de registro e não pode ser enviado como resposta.
  *
  *
  * <ul>

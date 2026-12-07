@@ -27,12 +27,7 @@ public class RegraNegocioException extends RuntimeException {
         this.codigo = codigo;
     }
 
-    /**
-     * Obtém codigo.
-     *
-     * @return resultado da operação
-     * @since 1.0
-     */
+
     public String getCodigo() {
         return codigo;
     }
