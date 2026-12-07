@@ -461,7 +461,7 @@ CSRF e documenta também os retornos `401`, `403` e `404`. Não se confunde com
 `GET /participante/visitas/historico`, que retorna apenas o comparecimento do
 próprio participante, sem resultados, motivos ou correções.
 
-`GET /participante/estudos` inclui `dataInclusao`. As respostas de visita do coordenador e o item `VISITA` do histórico incluem `presencaConfirmadaEm`. O encerramento de estudo com solicitação pendente retorna `400 SOLICITACOES_PENDENTES`.
+`GET /participante/estudos` inclui `dataInclusao` e `dataRetirada`. As respostas de visita do coordenador e o item `VISITA` do histórico incluem `presencaConfirmadaEm`. O encerramento de estudo com solicitação pendente retorna `400 SOLICITACOES_PENDENTES`.
 
 O OpenAPI é gerado a partir dos controllers e DTOs existentes. O teste
 `documentaHistoricoCompletoDaParticipacao` consulta `/v3/api-docs` e verifica a

@@ -724,6 +724,7 @@ class DocumentacaoApiTest {
         JsonNode estudos = contrato.path("components").path("schemas")
                 .path("ParticipanteEstudoResposta").path("properties");
         assertThat(estudos.has("dataInclusao")).isTrue();
+        assertThat(estudos.has("dataRetirada")).isTrue();
 
         JsonNode encerramento = rotas.path("/estudos/{id}/estado").path("patch");
         assertThat(encerramento.path("responses").path("400").path("description").asText())

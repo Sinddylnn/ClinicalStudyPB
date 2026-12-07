@@ -63,7 +63,7 @@ public class ParticipanteConsultaController {
     @Operation(summary = "Listar estudos do participante",
             description = "Retorna os estudos em que a conta está incluída, inclusive os retirados, "
             + "identificados por situacaoParticipacao RETIRADA, com dataInclusao histórica, "
-            + "e solicitacoesRetirada.")
+            + "dataRetirada (null se ATIVA) e solicitacoesRetirada.")
     @ApiResponse(responseCode = "200", description = "Estudos da conta; pode ser lista vazia.")
     public List<ParticipanteEstudoResposta> listarEstudos(
             @Parameter(hidden = true) @AuthenticationPrincipal UsuarioAutenticado autenticado) {

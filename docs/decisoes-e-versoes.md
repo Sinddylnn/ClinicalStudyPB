@@ -368,3 +368,9 @@ dos métodos anteriores a 10/11/2026 permanece em `1.0`. O projeto e o contrato
 OpenAPI passam a `2.0-SNAPSHOT` e `2.0`, respectivamente. O sufixo `SNAPSHOT`
 será removido no fechamento da release; a tag `release2` e a GitHub Release
 continuam pendentes da equipe (T134 e T135).
+
+## 07/12/2026 - dataRetirada em /participante/estudos (extra, sem task)
+
+A resposta inclui `dataRetirada` para atender ao layout do Figma no aplicativo mobile.
+O campo é nullable e aditivo, sem alterar a estrutura persistida ou exigir migration.
+Clientes atuais não precisam consumir o novo campo e mantêm o comportamento existente.
