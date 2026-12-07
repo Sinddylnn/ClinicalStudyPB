@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
  * de segurança da aplicação.</p>
  *
  * @author Luiz
- * @version 1.0
+ * @version 1.1
  * @since 23/10/2026
  */
 @RestController
@@ -41,7 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ApiResponses({
     @ApiResponse(responseCode = "401", description = "Sessão ausente, expirada ou conta desativada.",
             content = @Content(schema = @Schema(implementation = ErroApi.class))),
-    @ApiResponse(responseCode = "403", description = "Perfil sem permissão ou CSRF inválido em uma alteração.",
+    @ApiResponse(responseCode = "403", description = "Perfil sem permissão, TROCA_SENHA_OBRIGATORIA ou CSRF inválido em uma alteração.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
 })
 public class UsuarioController {
@@ -69,7 +69,7 @@ public class UsuarioController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cadastrar usuário", description = "Exige administrador e CSRF válido. "
-            + "Cria uma conta ativa com e-mail único e senha protegida por BCrypt. "
+            + "Cria uma conta ativa com e-mail único, senha protegida por BCrypt e troca obrigatória no primeiro acesso. "
             + "A senha admite no máximo 72 bytes em UTF-8, não necessariamente 72 caracteres.",
             parameters = @Parameter(ref = "#/components/parameters/TokenCsrf"))
     @ApiResponses({
@@ -114,11 +114,12 @@ public class UsuarioController {
     @Operation(summary = "Editar usuário", description = "Exige administrador e CSRF válido. "
             + "Atualiza nome, e-mail e perfil; não altera senha nem situação da conta. "
             + "O último administrador ativo não pode perder esse perfil. "
-            + "Vínculos como responsável ou coordenador impedem mudanças incompatíveis de perfil.",
+            + "Vínculos como responsável, coordenador ou participante impedem mudanças incompatíveis de perfil. "
+            + "O e-mail de uma conta com participação em estudo não pode ser alterado, inclusive após retirada.",
             parameters = @Parameter(ref = "#/components/parameters/TokenCsrf"))
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Dados atualizados do usuário."),
-        @ApiResponse(responseCode = "400", description = "Dados inválidos, último administrador ativo ou PERFIL_COM_VINCULOS.",
+        @ApiResponse(responseCode = "400", description = "Dados inválidos, último administrador ativo, PERFIL_COM_VINCULOS ou EMAIL_COM_VINCULOS.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404", description = "Usuário não encontrado.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),

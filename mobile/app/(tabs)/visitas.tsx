@@ -87,7 +87,7 @@ const SITUACAO: Record<
 // Presença confirmada: a visita continua AGENDADA, só a pílula muda
 const CONFIRMADA = { rotulo: 'Confirmada', fundo: '#E0F2F3', texto: '#0E7C86', ponto: '#0E7C86' };
 
-type EstadoPedido = 'PENDENTE' | 'APROVADO' | 'RECUSADO' | 'ENCERRADO';
+type EstadoPedido = 'PENDENTE' | 'APROVADO' | 'RECUSADO' | 'CANCELADO' | 'ENCERRADO';
 
 const ESTADO_PEDIDO: Record<
   EstadoPedido,
@@ -96,15 +96,25 @@ const ESTADO_PEDIDO: Record<
   PENDENTE: { rotulo: 'Pendente', fundo: '#FEF3C7', texto: '#B45309', ponto: '#F59E0B' },
   APROVADO: { rotulo: 'Aprovado', fundo: '#E7F6EC', texto: '#15803D', ponto: '#16A34A' },
   RECUSADO: { rotulo: 'Recusado', fundo: '#FEE2E2', texto: '#B91C1C', ponto: '#EF4444' },
+  CANCELADO: { rotulo: 'Cancelado', fundo: '#F1F5F9', texto: '#64748B', ponto: '#94A3B8' },
   ENCERRADO: { rotulo: 'Encerrado', fundo: '#F1F5F9', texto: '#64748B', ponto: '#94A3B8' },
 };
 
 // Aprovado e recusado são reconhecidos pelos dados da resposta do coordenador
+// Estado do pedido pelo campo situacao da API (SituacaoSolicitacao)
 function estadoDoPedido(pedido: PedidoReagendamento): EstadoPedido {
-  if (pedido.situacao === 'PENDENTE') return 'PENDENTE';
-  if (pedido.dataHoraAprovada) return 'APROVADO';
-  if (pedido.justificativaRecusa) return 'RECUSADO';
-  return 'ENCERRADO';
+  switch (pedido.situacao) {
+    case 'PENDENTE':
+      return 'PENDENTE';
+    case 'APROVADA':
+      return 'APROVADO';
+    case 'RECUSADA':
+      return 'RECUSADO';
+    case 'CANCELADA':
+      return 'CANCELADO';
+    default:
+      return 'ENCERRADO'; // CONCLUIDA é da retirada voluntária e não aparece no reagendamento
+  }
 }
 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];

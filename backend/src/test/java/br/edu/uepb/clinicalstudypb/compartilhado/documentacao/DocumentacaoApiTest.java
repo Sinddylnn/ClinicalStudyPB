@@ -6,6 +6,15 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.CriterioRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.VisitaPrevistaRepository;
 import br.edu.uepb.clinicalstudypb.estudos.repository.ParticipacaoRepository;
 import br.edu.uepb.clinicalstudypb.usuarios.repository.UsuarioRepository;
+import br.edu.uepb.clinicalstudypb.compartilhado.seguranca.UsuarioAutenticado;
+import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
+import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
+import java.util.Optional;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextImpl;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +33,7 @@ import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoReagendamentoRe
 import br.edu.uepb.clinicalstudypb.estudos.repository.SolicitacaoRetiradaRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -39,7 +49,7 @@ import br.edu.uepb.clinicalstudypb.recrutamento.repository.CandidatoRepository;
  * somente neste teste. A execução normal continua exigindo PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 1.2
  * @since 29/11/2026
  */
 @SpringBootTest(properties = "spring.autoconfigure.exclude="
@@ -104,6 +114,7 @@ class DocumentacaoApiTest {
         assertThat(rotas.has("/auth/login")).isTrue();
         assertThat(rotas.has("/auth/sessao")).isTrue();
         assertThat(rotas.has("/auth/logout")).isTrue();
+        assertThat(rotas.has("/auth/senha")).isTrue();
 
         JsonNode login = rotas.path("/auth/login").path("post");
         assertThat(login.path("requestBody").path("content").path("application/json")
@@ -128,8 +139,14 @@ class DocumentacaoApiTest {
                 .isEqualTo("X-CSRF-TOKEN");
         assertThat(componentes.path("schemas").path("LoginEntrada").path("properties")
                 .path("senha").path("writeOnly").asBoolean()).isTrue();
-        assertThat(componentes.path("schemas").path("SessaoResposta").path("properties").size())
-                .isEqualTo(4);
+        JsonNode camposSessao = componentes.path("schemas").path("SessaoResposta").path("properties");
+        assertThat(camposSessao.size()).isEqualTo(5);
+        for (String campo : new String[]{"id", "nome", "email", "perfil", "deveTrocarSenha"}) {
+            assertThat(camposSessao.has(campo)).isTrue();
+        }
+        assertThat(camposSessao.path("deveTrocarSenha").path("type").asText()).isEqualTo("boolean");
+        assertThat(camposSessao.has("senha")).isFalse();
+        assertThat(camposSessao.has("senhaHash")).isFalse();
         assertThat(componentes.path("schemas").has("ErroApi")).isTrue();
 
         // O logout é atendido pelo filtro de segurança e também precisa estar documentado
@@ -138,6 +155,60 @@ class DocumentacaoApiTest {
         assertThat(logout.path("responses").path("204").has("content")).isFalse();
         assertThat(logout.path("parameters").get(0).path("$ref").asText())
                 .isEqualTo("#/components/parameters/TokenCsrf");
+    }
+
+    /**
+     * Confere o contrato gerado para a troca de senha e a proteção das credenciais.
+     *
+     * @throws Exception se a consulta ou leitura do contrato falhar
+     * @since 1.2
+     */
+    @Test
+    void documentaTrocaDaPropriaSenha() throws Exception {
+        String corpo = mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode contrato = json.readTree(corpo);
+        JsonNode rotas = contrato.path("paths");
+        JsonNode troca = rotas.path("/auth/senha").path("put");
+        assertThat(troca.isMissingNode()).isFalse();
+        assertThat(troca.path("security").path(0).has("sessao")).isTrue();
+        boolean temCsrf = false;
+        for (JsonNode parametro : troca.path("parameters")) {
+            temCsrf |= "#/components/parameters/TokenCsrf".equals(parametro.path("$ref").asText());
+        }
+        assertThat(temCsrf).isTrue();
+        assertThat(troca.path("requestBody").path("content").path("application/json")
+                .path("schema").path("$ref").asText()).endsWith("/SenhaAlteracaoEntrada");
+        assertThat(troca.path("responses").path("200").path("content")
+                .path("*/*").path("schema").path("$ref").asText()).endsWith("/SessaoResposta");
+        for (String codigo : new String[]{"400", "401", "403"}) {
+            assertThat(troca.path("responses").path(codigo).path("content")
+                    .path("*/*").path("schema").path("$ref").asText()).endsWith("/ErroApi");
+        }
+        assertThat(troca.path("responses").path("400").path("description").asText())
+                .contains("VALIDACAO_INVALIDA", "SENHA_ATUAL_INCORRETA", "SENHA_NOVA_IGUAL_ATUAL");
+        assertThat(troca.path("responses").path("403").path("description").asText())
+                .contains("CSRF_INVALIDO");
+
+        JsonNode schemas = contrato.path("components").path("schemas");
+        JsonNode entrada = schemas.path("SenhaAlteracaoEntrada");
+        JsonNode campos = entrada.path("properties");
+        assertThat(campos.size()).isEqualTo(2);
+        for (String campo : new String[]{"senhaAtual", "novaSenha"}) {
+            assertThat(campos.path(campo).path("writeOnly").asBoolean()).isTrue();
+            assertThat(campos.path(campo).path("format").asText()).isEqualTo("password");
+            boolean obrigatorio = false;
+            for (JsonNode nome : entrada.path("required")) {
+                obrigatorio |= campo.equals(nome.asText());
+            }
+            assertThat(obrigatorio).as("Campo obrigatório: %s", campo).isTrue();
+        }
+        assertThat(campos.path("novaSenha").path("minLength").asInt()).isEqualTo(8);
+        assertThat(campos.path("novaSenha").path("description").asText()).contains("72 bytes");
+
+        assertThat(rotas.path("/auth/login").path("post").path("responses").path("200")
+                .path("content").path("*/*").path("schema").path("$ref").asText()).endsWith("/SessaoResposta");
     }
 
     // <-------------------CONTRATO ADMINISTRATIVO DE USUÁRIOS------------------->
@@ -199,6 +270,10 @@ class DocumentacaoApiTest {
                 .path("application/json").path("schema").path("$ref").asText())
                 .endsWith("/UsuarioEdicaoEntrada");
 
+        assertThat(rotas.path("/usuarios/{id}").path("put").path("responses").path("400")
+                .path("description").asText()).contains("EMAIL_COM_VINCULOS");
+        assertThat(rotas.path("/usuarios/{id}").path("put").path("responses").path("403")
+                .path("description").asText()).contains("TROCA_SENHA_OBRIGATORIA");
         JsonNode schemas = contrato.path("components").path("schemas");
         JsonNode cadastro = schemas.path("UsuarioCadastroEntrada").path("properties");
         assertThat(cadastro.path("senha").path("writeOnly").asBoolean()).isTrue();
@@ -295,6 +370,47 @@ class DocumentacaoApiTest {
                 .andExpect(jsonPath("$.url").value("/v3/api-docs"))
                 .andExpect(jsonPath("$.withCredentials").value(true));
         mvc.perform(get("/v3/api-docs.yaml")).andExpect(status().isOk());
+    }
+
+    /**
+     * Mantém o Swagger e o OpenAPI acessíveis sem liberar as operações protegidas.
+     *
+     * @throws Exception se alguma requisição falhar
+     * @since 1.1
+     */
+    @Test
+    void disponibilizaDocumentacaoComTrocaPendente() throws Exception {
+        Usuario conta = new Usuario("Pessoa fictícia", "pendente@example.test", "hash-ficticio",
+                PerfilUsuario.PESQUISADOR);
+        ReflectionTestUtils.setField(conta, "id", 99L);
+        conta.exigirTrocaDeSenha();
+        when(usuarios.findById(99L)).thenReturn(Optional.of(conta));
+        UsuarioAutenticado identidade = new UsuarioAutenticado(conta);
+        identidade.eraseCredentials();
+        var autenticacao = UsernamePasswordAuthenticationToken.authenticated(
+                identidade, null, identidade.getAuthorities());
+        MockHttpSession sessao = new MockHttpSession();
+        sessao.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                new SecurityContextImpl(autenticacao));
+
+        mvc.perform(get("/swagger-ui.html").session(sessao)).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/swagger-ui/index.html").session(sessao))
+                .andExpect(status().isOk()).andExpect(content().contentTypeCompatibleWith("text/html"));
+        mvc.perform(get("/swagger-ui/swagger-ui-bundle.js").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/v3/api-docs").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("ClinicalStudyPB API"));
+        mvc.perform(get("/v3/api-docs/swagger-config").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value("/v3/api-docs"));
+        mvc.perform(get("/v3/api-docs.yaml").session(sessao)).andExpect(status().isOk());
+        mvc.perform(get("/auth/sessao").session(sessao)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.deveTrocarSenha").value(true));
+        mvc.perform(get("/estudos").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(get("/v3/api-docs-extra").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        mvc.perform(get("/swagger-ui-extra").session(sessao)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("TROCA_SENHA_OBRIGATORIA"));
+        assertThat(conta.isDeveTrocarSenha()).isTrue();
     }
 
     /**

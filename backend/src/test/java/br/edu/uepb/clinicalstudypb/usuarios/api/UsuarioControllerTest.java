@@ -60,7 +60,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * concorrentes precisa de testes de integração com PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.0
+ * @version 1.2
  * @since 23/10/2026
  */
 @WebMvcTest(UsuarioController.class)
@@ -133,7 +133,7 @@ class UsuarioControllerTest {
     }
 
     /**
-     * Aceita exatamente oito caracteres e armazena somente o hash BCrypt.
+     * Aceita exatamente oito caracteres, armazena somente o hash BCrypt e exige a troca.
      *
      * @throws Exception se a requisição falhar
      * @since 1.0
@@ -146,6 +146,7 @@ class UsuarioControllerTest {
                 .andExpect(jsonPath("$.senha").doesNotExist())
                 .andExpect(jsonPath("$.senhaHash").doesNotExist());
         assertThat(senhas.matches("Senha123", contas.get(10L).getSenhaHash())).isTrue();
+        assertThat(contas.get(10L).isDeveTrocarSenha()).isTrue();
     }
 
     /**
@@ -378,7 +379,7 @@ class UsuarioControllerTest {
         // A primeira leitura é a revalidação da sessão feita pelo filtro de segurança
         ordem.verify(usuarios).findById(1L);
         ordem.verify(usuarios).bloquearAtivosPorPerfil(PerfilUsuario.ADMINISTRADOR);
-        ordem.verify(usuarios).findById(1L);
+        ordem.verify(usuarios).bloquearPorIds(java.util.List.of(1L));
         ordem.verify(usuarios).countByPerfilAndAtivoTrue(PerfilUsuario.ADMINISTRADOR);
     }
 
@@ -602,5 +603,76 @@ class UsuarioControllerTest {
                 new UsuarioEdicaoEntrada("Nome alterado", contas.get(2L).getEmail(), PerfilUsuario.PESQUISADOR))))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("PERFIL_COM_VINCULOS"));
         assertThat(contas.get(2L).getPerfil()).isEqualTo(PerfilUsuario.PARTICIPANTE);
+    }
+
+    /**
+     * Recusa a mudança de e-mail de uma conta com participação, sem alterar seus dados.
+     *
+     * @throws Exception se a requisição falhar
+     * @since 1.1
+     */
+    @Test
+    void impedeTrocarEmailDeParticipanteVinculado() throws Exception {
+        Usuario vinculada = conta(2L, PerfilUsuario.PARTICIPANTE);
+        contas.put(2L, vinculada);
+        when(participacoes.existsByParticipanteId(2L)).thenReturn(true);
+        String emailOriginal = vinculada.getEmail();
+        String nomeOriginal = vinculada.getNome();
+
+        mvc.perform(comoAdmin(put("/usuarios/2")).content(json.writeValueAsString(
+                        new UsuarioEdicaoEntrada("Nome alterado", "novo@example.test", PerfilUsuario.PARTICIPANTE))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("EMAIL_COM_VINCULOS"))
+                .andExpect(jsonPath("$.mensagem").isNotEmpty());
+        assertThat(vinculada.getEmail()).isEqualTo(emailOriginal);
+        assertThat(vinculada.getNome()).isEqualTo(nomeOriginal);
+        assertThat(vinculada.getPerfil()).isEqualTo(PerfilUsuario.PARTICIPANTE);
+    }
+
+    /**
+     * Aceita a edição de nome com e-mail equivalente após normalização.
+     *
+     * @throws Exception se a requisição falhar
+     * @since 1.1
+     */
+    @Test
+    void permiteEmailEquivalenteDeParticipanteVinculado() throws Exception {
+        Usuario vinculada = conta(2L, PerfilUsuario.PARTICIPANTE);
+        contas.put(2L, vinculada);
+        when(participacoes.existsByParticipanteId(2L)).thenReturn(true);
+        String emailOriginal = vinculada.getEmail();
+
+        mvc.perform(comoAdmin(put("/usuarios/2")).content(json.writeValueAsString(
+                        new UsuarioEdicaoEntrada("Novo nome", emailOriginal.toUpperCase(java.util.Locale.ROOT),
+                                PerfilUsuario.PARTICIPANTE))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Novo nome"))
+                .andExpect(jsonPath("$.email").value(emailOriginal));
+        assertThat(vinculada.getNome()).isEqualTo("Novo nome");
+        assertThat(vinculada.getEmail()).isEqualTo(emailOriginal);
+    }
+
+    /**
+     * Permite trocar o e-mail de contas sem participação, mesmo com outros vínculos.
+     *
+     * @param perfil perfil da conta editada
+     * @throws Exception se a requisição falhar
+     * @since 1.1
+     */
+    @ParameterizedTest
+    @EnumSource(value = PerfilUsuario.class, names = {"COORDENADOR", "PESQUISADOR", "PARTICIPANTE"})
+    void permiteTrocarEmailSemParticipacao(PerfilUsuario perfil) throws Exception {
+        Usuario contaEditada = conta(2L, perfil);
+        contas.put(2L, contaEditada);
+        when(participacoes.existsByParticipanteId(2L)).thenReturn(false);
+        when(estudos.existsByResponsavelId(2L)).thenReturn(perfil == PerfilUsuario.PESQUISADOR);
+        when(estudos.existsByCoordenadorId(2L)).thenReturn(perfil == PerfilUsuario.COORDENADOR);
+
+        mvc.perform(comoAdmin(put("/usuarios/2")).content(json.writeValueAsString(
+                        new UsuarioEdicaoEntrada("Pessoa fictícia", "novo@example.test", perfil))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("novo@example.test"))
+                .andExpect(jsonPath("$.perfil").value(perfil.name()));
+        assertThat(contaEditada.getEmail()).isEqualTo("novo@example.test");
     }
 }

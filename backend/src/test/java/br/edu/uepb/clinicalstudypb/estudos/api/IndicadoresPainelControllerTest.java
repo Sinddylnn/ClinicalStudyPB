@@ -157,6 +157,52 @@ class IndicadoresPainelControllerTest {
     }
 
     /**
+     * Recusa uma sessão cuja conta foi desativada após a autenticação.
+     *
+     * @param perfil perfil anteriormente autorizado
+     * @throws Exception se a chamada HTTP simulada falhar
+     * @since 1.0
+     */
+    @ParameterizedTest
+    @EnumSource(value = PerfilUsuario.class,
+            names = {"PESQUISADOR", "COORDENADOR"})
+    void contaDesativadaRecebe401(PerfilUsuario perfil) throws Exception {
+        Usuario usuario = conta(1L, perfil);
+        UsuarioAutenticado autenticado = new UsuarioAutenticado(usuario);
+        usuario.desativar();
+        when(usuarios.findById(1L)).thenReturn(Optional.of(usuario));
+
+        mvc.perform(get(URL).with(user(autenticado)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo")
+                        .value("AUTENTICACAO_NECESSARIA"));
+
+        verifyNoInteractions(indicadores);
+    }
+
+    /**
+     * Recusa uma sessão cuja conta não está mais disponível.
+     *
+     * @param perfil perfil anteriormente autorizado
+     * @throws Exception se a chamada HTTP simulada falhar
+     * @since 1.0
+     */
+    @ParameterizedTest
+    @EnumSource(value = PerfilUsuario.class,
+            names = {"PESQUISADOR", "COORDENADOR"})
+    void contaIndisponivelRecebe401(PerfilUsuario perfil) throws Exception {
+        Usuario usuario = conta(1L, perfil);
+        when(usuarios.findById(1L)).thenReturn(Optional.empty());
+
+        mvc.perform(get(URL).with(user(new UsuarioAutenticado(usuario))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo")
+                        .value("AUTENTICACAO_NECESSARIA"));
+
+        verifyNoInteractions(indicadores);
+    }
+
+    /**
      * Confere o retorno de estudo fora do vínculo autorizado.
      *
      * @param perfil perfil utilizado na consulta

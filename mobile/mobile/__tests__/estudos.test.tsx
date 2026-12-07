@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import EstudosScreen from '../../app/(tabs)/estudos';
 import { listarEstudos } from '../../services/participanteService';
 import type { EstudoParticipante } from '../../services/participanteService';
@@ -14,7 +15,10 @@ jest.mock('expo-font', () => ({
 // A tela usa useFocusEffect, que exige um navegador: aqui ele roda uma vez ao montar
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
-  return { useFocusEffect: (efeito: () => void) => useEffect(efeito, [efeito]) };
+    return {
+    useFocusEffect: (efeito: () => void) => useEffect(efeito, [efeito]),
+    router: { push: jest.fn() },
+  };
 });
 
 // Nenhum teste vai à rede: o serviço é simulado
@@ -101,5 +105,14 @@ describe('Tela de estudos do participante', () => {
     await render(<EstudosScreen />);
 
     expect(await screen.findByText('Carregando seus estudos...')).toBeTruthy();
+  });
+
+    it('abre o detalhe do estudo ao tocar no cartão', async () => {
+    listarEstudosMock.mockResolvedValue([ATIVO]);
+    await render(<EstudosScreen />);
+
+    await fireEvent.press(await screen.findByTestId('cartao-estudo'));
+
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/estudos/[id]', params: { id: '1' } });
   });
 });

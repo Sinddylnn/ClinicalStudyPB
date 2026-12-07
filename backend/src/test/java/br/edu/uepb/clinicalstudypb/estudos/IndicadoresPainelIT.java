@@ -78,6 +78,8 @@ class IndicadoresPainelIT {
     private Long outroEstudoId;
     private Long estudoVazioId;
     private Long estudoEncerradoId;
+    private Long estudoRecrutamentoId;
+    private String[] dadosIndividuais;
 
     /**
      * Configura um schema independente no banco exclusivo de testes.
@@ -125,6 +127,14 @@ class IndicadoresPainelIT {
             Estudo externo = estudo("Outro estudo", responsavelExterno, coordenadorExterno);
             Estudo vazio = estudo("Estudo sem registros", responsavel, vinculado);
             Estudo encerrado = estudo("Estudo encerrado", responsavel, vinculado);
+            Estudo recrutamento = estudo("Estudo em recrutamento", responsavel, vinculado);
+            recrutamento.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
+            for (SituacaoElegibilidade situacao : SituacaoElegibilidade.values()) {
+                Candidato candidato = new Candidato(recrutamento, "Candidato " + situacao,
+                        situacao.name() + "@example.test");
+                candidato.atualizarElegibilidade(situacao);
+                entidades.persist(candidato);
+            }
             encerrado.alterarEstado(EstadoEstudo.ENCERRADO, "Encerramento antecipado");
 
             estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
@@ -152,6 +162,11 @@ class IndicadoresPainelIT {
             visita(retirada, primeira, agora.minus(2, ChronoUnit.DAYS),
                     SituacaoVisita.REALIZADA, null, vinculado, agora.minus(1, ChronoUnit.DAYS));
             retirada.registrarRetirada("Retirada solicitada", agora, vinculado);
+            dadosIndividuais = new String[]{
+                    ativa.getParticipante().getNome(), ativa.getParticipante().getEmail(),
+                    retirada.getParticipante().getNome(), retirada.getParticipante().getEmail(),
+                    "Candidato sem inclusão", "candidato-pendente@example.test",
+                    "Retirada solicitada"};
             visita(ativa, segunda, agora.minus(1, ChronoUnit.DAYS),
                     SituacaoVisita.AGENDADA, null, vinculado, agora);
             visita(ativa, terceira, agora.plus(1, ChronoUnit.DAYS),
@@ -171,6 +186,7 @@ class IndicadoresPainelIT {
             outroEstudoId = externo.getId();
             estudoVazioId = vazio.getId();
             estudoEncerradoId = encerrado.getId();
+            estudoRecrutamentoId = recrutamento.getId();
             pesquisador = new UsuarioAutenticado(responsavel);
             coordenador = new UsuarioAutenticado(vinculado);
             outroPesquisador = new UsuarioAutenticado(responsavelExterno);
@@ -200,6 +216,23 @@ class IndicadoresPainelIT {
     @Test
     void estudoSemRegistrosRetornaZeros() throws Exception {
         conferirIndicadores(pesquisador, estudoVazioId, 0, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere todos os candidatos, independentemente da elegibilidade e sem inclusões. */
+    @Test
+    void estudoEmRecrutamentoContaCandidatosSemInclusao() throws Exception {
+        conferirIndicadores(pesquisador, estudoRecrutamentoId, 4, 0, 0, 0, 0, 0);
+        conferirIndicadores(coordenador, estudoRecrutamentoId, 4, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere que estudos inexistentes retornam 404 para ambos os perfis autorizados. */
+    @Test
+    void estudoInexistenteRetorna404() throws Exception {
+        for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{pesquisador, coordenador}) {
+            mvc.perform(get(URL, Long.MAX_VALUE).with(user(usuario)))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
+        }
     }
 
     /** Confere o bloqueio de ambos os perfis sem vínculo com o estudo. */
@@ -245,6 +278,35 @@ class IndicadoresPainelIT {
     void coordenadorBaixaRelatorioDeEstudoEncerrado() throws Exception {
         conferirRelatorio(coordenador, estudoEncerradoId, "Estudo encerrado", "Encerrado",
                 0, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere o relatório de recrutamento para os dois perfis autorizados. */
+    @Test
+    void relatorioDeEstudoEmRecrutamentoContaCandidatosSemInclusao() throws Exception {
+        conferirRelatorio(pesquisador, estudoRecrutamentoId, "Estudo em recrutamento",
+                "Recrutamento", 4, 0, 0, 0, 0, 0);
+        conferirRelatorio(coordenador, estudoRecrutamentoId, "Estudo em recrutamento",
+                "Recrutamento", 4, 0, 0, 0, 0, 0);
+    }
+
+    /** Confere que o PDF não expõe dados individuais dos registros do estudo. */
+    @Test
+    void relatorioNaoExpoeDadosIndividuais() throws Exception {
+        for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{pesquisador, coordenador}) {
+            var resposta = mvc.perform(get(URL_RELATORIO, estudoId).with(user(usuario))
+                            .accept(MediaType.APPLICATION_PDF, MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PDF))
+                    .andReturn().getResponse();
+            byte[] arquivo = resposta.getContentAsByteArray();
+            assertThat(resposta.getHeader(HttpHeaders.CONTENT_LENGTH))
+                    .isEqualTo(String.valueOf(arquivo.length));
+            try (var documento = Loader.loadPDF(arquivo)) {
+                String texto = new PDFTextStripper().getText(documento);
+                assertThat(texto).contains("Total de candidatos: 3", "Total de incluídos: 2")
+                        .doesNotContain(dadosIndividuais);
+            }
+        }
     }
 
     /** Confere que usuários sem vínculo e estudos inexistentes não retornam PDF. */

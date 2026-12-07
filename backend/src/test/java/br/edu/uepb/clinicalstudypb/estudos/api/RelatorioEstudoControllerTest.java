@@ -125,6 +125,76 @@ class RelatorioEstudoControllerTest {
     }
 
     /**
+     * Recusa uma sessão cuja conta foi desativada após a autenticação.
+     *
+     * @param perfil perfil anteriormente autorizado
+     * @throws Exception se a chamada HTTP simulada falhar
+     * @since 1.0
+     */
+    @ParameterizedTest
+    @EnumSource(value = PerfilUsuario.class, names = {"PESQUISADOR", "COORDENADOR"})
+    void contaDesativadaRecebe401(PerfilUsuario perfil) throws Exception {
+        Usuario usuario = conta(1L, perfil);
+        UsuarioAutenticado autenticado = new UsuarioAutenticado(usuario);
+        usuario.desativar();
+        when(usuarios.findById(1L)).thenReturn(Optional.of(usuario));
+
+        mvc.perform(get(URL).accept(MediaType.APPLICATION_PDF, MediaType.APPLICATION_JSON)
+                        .with(user(autenticado)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(header().doesNotExist(HttpHeaders.CONTENT_DISPOSITION))
+                .andExpect(jsonPath("$.codigo").value("AUTENTICACAO_NECESSARIA"));
+        verifyNoInteractions(relatorios);
+    }
+
+    /**
+     * Recusa uma sessão cuja conta não está mais disponível.
+     *
+     * @param perfil perfil anteriormente autorizado
+     * @throws Exception se a chamada HTTP simulada falhar
+     * @since 1.0
+     */
+    @ParameterizedTest
+    @EnumSource(value = PerfilUsuario.class, names = {"PESQUISADOR", "COORDENADOR"})
+    void contaIndisponivelRecebe401(PerfilUsuario perfil) throws Exception {
+        Usuario usuario = conta(1L, perfil);
+        when(usuarios.findById(1L)).thenReturn(Optional.empty());
+
+        mvc.perform(get(URL).accept(MediaType.APPLICATION_PDF, MediaType.APPLICATION_JSON)
+                        .with(user(new UsuarioAutenticado(usuario))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(header().doesNotExist(HttpHeaders.CONTENT_DISPOSITION))
+                .andExpect(jsonPath("$.codigo").value("AUTENTICACAO_NECESSARIA"));
+        verifyNoInteractions(relatorios);
+    }
+
+    /**
+     * Confere que o nome do arquivo corresponde ao estudo solicitado.
+     *
+     * @throws Exception se a chamada HTTP simulada falhar
+     * @since 1.0
+     */
+    @Test
+    void identificadorDoEstudoDefineNomeDoArquivo() throws Exception {
+        Usuario usuario = conta(1L, PerfilUsuario.COORDENADOR);
+        byte[] pdf = "%PDF-1.4\n".getBytes(StandardCharsets.US_ASCII);
+        when(relatorios.gerar(eq(42L), any(UsuarioAutenticado.class))).thenReturn(pdf);
+
+        mvc.perform(get("/estudos/42/relatorio").accept(MediaType.APPLICATION_PDF, MediaType.APPLICATION_JSON)
+                        .with(user(new UsuarioAutenticado(usuario))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"relatorio-estudo-42.pdf\""))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                .andExpect(header().string(HttpHeaders.CONTENT_LENGTH, String.valueOf(pdf.length)))
+                .andExpect(content().bytes(pdf));
+        verify(relatorios).gerar(eq(42L), any(UsuarioAutenticado.class));
+    }
+
+    /**
      * Preserva a resposta de estudo inexistente ou fora do vínculo autorizado.
      *
      * @param perfil perfil utilizado na consulta

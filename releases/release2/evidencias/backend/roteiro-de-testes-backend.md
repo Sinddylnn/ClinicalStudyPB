@@ -21,6 +21,10 @@ Para cada requisito com teste executado, registre:
 | RF16: retirada do participante | Georis | Retirar participante e cancelar visitas pendentes | Tentar retirar novamente a participação |
 | RF17: consultar estudos do participante | Georis | Participante consultar seus estudos | Consultar sem sessão autenticada |
 | RF18: próximas visitas e histórico | Georis | Consultar próximas visitas e histórico (resposta vazia no print) | Consultar estudo sem vínculo com o participante |
+| RF19: confirmação de presença e reagendamento | Luiz | Confirmar presença, solicitar, aprovar e recusar reagendamento | Solicitação duplicada (409) |
+| RF20: retirada voluntária | Luiz | Solicitar e concluir retirada | Solicitação duplicada (409) ou conclusão repetida (400) |
+| RF21: painel de indicadores | Luiz | Coordenador consultar indicadores | Participante sem permissão (403) |
+| RF22: relatório PDF | Luiz | Pesquisador baixar relatório PDF | Consulta sem autenticação (401) |
 
 Os testes do Postman são de responsabilidade da Gabriela.
 
@@ -29,15 +33,16 @@ Os testes do Postman são de responsabilidade da Gabriela.
 ```text
 releases/release2/evidencias/backend/
 ├── spring/
-│   ├── rf12-testes-spring.png
-│   ├── rf13-testes-spring.png
-│   ├── rf14-testes-spring.png
-│   ├── rf15-testes-spring.png
-│   ├── rf16-testes-spring.png
-│   ├── rf17-testes-spring.png
-│   └── rf18-testes-spring.png
+│   ├── rf12-testes-spring.png ... rf22-testes-spring.png
+│   ├── testes-spring-suite-completa-sprint04.png
+│   └── testes-spring-integracao-sprint04.png
 ├── swagger/
-│   └── rf12/ ... rf18/                     (prints 01-rfXX-descricao.png e roteiro.md)
+│   └── rf12/ ... rf22/ (prints 01-rfXX-descricao.png e roteiro.md)
+├── jacoco/
+│   ├── cobertura-jacoco.png (Sprint 3)
+│   ├── resumo-cobertura-terminal.png (Sprint 3)
+│   ├── cobertura-jacoco-sprint04.png
+│   └── resumo-cobertura-terminal-sprint04.png
 └── postman/
     ├── rf12/ ... rf18/     (prints 01-rfXX-descricao.png)
     ├── rf21/ e rf22/       (painel e relatório, prints 01-rfXX-descricao.png)
@@ -69,16 +74,42 @@ No PowerShell, coloque o argumento `-Dtest` entre aspas. A captura deve mostrar 
 | RF15 | `HistoricoParticipacaoControllerTest`, `HistoricoParticipacaoServiceTest` | `rf15-testes-spring.png` |
 | RF16 | `RetiradaParticipanteControllerTest`, `RetiradaParticipanteServiceTest` | `rf16-testes-spring.png` |
 | RF17 e RF18 | `ParticipanteConsultaControllerTest`, `ParticipanteConsultaServiceTest` | `rf17-testes-spring.png`, `rf18-testes-spring.png` |
+| RF19 | `VisitaParticipanteServiceTest`, `VisitaParticipanteControllerTest`, `SolicitacaoReagendamentoServiceTest`, `SolicitacaoReagendamentoControllerTest`, `SolicitacaoReagendamentoTest`, `AcompanhamentoPersistenciaIT`, `ParticipantePedidosConcorrenciaIT`, `ParticipantePedidosPersistenciaIT`, `SolicitacaoReagendamentoConcorrenciaIT`, `SolicitacaoReagendamentoPersistenciaIT` | `rf19-testes-spring.png` |
+| RF20 | `SolicitacaoRetiradaServiceTest`, `SolicitacaoRetiradaParticipanteControllerTest`, `SolicitacaoRetiradaControllerTest`, `RetiradaParticipanteServiceTest`, `RetiradaParticipanteControllerTest`, `SolicitacaoRetiradaTest`, `ParticipantePedidosPersistenciaIT`, `ParticipantePedidosConcorrenciaIT`, `AcompanhamentoPersistenciaIT` | `rf20-testes-spring.png` |
+| RF21 | `IndicadoresPainelServiceTest`, `IndicadoresPainelControllerTest`, `IndicadoresPainelIT` | `rf21-testes-spring.png` |
+| RF22 | `RelatorioEstudoServiceTest`, `RelatorioEstudoControllerTest`, `IndicadoresPainelIT` | `rf22-testes-spring.png` |
 
 Exemplo: `./mvnw "-Dtest=VisitaAgendadaControllerTest,VisitaAgendadaServiceTest" test`. A suíte completa, com os testes de banco, usa `./mvnw -B verify "-Dtest=*Test,*IT"` e as variáveis `CLINICALSTUDYPB_TEST_DB_*` do banco de testes.
 
-**Execuções sem captura correspondente:** as classes `ParticipacaoConsultaControllerTest`, `DocumentacaoApiTest`, `AcompanhamentoPersistenciaIT` e `ResultadoAtividadePersistenciaIT` aparecem na tabelona, mas não nos prints Spring anexados. Por isso, seus 24 casos estão identificados como **Não comprovado** até haver evidência de execução. Um comando listado neste roteiro não substitui a captura nem comprova que a classe foi executada.
+**Histórico da Sprint 3 — execuções sem captura correspondente:** as classes `ParticipacaoConsultaControllerTest`, `DocumentacaoApiTest`, `AcompanhamentoPersistenciaIT` e `ResultadoAtividadePersistenciaIT` aparecem na tabelona, mas não nos prints Spring anexados. Por isso, seus 24 casos estão identificados como **Não comprovado** até haver evidência de execução. Um comando listado neste roteiro não substitui a captura nem comprova que a classe foi executada.
+
+### Execução da Sprint 4 — RF19 a RF22
+
+| Requisito | Testes aprovados | Evidência |
+|---|---:|---|
+| RF19 | 202 | [Spring](spring/rf19-testes-spring.png) |
+| RF20 | 146 | [Spring](spring/rf20-testes-spring.png) |
+| RF21 | 43 | [Spring](spring/rf21-testes-spring.png) |
+| RF22 | 37 | [Spring](spring/rf22-testes-spring.png) |
+
+As execuções específicas compartilham classes; seus totais não devem ser somados. A regressão foi executada com `mvnw.cmd -B clean verify` e `mvnw.cmd -B "-Dtest=*IT" test`, com PostgreSQL 17.11 isolado e as variáveis `CLINICALSTUDYPB_TEST_DB_*` configuradas. As capturas nativas do CMD mostram 886 testes na [suíte padrão](spring/testes-spring-suite-completa-sprint04.png) e 115 na [suíte de integração](spring/testes-spring-integracao-sprint04.png), todos aprovados, sem falhas, erros ou testes ignorados. Foram acrescentados 37 casos (31 da suíte padrão e 6 de integração).
+
+Os registros da Sprint 3 acima foram preservados como histórico; a execução completa da Sprint 4 está documentada separadamente. Os roteiros RF19 a RF22 usam dados fictícios das migrations V4 e V13 em banco descartável, com IDs descobertos pela API.
 
 ## 6. Swagger
 
 Nos prints, registre a requisição executada e sua resposta, com endpoint, status HTTP e JSON; a seção "Example Value" sozinha não comprova o teste. Quando necessário, autentique-se como coordenador ou participante pelo fluxo de CSRF e login descrito na documentação. Os dados são fictícios. Cada cenário registrado na tabela aponta para sua captura e para o roteiro correspondente em `swagger/rfXX/`.
 
-Os roteiros Swagger estão em `swagger/rf12/roteiro.md` a `swagger/rf18/roteiro.md`. Os testes manuais cadastrados com capturas totalizam 24 cenários.
+Os roteiros Swagger estão em `swagger/rf12/roteiro.md` a `swagger/rf22/roteiro.md`. São 24 cenários da Sprint 3 e 14 da Sprint 4, totalizando **38 cenários cadastrados com capturas**.
+
+| Requisito | Cenários da Sprint 4 | Roteiro |
+|---|---:|---|
+| RF19 | 6 | [Confirmação e reagendamento](swagger/rf19/roteiro.md) |
+| RF20 | 4 | [Retirada voluntária](swagger/rf20/roteiro.md) |
+| RF21 | 2 | [Painel de indicadores](swagger/rf21/roteiro.md) |
+| RF22 | 2 | [Relatório PDF](swagger/rf22/roteiro.md) |
+
+As capturas mostram as respostas reais, com tokens ocultados. O PDF da RF22 tem sua disponibilização comprovada no Swagger; conteúdo e privacidade são verificados nos testes Spring.
 
 ## 7. Postman
 
@@ -107,9 +138,28 @@ Rotas cobertas:
 
 ## 8. Cobertura (JaCoCo)
 
+### Sprint 3 — histórico
+
 A execução completa da suíte do backend (`./mvnw -B verify` após `./mvnw -B test "-Dtest=*IT"`) totalizou **586 testes executados sem falhas** (`0` erros, `0` falhas).
 
 - **Cobertura total de linhas:** **97,7%** (`1891` de `1936` linhas cobertas).
 - **Cobertura dos pacotes de negócio (`.service`, meta mínima de 80%):** **98,1%** (`1010` de `1030` linhas cobertas) - com `estudos.service` em **97%** de instruções, `recrutamento.service` em **95%** e `usuarios.service` em **97%**.
 
 Evidência: [cobertura-jacoco.png](jacoco/cobertura-jacoco.png)
+
+### Sprint 4 — RF19 a RF22
+
+A regressão completa do commit `3a86d544a3b56403c7753c420e9b0caa4c1580c1` totalizou **1.001 testes aprovados** (886 da suíte padrão e 115 de integração), com 0 falhas, 0 erros e 0 ignorados. O relatório acumula as duas execuções.
+
+| Métrica | Cobertura |
+|---|---:|
+| Instruções | 98,11% |
+| Branches | 89,96% |
+| Linhas | 98,59% |
+| Métodos | 98,18% |
+| Classes | 100,00% |
+| Linhas dos pacotes de serviço | 98,47% |
+
+Os limites configurados no JaCoCo foram atendidos. A cobertura indica código executado, não ausência de defeitos. As medições das Sprints 3 e 4 correspondem a versões distintas do projeto.
+
+Evidências: [relatório JaCoCo da Sprint 4](jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal da Sprint 4](jacoco/resumo-cobertura-terminal-sprint04.png).
