@@ -107,8 +107,8 @@ A coleção cria usuários, estudos e candidatos de teste com e-mails únicos (t
 8. **Agendamento e reagendamento (coordenador).**
 9. **Participante e sessão do app:** login, logout, estudos, próximas visitas e histórico, com os acessos negados.
 10. **Registro de visitas, correções e resultados (coordenador),** com uma conferência do painel com visita ausente (RF21).
-11. **Pedidos do participante (RF19 e RF20):** confirmação de presença, pedidos de reagendamento e de retirada, aprovação e recusa pelo coordenador, 401 sem sessão, 403 por perfil e 404 para outro participante ou coordenador sem vínculo.
-12. **Histórico, retirada e acesso por perfil**, com duas conferências do painel de indicadores (antes e depois da retirada) e a conferência dos pedidos encerrados pela retirada (RF19 e RF20).
+11. **Pedidos do participante (RF19 e RF20):** confirmação de presença, pedidos de reagendamento e de retirada, aprovação e recusa pelo coordenador, 401 sem sessão, 403 por perfil e 404 para outro participante ou coordenador sem vínculo, com uma conferência do painel de indicadores com visita pendente (RF21).
+12. **Histórico, retirada e acesso por perfil**, com a conferência do painel de indicadores depois da retirada e a conferência dos pedidos encerrados pela retirada (RF19 e RF20).
 13. **Painel de indicadores e relatório (RF21 e RF22):** contagens e relatório PDF para pesquisador e coordenador, 400, 401 e 404, acesso negado (403) para Administrador e Participante, e 404 para pesquisador e coordenador sem vínculo com o estudo.
 14. **Encerrar sessão:** logout (204) e rota protegida (401).
 

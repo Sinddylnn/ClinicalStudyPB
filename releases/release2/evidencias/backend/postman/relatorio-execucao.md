@@ -27,8 +27,8 @@ A execução base da Release 1, com 102 testes, continua registrada em [00-runne
 | 8 | Agendamento, reagendamento e consulta de visita (Coordenador) | RF12 |
 | 9 | Participante e sessão do aplicativo móvel: login, logout, estudos, próximas visitas, histórico e acessos negados | RF17, RF18 e sessão do app |
 | 10 | Registro de visitas, correções e resultados (Coordenador), com conferência do painel com visita ausente | RF13, RF14 e RF21 |
-| 11 | Pedidos do participante: confirmação de presença, pedidos de reagendamento e de retirada, aprovação e recusa pelo coordenador, acessos negados e outro participante | RF19 e RF20 |
-| 12 | Histórico, retirada e acesso por perfil, com duas conferências do painel antes e depois da retirada e a conferência dos pedidos encerrados pela retirada | RF15, RF16, RF19, RF20 e RF21 |
+| 11 | Pedidos do participante: confirmação de presença, pedidos de reagendamento e de retirada, aprovação e recusa pelo coordenador, acessos negados e outro participante, com conferência do painel com visita pendente | RF19, RF20 e RF21 |
+| 12 | Histórico, retirada e acesso por perfil, com a conferência do painel depois da retirada e a conferência dos pedidos encerrados pela retirada | RF15, RF16, RF19, RF20 e RF21 |
 | 13 | Painel de indicadores e relatório PDF: contagens, perfis, erros 400, 401 e 404 e acesso negado | RF21 e RF22 |
 | 14 | Encerrar sessão e rota protegida sem sessão | RF02 |
 
