@@ -297,6 +297,14 @@
   overflow-wrap: anywhere;
 }
 
+/* Presença confirmada pelo participante no aplicativo, só em visitas ainda agendadas */
+.agendamento-visita-presenca {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: #15803d;
+}
+
 /* Reagendar, registrar (RF13) e corrigir: quebram linha no celular sem estourar a largura */
 .agendamento-visita-acoes {
   display: flex;

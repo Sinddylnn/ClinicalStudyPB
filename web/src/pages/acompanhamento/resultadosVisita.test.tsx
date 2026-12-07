@@ -52,6 +52,7 @@ const VISITA: VisitaAgendada = {
   motivo: null,
   registradoPorId: 3,
   registradoEm: '2026-11-11T13:00:00Z',
+  presencaConfirmadaEm: null,
 };
 
 const PROTOCOLO = {

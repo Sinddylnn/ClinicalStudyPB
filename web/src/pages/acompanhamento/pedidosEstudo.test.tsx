@@ -154,6 +154,18 @@ describe('PedidosEstudo: listagem', () => {
     expect(within(await linhaDe('João Pereira')).getByText('Sem motivo informado')).toBeInTheDocument();
   });
 
+  it('mostra "Sem motivo informado" quando o motivo é texto vazio', async () => {
+    renderizar(
+      criarServicos({
+        listarReagendamentosPendentes: vi.fn().mockResolvedValue([{ ...REAGENDAMENTO, motivo: '' }]),
+        listarRetiradasPendentes: vi.fn().mockResolvedValue([{ ...RETIRADA, motivo: '' }]),
+      }),
+    );
+
+    expect(within(await linhaDe('Maria Souza')).getByText('Sem motivo informado')).toBeInTheDocument();
+    expect(within(await linhaDe('João Pereira')).getByText('Sem motivo informado')).toBeInTheDocument();
+  });
+
   it('sem pedidos, cada seção mostra "Nenhum pedido pendente"', async () => {
     renderizar(
       criarServicos({

@@ -71,6 +71,11 @@ export type ItemHistoricoVisita = {
    */
   registradoPorNome?: string | null;
   registradoEm: string | null;
+  /**
+   * Quando o participante confirmou presença pelo aplicativo (Instant, ISO 8601); null quando não houve
+   * confirmação ou depois que a data da visita muda.
+   */
+  presencaConfirmadaEm: string | null;
   resultados: ResultadoHistorico[];
   correcoes: CorrecaoVisita[];
 };
@@ -105,6 +110,8 @@ export type VisitaAgendada = {
   motivo: string | null;
   registradoPorId: number | null;
   registradoEm: string | null;
+  /** Quando o participante confirmou presença; null sem confirmação ou depois que a data muda. */
+  presencaConfirmadaEm: string | null;
 };
 
 /** Resultado fictício de uma atividade prevista, com quem registrou e quem editou por último. */
@@ -143,7 +150,10 @@ export type ReagendamentoEntrada = {
  * Visita agendada como a tela de agendamento lista. Só usa campos que o item do histórico também traz:
  * o histórico do contrato não devolve o visitaPrevistaId, que o reagendamento não precisa.
  */
-export type ResumoVisitaAgendada = Pick<VisitaAgendada, 'id' | 'nomeVisita' | 'dataHora' | 'situacao' | 'motivo'> & {
+export type ResumoVisitaAgendada = Pick<
+  VisitaAgendada,
+  'id' | 'nomeVisita' | 'dataHora' | 'situacao' | 'motivo' | 'presencaConfirmadaEm'
+> & {
   /** Visita com resultado de atividade (RF14): a correção da situação fica bloqueada. */
   possuiResultados: boolean;
 };
@@ -274,7 +284,13 @@ export const servicoAcompanhamentoApi: ServicoAcompanhamento = {
     const { data } = await api.get<HistoricoParticipacao>(
       `/estudos/${estudoId}/participacoes/${participacaoId}/historico`,
     );
-    return data;
+    // Versões do backend sem a confirmação de presença não mandam o campo: a tela trata como null
+    return {
+      ...data,
+      itens: data.itens.map((item) =>
+        item.tipo === 'VISITA' ? { ...item, presencaConfirmadaEm: item.presencaConfirmadaEm ?? null } : item,
+      ),
+    };
   },
   // Deriva as visitas dos itens do histórico, já que o PR #41 não tem rota que as liste
   async listarVisitas(estudoId, participacaoId) {
@@ -287,6 +303,7 @@ export const servicoAcompanhamentoApi: ServicoAcompanhamento = {
         dataHora: v.dataHora,
         situacao: v.situacao,
         motivo: v.motivo,
+        presencaConfirmadaEm: v.presencaConfirmadaEm,
         possuiResultados: v.resultados.length > 0,
       }));
   },

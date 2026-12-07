@@ -64,6 +64,7 @@ const VISITAS: ResumoVisitaAgendada[] = [
     dataHora: '2026-12-10T12:00:00Z',
     situacao: 'AGENDADA',
     motivo: null,
+    presencaConfirmadaEm: null,
     possuiResultados: false,
   },
   {
@@ -72,6 +73,7 @@ const VISITAS: ResumoVisitaAgendada[] = [
     dataHora: '2026-10-30T12:00:00Z',
     situacao: 'REALIZADA',
     motivo: null,
+    presencaConfirmadaEm: null,
     possuiResultados: true,
   },
 ];
@@ -86,6 +88,7 @@ const resposta = (parcial: Partial<VisitaAgendada>): VisitaAgendada => ({
   motivo: null,
   registradoPorId: null,
   registradoEm: null,
+  presencaConfirmadaEm: null,
   ...parcial,
 });
 
@@ -185,6 +188,30 @@ describe('AgendamentoVisitas', () => {
     expect(within(itens[0]).queryByRole('button')).not.toBeInTheDocument();
     expect(within(itens[0]).getByText('Correção bloqueada: a visita já tem resultados registrados.')).toBeInTheDocument();
     expect(within(itens[1]).getByRole('button', { name: 'Reagendar Visita final' })).toBeInTheDocument();
+  });
+
+  it('mostra a confirmação de presença abaixo da data da visita agendada, no horário de Recife', async () => {
+    const visitas: ResumoVisitaAgendada[] = [
+      { ...VISITAS[0], presencaConfirmadaEm: '2026-12-05T17:30:00Z' },
+      // Visita já realizada: a confirmação não aparece na lista
+      { ...VISITAS[1], presencaConfirmadaEm: '2026-10-29T18:00:00Z' },
+    ];
+    renderizar(criarServicos({ acompanhamento: { listarVisitas: vi.fn().mockResolvedValue(visitas) } }));
+    await screen.findByRole('heading', { name: 'Agendar visita' });
+
+    const itens = within(listaVisitas()).getAllByRole('listitem');
+    expect(within(itens[1]).getByText('Presença confirmada em 05/12/2026 às 14:30')).toHaveClass(
+      'agendamento-visita-presenca',
+    );
+    expect(within(itens[0]).queryByText(/Presença confirmada/)).not.toBeInTheDocument();
+  });
+
+  it('não mostra a confirmação de presença quando o participante não confirmou', async () => {
+    renderizar(criarServicos());
+    await screen.findByRole('heading', { name: 'Agendar visita' });
+
+    expect(within(listaVisitas()).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(listaVisitas()).queryByText(/Presença confirmada/)).not.toBeInTheDocument();
   });
 
   it('limita a data entre o maior de hoje e o início do estudo, e o fim do estudo', async () => {
@@ -468,6 +495,7 @@ const HOJE: ResumoVisitaAgendada = {
   dataHora: '2026-11-14T12:00:00Z',
   situacao: 'AGENDADA',
   motivo: null,
+  presencaConfirmadaEm: null,
   possuiResultados: false,
 };
 const AUSENTE: ResumoVisitaAgendada = {
@@ -476,6 +504,7 @@ const AUSENTE: ResumoVisitaAgendada = {
   dataHora: '2026-11-06T12:00:00Z',
   situacao: 'AUSENTE',
   motivo: 'Participante não compareceu.',
+  presencaConfirmadaEm: null,
   possuiResultados: false,
 };
 const CANCELADA_FUTURA: ResumoVisitaAgendada = {
@@ -484,6 +513,7 @@ const CANCELADA_FUTURA: ResumoVisitaAgendada = {
   dataHora: '2026-12-01T12:00:00Z',
   situacao: 'CANCELADA',
   motivo: 'Unidade fechada.',
+  presencaConfirmadaEm: null,
   possuiResultados: false,
 };
 const VISITAS_REGISTRO = [VISITAS[0], HOJE, AUSENTE, CANCELADA_FUTURA];

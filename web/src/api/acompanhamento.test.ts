@@ -58,6 +58,7 @@ const VISITA: VisitaAgendada = {
   motivo: null,
   registradoPorId: 12,
   registradoEm: '2026-11-12T13:00:00Z',
+  presencaConfirmadaEm: null,
 };
 
 const RESULTADO: ResultadoAtividade = {
@@ -92,6 +93,40 @@ describe('servicoAcompanhamentoApi', () => {
     simularBackend({ 'GET /estudos/30/participacoes/120/historico': { status: 200, data: HISTORICO } });
 
     expect(await servicoAcompanhamentoApi.obterHistorico(30, 120)).toEqual(HISTORICO);
+  });
+
+  it('obterHistorico e listarVisitas: repassam presencaConfirmadaEm e tratam a ausência do campo como null', async () => {
+    const visita = {
+      tipo: 'VISITA',
+      nomeVisita: 'Visita inicial',
+      dataHora: '2026-12-10T12:00:00Z',
+      situacao: 'AGENDADA',
+      motivo: null,
+      registradoPorId: null,
+      registradoEm: null,
+      resultados: [],
+      correcoes: [],
+    };
+    simularBackend({
+      'GET /estudos/30/participacoes/120/historico': {
+        status: 200,
+        data: {
+          participacaoId: 120,
+          itens: [
+            { ...visita, visitaAgendadaId: 7, presencaConfirmadaEm: '2026-12-05T17:30:00Z' },
+            // Backend sem o campo
+            { ...visita, visitaAgendadaId: 8 },
+          ],
+        },
+      },
+    });
+
+    const { itens } = await servicoAcompanhamentoApi.obterHistorico(30, 120);
+    expect(itens).toMatchObject([{ presencaConfirmadaEm: '2026-12-05T17:30:00Z' }, { presencaConfirmadaEm: null }]);
+    expect((await servicoAcompanhamentoApi.listarVisitas(30, 120)).map((v) => v.presencaConfirmadaEm)).toEqual([
+      '2026-12-05T17:30:00Z',
+      null,
+    ]);
   });
 
   it('obterHistorico: repassa o 404 de participação fora do vínculo', async () => {
@@ -229,6 +264,7 @@ describe('servicoAcompanhamentoApi', () => {
           motivo: null,
           registradoPorId: null,
           registradoEm: null,
+          presencaConfirmadaEm: null,
           resultados: [],
           correcoes: [],
         },
@@ -241,6 +277,7 @@ describe('servicoAcompanhamentoApi', () => {
           motivo: null,
           registradoPorId: 12,
           registradoEm: '2026-11-05T13:00:00Z',
+          presencaConfirmadaEm: null,
           resultados: [{ atividadePrevistaId: 5, descricaoAtividade: 'Medir a pressão.', texto: 'Ok.' }],
           correcoes: [],
         },
@@ -253,6 +290,7 @@ describe('servicoAcompanhamentoApi', () => {
           motivo: 'Unidade fechada.',
           registradoPorId: 12,
           registradoEm: '2026-11-10T13:00:00Z',
+          presencaConfirmadaEm: null,
           resultados: [],
           correcoes: [],
         },
@@ -268,6 +306,7 @@ describe('servicoAcompanhamentoApi', () => {
         dataHora: '2026-11-12T12:00:00Z',
         situacao: 'AGENDADA',
         motivo: null,
+        presencaConfirmadaEm: null,
         possuiResultados: false,
       },
       {
@@ -276,6 +315,7 @@ describe('servicoAcompanhamentoApi', () => {
         dataHora: '2026-11-05T12:00:00Z',
         situacao: 'REALIZADA',
         motivo: null,
+        presencaConfirmadaEm: null,
         possuiResultados: true,
       },
       {
@@ -284,6 +324,7 @@ describe('servicoAcompanhamentoApi', () => {
         dataHora: '2026-11-20T12:00:00Z',
         situacao: 'CANCELADA',
         motivo: 'Unidade fechada.',
+        presencaConfirmadaEm: null,
         possuiResultados: false,
       },
     ]);

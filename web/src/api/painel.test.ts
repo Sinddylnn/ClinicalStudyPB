@@ -73,6 +73,7 @@ const visita = (id: number, situacao: ResumoVisitaAgendada['situacao'], dataHora
   dataHora,
   situacao,
   motivo: null,
+  presencaConfirmadaEm: null,
   possuiResultados: false,
 });
 

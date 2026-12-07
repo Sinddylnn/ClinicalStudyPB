@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import type {
   HistoricoParticipacao,
+  ItemHistoricoVisita,
   Participacao,
   RecursosAcompanhamento,
   ServicoAcompanhamento,
@@ -56,6 +57,7 @@ const HISTORICO: HistoricoParticipacao = {
       motivo: 'Participante não compareceu.',
       registradoPorId: 3,
       registradoEm: '2026-11-06T15:00:00Z',
+      presencaConfirmadaEm: null,
       resultados: [],
       correcoes: [
         {
@@ -78,6 +80,7 @@ const HISTORICO: HistoricoParticipacao = {
       registradoPorId: 3,
       registradoPorNome: 'Carlos Coordenador',
       registradoEm: '2026-10-30T13:10:00Z',
+      presencaConfirmadaEm: null,
       resultados: [
         { atividadePrevistaId: 3, descricaoAtividade: 'Registrar hábitos de sono.', texto: 'Dorme 7 horas (fictício).' },
       ],
@@ -92,6 +95,7 @@ const HISTORICO: HistoricoParticipacao = {
       motivo: null,
       registradoPorId: null,
       registradoEm: null,
+      presencaConfirmadaEm: null,
       resultados: [],
       correcoes: [],
     },
@@ -195,6 +199,26 @@ describe('HistoricoParticipante', () => {
     const agendada = evento('Visita final');
     expect(within(agendada).getByText('Agendada')).toHaveClass('etiqueta-visita-agendada');
     expect(within(agendada).queryByText('Registro')).not.toBeInTheDocument();
+  });
+
+  it('mostra a confirmação de presença no cartão da visita, em qualquer situação, só quando há data', async () => {
+    const [ausente, realizada, agendada] = HISTORICO.itens as ItemHistoricoVisita[];
+    const historico: HistoricoParticipacao = {
+      participacaoId: 1,
+      itens: [
+        ausente,
+        { ...realizada, presencaConfirmadaEm: '2026-10-29T18:00:00Z' },
+        { ...agendada, presencaConfirmadaEm: '2026-12-05T17:30:00Z' },
+      ],
+    };
+    renderizar(criarServicos({ obterHistorico: vi.fn().mockResolvedValue(historico) }));
+    await screen.findByRole('heading', { name: 'Visita final' });
+
+    const presenca = (cartao: HTMLElement) => within(cartao).getByText('Presença confirmada').nextElementSibling;
+    expect(presenca(evento('Visita final'))).toHaveTextContent('05/12/2026 às 14:30');
+    expect(presenca(evento('Visita inicial'))).toHaveTextContent('29/10/2026 às 15:00');
+    // Sem confirmação: o par não aparece
+    expect(within(evento('Visita de acompanhamento')).queryByText('Presença confirmada')).not.toBeInTheDocument();
   });
 
   it('avisa quando a visita realizada ainda não tem resultados', async () => {

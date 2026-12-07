@@ -47,6 +47,7 @@ const visitaAgendada = (id: number, dataHora: string): VisitaSimulada => ({
   motivo: null,
   registradoPorId: null,
   registradoEm: null,
+  presencaConfirmadaEm: null,
   resultados: [],
   correcoes: [],
 });
@@ -234,6 +235,8 @@ describe('servicoPedidosSimulado: aprovação do reagendamento', () => {
       nomeVisita: 'Visita final',
       situacao: 'AGENDADA',
       dataHora: '2026-12-11T17:00:00Z',
+      // A confirmação de presença valia para a data antiga
+      presencaConfirmadaEm: null,
     });
     expect((await executar(pedidos.listarReagendamentosPendentes(3))).map((p) => p.id)).toEqual([3, 5]);
 
