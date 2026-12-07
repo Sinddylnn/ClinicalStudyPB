@@ -63,6 +63,7 @@ export type PedidoReagendamento = {
 // Formato usado pela tela
 export type VisitaParticipante = {
   id: number;
+  estudoId?: number;
   estudoTitulo: string;
   titulo: string; // nome da visita prevista
   dataHora: string; // instante ISO com Z; a tela formata no fuso America/Recife
@@ -96,6 +97,7 @@ function maisRecente(pedidos: PedidoReagendamento[] = []): PedidoReagendamento |
 function paraVisita(d: VisitaApi): VisitaParticipante {
   return {
     id: d.visitaAgendadaId,
+    estudoId: d.estudoId,
     estudoTitulo: d.tituloEstudo,
     titulo: d.nomeVisita,
     dataHora: d.dataHora,

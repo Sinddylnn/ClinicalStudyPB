@@ -165,6 +165,7 @@ describe('Próximas visitas (serviço)', () => {
     const [visita] = await listarProximasVisitas();
 
     expect(visita.situacao).toBe('AGENDADA');
+    expect(visita.estudoId).toBe(1);
     expect(visita.presencaConfirmadaEm).toBe('2026-11-30T15:00:00Z');
     expect(visita.pedidoReagendamento?.id).toBe(8);
   });
