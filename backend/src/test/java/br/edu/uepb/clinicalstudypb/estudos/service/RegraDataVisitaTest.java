@@ -31,7 +31,7 @@ class RegraDataVisitaTest {
     private Estudo estudo;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -46,7 +46,7 @@ class RegraDataVisitaTest {
     }
 
     /**
-     * Verifica o cenário de data Nula Rejeita e o resultado esperado.
+     * Rejeita a validação quando a data da visita é nula.
      *
      * @since 2.0
      */
@@ -56,7 +56,7 @@ class RegraDataVisitaTest {
     }
 
     /**
-     * Verifica o cenário de ontem Rejeita e o resultado esperado.
+     * Rejeita uma data anterior ao dia atual em Recife.
      *
      * @since 2.0
      */
@@ -66,7 +66,7 @@ class RegraDataVisitaTest {
     }
 
     /**
-     * Verifica o cenário de hoje Aceita Quando Dentro Do Periodo e o resultado esperado.
+     * Hoje aceita quando dentro do período.
      *
      * @since 2.0
      */
@@ -81,7 +81,7 @@ class RegraDataVisitaTest {
     }
 
     /**
-     * Verifica o cenário de dia Antes Do Inicio Rejeita e o resultado esperado.
+     * Rejeita uma data anterior ao início do período do estudo.
      *
      * @since 2.0
      */
@@ -91,7 +91,7 @@ class RegraDataVisitaTest {
     }
 
     /**
-     * Verifica o cenário de dia Depois Do Fim Rejeita e o resultado esperado.
+     * Rejeita uma data posterior ao fim do período do estudo.
      *
      * @since 2.0
      */
@@ -101,7 +101,7 @@ class RegraDataVisitaTest {
     }
 
     /**
-     * Verifica o cenário de ultimo Dia As22 Horas Em Recife Aceita e o resultado esperado.
+     * Aceita a solicitação às 22 horas do último dia do estudo em Recife.
      *
      * @since 2.0
      */
@@ -117,7 +117,7 @@ class RegraDataVisitaTest {
     }
 
     /**
-     * Verifica o cenário de primeiro Dia Do Estudo Aceita e o resultado esperado.
+     * Aceita uma visita no primeiro dia do período do estudo.
      *
      * @since 2.0
      */
@@ -129,9 +129,9 @@ class RegraDataVisitaTest {
     }
 
     /**
-     * Verifica o cenário de assert Invalida e o resultado esperado.
+     * Verifica que a data informada é rejeitada pela regra de validação da visita.
      *
-     * @param dataHora data e hora relacionadas à operação
+     * @param dataHora data e hora submetidas à validação
      * @since 2.0
      */
     private void assertInvalida(Instant dataHora) {

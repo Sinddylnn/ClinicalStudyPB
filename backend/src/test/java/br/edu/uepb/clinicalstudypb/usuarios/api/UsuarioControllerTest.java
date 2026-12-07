@@ -597,7 +597,6 @@ class UsuarioControllerTest {
     /**
      * Preserva o perfil necessário para consultar participações históricas.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test

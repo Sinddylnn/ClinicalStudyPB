@@ -326,7 +326,7 @@ class EstudoEstadoPersistenciaIT {
      * @param estudoId identificador do estudo
      * @param coordenadorId identificador do coordenador
      * @param visitaId identificador da visita
-     * @param identidade valor de identidade
+     * @param identidade identidade autenticada do pesquisador do cenário
      * @author Georis
      * @version 1.0
      * @since 29/10/2026

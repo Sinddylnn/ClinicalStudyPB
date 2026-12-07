@@ -211,7 +211,7 @@ class IndicadoresPainelServiceTest {
     /**
      * Mantém disponíveis as contagens de candidatos durante o recrutamento.
      *
-     * @param perfil valor de perfil
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -324,7 +324,7 @@ class IndicadoresPainelServiceTest {
     /**
      * Rejeita os perfis que não possuem acesso ao painel.
      *
-     * @param perfil valor de perfil
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -379,10 +379,10 @@ class IndicadoresPainelServiceTest {
     /**
      * Cria uma conta com identificador definido para os testes.
      *
-     * @param id identificador do registro
+     * @param id identificador atribuído à conta de teste
      * @param nome nome informado
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida para o cenário de teste
      * @since 2.0
      */
     private Usuario usuario(Long id, String nome, PerfilUsuario perfil) {

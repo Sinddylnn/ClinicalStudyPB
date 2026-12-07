@@ -61,7 +61,7 @@ class ConsentimentoInclusaoControllerTest {
     private static final String BASE = "/estudos/10/candidatos/40";
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 1.0
      */
@@ -121,9 +121,8 @@ class ConsentimentoInclusaoControllerTest {
     // <-------------------FLUXOS PERMITIDOS E HISTÓRICO------------------->
 
     /**
-     * Verifica o cenário de inclui Retorna Data E Impede Duplicata e o resultado esperado.
+     * Inclui o candidato, retorna a data do registro e impede uma segunda inclusão.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -142,9 +141,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de corrige Consentimento Preservando Recusa E Autor e o resultado esperado.
+     * Corrige consentimento preservando recusa e autor.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -162,9 +160,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de consulta Pendente Sem Criar Registro e o resultado esperado.
+     * Consulta o consentimento pendente sem criar um novo registro.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -178,9 +175,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de consulta Conta Correspondente Sem Expor Gestao De Usuarios e o resultado esperado.
+     * Consulta conta correspondente sem expor gestão de usuários.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -196,10 +192,9 @@ class ConsentimentoInclusaoControllerTest {
     // <-------------------REGRAS QUE IMPEDEM A INCLUSÃO------------------->
 
     /**
-     * Verifica o cenário de rejeita Conta Incompativel e o resultado esperado.
+     * Rejeita conta incompatível.
      *
-     * @param contaId valor de conta id
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param contaId identificador da conta alvo da tentativa de inclusão
      * @since 1.0
      */
     @ParameterizedTest
@@ -210,9 +205,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Limite Historico E Conta Ja Incluida e o resultado esperado.
+     * Rejeita limite histórico e conta já incluída.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -225,10 +219,9 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Elegibilidade Invalida e o resultado esperado.
+     * Rejeita elegibilidade inválida.
      *
-     * @param situacao situação usada na operação
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param situacao situação de elegibilidade atribuída ao candidato no cenário
      * @since 1.0
      */
     @ParameterizedTest
@@ -239,10 +232,9 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de reconfere Respostas Mesmo Com Resumo Elegivel e o resultado esperado.
+     * Reconfere respostas mesmo com resumo elegível.
      *
-     * @param resposta valor de resposta
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param resposta resposta informada para o critério ou para o consentimento testado
      * @since 1.0
      */
     @ParameterizedTest
@@ -253,9 +245,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de exige Respostas Completas E Avaliacao Persistida e o resultado esperado.
+     * Exige respostas completas e avaliação persistida.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -269,9 +260,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Protocolo Sem Criterio Inclusao e o resultado esperado.
+     * Rejeita a inclusão quando o protocolo não possui critério de inclusão.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -281,9 +271,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de exige Historico De Aceite E Nao Apenas Resumo e o resultado esperado.
+     * Exige histórico de aceite e não apenas resumo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -295,9 +284,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de nao Corrige Consentimento Apos Inclusao e o resultado esperado.
+     * Não corrige consentimento após inclusão.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -312,10 +300,9 @@ class ConsentimentoInclusaoControllerTest {
     // <-------------------VALIDAÇÃO E SEGURANÇA------------------->
 
     /**
-     * Verifica o cenário de rejeita Resposta Invalida e o resultado esperado.
+     * Rejeita resposta inválida.
      *
-     * @param corpo valor de corpo
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param corpo corpo JSON enviado na requisição
      * @since 1.0
      */
     @ParameterizedTest
@@ -326,9 +313,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de valida Limite Da Observacao Apos Normalizar e o resultado esperado.
+     * Valida limite da observação após normalizar.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -340,10 +326,9 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de exige Identificador Valido e o resultado esperado.
+     * Exige identificador válido.
      *
-     * @param corpo valor de corpo
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param corpo corpo JSON enviado na requisição
      * @since 1.0
      */
     @ParameterizedTest
@@ -353,10 +338,9 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Escrita Fora Do Recrutamento e o resultado esperado.
+     * Bloqueia escrita fora do recrutamento.
      *
-     * @param estado valor de estado
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 1.0
      */
     @ParameterizedTest
@@ -370,10 +354,9 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Escrita De Outros Perfis e o resultado esperado.
+     * Bloqueia escrita de outros perfis.
      *
-     * @param id identificador do registro
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param id identificador da conta sem permissão para executar a escrita
      * @since 1.0
      */
     @ParameterizedTest
@@ -385,9 +368,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de exige Vinculos Nas Leituras E Escritas e o resultado esperado.
+     * Exige vínculos nas leituras e escritas.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -406,9 +388,8 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de exige Sessao E Csrf e o resultado esperado.
+     * Exige sessão e CSRF.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -424,32 +405,29 @@ class ConsentimentoInclusaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de incluir e o resultado esperado.
+     * Envia a requisição de inclusão do candidato e devolve a resposta HTTP.
      *
-     * @param contaId valor de conta id
-     * @return resultado da operação
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param contaId identificador da conta alvo da tentativa de inclusão
+     * @return resposta HTTP da tentativa de inclusão do candidato
      * @since 1.0
      */
     private ResultActions incluir(long contaId) throws Exception {
         return mvc.perform(como(2, post(BASE + "/inclusao")).content("{\"contaId\":" + contaId + "}"));
     }
     /**
-     * Verifica o cenário de registrar e o resultado esperado.
+     * Envia a requisição para atualizar o consentimento e devolve a resposta HTTP.
      *
-     * @param corpo valor de corpo
-     * @return resultado da operação
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param corpo corpo JSON enviado na requisição
+     * @return resultado da requisição HTTP simulada
      * @since 1.0
      */
     private ResultActions registrar(String corpo) throws Exception {
         return mvc.perform(como(2, put(BASE + "/consentimento")).content(corpo));
     }
     /**
-     * Verifica o cenário de rejeitar Inclusao e o resultado esperado.
+     * Verifica que a inclusão é recusada com o código informado e não salva a participação.
      *
-     * @param codigo valor de codigo
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param codigo código de erro esperado na resposta
      * @since 1.0
      */
     private void rejeitarInclusao(String codigo) throws Exception {
@@ -457,12 +435,12 @@ class ConsentimentoInclusaoControllerTest {
         verify(participacoes, never()).save(any());
     }
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @param email valor de email
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @param email endereço de e-mail da conta a criar
+     * @return conta persistida com o perfil informado para o teste
      * @since 1.0
      */
     private Usuario conta(long id, PerfilUsuario perfil, String email) {
@@ -470,19 +448,19 @@ class ConsentimentoInclusaoControllerTest {
         id(usuario, id); contas.put(id, usuario); return usuario;
     }
     /**
-     * Verifica o cenário de id e o resultado esperado.
+     * Atribui um identificador ao objeto de teste por reflexão.
      *
-     * @param objeto valor de objeto
-     * @param id identificador do registro
+     * @param objeto entidade que receberá o identificador de teste
+     * @param id identificador de teste atribuído à entidade
      * @since 1.0
      */
     private void id(Object objeto, long id) { ReflectionTestUtils.setField(objeto, "id", id); }
     /**
-     * Verifica o cenário de como e o resultado esperado.
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
      *
-     * @param id identificador do registro
-     * @param pedido pedido relacionado à operação
-     * @return resultado da operação
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
      * @since 1.0
      */
     private MockHttpServletRequestBuilder como(long id, MockHttpServletRequestBuilder pedido) {

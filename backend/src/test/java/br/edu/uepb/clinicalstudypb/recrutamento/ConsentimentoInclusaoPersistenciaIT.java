@@ -52,7 +52,7 @@ class ConsentimentoInclusaoPersistenciaIT {
     @Autowired PlatformTransactionManager transacoes;
 
     /**
-     * Verifica o cenário de configurar Banco e o resultado esperado.
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
      *
      * @param propriedades propriedades de configuração
      * @since 1.0
@@ -67,7 +67,7 @@ class ConsentimentoInclusaoPersistenciaIT {
     // <-------------------PERSISTÊNCIA E PRESERVAÇÃO DO HISTÓRICO------------------->
 
     /**
-     * Verifica o cenário de registra Corrige Inclui E Preserva Historico e o resultado esperado.
+     * Registra corrige inclui e preserva histórico.
      *
      * @since 1.0
      */
@@ -112,7 +112,7 @@ class ConsentimentoInclusaoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de ultima Recusa Impede Inclusao Mesmo Depois De Aceite e o resultado esperado.
+     * Última recusa impede inclusão mesmo depois de aceite.
      *
      * @since 1.0
      */
@@ -129,7 +129,7 @@ class ConsentimentoInclusaoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de nao Confia Em Resumo Elegivel Quando Respostas Reprovam e o resultado esperado.
+     * Não confia em resumo elegível quando respostas reprovam.
      *
      * @since 1.0
      */
@@ -149,9 +149,8 @@ class ConsentimentoInclusaoPersistenciaIT {
     // <-------------------OPERAÇÕES SIMULTÂNEAS------------------->
 
     /**
-     * Verifica o cenário de avaliacao E Inclusao Simultaneas Preservam Consistencia e o resultado esperado.
+     * Avaliação e inclusão simultâneas preservam consistência.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -232,9 +231,8 @@ class ConsentimentoInclusaoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de duas Inclusoes Disputam Ultima Vaga Sem Ultrapassar Limite e o resultado esperado.
+     * Duas inclusões disputam última vaga sem ultrapassar limite.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -274,9 +272,8 @@ class ConsentimentoInclusaoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de inclusao Aguarda Encerramento E Reconfere Estado e o resultado esperado.
+     * Inclusão aguarda encerramento e reconfere estado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -318,9 +315,8 @@ class ConsentimentoInclusaoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de inclusao Reconfere Conta Depois De Troca Concorrente De Perfil e o resultado esperado.
+     * Inclusão reconfere conta depois de troca concorrente de perfil.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -357,11 +353,11 @@ class ConsentimentoInclusaoPersistenciaIT {
     // <-------------------DADOS E TRANSAÇÕES INDEPENDENTES------------------->
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
-     * @param limite valor de limite
-     * @param quantidade valor de quantidade
-     * @return resultado da operação
+     * @param limite limite de participantes configurado para o estudo
+     * @param quantidade número de candidatos e contas de participante a criar
+     * @return cenário de recrutamento com estudo, critério, visita e pessoas cadastrados
      * @since 1.0
      */
     private Cenario preparar(int limite, int quantidade) {
@@ -389,11 +385,11 @@ class ConsentimentoInclusaoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param perfil valor de perfil
-     * @param email valor de email
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @param email endereço de e-mail da conta a criar
+     * @return conta persistida com o perfil informado para o teste
      * @since 1.0
      */
     private Usuario conta(PerfilUsuario perfil, String email) {
@@ -402,11 +398,11 @@ class ConsentimentoInclusaoPersistenciaIT {
         return usuario;
     }
     /**
-     * Verifica o cenário de avaliar e o resultado esperado.
+     * Registra as respostas de elegibilidade do candidato no estudo do cenário.
      *
-     * @param c valor de c
-     * @param p valor de p
-     * @param resposta valor de resposta
+     * @param c cenário com estudo, usuários e critério preparados
+     * @param p par de candidato e conta de participante do cenário
+     * @param resposta resposta informada para o critério ou para o consentimento testado
      * @since 1.0
      */
     private void avaliar(Cenario c, Pessoa p, RespostaCriterio resposta) {
@@ -414,11 +410,11 @@ class ConsentimentoInclusaoPersistenciaIT {
                 new RespostaCriterioEntrada(c.criterioId(), resposta))), c.coordenador());
     }
     /**
-     * Verifica o cenário de consentir e o resultado esperado.
+     * Registra a resposta de consentimento do candidato no estudo do cenário.
      *
-     * @param c valor de c
-     * @param p valor de p
-     * @param resposta valor de resposta
+     * @param c cenário com estudo, usuários e critério preparados
+     * @param p par de candidato e conta de participante do cenário
+     * @param resposta resposta informada para o critério ou para o consentimento testado
      * @since 1.0
      */
     private void consentir(Cenario c, Pessoa p, RespostaConsentimento resposta) {
@@ -426,37 +422,37 @@ class ConsentimentoInclusaoPersistenciaIT {
                 new ConsentimentoEntrada(resposta, "Registro fictício"), c.coordenador());
     }
     /**
-     * Verifica o cenário de incluir e o resultado esperado.
+     * Inclui o candidato após a avaliação de elegibilidade e o consentimento registrados.
      *
-     * @param c valor de c
-     * @param p valor de p
-     * @return resultado da operação
+     * @param c cenário com estudo, usuários e critério preparados
+     * @param p par de candidato e conta de participante do cenário
+     * @return participação criada para o candidato do estudo
      * @since 1.0
      */
     private CandidatoResposta incluir(Cenario c, Pessoa p) {
         return servico.incluir(c.estudoId(), p.candidatoId(), new InclusaoEntrada(p.contaId()), c.coordenador());
     }
     /**
-     * Verifica o cenário de total e o resultado esperado.
+     * Consulta a quantidade de participações registradas para o estudo.
      *
-     * @param c valor de c
-     * @return resultado da operação
+     * @param c cenário com estudo, usuários e critério preparados
+     * @return quantidade de participações persistidas no estudo
      * @since 1.0
      */
     private long total(Cenario c) {
         return tx().execute(status -> participacoes.countByEstudoId(c.estudoId()));
     }
     /**
-     * Verifica o cenário de tx e o resultado esperado.
+     * Cria um executor transacional para as operações de persistência do teste.
      *
-     * @return resultado da operação
+     * @return template transacional associado ao gerenciador de transações dos testes
      * @since 1.0
      */
     private TransactionTemplate tx() { return new TransactionTemplate(transacoes); }
     /**
-     * Verifica o cenário de aguardar e o resultado esperado.
+     * Aguarda a sincronização concorrente e falha se o sinal não chegar no prazo definido.
      *
-     * @param sinal valor de sinal
+     * @param sinal latch usado para sincronizar as threads do teste
      * @since 1.0
      */
     private void aguardar(CountDownLatch sinal) {
@@ -468,10 +464,10 @@ class ConsentimentoInclusaoPersistenciaIT {
         }
     }
     /**
-     * Agrupa verificações automatizadas de pessoa.
+     * Associa o identificador do candidato à conta usada na tentativa de inclusão.
      *
      * @param candidatoId identificador do candidato
-     * @param contaId valor de conta id
+     * @param contaId identificador da conta alvo da tentativa de inclusão
      *
      * @author Georis
      * @version 1.0
@@ -479,13 +475,13 @@ class ConsentimentoInclusaoPersistenciaIT {
      */
     private record Pessoa(Long candidatoId, Long contaId) { }
     /**
-     * Agrupa verificações automatizadas de cenario.
+     * Reúne o estudo, as contas, o critério e os candidatos usados nos testes de recrutamento.
      *
      * @param estudoId identificador do estudo
-     * @param pesquisador valor de pesquisador
-     * @param coordenador valor de coordenador
-     * @param criterioId valor de criterio id
-     * @param pessoas valor de pessoas
+     * @param pesquisador conta do pesquisador responsável pelo estudo de teste
+     * @param coordenador conta do coordenador usada no cenário
+     * @param criterioId identificador do critério usado na avaliação
+     * @param pessoas candidatos e contas de participante preparados para o estudo
      *
      * @author Georis
      * @version 1.0

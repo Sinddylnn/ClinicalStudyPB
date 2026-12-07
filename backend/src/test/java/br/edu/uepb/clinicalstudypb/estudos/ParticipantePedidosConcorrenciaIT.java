@@ -72,7 +72,7 @@ class ParticipantePedidosConcorrenciaIT {
     private ExecutorService executor;
 
     /**
-     * Verifica o cenário de configurar Banco e o resultado esperado.
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
      *
      * @param propriedades propriedades de configuração
      * @since 2.0
@@ -88,7 +88,7 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -147,9 +147,9 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de limpar e o resultado esperado.
+     * Encerra o executor e remove os registros criados pelo teste.
      *
-     * @throws InterruptedException quando ocorrer uma falha do tipo InterruptedException
+     * @throws InterruptedException se a thread for interrompida durante a espera pelo encerramento do executor
      * @since 2.0
      */
     @AfterEach
@@ -205,9 +205,8 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de bloqueio Do Estudo Permite Somente Um Pedido Simultaneo e o resultado esperado.
+     * Impede mais de um pedido pendente simultâneo para o mesmo estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -273,9 +272,8 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de bloqueio Do Estudo Permite Somente Um Pedido De Retirada Simultaneo e o resultado esperado.
+     * Impede mais de um pedido de retirada pendente simultâneo para o mesmo estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -336,9 +334,8 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de somente Uma Conclusao Simultanea Efetiva Retirada e o resultado esperado.
+     * Efetiva apenas uma conclusão quando duas operações de retirada são processadas simultaneamente.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -401,9 +398,8 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de pedido E Retirada Direta Simultaneos Nao Deixam Pedido Pendente Em Participacao Retirada e o resultado esperado.
+     * Pedido e retirada direta simultâneos não deixam pedido pendente em participação retirada.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -460,9 +456,8 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de pedido De Retirada Concorrente Com Encerramento Nao Deixa Pedido Em Estudo Encerrado e o resultado esperado.
+     * Pedido de retirada concorrente com encerramento não deixa pedido em estudo encerrado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -550,10 +545,10 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(PerfilUsuario perfil) {
@@ -567,9 +562,9 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de apagar Usuario e o resultado esperado.
+     * Remove do banco a conta identificada, quando o identificador está disponível.
      *
-     * @param usuarioId valor de usuario id
+     * @param usuarioId identificador da conta a remover do banco de teste
      * @since 2.0
      */
     private void apagarUsuario(Long usuarioId) {
@@ -581,9 +576,9 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de encerrar Executor e o resultado esperado.
+     * Interrompe o executor de operações concorrentes e aguarda seu encerramento.
      *
-     * @throws InterruptedException quando ocorrer uma falha do tipo InterruptedException
+     * @throws InterruptedException se a thread for interrompida durante a espera pelo encerramento do executor
      * @since 2.0
      */
     private void encerrarExecutor() throws InterruptedException {
@@ -598,7 +593,7 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Agrupa verificações automatizadas de cenario ids.
+     * Armazena os identificadores dos usuários, do estudo, do protocolo, da participação e da visita do cenário.
      *
      * @author Georis
      * @version 2.0
@@ -616,10 +611,10 @@ class ParticipantePedidosConcorrenciaIT {
     }
 
     /**
-     * Agrupa verificações automatizadas de estado e contagem.
+     * Representa o estado do estudo e a quantidade esperada de pedidos pendentes.
      *
-     * @param estado valor de estado
-     * @param pedidosPendentes valor de pedidos pendentes
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @param pedidosPendentes quantidade de pedidos pendentes esperada no estado
      *
      * @author Georis
      * @version 2.0

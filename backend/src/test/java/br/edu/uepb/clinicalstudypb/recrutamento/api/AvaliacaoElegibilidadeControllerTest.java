@@ -55,7 +55,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.inOrder;
 
 /**
- * Agrupa verificações automatizadas de avaliacao elegibilidade controller test.
+ * Valida a avaliação de elegibilidade, as respostas dos critérios e a autorização das rotas.
  *
  * @author Luiz
  * @version 1.0
@@ -113,7 +113,7 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------PREPARAÇÃO DOS TESTES------------------->
 
     /**
-     * Verifica o cenário de preparar Dados e o resultado esperado.
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
      *
      * @since 1.0
      */
@@ -224,9 +224,8 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------CONSULTA------------------->
 
     /**
-     * Verifica o cenário de consulta Candidato Ainda Nao Avaliado e o resultado esperado.
+     * Consulta candidato ainda não avaliado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -246,9 +245,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de consulta Candidato Sem Protocolo e o resultado esperado.
+     * Consulta candidato sem protocolo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -267,9 +265,8 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------AVALIAÇÃO ELEGÍVEL------------------->
 
     /**
-     * Verifica o cenário de considera Elegivel Quando Todos Criterios Sao Validos e o resultado esperado.
+     * Considera elegível quando todos critérios são válidos.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -302,9 +299,8 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------AVALIAÇÃO INCOMPLETA------------------->
 
     /**
-     * Verifica o cenário de permite Salvar Avaliacao Incompleta e o resultado esperado.
+     * Permite salvar avaliação incompleta.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -330,9 +326,8 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------AVALIAÇÃO INELEGÍVEL------------------->
 
     /**
-     * Verifica o cenário de considera Inelegivel Quando Inclusao Nao Foi Atendida e o resultado esperado.
+     * Considera inelegível quando inclusão não foi atendida.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -356,9 +351,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de considera Inelegivel Quando Exclusao Esta Presente e o resultado esperado.
+     * Considera inelegível quando exclusão esta presente.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -382,9 +376,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de mantem Incompleta Mesmo Com Criterio Reprovado e o resultado esperado.
+     * Mantem incompleta mesmo com critério reprovado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -408,9 +401,8 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------VALIDAÇÕES------------------->
 
     /**
-     * Verifica o cenário de recusa Avaliacao Sem Nenhuma Resposta e o resultado esperado.
+     * Recusa avaliação sem nenhuma resposta.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -430,9 +422,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Resposta Incompativel Com Tipo Do Criterio e o resultado esperado.
+     * Recusa resposta incompatível com tipo do critério.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -453,9 +444,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Criterio Fora Do Protocolo e o resultado esperado.
+     * Recusa critério fora do protocolo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -474,9 +464,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Criterio Duplicado e o resultado esperado.
+     * Recusa critério duplicado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -498,9 +487,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Avaliacao Fora Do Recrutamento e o resultado esperado.
+     * Impede avaliação fora do recrutamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -525,9 +513,8 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------PERMISSÕES------------------->
 
     /**
-     * Verifica o cenário de impede Pesquisador De Avaliar e o resultado esperado.
+     * Impede pesquisador de avaliar.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -544,9 +531,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Outro Coordenador De Avaliar e o resultado esperado.
+     * Impede outro coordenador de avaliar.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -563,9 +549,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Consulta Por Outro Coordenador e o resultado esperado.
+     * Impede consulta por outro coordenador.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -575,9 +560,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Avaliacao De Candidato Inexistente e o resultado esperado.
+     * Impede avaliação de candidato inexistente.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -590,9 +574,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de exige Csrf Para Salvar Avaliacao e o resultado esperado.
+     * Exige CSRF para salvar avaliação.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -616,9 +599,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Coordenador Antes Do Estudo e o resultado esperado.
+     * Bloqueia coordenador antes do estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -645,11 +627,11 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------MÉTODOS AUXILIARES------------------->
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 1.0
      */
     private Usuario conta(long id, PerfilUsuario perfil) {
@@ -667,11 +649,11 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de como e o resultado esperado.
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
      *
-     * @param id identificador do registro
-     * @param pedido pedido relacionado à operação
-     * @return resultado da operação
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
      * @since 1.0
      */
     private MockHttpServletRequestBuilder como(
@@ -687,9 +669,8 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------LEITURA DO PESQUISADOR------------------->
 
     /**
-     * Verifica o cenário de pesquisador Consulta Seu Estudo Mesmo Encerrado e o resultado esperado.
+     * Pesquisador consulta seu estudo mesmo encerrado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -699,9 +680,8 @@ class AvaliacaoElegibilidadeControllerTest {
     }
 
     /**
-     * Verifica o cenário de pesquisador Nao Consulta Estudo De Outro Responsavel e o resultado esperado.
+     * Pesquisador não consulta estudo de outro responsável.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -712,9 +692,8 @@ class AvaliacaoElegibilidadeControllerTest {
     // <-------------------AVALIAÇÃO PRESERVADA APÓS INCLUSÃO------------------->
 
     /**
-     * Verifica o cenário de impede Edicao Apos Inclusao Sem Gravar Respostas Ou Registro e o resultado esperado.
+     * Impede edição após inclusão sem gravar respostas ou registro.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test

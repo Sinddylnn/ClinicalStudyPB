@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Agrupa verificações automatizadas de participacao consulta controller test.
+ * Valida a consulta de participações por coordenadores e pesquisadores, incluindo filtros e restrições de acesso.
  *
  * @author Luiz
  * @version 2.0
@@ -60,9 +60,8 @@ class ParticipacaoConsultaControllerTest {
     private VisitaAgendadaService visitas;
 
     /**
-     * Verifica o cenário de coordenador Pode Listar Participacoes e o resultado esperado.
+     * Coordenador pode listar participações.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -104,7 +103,6 @@ class ParticipacaoConsultaControllerTest {
      * Verifica se o pesquisador pode consultar as participações
      * do estudo pelo qual é responsável.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -141,10 +139,9 @@ class ParticipacaoConsultaControllerTest {
 
 
     /**
-     * Verifica o cenário de perfil Sem Permissao Nao Pode Listar e o resultado esperado.
+     * Perfil sem permissão não pode listar.
      *
-     * @param perfil valor de perfil
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -164,9 +161,8 @@ class ParticipacaoConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de listagem Sem Login Eh Bloqueada e o resultado esperado.
+     * Listagem sem login é bloqueada.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -178,10 +174,8 @@ class ParticipacaoConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de estudo Nao Encontrado Retorna404 e o resultado esperado.
+     * Estudo não encontrado retorna HTTP 404.
      *
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -202,11 +196,11 @@ class ParticipacaoConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de criar Usuario e o resultado esperado.
+     * Cria um usuário de teste com o identificador e o perfil informados.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return usuário criado com o identificador e o perfil informados
      * @since 2.0
      */
     private Usuario criarUsuario(Long id, PerfilUsuario perfil) {

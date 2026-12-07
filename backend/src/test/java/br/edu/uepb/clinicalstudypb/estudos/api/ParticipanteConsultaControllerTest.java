@@ -69,7 +69,7 @@ class ParticipanteConsultaControllerTest {
     private Usuario participante;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -80,9 +80,8 @@ class ParticipanteConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de participante Consulta Estudos Sem Expor Campos De Gestao e o resultado esperado.
+     * Participante consulta estudos sem expor campos de gestão.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -105,9 +104,8 @@ class ParticipanteConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de participante Consulta Proximas Visitas Sem Expor Motivo e o resultado esperado.
+     * Participante consulta próximas visitas sem expor motivo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -163,9 +161,8 @@ class ParticipanteConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de participante Consulta Historico Filtrando Por Estudo Sem Expor Dados Internos e o resultado esperado.
+     * Participante consulta histórico filtrando por estudo sem expor dados internos.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -235,10 +232,8 @@ class ParticipanteConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de estudo Sem Vinculo Recebe404 e o resultado esperado.
+     * Estudo sem vínculo recebe HTTP 404.
      *
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -253,9 +248,8 @@ class ParticipanteConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de estudo Id Nao Numerico Recebe400 e o resultado esperado.
+     * Estudo ID não numérico recebe HTTP 400.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -267,10 +261,9 @@ class ParticipanteConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de outros Perfis Recebem403 e o resultado esperado.
+     * Outros perfis recebem HTTP 403.
      *
-     * @param perfil valor de perfil
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -289,9 +282,8 @@ class ParticipanteConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de sem Login Recebe401 e o resultado esperado.
+     * Sem login recebe HTTP 401.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -302,11 +294,11 @@ class ParticipanteConsultaControllerTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {

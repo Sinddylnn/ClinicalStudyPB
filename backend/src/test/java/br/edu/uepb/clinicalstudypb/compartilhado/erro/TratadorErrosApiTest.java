@@ -218,9 +218,8 @@ class TratadorErrosApiTest {
     }
 
     /**
-     * Verifica o cenário de reagendamento Pendente Em Concorrencia Recebe409 e o resultado esperado.
+     * Pedido de reagendamento pendente em concorrência resulta em HTTP 409.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -231,9 +230,8 @@ class TratadorErrosApiTest {
     }
 
     /**
-     * Verifica o cenário de retirada Pendente Em Concorrencia Recebe409 e o resultado esperado.
+     * Pedido de retirada pendente em concorrência resulta em HTTP 409.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -244,9 +242,8 @@ class TratadorErrosApiTest {
     }
 
     /**
-     * Verifica o cenário de email Duplicado Continua409 e o resultado esperado.
+     * E-mail duplicado mantém HTTP 409.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -257,9 +254,8 @@ class TratadorErrosApiTest {
     }
 
     /**
-     * Verifica o cenário de restricao Desconhecida Continua500 e o resultado esperado.
+     * Restrição desconhecida continua HTTP 500.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -320,7 +316,7 @@ class TratadorErrosApiTest {
         }
 
         /**
-         * Verifica o cenário de provocar Reagendamento Pendente e o resultado esperado.
+         * Provoca reagendamento pendente.
          *
          * @since 2.0
          */
@@ -332,7 +328,7 @@ class TratadorErrosApiTest {
         }
 
         /**
-         * Verifica o cenário de provocar Retirada Pendente e o resultado esperado.
+         * Provoca retirada pendente.
          *
          * @since 2.0
          */
@@ -344,7 +340,7 @@ class TratadorErrosApiTest {
         }
 
         /**
-         * Verifica o cenário de provocar Email Duplicado e o resultado esperado.
+         * Provoca e-mail duplicado.
          *
          * @since 2.0
          */
@@ -355,7 +351,7 @@ class TratadorErrosApiTest {
         }
 
         /**
-         * Verifica o cenário de provocar Restricao Desconhecida e o resultado esperado.
+         * Provoca restrição desconhecida.
          *
          * @since 2.0
          */

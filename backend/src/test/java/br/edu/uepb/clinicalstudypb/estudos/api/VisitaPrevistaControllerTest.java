@@ -48,7 +48,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Agrupa verificações automatizadas de visita prevista controller test.
+ * Valida cadastro, consulta e remoção de visitas previstas e atividades do protocolo.
  *
  * @author Luiz
  * @version 1.0
@@ -88,7 +88,7 @@ class VisitaPrevistaControllerTest {
     private final Map<Long, Estudo> registros = new LinkedHashMap<>();
 
     /**
-     * Verifica o cenário de preparar Dados e o resultado esperado.
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
      *
      * @since 1.0
      */
@@ -141,9 +141,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de cadastra Visita Prevista e o resultado esperado.
+     * Cadastra visita prevista com nome, descrição e ordem no protocolo do estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -166,9 +165,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de normaliza Dados Da Visita e o resultado esperado.
+     * Normaliza dados da visita.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -188,9 +186,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Ordem Duplicada e o resultado esperado.
+     * Recusa ordem duplicada.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -219,9 +216,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Cadastro Fora Do Planejamento e o resultado esperado.
+     * Impede cadastro fora do planejamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -248,9 +244,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de cadastra Atividade Na Visita e o resultado esperado.
+     * Cadastra atividade na visita.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -277,9 +272,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Atividade Em Visita De Outro Estudo e o resultado esperado.
+     * Recusa atividade em visita de outro estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -304,9 +298,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Cadastro De Atividade Sem Protocolo e o resultado esperado.
+     * Impede cadastro de atividade sem protocolo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -326,9 +319,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de lista Visitas Com Atividades e o resultado esperado.
+     * Lista visitas com atividades.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -367,9 +359,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Coordenador Nos Endpoints De Visita e o resultado esperado.
+     * Bloqueia coordenador nos endpoints de visita.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -379,9 +370,9 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de protocolo e o resultado esperado.
+     * Cria o protocolo de teste usado para cadastrar visitas e critérios.
      *
-     * @return resultado da operação
+     * @return protocolo persistido para o estudo do cenário
      * @since 1.0
      */
     private Protocolo protocolo() {
@@ -395,12 +386,12 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de visita e o resultado esperado.
+     * Cria uma visita prevista vinculada ao protocolo, com a ordem informada.
      *
-     * @param protocolo valor de protocolo
-     * @param id identificador do registro
+     * @param protocolo protocolo do estudo usado no cenário
+     * @param id identificador atribuído à visita prevista
      * @param ordem posição na sequência
-     * @return resultado da operação
+     * @return visita prevista persistida para o protocolo e a ordem informados
      * @since 1.0
      */
     private VisitaPrevista visita(
@@ -420,11 +411,11 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 1.0
      */
     private Usuario conta(long id, PerfilUsuario perfil) {
@@ -442,10 +433,10 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de estudo e o resultado esperado.
+     * Cria e persiste um estudo com os dados informados pelo cenário.
      *
-     * @param id identificador do registro
-     * @param responsavel valor de responsavel
+     * @param id identificador atribuído ao estudo de teste
+     * @param responsavel pesquisador responsável pelo estudo de teste
      * @since 1.0
      */
     private void estudo(long id, long responsavel) {
@@ -465,11 +456,11 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de como e o resultado esperado.
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
      *
-     * @param id identificador do registro
-     * @param pedido pedido relacionado à operação
-     * @return resultado da operação
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
      * @since 1.0
      */
     private MockHttpServletRequestBuilder como(
@@ -485,9 +476,8 @@ class VisitaPrevistaControllerTest {
     // <-------------------EDIÇÃO, REMOÇÃO E CONSULTA VINCULADA------------------->
 
     /**
-     * Verifica o cenário de coordenador Vinculado Consulta Visitas Apos Encerramento e o resultado esperado.
+     * Coordenador vinculado consulta visitas após encerramento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -499,9 +489,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de edita Visita E Atividade Preservando Ids e o resultado esperado.
+     * Edita visita e atividade preservando IDs.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -518,9 +507,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Ordem De Outra Visita Na Edicao e o resultado esperado.
+     * Recusa ordem de outra visita na edição.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -533,9 +521,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de remove Atividade E Visita e o resultado esperado.
+     * Remove atividade e visita.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -548,9 +535,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Ids De Outra Visita Ou Atividade e o resultado esperado.
+     * Recusa IDs de outra visita ou atividade.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -569,7 +555,7 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de configurar Visita e o resultado esperado.
+     * Configura protocolo, visita prevista e atividade para as requisições do teste.
      *
      * @since 1.0
      */
@@ -584,9 +570,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de protege Nova Operacao0 e o resultado esperado.
+     * Restringe a atualização da visita prevista ao pesquisador responsável durante o planejamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -605,9 +590,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de protege Nova Operacao1 e o resultado esperado.
+     * Restringe a remoção da visita prevista ao pesquisador responsável durante o planejamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -626,9 +610,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de protege Nova Operacao2 e o resultado esperado.
+     * Restringe a atualização da atividade ao pesquisador responsável durante o planejamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -647,9 +630,8 @@ class VisitaPrevistaControllerTest {
     }
 
     /**
-     * Verifica o cenário de protege Nova Operacao3 e o resultado esperado.
+     * Restringe a remoção da atividade ao pesquisador responsável durante o planejamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test

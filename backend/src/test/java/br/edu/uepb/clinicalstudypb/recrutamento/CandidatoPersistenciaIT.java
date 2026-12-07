@@ -42,7 +42,7 @@ class CandidatoPersistenciaIT {
     private EntityManager entidades;
 
     /**
-     * Verifica o cenário de configurar Banco e o resultado esperado.
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
      *
      * @param propriedades propriedades de configuração
      * @since 1.0
@@ -68,7 +68,7 @@ class CandidatoPersistenciaIT {
     // <-------------------TESTE DE PERSISTÊNCIA------------------->
 
     /**
-     * Verifica o cenário de salva E Consulta Candidato No Banco e o resultado esperado.
+     * Salva e consulta candidato no banco.
      *
      * @since 1.0
      */

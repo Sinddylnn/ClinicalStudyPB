@@ -401,7 +401,7 @@ class AcompanhamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de reagendar Limpa Confirmacao Persistida e o resultado esperado.
+     * O reagendamento limpa a confirmação persistida.
      *
      * @since 2.0
      */
@@ -786,7 +786,7 @@ class AcompanhamentoPersistenciaIT {
     }
 
     /**
-     * Confere que o banco recusa a situação APROVADA em uma solicitação de retirada
+     * Confirma que o banco rejeita uma solicitação de retirada com situação {@code APROVADA}.
      *
      * @since 2.0
      */
@@ -1187,10 +1187,10 @@ class AcompanhamentoPersistenciaIT {
 
     // monta estudo, participação e uma visita AGENDADA para os testes dos pedidos do participante
     /**
-     * Verifica o cenário de cenario De Pedidos e o resultado esperado.
+     * Cria e persiste estudo, participante, visita e pedidos usados no cenário de acompanhamento.
      *
-     * @param agora valor de agora
-     * @return resultado da operação
+     * @param agora instante de referência usado para criar os registros do cenário
+     * @return cenário com estudo, participação, protocolo e visita agendada preparados para o instante informado
      * @since 2.0
      */
     private CenarioPedidos cenarioDePedidos(Instant agora) {
@@ -1214,10 +1214,10 @@ class AcompanhamentoPersistenciaIT {
 
     // monta o valor como literal SQL; nulo vira NULL e o resto vai entre aspas simples
     /**
-     * Verifica o cenário de literal e o resultado esperado.
+     * Converte um valor em literal SQL, escapando aspas simples e representando valores ausentes como NULL.
      *
-     * @param valor valor de valor
-     * @return resultado da operação
+     * @param valor valor a converter em literal SQL
+     * @return literal SQL correspondente ao valor, com aspas internas escapadas
      * @since 2.0
      */
     private static String literal(Object valor) {
@@ -1226,16 +1226,16 @@ class AcompanhamentoPersistenciaIT {
 
     // INSERT direto em solicitacoes_reagendamento para exercitar os CHECKs sem passar pelo domínio
     /**
-     * Verifica o cenário de insercao Reagendamento e o resultado esperado.
+     * Monta a instrução SQL para inserir uma solicitação de reagendamento com os dados informados.
      *
-     * @param cenario valor de cenario
-     * @param agora valor de agora
-     * @param situacao situação usada na operação
-     * @param respondidaPorId valor de respondida por id
-     * @param encerradaEm valor de encerrada em
-     * @param dataHoraAprovada valor de data hora aprovada
-     * @param justificativa valor de justificativa
-     * @return resultado da operação
+     * @param cenario dados preparados para o cenário de persistência
+     * @param agora instante de referência usado para criar os registros do cenário
+     * @param situacao situação da solicitação de reagendamento a inserir
+     * @param respondidaPorId identificador da conta que respondeu ao pedido
+     * @param encerradaEm instante em que o pedido foi encerrado
+     * @param dataHoraAprovada data e hora aprovadas para a visita
+     * @param justificativa justificativa registrada para a recusa do pedido
+     * @return comando SQL de inserção do pedido de reagendamento
      * @since 2.0
      */
     private String insercaoReagendamento(CenarioPedidos cenario, Instant agora, String situacao,
@@ -1253,14 +1253,14 @@ class AcompanhamentoPersistenciaIT {
 
     // INSERT direto em solicitacoes_retirada pelo mesmo motivo
     /**
-     * Verifica o cenário de insercao Retirada e o resultado esperado.
+     * Monta a instrução SQL para inserir uma solicitação de retirada com os dados informados.
      *
-     * @param cenario valor de cenario
-     * @param agora valor de agora
-     * @param situacao situação usada na operação
-     * @param respondidaPorId valor de respondida por id
-     * @param encerradaEm valor de encerrada em
-     * @return resultado da operação
+     * @param cenario dados preparados para o cenário de persistência
+     * @param agora instante de referência usado para criar os registros do cenário
+     * @param situacao situação da solicitação de retirada a inserir
+     * @param respondidaPorId identificador da conta que respondeu ao pedido
+     * @param encerradaEm instante em que o pedido foi encerrado
+     * @return comando SQL de inserção do pedido de retirada
      * @since 2.0
      */
     private String insercaoRetirada(CenarioPedidos cenario, Instant agora, String situacao,
@@ -1275,9 +1275,9 @@ class AcompanhamentoPersistenciaIT {
 
     // confere que o banco recusou por CHECK, e não por SQL malformado
     /**
-     * Verifica o cenário de rejeita Por Check e o resultado esperado.
+     * Verifica que o banco recusa a instrução quando uma restrição CHECK é violada.
      *
-     * @param sql valor de sql
+     * @param sql instrução SQL que deve violar a restrição testada
      * @since 2.0
      */
     private void rejeitaPorCheck(String sql) {
@@ -1288,11 +1288,11 @@ class AcompanhamentoPersistenciaIT {
     }
 
     /**
-     * Agrupa verificações automatizadas de cenario pedidos.
+     * Reúne o coordenador, a participação e a visita usados nos testes de acompanhamento.
      *
-     * @param coordenador valor de coordenador
-     * @param participacao participação relacionada à operação
-     * @param visita visita relacionada à operação
+     * @param coordenador conta do coordenador usada no cenário
+     * @param participacao participação criada para o cenário
+     * @param visita visita agendada criada para o cenário
      *
      * @author Georis
      * @version 2.0

@@ -57,7 +57,7 @@ class SolicitacaoReagendamentoPersistenciaIT {
     @Autowired private EntityManager entidades;
 
     /**
-     * Verifica o cenário de configurar Banco e o resultado esperado.
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
      *
      * @param propriedades propriedades de configuração
      * @since 2.0
@@ -73,7 +73,7 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de aprovacao Persiste Nova Data Na Mesma Visita E Limpa Confirmacao e o resultado esperado.
+     * Aprovação persiste nova data na mesma visita e limpa confirmação.
      *
      * @since 2.0
      */
@@ -121,7 +121,7 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de recusa Persiste Justificativa E Mantem Visita E Confirmacao e o resultado esperado.
+     * Recusa persiste justificativa e mantém visita e confirmação.
      *
      * @since 2.0
      */
@@ -163,9 +163,9 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de resposta Permite Novo Pedido Para Mesma Visita e o resultado esperado.
+     * Resposta permite novo pedido para mesma visita.
      *
-     * @param aprovar valor de aprovar
+     * @param aprovar indica se a operação concorrente deve aprovar ou recusar o pedido
      * @since 2.0
      */
     @ParameterizedTest
@@ -203,7 +203,7 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de listagem Filtra Ordena E Isola Estudos No Banco e o resultado esperado.
+     * Listagem filtra ordena e isola estudos no banco.
      *
      * @since 2.0
      */
@@ -248,9 +248,9 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de rejeita Resposta Ao Pedido De Outro Estudo e o resultado esperado.
+     * Rejeita resposta ao pedido de outro estudo.
      *
-     * @param aprovar valor de aprovar
+     * @param aprovar indica se a operação concorrente deve aprovar ou recusar o pedido
      * @since 2.0
      */
     @ParameterizedTest
@@ -278,7 +278,7 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de coordenador Sem Vinculo Nao Consulta Pedidos Do Estudo e o resultado esperado.
+     * Impede que coordenador sem vínculo consulte os pedidos do estudo.
      *
      * @since 2.0
      */
@@ -295,7 +295,7 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de listagem Ignora Pedido Com Protocolo De Outro Estudo e o resultado esperado.
+     * Listagem ignora pedido com protocolo de outro estudo.
      *
      * @since 2.0
      */
@@ -316,9 +316,9 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de rejeita Resposta Ao Pedido Com Protocolo De Outro Estudo e o resultado esperado.
+     * Rejeita resposta ao pedido com protocolo de outro estudo.
      *
-     * @param aprovar valor de aprovar
+     * @param aprovar indica se a operação concorrente deve aprovar ou recusar o pedido
      * @since 2.0
      */
     @ParameterizedTest
@@ -365,7 +365,7 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de filtro Concluida Retorna Lista Vazia e o resultado esperado.
+     * Retorna lista vazia quando o filtro não corresponde a pedidos de reagendamento.
      *
      * @since 2.0
      */
@@ -381,10 +381,10 @@ class SolicitacaoReagendamentoPersistenciaIT {
     // <-------------------MÉTODOS AUXILIARES------------------->
 
     /**
-     * Verifica o cenário de criar Pedido Com Protocolo De Outro Estudo e o resultado esperado.
+     * Cria solicitação de reagendamento associada a um protocolo pertencente a outro estudo.
      *
-     * @param cenario valor de cenario
-     * @return resultado da operação
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identificador do pedido criado com protocolo de outro estudo
      * @since 2.0
      */
     private Long criarPedidoComProtocoloDeOutroEstudo(Cenario cenario) {
@@ -409,10 +409,10 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de pedir e o resultado esperado.
+     * Registra pedido de reagendamento para a visita do cenário e devolve seu identificador.
      *
-     * @param cenario valor de cenario
-     * @return resultado da operação
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identificador do pedido de reagendamento persistido
      * @since 2.0
      */
     private Long pedir(Cenario cenario) {
@@ -425,7 +425,7 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de recarregar e o resultado esperado.
+     * Sincroniza as alterações e limpa o contexto de persistência para recarregar os registros.
      *
      * @since 2.0
      */
@@ -435,10 +435,10 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de coordenador e o resultado esperado.
+     * Cria a identidade autenticada do coordenador vinculado ao cenário.
      *
-     * @param cenario valor de cenario
-     * @return resultado da operação
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identidade autenticada do coordenador do cenário
      * @since 2.0
      */
     private UsuarioAutenticado coordenador(Cenario cenario) {
@@ -446,10 +446,10 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de participante e o resultado esperado.
+     * Cria a identidade autenticada do participante vinculado ao cenário.
      *
-     * @param cenario valor de cenario
-     * @return resultado da operação
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identidade autenticada do participante do cenário
      * @since 2.0
      */
     private UsuarioAutenticado participante(Cenario cenario) {
@@ -457,9 +457,9 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de criar Cenario e o resultado esperado.
+     * Cria os usuários e registros necessários para o cenário de persistência.
      *
-     * @return resultado da operação
+     * @return cenário persistido com estudo, contas vinculadas, participação e visita
      * @since 2.0
      */
     private Cenario criarCenario() {
@@ -491,10 +491,10 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(PerfilUsuario perfil) {
@@ -505,13 +505,13 @@ class SolicitacaoReagendamentoPersistenciaIT {
     }
 
     /**
-     * Agrupa verificações automatizadas de cenario.
+     * Reúne as contas, o estudo, a participação e a visita preparados para os testes de persistência.
      *
      * @param estudo estudo relacionado à operação
-     * @param coordenador valor de coordenador
-     * @param participante valor de participante
-     * @param participacao participação relacionada à operação
-     * @param visita visita relacionada à operação
+     * @param coordenador conta do coordenador usada no cenário
+     * @param participante conta do participante usada no cenário
+     * @param participacao participação criada para o cenário
+     * @param visita visita agendada criada para o cenário
      *
      * @author Luiz
      * @version 2.0

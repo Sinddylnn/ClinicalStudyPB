@@ -68,7 +68,7 @@ class VisitaParticipanteControllerTest {
     private Usuario participante;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -79,9 +79,8 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de participante Confirma Presenca e o resultado esperado.
+     * Retorna a confirmação de presença registrada para a visita do participante.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -105,9 +104,8 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de participante Pede Reagendamento Com Offset Menos Tres e o resultado esperado.
+     * Converte para UTC a data de reagendamento informada com fuso UTC-03:00.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -136,11 +134,10 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de participante Pede Reagendamento Com Motivo Opcional Ou No Limite e o resultado esperado.
+     * Participante pede reagendamento com motivo opcional ou no limite.
      *
-     * @param corpo valor de corpo
-     * @param motivoEsperado valor de motivo esperado
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param corpo corpo JSON enviado na requisição
+     * @param motivoEsperado motivo esperado após a normalização da entrada
      * @since 2.0
      */
     @ParameterizedTest
@@ -173,9 +170,9 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de motivos Opcionais E Validos e o resultado esperado.
+     * Fornece motivos ausentes, válidos e no limite de caracteres aceito pela requisição.
      *
-     * @return resultado da operação
+     * @return casos parametrizados de motivos opcionais válidos
      * @since 2.0
      */
     private static Stream<Arguments> motivosOpcionaisEValidos() {
@@ -188,9 +185,8 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de sem Sessao Recebe401 e o resultado esperado.
+     * Sem sessão recebe HTTP 401.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -206,10 +202,9 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de outros Perfis Recebem403 e o resultado esperado.
+     * Outros perfis recebem HTTP 403.
      *
-     * @param perfil valor de perfil
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -233,11 +228,10 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de csrf Ausente Recebe403 e o resultado esperado.
+     * Csrf ausente recebe HTTP 403.
      *
-     * @param rota valor de rota
-     * @param reagendamento valor de reagendamento
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param rota caminho HTTP da rota a chamar
+     * @param reagendamento indica se a requisição é de reagendamento, em vez de confirmação de presença
      * @since 2.0
      */
     @ParameterizedTest
@@ -254,11 +248,10 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de csrf Invalido Recebe403 e o resultado esperado.
+     * Csrf inválido recebe HTTP 403.
      *
-     * @param rota valor de rota
-     * @param reagendamento valor de reagendamento
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param rota caminho HTTP da rota a chamar
+     * @param reagendamento indica se a requisição é de reagendamento, em vez de confirmação de presença
      * @since 2.0
      */
     @ParameterizedTest
@@ -276,9 +269,8 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de data Ausente Recebe400 e o resultado esperado.
+     * Rejeita uma requisição sem data desejada com HTTP 400.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -293,9 +285,8 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de motivo Acima De500 Recebe400 e o resultado esperado.
+     * Motivo acima de HTTP 500 recebe HTTP 400.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -310,9 +301,8 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de json Malformado Recebe400 e o resultado esperado.
+     * Rejeita um corpo JSON malformado com HTTP 400.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -326,9 +316,8 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de visita Nao Numerica Recebe400 e o resultado esperado.
+     * Visita não numérica recebe HTTP 400.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -339,12 +328,8 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de erros Do Servico Mantem Codigos e o resultado esperado.
+     * Preserva nas respostas HTTP os códigos de negócio lançados pelo serviço.
      *
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -381,11 +366,11 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {
@@ -397,9 +382,9 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de rotas Post e o resultado esperado.
+     * Fornece as rotas POST do teste e informa se cada uma exige CSRF.
      *
-     * @return resultado da operação
+     * @return casos parametrizados das rotas que aceitam requisições POST
      * @since 2.0
      */
     private static Stream<Arguments> rotasPost() {
@@ -409,11 +394,11 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de requisicao e o resultado esperado.
+     * Monta uma requisição HTTP com a rota e o corpo de entrada selecionados.
      *
-     * @param rota valor de rota
-     * @param reagendamento valor de reagendamento
-     * @return resultado da operação
+     * @param rota caminho HTTP da rota a chamar
+     * @param reagendamento indica se a requisição é de reagendamento, em vez de confirmação de presença
+     * @return requisição HTTP configurada para a rota indicada
      * @since 2.0
      */
     private MockHttpServletRequestBuilder requisicao(String rota, boolean reagendamento) {
@@ -427,9 +412,9 @@ class VisitaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de verificar Operacao Nao Executada e o resultado esperado.
+     * Verifica que o serviço não executou a operação após a requisição ser recusada.
      *
-     * @param reagendamento valor de reagendamento
+     * @param reagendamento indica se a requisição é de reagendamento, em vez de confirmação de presença
      * @since 2.0
      */
     private void verificarOperacaoNaoExecutada(boolean reagendamento) {

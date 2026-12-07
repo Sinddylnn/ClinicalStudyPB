@@ -517,7 +517,6 @@ class EstudoControllerTest {
     /**
      * Confere as cinco transições pela API, usando o serviço e os filtros reais.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -542,7 +541,6 @@ class EstudoControllerTest {
     /**
      * Exige um protocolo completo e identifica a visita ainda sem atividade.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -571,7 +569,6 @@ class EstudoControllerTest {
     /**
      * Confere as quatro combinações possíveis entre exclusões cadastradas e declaração.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -593,7 +590,6 @@ class EstudoControllerTest {
     /**
      * Bloqueia execução sem inclusão, encerramento antecipado com inclusão e reabertura.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -616,7 +612,6 @@ class EstudoControllerTest {
     /**
      * Rejeita corpo inválido e justificativa ausente sem modificar o estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -632,7 +627,6 @@ class EstudoControllerTest {
     /**
      * Mantém sessão, CSRF, perfil e isolamento por pesquisador no novo endpoint.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -756,9 +750,8 @@ class EstudoControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Encerramento Com Pedido De Reagendamento Pendente e o resultado esperado.
+     * Impede encerramento com pedido de reagendamento pendente.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -783,9 +776,8 @@ class EstudoControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Encerramento Com Pedido De Retirada Pendente e o resultado esperado.
+     * Impede encerramento com pedido de retirada pendente.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -810,9 +802,8 @@ class EstudoControllerTest {
     }
 
     /**
-     * Verifica o cenário de mensagem De Solicitacoes Pendentes Inclui As Duas Quantidades e o resultado esperado.
+     * Mensagem de solicitações pendentes inclui as duas quantidades.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -843,9 +834,8 @@ class EstudoControllerTest {
     }
 
     /**
-     * Verifica o cenário de solicitacoes Pendentes Sao Verificadas Antes Das Visitas e o resultado esperado.
+     * Solicitações pendentes são verificadas antes das visitas.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test

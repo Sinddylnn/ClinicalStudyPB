@@ -308,7 +308,7 @@ class AutenticacaoTest {
 
     // <-------------------LOGOUT E ORIGENS WEB------------------->
     /**
-     * Invalida a sessão no servidor e recusa seu uso posterior.
+     * Inválida a sessão no servidor e recusa seu uso posterior.
      *
      * @throws Exception se a requisição simulada falhar
      * @since 1.0

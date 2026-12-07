@@ -47,7 +47,7 @@ class RelatorioEstudoServiceTest {
     /**
      * Confere o conteúdo real do PDF, incluindo acentos e todas as contagens.
      *
-     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @throws IOException se a extração do texto do PDF falhar
      * @since 2.0
      */
     @Test
@@ -80,7 +80,7 @@ class RelatorioEstudoServiceTest {
     /**
      * Confere o relatório de estudo encerrado sem registros.
      *
-     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @throws IOException se a extração do texto do PDF falhar
      * @since 2.0
      */
     @Test
@@ -98,7 +98,7 @@ class RelatorioEstudoServiceTest {
     /**
      * Confere que o título com 150 caracteres não perde conteúdo.
      *
-     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @throws IOException se a extração do texto do PDF falhar
      * @since 2.0
      */
     @Test
@@ -116,7 +116,7 @@ class RelatorioEstudoServiceTest {
     /**
      * Confere que caracteres fora da fonte não impedem a geração do arquivo.
      *
-     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @throws IOException se a extração do texto do PDF falhar
      * @since 2.0
      */
     @Test
@@ -132,7 +132,7 @@ class RelatorioEstudoServiceTest {
     /**
      * Confere a normalização de acentos e espaços no título.
      *
-     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @throws IOException se a extração do texto do PDF falhar
      * @since 2.0
      */
     @Test
@@ -150,7 +150,7 @@ class RelatorioEstudoServiceTest {
     /**
      * Confere a quebra de linhas de um título longo sem perder palavras.
      *
-     * @throws IOException quando ocorrer uma falha do tipo IOException
+     * @throws IOException se a extração do texto do PDF falhar
      * @since 2.0
      */
     @Test
@@ -170,7 +170,6 @@ class RelatorioEstudoServiceTest {
     /**
      * Preserva a recusa de acesso por perfil.
      *
-     * @throws AccessDeniedException quando o usuário não tiver autorização para a operação
      * @since 2.0
      */
     @Test
@@ -185,7 +184,6 @@ class RelatorioEstudoServiceTest {
     /**
      * Preserva o 404 de estudo inexistente ou fora do vínculo.
      *
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
      * @since 2.0
      */
     @Test

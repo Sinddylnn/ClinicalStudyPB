@@ -70,7 +70,7 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     private Instant confirmacao;
 
     /**
-     * Verifica o cenário de configurar Banco e o resultado esperado.
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
      *
      * @param propriedades propriedades de configuração
      * @since 2.0
@@ -86,7 +86,7 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -150,9 +150,9 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de limpar e o resultado esperado.
+     * Encerra o executor e remove os registros criados pelo teste.
      *
-     * @throws InterruptedException quando ocorrer uma falha do tipo InterruptedException
+     * @throws InterruptedException se a thread for interrompida durante a espera pelo encerramento do executor
      * @since 2.0
      */
     @AfterEach
@@ -208,9 +208,8 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de somente Uma Aprovacao Simultanea Altera A Visita e o resultado esperado.
+     * Somente uma aprovação simultânea altera a visita.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -232,9 +231,8 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de aprovacao E Recusa Simultaneas Nao Sobrescrevem Resposta e o resultado esperado.
+     * Aprovação e recusa simultâneas não sobrescrevem resposta.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -257,10 +255,9 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de resposta Concorrente Com Retirada Preserva Estado Final e o resultado esperado.
+     * Preserva o estado final quando a resposta ao pedido concorre com a retirada.
      *
-     * @param aprovar valor de aprovar
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param aprovar indica se a operação concorrente deve aprovar ou recusar o pedido
      * @since 2.0
      */
     @ParameterizedTest
@@ -296,10 +293,10 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de aprovar e o resultado esperado.
+     * Aprova o pedido de reagendamento do cenário e devolve a situação resultante.
      *
-     * @param data valor de data
-     * @return resultado da operação
+     * @param data data e hora aprovadas para a visita reagendada
+     * @return situação retornada após a tentativa concorrente de aprovação
      * @since 2.0
      */
     private String aprovar(Instant data) {
@@ -308,9 +305,9 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de recusar e o resultado esperado.
+     * Recusa o pedido de reagendamento do cenário e devolve a situação resultante.
      *
-     * @return resultado da operação
+     * @return situação retornada após a tentativa concorrente de recusa
      * @since 2.0
      */
     private String recusar() {
@@ -320,12 +317,11 @@ class SolicitacaoReagendamentoConcorrenciaIT {
 
     // Cada chamada ocorre em uma thread própria e usa a transação do serviço.
     /**
-     * Verifica o cenário de disputar e o resultado esperado.
+     * Sincroniza e executa duas operações concorrentes, devolvendo os resultados de ambas.
      *
-     * @param primeira valor de primeira
-     * @param segunda valor de segunda
-     * @return resultado da operação
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param primeira primeira operação submetida à disputa concorrente
+     * @param segunda segunda operação submetida à disputa concorrente
+     * @return resultados das operações submetidas à disputa concorrente
      * @since 2.0
      */
     private List<String> disputar(Callable<String> primeira, Callable<String> segunda)
@@ -342,12 +338,11 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de executar e o resultado esperado.
+     * Aguarda a barreira e executa a operação concorrente, devolvendo o código da regra de negócio quando lançada.
      *
-     * @param barreira valor de barreira
-     * @param operacao valor de operacao
-     * @return resultado da operação
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param barreira barreira usada para iniciar as operações concorrentes juntas
+     * @param operacao operação executada pela thread concorrente
+     * @return valor devolvido pela operação concorrente ou código da {@link RegraNegocioException} capturada
      * @since 2.0
      */
     private String executar(CyclicBarrier barreira, Callable<String> operacao)
@@ -361,10 +356,10 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de conferir Pedido e o resultado esperado.
+     * Verifica a situação persistida do pedido de reagendamento após as operações concorrentes.
      *
-     * @param situacao situação usada na operação
-     * @return resultado da operação
+     * @param situacao situação esperada para a solicitação de reagendamento
+     * @return pedido persistido após a transição para a situação informada
      * @since 2.0
      */
     private SolicitacaoReagendamento conferirPedido(SituacaoSolicitacao situacao) {
@@ -387,12 +382,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de conferir Visita e o resultado esperado.
+     * Verifica a data, a situação e a confirmação de presença persistidas na visita.
      *
-     * @param pedido pedido relacionado à operação
-     * @param data valor de data
-     * @param situacao situação usada na operação
-     * @param presenca valor de presenca
+     * @param pedido solicitação de reagendamento cuja visita será conferida
+     * @param data data e hora esperadas para a visita
+     * @param situacao situação esperada para a visita
+     * @param presenca instante em que a presença foi confirmada
      * @since 2.0
      */
     private void conferirVisita(SolicitacaoReagendamento pedido, Instant data,
@@ -409,10 +404,10 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(PerfilUsuario perfil) {
@@ -426,9 +421,9 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de apagar Usuario e o resultado esperado.
+     * Remove do banco a conta identificada, quando o identificador está disponível.
      *
-     * @param usuarioId valor de usuario id
+     * @param usuarioId identificador da conta a remover do banco de teste
      * @since 2.0
      */
     private void apagarUsuario(Long usuarioId) {
@@ -440,9 +435,9 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Verifica o cenário de encerrar Executor e o resultado esperado.
+     * Interrompe o executor de operações concorrentes e aguarda seu encerramento.
      *
-     * @throws InterruptedException quando ocorrer uma falha do tipo InterruptedException
+     * @throws InterruptedException se a thread for interrompida durante a espera pelo encerramento do executor
      * @since 2.0
      */
     private void encerrarExecutor() throws InterruptedException {
@@ -457,7 +452,7 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     }
 
     /**
-     * Agrupa verificações automatizadas de cenario ids.
+     * Armazena os identificadores do estudo, do coordenador, da participação, da visita e do pedido concorrente.
      *
      * @author Luiz
      * @version 2.0

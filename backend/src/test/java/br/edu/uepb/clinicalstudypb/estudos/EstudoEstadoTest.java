@@ -48,7 +48,7 @@ class EstudoEstadoTest {
      *
      * @param origem estado inicial do cenário
      * @param destino estado solicitado
-     * @param permitida resultado esperado conforme o Kickoff
+     * @param permitida {@code true} quando a transição entre os estados é permitida
      * @since 1.0
      */
     @ParameterizedTest

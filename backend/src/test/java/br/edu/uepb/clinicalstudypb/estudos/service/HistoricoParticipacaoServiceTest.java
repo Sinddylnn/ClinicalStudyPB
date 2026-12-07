@@ -301,7 +301,7 @@ class HistoricoParticipacaoServiceTest {
     /**
      * Administradores e participantes não têm acesso ao histórico de gestão.
      *
-     * @param perfil valor de perfil
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -339,9 +339,9 @@ class HistoricoParticipacaoServiceTest {
     /**
      * Cria uma visita identificada, vinculada à participação do cenário.
      *
-     * @param id identificador do registro
-     * @param instante valor de instante
-     * @return resultado da operação
+     * @param id identificador atribuído à visita agendada
+     * @param instante instante associado ao registro de visita
+     * @return visita agendada vinculada à participação e à visita prevista
      * @since 2.0
      */
     private VisitaAgendada visita(Long id, String instante) {
@@ -354,10 +354,10 @@ class HistoricoParticipacaoServiceTest {
     /**
      * Cria uma conta para os testes com um identificador previsível.
      *
-     * @param id identificador do registro
+     * @param id identificador atribuído à conta de teste
      * @param nome nome informado
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida para o cenário de teste
      * @since 2.0
      */
     private Usuario usuario(Long id, String nome, PerfilUsuario perfil) {
@@ -369,8 +369,8 @@ class HistoricoParticipacaoServiceTest {
     /**
      * Converte a conta em identidade autenticada.
      *
-     * @param usuario valor de usuario
-     * @return resultado da operação
+     * @param usuario conta que será convertida em identidade autenticada
+     * @return identidade autenticada construída a partir da conta informada
      * @since 2.0
      */
     private UsuarioAutenticado autenticado(Usuario usuario) {
@@ -380,7 +380,7 @@ class HistoricoParticipacaoServiceTest {
     /**
      * Verifica o HTTP 404 sem repetir a asserção em cada teste.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     private void assertNaoEncontrado(org.assertj.core.api.ThrowableAssert.ThrowingCallable acao) {

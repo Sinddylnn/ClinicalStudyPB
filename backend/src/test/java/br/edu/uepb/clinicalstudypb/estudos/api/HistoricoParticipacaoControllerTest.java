@@ -128,9 +128,8 @@ class HistoricoParticipacaoControllerTest {
     }
 
     /**
-     * Verifica o cenário de visita Sem Confirmacao Inclui Campo Nulo No Historico Json e o resultado esperado.
+     * Visita sem confirmação inclui campo nulo no histórico JSON.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test

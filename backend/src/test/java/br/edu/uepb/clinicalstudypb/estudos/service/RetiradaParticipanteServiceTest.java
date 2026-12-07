@@ -78,7 +78,7 @@ class RetiradaParticipanteServiceTest {
 
     // <-------------------PREPARAÇÃO DOS CENÁRIOS------------------->
     /**
-     * Verifica o cenário de preparar Dados e o resultado esperado.
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
      *
      * @since 2.0
      */
@@ -113,9 +113,9 @@ class RetiradaParticipanteServiceTest {
     // <-------------------CASOS DE SUCESSO------------------->
 
     /**
-     * Verifica o cenário de registra Retirada Em Recrutamento Ou Execucao e o resultado esperado.
+     * Registra retirada em recrutamento ou execução.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -143,7 +143,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de cancela Visitas Pendentes E Preserva Visita Finalizada e o resultado esperado.
+     * Cancela visitas pendentes e preserva visita finalizada.
      *
      * @since 2.0
      */
@@ -175,9 +175,9 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de conclusao Do Pedido Usa Motivo Do Pedido E Registra Retirada Completa e o resultado esperado.
+     * Conclui o pedido com o motivo informado e registra a retirada da participação.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -223,7 +223,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de conclusao Sem Motivo Usa Texto Automatico Do Rf20 e o resultado esperado.
+     * Conclusão sem motivo usa texto automático do RF-20.
      *
      * @since 2.0
      */
@@ -244,7 +244,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de conclusao Cancela Pedidos De Reagendamento Pendente Conforme Modelagem e o resultado esperado.
+     * Cancela as solicitações de reagendamento pendentes vinculadas à participação.
      *
      * @since 2.0
      */
@@ -269,9 +269,9 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de perfil Nao Coordenador Nao Acessa Repositorios Na Conclusao e o resultado esperado.
+     * Perfil não coordenador não acessa repositorios na conclusão.
      *
-     * @param perfil valor de perfil
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -289,7 +289,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de autenticacao Ausente Nao Pode Concluir Solicitacao e o resultado esperado.
+     * Autenticação ausente não pode concluir solicitação.
      *
      * @since 2.0
      */
@@ -303,7 +303,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido De Outro Estudo Recebe404 e o resultado esperado.
+     * Pedido de outro estudo recebe HTTP 404.
      *
      * @since 2.0
      */
@@ -322,7 +322,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Nao Vinculado Recebe404 Na Conclusao e o resultado esperado.
+     * Coordenador não vinculado recebe HTTP 404 na conclusão.
      *
      * @since 2.0
      */
@@ -340,7 +340,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido Ja Concluido Nao Altera Participacao e o resultado esperado.
+     * Pedido já concluído não altera participação.
      *
      * @since 2.0
      */
@@ -359,7 +359,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de conclusao Com Participacao Ja Retirada Nao Altera Pedido Visitas Nem Reagendamentos e o resultado esperado.
+     * Concluir a retirada novamente não altera o pedido, as visitas ou os reagendamentos.
      *
      * @since 2.0
      */
@@ -385,9 +385,9 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de estudo Em Estado Invalido Impede Conclusao e o resultado esperado.
+     * Estudo em estado inválido impede conclusão.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -406,7 +406,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de retirada Direta Conclui Pedido Pendente e o resultado esperado.
+     * Retirada direta conclui pedido pendente.
      *
      * @since 2.0
      */
@@ -431,9 +431,9 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de aceita Motivo Nos Limites Permitidos e o resultado esperado.
+     * Aceita motivo nos limites permitidos.
      *
-     * @param tamanho valor de tamanho
+     * @param tamanho comprimento do motivo submetido para validação
      * @since 2.0
      */
     @ParameterizedTest
@@ -457,9 +457,9 @@ class RetiradaParticipanteServiceTest {
     // <-------------------REJEIÇÕES------------------->
 
     /**
-     * Verifica o cenário de impede Retirada Em Estado Invalido e o resultado esperado.
+     * Impede retirada em estado inválido.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -479,9 +479,9 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de perfil Sem Permissao Nao Pode Registrar Retirada e o resultado esperado.
+     * Perfil sem permissão não pode registrar retirada.
      *
-     * @param perfil valor de perfil
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -499,7 +499,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de autenticacao Ausente Nao Pode Registrar Retirada e o resultado esperado.
+     * Autenticação ausente não pode registrar retirada.
      *
      * @since 2.0
      */
@@ -513,7 +513,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Nao Vinculado Recebe404 e o resultado esperado.
+     * Coordenador não vinculado recebe HTTP 404.
      *
      * @since 2.0
      */
@@ -532,7 +532,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de participacao De Outro Estudo Recebe404 e o resultado esperado.
+     * Participação de outro estudo recebe HTTP 404.
      *
      * @since 2.0
      */
@@ -558,7 +558,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de participacao Inexistente Recebe404 e o resultado esperado.
+     * Participação inexistente recebe HTTP 404.
      *
      * @since 2.0
      */
@@ -578,7 +578,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de retirada Eh Irreversivel E Impede Segundo Registro e o resultado esperado.
+     * Retirada é irreversivel e impede segundo registro.
      *
      * @since 2.0
      */
@@ -600,9 +600,9 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Motivo Vazio Sem Alterar Participacao e o resultado esperado.
+     * Rejeita motivo vazio sem alterar participação.
      *
-     * @param motivo motivo informado para a operação
+     * @param motivo motivo informado no pedido de retirada
      * @since 2.0
      */
     @ParameterizedTest
@@ -623,7 +623,7 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Motivo Acima Do Limite e o resultado esperado.
+     * Rejeita motivo acima do limite.
      *
      * @since 2.0
      */
@@ -644,7 +644,7 @@ class RetiradaParticipanteServiceTest {
     // <-------------------APOIO AOS CENÁRIOS------------------->
 
     /**
-     * Verifica o cenário de preparar Vinculos e o resultado esperado.
+     * Configura os vínculos entre estudo, participação, visita e usuário necessários ao cenário.
      *
      * @since 2.0
      */
@@ -655,10 +655,10 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de preparar Conclusao e o resultado esperado.
+     * Configura o estudo e a solicitação pendente para testar sua conclusão.
      *
-     * @param motivo motivo informado para a operação
-     * @return resultado da operação
+     * @param motivo motivo informado no pedido de retirada
+     * @return pedido de retirada preparado para o fluxo de conclusão
      * @since 2.0
      */
     private SolicitacaoRetirada prepararConclusao(String motivo) {
@@ -671,10 +671,10 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido e o resultado esperado.
+     * Cria uma solicitação de retirada vinculada à participação e com o motivo informado.
      *
-     * @param motivo motivo informado para a operação
-     * @return resultado da operação
+     * @param motivo motivo informado no pedido de retirada
+     * @return solicitação de retirada persistida para o cenário
      * @since 2.0
      */
     private SolicitacaoRetirada pedido(String motivo) {
@@ -685,11 +685,11 @@ class RetiradaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de visita e o resultado esperado.
+     * Cria uma visita agendada vinculada à participação, com a data informada.
      *
-     * @param id identificador do registro
-     * @param dataHora data e hora relacionadas à operação
-     * @return resultado da operação
+     * @param id identificador atribuído à visita agendada
+     * @param dataHora instante de início da visita
+     * @return visita agendada vinculada à participação e à visita prevista
      * @since 2.0
      */
     private VisitaAgendada visita(Long id, Instant dataHora) {

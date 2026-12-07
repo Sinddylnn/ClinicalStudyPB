@@ -197,7 +197,6 @@ class IndicadoresPainelIT {
     /**
      * Confere os indicadores do estudo para o pesquisador responsável.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -208,7 +207,6 @@ class IndicadoresPainelIT {
     /**
      * Confere os mesmos indicadores para o coordenador vinculado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -219,7 +217,6 @@ class IndicadoresPainelIT {
     /**
      * Confere as contagens independentes do outro estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -230,7 +227,6 @@ class IndicadoresPainelIT {
     /**
      * Confere o retorno zerado para um estudo acessível sem registros.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -241,7 +237,6 @@ class IndicadoresPainelIT {
     /**
      * Confere todos os candidatos, independentemente da elegibilidade e sem inclusões.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -253,7 +248,6 @@ class IndicadoresPainelIT {
     /**
      * Confere que estudos inexistentes retornam 404 para ambos os perfis autorizados.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -268,7 +262,6 @@ class IndicadoresPainelIT {
     /**
      * Confere o bloqueio de ambos os perfis sem vínculo com o estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -283,7 +276,6 @@ class IndicadoresPainelIT {
     /**
      * Confere o relatório do pesquisador com as mesmas contagens do painel.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -295,7 +287,6 @@ class IndicadoresPainelIT {
     /**
      * Confere o relatório do coordenador vinculado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -307,7 +298,6 @@ class IndicadoresPainelIT {
     /**
      * Confere que os registros de outros estudos não entram no relatório.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -319,7 +309,6 @@ class IndicadoresPainelIT {
     /**
      * Confere a geração do PDF de um estudo sem registros.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -331,7 +320,6 @@ class IndicadoresPainelIT {
     /**
      * Confere que o coordenador vinculado pode consultar um estudo encerrado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -343,7 +331,6 @@ class IndicadoresPainelIT {
     /**
      * Confere o relatório de recrutamento para os dois perfis autorizados.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -357,7 +344,6 @@ class IndicadoresPainelIT {
     /**
      * Confere que o PDF não expõe dados individuais dos registros do estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -382,7 +368,6 @@ class IndicadoresPainelIT {
     /**
      * Confere que usuários sem vínculo e estudos inexistentes não retornam PDF.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -397,7 +382,7 @@ class IndicadoresPainelIT {
     /**
      * Remove apenas o schema temporário criado por esta classe.
      *
-     * @throws SQLException quando ocorrer uma falha do tipo SQLException
+     * @throws SQLException se a conexão com PostgreSQL ou a remoção do schema temporário falhar
      * @since 2.0
      */
     @AfterAll
@@ -412,17 +397,16 @@ class IndicadoresPainelIT {
     }
 
     /**
-     * Verifica o cenário de conferir Indicadores e o resultado esperado.
+     * Consulta os indicadores do estudo e verifica os valores esperados na resposta HTTP.
      *
-     * @param usuario valor de usuario
-     * @param id identificador do registro
-     * @param candidatos valor de candidatos
-     * @param incluidos valor de incluidos
-     * @param ativos valor de ativos
-     * @param retirados valor de retirados
-     * @param realizadas valor de realizadas
-     * @param pendentes valor de pendentes
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param usuario identidade autenticada usada na consulta
+     * @param id identificador do estudo consultado
+     * @param candidatos quantidade esperada de candidatos cadastrados
+     * @param incluidos quantidade esperada de participantes incluídos
+     * @param ativos quantidade esperada de participações ativas
+     * @param retirados quantidade esperada de participações retiradas
+     * @param realizadas quantidade esperada de visitas realizadas
+     * @param pendentes quantidade esperada de pedidos pendentes
      * @since 2.0
      */
     private void conferirIndicadores(UsuarioAutenticado usuario, Long id,
@@ -441,19 +425,18 @@ class IndicadoresPainelIT {
     }
 
     /**
-     * Verifica o cenário de conferir Relatorio e o resultado esperado.
+     * Verifica a geração e o conteúdo do relatório PDF para o estudo informado.
      *
-     * @param usuario valor de usuario
-     * @param id identificador do registro
-     * @param titulo valor de titulo
-     * @param estado valor de estado
-     * @param candidatos valor de candidatos
-     * @param incluidos valor de incluidos
-     * @param ativos valor de ativos
-     * @param retirados valor de retirados
-     * @param realizadas valor de realizadas
-     * @param pendentes valor de pendentes
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param usuario identidade autenticada usada na consulta
+     * @param id identificador do estudo cujo relatório será conferido
+     * @param titulo título do estudo a criar
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @param candidatos quantidade esperada de candidatos cadastrados
+     * @param incluidos quantidade esperada de participantes incluídos
+     * @param ativos quantidade esperada de participações ativas
+     * @param retirados quantidade esperada de participações retiradas
+     * @param realizadas quantidade esperada de visitas realizadas
+     * @param pendentes quantidade esperada de pedidos pendentes
      * @since 2.0
      */
     private void conferirRelatorio(UsuarioAutenticado usuario, Long id, String titulo,
@@ -501,11 +484,10 @@ class IndicadoresPainelIT {
     }
 
     /**
-     * Verifica o cenário de conferir Relatorio Nao Encontrado e o resultado esperado.
+     * Verifica que a consulta do relatório para um estudo inexistente retorna HTTP 404.
      *
-     * @param usuario valor de usuario
-     * @param id identificador do registro
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param usuario identidade autenticada usada na consulta
+     * @param id identificador do estudo inexistente consultado
      * @since 2.0
      */
     private void conferirRelatorioNaoEncontrado(UsuarioAutenticado usuario, Long id) throws Exception {
@@ -518,10 +500,10 @@ class IndicadoresPainelIT {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(PerfilUsuario perfil) {
@@ -532,12 +514,12 @@ class IndicadoresPainelIT {
     }
 
     /**
-     * Verifica o cenário de estudo e o resultado esperado.
+     * Cria e persiste um estudo com os dados informados pelo cenário.
      *
-     * @param titulo valor de titulo
-     * @param responsavel valor de responsavel
-     * @param coordenador valor de coordenador
-     * @return resultado da operação
+     * @param titulo título do estudo a criar
+     * @param responsavel pesquisador responsável pelo estudo de teste
+     * @param coordenador conta do coordenador usada no cenário
+     * @return estudo persistido com o responsável e o coordenador informados
      * @since 2.0
      */
     private Estudo estudo(String titulo, Usuario responsavel, Usuario coordenador) {
@@ -549,11 +531,11 @@ class IndicadoresPainelIT {
     }
 
     /**
-     * Verifica o cenário de incluir e o resultado esperado.
+     * Registra a participação do candidato elegível no estudo do cenário.
      *
      * @param estudo estudo relacionado à operação
-     * @param agora valor de agora
-     * @return resultado da operação
+     * @param agora instante de referência usado para criar os registros do cenário
+     * @return participação criada para o candidato do estudo
      * @since 2.0
      */
     private Participacao incluir(Estudo estudo, Instant agora) {
@@ -568,11 +550,11 @@ class IndicadoresPainelIT {
     }
 
     /**
-     * Verifica o cenário de prevista e o resultado esperado.
+     * Cria e persiste uma visita prevista na ordem informada para o protocolo.
      *
-     * @param protocolo valor de protocolo
+     * @param protocolo protocolo do estudo usado no cenário
      * @param ordem posição na sequência
-     * @return resultado da operação
+     * @return visita prevista persistida na ordem indicada
      * @since 2.0
      */
     private VisitaPrevista prevista(Protocolo protocolo, int ordem) {
@@ -582,15 +564,15 @@ class IndicadoresPainelIT {
     }
 
     /**
-     * Verifica o cenário de visita e o resultado esperado.
+     * Cria e configura uma visita agendada com data, situação e responsável informados.
      *
-     * @param participacao participação relacionada à operação
-     * @param prevista valor de prevista
-     * @param data valor de data
-     * @param situacao situação usada na operação
-     * @param motivo motivo informado para a operação
-     * @param coordenador valor de coordenador
-     * @param registro valor de registro
+     * @param participacao participação criada para o cenário
+     * @param prevista visita prevista vinculada ao protocolo
+     * @param data instante agendado para a visita
+     * @param situacao situação atribuída à visita
+     * @param motivo texto registrado junto à situação da visita
+     * @param coordenador conta do coordenador usada no cenário
+     * @param registro instante em que a visita recebeu a situação informada
      * @since 2.0
      */
     private void visita(Participacao participacao, VisitaPrevista prevista, Instant data,

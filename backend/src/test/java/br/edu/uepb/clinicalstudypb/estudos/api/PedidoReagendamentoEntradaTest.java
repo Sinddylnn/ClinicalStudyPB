@@ -23,7 +23,7 @@ class PedidoReagendamentoEntradaTest {
     private Validator validador;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -33,7 +33,7 @@ class PedidoReagendamentoEntradaTest {
     }
 
     /**
-     * Verifica o cenário de data Ausente Reprova e o resultado esperado.
+     * Rejeita o pedido quando a data desejada está ausente.
      *
      * @since 2.0
      */
@@ -47,7 +47,7 @@ class PedidoReagendamentoEntradaTest {
     }
 
     /**
-     * Verifica o cenário de motivo Com500 Caracteres Passa e o resultado esperado.
+     * Aceita motivo com 500 caracteres.
      *
      * @since 2.0
      */
@@ -61,7 +61,7 @@ class PedidoReagendamentoEntradaTest {
     }
 
     /**
-     * Verifica o cenário de motivo Com501 Caracteres Reprova e o resultado esperado.
+     * Rejeita motivo com 501 caracteres.
      *
      * @since 2.0
      */
@@ -76,7 +76,7 @@ class PedidoReagendamentoEntradaTest {
     }
 
     /**
-     * Verifica o cenário de motivo Com Espacos Nas Pontas E Apardo e o resultado esperado.
+     * Normaliza o motivo removendo os espaços das extremidades.
      *
      * @since 2.0
      */
@@ -89,7 +89,7 @@ class PedidoReagendamentoEntradaTest {
     }
 
     /**
-     * Verifica o cenário de motivo So Com Espacos Vira Nulo E Vazio e o resultado esperado.
+     * Normaliza motivo formado apenas por espaços como valor ausente.
      *
      * @since 2.0
      */

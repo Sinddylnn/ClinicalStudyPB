@@ -93,7 +93,7 @@ class SolicitacaoReagendamentoControllerTest {
     private UsuarioAutenticado autenticado;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -109,9 +109,8 @@ class SolicitacaoReagendamentoControllerTest {
     // <-------------------LISTAGEM------------------->
 
     /**
-     * Verifica o cenário de coordenador Lista Pedidos Sem Filtro e o resultado esperado.
+     * Coordenador lista pedidos sem filtro.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -145,10 +144,9 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Lista Pedidos Com Filtro e o resultado esperado.
+     * Coordenador lista pedidos com filtro.
      *
-     * @param situacao situação usada na operação
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param situacao situação solicitada no filtro da listagem
      * @since 2.0
      */
     @ParameterizedTest
@@ -171,9 +169,8 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de retorna Lista Vazia Quando Nao Ha Pedidos e o resultado esperado.
+     * Retorna lista vazia quando não há pedidos.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -188,9 +185,8 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de filtro Aceita Situacao Concluida De Outro Fluxo e o resultado esperado.
+     * Filtro aceita situação concluída de outro fluxo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -213,9 +209,8 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de filtro Invalido Retorna400 e o resultado esperado.
+     * Filtro inválido retorna HTTP 400.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -233,9 +228,8 @@ class SolicitacaoReagendamentoControllerTest {
     // <-------------------APROVAÇÃO------------------->
 
     /**
-     * Verifica o cenário de coordenador Aprova Pedido Com Nova Data e o resultado esperado.
+     * Coordenador aprova pedido com nova data.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -269,10 +263,9 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de data Aprovada Ausente Ou Nula Retorna400 e o resultado esperado.
+     * Data aprovada ausente ou nula retorna HTTP 400.
      *
-     * @param json valor de json
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param json corpo JSON enviado ao endpoint
      * @since 2.0
      */
     @ParameterizedTest
@@ -296,9 +289,8 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de formato De Data Invalido Retorna400 e o resultado esperado.
+     * Formato de data inválido retorna HTTP 400.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -315,10 +307,8 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de data Fora Do Periodo Mantem Codigo De Negocio e o resultado esperado.
+     * Data fora do período mantém código de negócio.
      *
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -343,9 +333,8 @@ class SolicitacaoReagendamentoControllerTest {
     // <-------------------RECUSA------------------->
 
     /**
-     * Verifica o cenário de coordenador Recusa Pedido Com Justificativa e o resultado esperado.
+     * Coordenador recusa pedido com justificativa.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -376,10 +365,9 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de justificativa Invalida Mantem Codigo De Negocio e o resultado esperado.
+     * Justificativa inválida mantém código de negócio.
      *
-     * @param json valor de json
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param json corpo JSON enviado ao endpoint
      * @since 2.0
      */
     @ParameterizedTest
@@ -408,9 +396,8 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de justificativa Acima De500 Mantem Codigo De Negocio e o resultado esperado.
+     * Preserva o código de negócio quando a justificativa excede 500 caracteres.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -437,9 +424,8 @@ class SolicitacaoReagendamentoControllerTest {
     // <-------------------AUTENTICAÇÃO E PERMISSÕES------------------->
 
     /**
-     * Verifica o cenário de sem Sessao Recebe401 Nas Tres Rotas e o resultado esperado.
+     * Sem sessão recebe HTTP 401 nas três rotas.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -459,10 +445,9 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de outros Perfis Recebem403 Nas Tres Rotas e o resultado esperado.
+     * Outros perfis recebem HTTP 403 nas três rotas.
      *
-     * @param perfil valor de perfil
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -496,10 +481,9 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de csrf Ausente Retorna403 e o resultado esperado.
+     * Rejeita a requisição sem token CSRF com HTTP 403.
      *
-     * @param rota valor de rota
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param rota caminho HTTP da rota a chamar
      * @since 2.0
      */
     @ParameterizedTest
@@ -513,10 +497,9 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de csrf Invalido Retorna403 e o resultado esperado.
+     * Rejeita a requisição com token CSRF inválido e retorna HTTP 403.
      *
-     * @param rota valor de rota
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param rota caminho HTTP da rota a chamar
      * @since 2.0
      */
     @ParameterizedTest
@@ -534,10 +517,8 @@ class SolicitacaoReagendamentoControllerTest {
     // <-------------------ERROS DE VÍNCULO E REGRAS DE NEGÓCIO------------------->
 
     /**
-     * Verifica o cenário de estudo Fora Do Vinculo Retorna404 Na Listagem e o resultado esperado.
+     * Estudo fora do vínculo retorna HTTP 404 na listagem.
      *
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -554,10 +535,8 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de pedido Fora Do Vinculo Retorna404 Nas Respostas e o resultado esperado.
+     * Pedido fora do vínculo retorna HTTP 404 nas respostas.
      *
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -590,11 +569,9 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de preserva Codigos De Negocio Nas Respostas e o resultado esperado.
+     * Preserva códigos de negócio nas respostas.
      *
-     * @param codigo valor de codigo
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param codigo código de erro esperado na resposta
      * @since 2.0
      */
     @ParameterizedTest
@@ -634,10 +611,9 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de json Malformado Retorna400 e o resultado esperado.
+     * Rejeita um corpo JSON malformado com HTTP 400.
      *
-     * @param rota valor de rota
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param rota caminho HTTP da rota a chamar
      * @since 2.0
      */
     @ParameterizedTest
@@ -657,9 +633,8 @@ class SolicitacaoReagendamentoControllerTest {
     // <-------------------MÉTODOS AUXILIARES------------------->
 
     /**
-     * Verifica o cenário de preparar Erro Recusa e o resultado esperado.
+     * Configura o serviço para simular a recusa da solicitação.
      *
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
      * @since 2.0
      */
     private void prepararErroRecusa() {
@@ -673,10 +648,10 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de requisicao e o resultado esperado.
+     * Monta uma requisição HTTP com a rota e o corpo de entrada selecionados.
      *
-     * @param rota valor de rota
-     * @return resultado da operação
+     * @param rota caminho HTTP da rota a chamar
+     * @return requisição HTTP configurada para a rota indicada
      * @since 2.0
      */
     private MockHttpServletRequestBuilder requisicao(String rota) {
@@ -687,10 +662,10 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de resposta e o resultado esperado.
+     * Monta a resposta do pedido de reagendamento com a situação e as datas informadas.
      *
-     * @param situacao situação usada na operação
-     * @return resultado da operação
+     * @param situacao situação atribuída à resposta preparada para o teste
+     * @return resposta do pedido de reagendamento com a situação e as datas correspondentes
      * @since 2.0
      */
     private SolicitacaoReagendamentoResposta resposta(
@@ -721,11 +696,11 @@ class SolicitacaoReagendamentoControllerTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {

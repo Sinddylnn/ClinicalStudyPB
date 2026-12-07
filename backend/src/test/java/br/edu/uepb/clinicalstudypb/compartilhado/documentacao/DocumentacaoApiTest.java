@@ -436,7 +436,6 @@ class DocumentacaoApiTest {
     /**
      * Mantém o contrato das novas operações disponível para a integração da web.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -462,7 +461,6 @@ class DocumentacaoApiTest {
     /**
      * Confere as operações e limites publicados para a integração da web.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -488,7 +486,6 @@ class DocumentacaoApiTest {
     /**
      * Confere rotas, corpos, respostas, segurança e códigos documentados das visitas.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -565,7 +562,6 @@ class DocumentacaoApiTest {
     /**
      * Confere rotas, schemas e erros publicados para cadastro e edição de resultados.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -624,7 +620,6 @@ class DocumentacaoApiTest {
     /**
      * Confere a consulta das participações e o schema de seus dados.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -664,7 +659,6 @@ class DocumentacaoApiTest {
     /**
      * Confere que a retirada de participantes está publicada no contrato.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -698,7 +692,6 @@ class DocumentacaoApiTest {
     /**
      * Confere que as consultas do participante estão publicadas, sem exigir CSRF.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -740,7 +733,6 @@ class DocumentacaoApiTest {
     /**
      * Confere os contratos de pedido e conclusão da retirada voluntária e os erros publicados.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test

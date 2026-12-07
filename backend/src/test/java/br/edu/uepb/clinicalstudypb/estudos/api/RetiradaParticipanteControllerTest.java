@@ -64,7 +64,7 @@ class RetiradaParticipanteControllerTest {
     private Usuario coordenador;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -75,9 +75,8 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Registra Retirada E Recebe Resposta e o resultado esperado.
+     * Coordenador registra retirada e recebe resposta.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -104,10 +103,9 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de perfil Sem Permissao Recebe403 e o resultado esperado.
+     * Perfil sem permissão recebe HTTP 403.
      *
-     * @param perfil valor de perfil
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -128,9 +126,8 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de sem Login Recebe401 e o resultado esperado.
+     * Sem login recebe HTTP 401.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -145,9 +142,8 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de sem Csrf Recebe403 e o resultado esperado.
+     * Sem CSRF recebe HTTP 403.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -163,10 +159,9 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de motivo Ausente Ou Em Branco Recebe400 e o resultado esperado.
+     * Motivo ausente ou em branco recebe HTTP 400.
      *
-     * @param corpo valor de corpo
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param corpo corpo JSON enviado na requisição
      * @since 2.0
      */
     @ParameterizedTest
@@ -185,9 +180,8 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de motivo Acima De500 Caracteres Recebe400 e o resultado esperado.
+     * Retorna HTTP 400 quando o motivo excede 500 caracteres.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -204,9 +198,8 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de motivo Com Um Caractere Eh Aceito e o resultado esperado.
+     * Motivo com um caractere é aceito.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -229,9 +222,8 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de motivo Com Espacos Nas Pontas Eh Normalizado Antes Do Servico e o resultado esperado.
+     * Motivo com espaços nas pontas é normalizado antes do serviço.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -255,11 +247,11 @@ class RetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {

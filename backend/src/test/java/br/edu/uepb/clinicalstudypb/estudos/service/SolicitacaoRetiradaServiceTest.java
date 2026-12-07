@@ -63,7 +63,7 @@ class SolicitacaoRetiradaServiceTest {
     private UsuarioAutenticado coordenadorAutenticado;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -84,7 +84,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de cria Pedido Sem Corpo e o resultado esperado.
+     * Cria uma solicitação de retirada pendente sem motivo informado.
      *
      * @since 2.0
      */
@@ -105,7 +105,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de cria Pedido Com Motivo Normalizado e o resultado esperado.
+     * Cria pedido com motivo normalizado.
      *
      * @since 2.0
      */
@@ -120,7 +120,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de motivo Em Branco Eh Tratado Como Ausente e o resultado esperado.
+     * Motivo em branco é tratado como ausente.
      *
      * @since 2.0
      */
@@ -135,9 +135,9 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de aceita Pedido Durante Recrutamento Ou Execucao e o resultado esperado.
+     * Aceita pedido durante recrutamento ou execução.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -151,7 +151,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de perfil Nao Participante Nao Acessa Repositorios e o resultado esperado.
+     * Perfil não participante não acessa repositorios.
      *
      * @since 2.0
      */
@@ -167,7 +167,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de participante Sem Vinculo Recebe404 Sem Bloquear Estudo e o resultado esperado.
+     * Participante sem vínculo recebe HTTP 404 sem bloquear estudo.
      *
      * @since 2.0
      */
@@ -185,7 +185,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de participacao De Outro Participante Nao Eh Encontrada e o resultado esperado.
+     * Participação de outro participante não é encontrada.
      *
      * @since 2.0
      */
@@ -201,7 +201,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de estudo Inexistente Durante Bloqueio Retorna404 Sem Criar Pedido e o resultado esperado.
+     * Retorna HTTP 404 quando o estudo não é encontrado durante o bloqueio, sem criar pedido.
      *
      * @since 2.0
      */
@@ -223,7 +223,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de participacao Inexistente Depois Do Bloqueio Retorna404 Sem Criar Pedido e o resultado esperado.
+     * Retorna HTTP 404 quando a participação não é encontrada após o bloqueio, sem criar pedido.
      *
      * @since 2.0
      */
@@ -244,7 +244,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Estudo Antes De Reler Participacao e o resultado esperado.
+     * Bloqueia estudo antes de reler participação.
      *
      * @since 2.0
      */
@@ -261,7 +261,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de participacao Retirada Nao Pode Solicitar Novamente e o resultado esperado.
+     * Participação retirada não pode solicitar novamente.
      *
      * @since 2.0
      */
@@ -278,9 +278,9 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de estado Invalido Impede Pedido e o resultado esperado.
+     * Rejeita a solicitação de retirada nos estados PLANEJAMENTO e ENCERRADO.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -297,7 +297,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido Pendente Existente Retorna Conflito e o resultado esperado.
+     * Pedido pendente existente retorna conflito.
      *
      * @since 2.0
      */
@@ -315,7 +315,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de lista Pedidos Do Coordenador Sem Filtro e o resultado esperado.
+     * Lista pedidos do coordenador sem filtro.
      *
      * @since 2.0
      */
@@ -338,7 +338,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de lista Pedidos Do Coordenador Com Filtro e o resultado esperado.
+     * Lista pedidos do coordenador com filtro.
      *
      * @since 2.0
      */
@@ -356,7 +356,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Nao Vinculado Recebe404 e o resultado esperado.
+     * Coordenador não vinculado recebe HTTP 404.
      *
      * @since 2.0
      */
@@ -372,7 +372,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de perfil Nao Coordenador Nao Pode Listar e o resultado esperado.
+     * Perfil não coordenador não pode listar.
      *
      * @since 2.0
      */
@@ -385,7 +385,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de preparar Pedido e o resultado esperado.
+     * Configura o pedido e os retornos dos repositórios necessários ao teste.
      *
      * @since 2.0
      */
@@ -397,7 +397,7 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de preparar Pedido Com Persistencia e o resultado esperado.
+     * Configura o pedido pendente e a persistência para o cenário de retirada.
      *
      * @since 2.0
      */
@@ -415,11 +415,11 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido e o resultado esperado.
+     * Cria uma solicitação de retirada vinculada à participação e com o motivo informado.
      *
-     * @param id identificador do registro
-     * @param motivo motivo informado para a operação
-     * @return resultado da operação
+     * @param id identificador atribuído à solicitação de retirada
+     * @param motivo motivo informado no pedido de retirada
+     * @return solicitação de retirada persistida para o cenário
      * @since 2.0
      */
     private SolicitacaoRetirada pedido(Long id, String motivo) {
@@ -429,12 +429,12 @@ class SolicitacaoRetiradaServiceTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
      * @param nome nome informado
-     * @param perfil valor de perfil
-     * @param id identificador do registro
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @param id identificador atribuído à conta de teste
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(String nome, PerfilUsuario perfil, Long id) {

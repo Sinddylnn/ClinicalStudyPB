@@ -531,9 +531,9 @@ class VisitaAgendadaServiceTest {
 
 
     /**
-     * Verifica o cenário de impede Registro Em Estado Invalido e o resultado esperado.
+     * Rejeita alterações de situação quando o estudo está em planejamento ou encerrado.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -560,7 +560,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de impede Registrar Realizada Com Motivo e o resultado esperado.
+     * Rejeita o registro da situação {@code REALIZADA} quando há um motivo informado.
      *
      * @since 2.0
      */
@@ -592,7 +592,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de impede Registrar Agendada Como Situacao Final e o resultado esperado.
+     * Impede registrar agendada como situação final.
      *
      * @since 2.0
      */
@@ -622,7 +622,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de permite Registrar Realizada No Dia Da Visita e o resultado esperado.
+     * Permite registrar realizada no dia da visita.
      *
      * @since 2.0
      */
@@ -657,7 +657,7 @@ class VisitaAgendadaServiceTest {
 
 
     /**
-     * Verifica o cenário de impede Registro De Visita De Participante Retirado e o resultado esperado.
+     * Impede registro de visita de participante retirado.
      *
      * @since 2.0
      */
@@ -694,7 +694,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de impede Registro De Visita De Outro Estudo e o resultado esperado.
+     * Impede registro de visita de outro estudo.
      *
      * @since 2.0
      */
@@ -1322,7 +1322,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Impede correções por perfis que não são COORDENADOR.
+     * Impede correções por perfis que não são Coordenador.
      *
      * @param perfil perfil sem autorização
      * @since 2.0
@@ -1664,7 +1664,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de reagendar Para A Mesma Data Mantem Confirmacao e o resultado esperado.
+     * Mantém a confirmação ao solicitar reagendamento para a mesma data.
      *
      * @since 2.0
      */
@@ -1691,7 +1691,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de reagendamento Com Data Invalida Mantem Confirmacao e o resultado esperado.
+     * Mantém a confirmação quando a data do reagendamento é inválida.
      *
      * @since 2.0
      */
@@ -1718,7 +1718,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de reagendamento De Participacao Retirada Mantem Confirmacao e o resultado esperado.
+     * Mantém a confirmação quando a participação já foi retirada.
      *
      * @since 2.0
      */
@@ -1745,9 +1745,9 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de registrar Situacao Cancela Pedido Pendente e o resultado esperado.
+     * Cancela o pedido de reagendamento pendente ao registrar outra situação para a visita.
      *
-     * @param situacao situação usada na operação
+     * @param situacao situação atribuída à visita no cenário parametrizado
      * @since 2.0
      */
     @ParameterizedTest
@@ -1782,7 +1782,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de registrar Situacao Sem Pedido Pendente Funciona e o resultado esperado.
+     * Registrar situação sem pedido pendente funciona.
      *
      * @since 2.0
      */
@@ -1807,7 +1807,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de registro Rejeitado De Visita Finalizada Nao Consulta Pedido Pendente e o resultado esperado.
+     * Registro rejeitado de visita finalizada não consulta pedido pendente.
      *
      * @since 2.0
      */
@@ -1831,7 +1831,7 @@ class VisitaAgendadaServiceTest {
     }
 
     /**
-     * Verifica o cenário de registro Com Estado De Estudo Invalido Nao Consulta Pedido Pendente e o resultado esperado.
+     * Registro com estado de estudo inválido não consulta pedido pendente.
      *
      * @since 2.0
      */

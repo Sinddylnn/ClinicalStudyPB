@@ -62,7 +62,7 @@ import org.springframework.web.server.ResponseStatusException;
 class VisitaParticipanteServiceTest {
 
     /**
-     * Agrupa verificações automatizadas de acao.
+     * Identifica a confirmação de presença ou o pedido de reagendamento exercitado pelo teste.
      *
      * <ul>
      * <li>{@code CONFIRMAR}: valor confirmar</li>
@@ -92,7 +92,7 @@ class VisitaParticipanteServiceTest {
     private UsuarioAutenticado participante;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -124,9 +124,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de confirma Presenca Em Recrutamento Ou Execucao e o resultado esperado.
+     * Confirma presença em recrutamento ou execução.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -146,7 +146,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de confirmar De Novo Atualiza A Confirmacao Sem Erro e o resultado esperado.
+     * Confirmar de novo atualiza a confirmação sem erro.
      *
      * @since 2.0
      */
@@ -163,9 +163,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de visita De Outra Conta Retorna404 Sem Bloqueio Ou Salvamento e o resultado esperado.
+     * Visita de outra conta retorna HTTP 404 sem bloqueio ou salvamento.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -184,9 +184,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de visita Inexistente Retorna404 Depois Do Bloqueio e o resultado esperado.
+     * Visita inexistente retorna HTTP 404 depois do bloqueio.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -205,9 +205,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de estudo Inexistente Retorna404 Sem Alterar Visita e o resultado esperado.
+     * Estudo inexistente retorna HTTP 404 sem alterar visita.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -232,9 +232,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de perfil Diferente E Nulo Recebem Acesso Negado Sem Interacao e o resultado esperado.
+     * Perfil diferente e nulo recebem acesso negado sem interação.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -252,9 +252,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de participacao Retirada Rejeita e o resultado esperado.
+     * Rejeita a operação quando a participação já foi retirada.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -269,10 +269,10 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de estudo Fora Dos Estados Permitidos Rejeita e o resultado esperado.
+     * Estudo fora dos estados permitidos rejeita.
      *
-     * @param acao valor de acao
-     * @param estado valor de estado
+     * @param acao operação do serviço exercitada pelo teste
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -286,10 +286,10 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de visita Nao Agendada Rejeita e o resultado esperado.
+     * Rejeita a operação quando a visita não está agendada.
      *
-     * @param acao valor de acao
-     * @param situacao situação usada na operação
+     * @param acao operação do serviço exercitada pelo teste
+     * @param situacao situação da visita que deve ser rejeitada
      * @since 2.0
      */
     @ParameterizedTest
@@ -303,9 +303,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de visita Passada Hoje Ou Ontem Rejeita e o resultado esperado.
+     * Rejeita visitas com data de hoje ou do dia anterior.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @param dataHora data e hora relacionadas à operação
      * @since 2.0
      */
@@ -319,9 +319,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Estudo Antes De Reler Visita e o resultado esperado.
+     * Bloqueia estudo antes de reler visita.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -346,7 +346,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido Pendente Mantem Visita Confirmacao E Cria Pedido e o resultado esperado.
+     * Mantém a confirmação da visita e registra o pedido de reagendamento pendente.
      *
      * @since 2.0
      */
@@ -380,7 +380,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido Duplicado E Rejeitado Sem Salvar e o resultado esperado.
+     * Rejeita o pedido duplicado sem persistir um novo registro.
      *
      * @since 2.0
      */
@@ -407,7 +407,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de data Nula Rejeita No Pedido Antes Da Checagem De Pendente e o resultado esperado.
+     * Rejeita a data ausente antes de verificar se já existe pedido pendente.
      *
      * @since 2.0
      */
@@ -429,7 +429,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de participacao Retirada Vence Estado E Visita Invalidos No Pedido e o resultado esperado.
+     * Prioriza a rejeição por participação retirada quando estado e visita também são inválidos.
      *
      * @since 2.0
      */
@@ -450,7 +450,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de estado Invalido Vence Data Invalida No Pedido e o resultado esperado.
+     * Estado inválido vence data inválida no pedido.
      *
      * @since 2.0
      */
@@ -468,7 +468,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de visita Passada Vence Data Invalida No Pedido e o resultado esperado.
+     * Visita passada vence data inválida no pedido.
      *
      * @since 2.0
      */
@@ -486,7 +486,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de data Invalida Vence Pedido Pendente No Pedido e o resultado esperado.
+     * Data inválida vence pedido pendente no pedido.
      *
      * @since 2.0
      */
@@ -506,7 +506,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de hoje EO Ultimo Dia Do Estudo Aceitam Pedido e o resultado esperado.
+     * Hoje e o último dia do estudo aceitam pedido.
      *
      * @since 2.0
      */
@@ -535,7 +535,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de preparar Vinculos e o resultado esperado.
+     * Configura os vínculos entre estudo, participação, visita e usuário necessários ao cenário.
      *
      * @since 2.0
      */
@@ -547,9 +547,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de executar e o resultado esperado.
+     * Executa a confirmação de presença ou o pedido de reagendamento conforme a ação informada.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     private void executar(Acao acao) {
@@ -557,9 +557,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de executar e o resultado esperado.
+     * Executa a confirmação de presença ou o pedido de reagendamento conforme a ação informada.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @param autenticado usuário autenticado que solicita a operação
      * @since 2.0
      */
@@ -575,7 +575,7 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de verificar Nada Gravado e o resultado esperado.
+     * Verifica que a confirmação da visita e o pedido de reagendamento não foram persistidos.
      *
      * @since 2.0
      */
@@ -585,9 +585,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de data Desejada Valida e o resultado esperado.
+     * Retorna uma data futura dentro do período permitido para o estudo.
      *
-     * @return resultado da operação
+     * @return data e hora que atendem ao período permitido para reagendamento
      * @since 2.0
      */
     private Instant dataDesejadaValida() {
@@ -596,9 +596,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de data Desejada Invalida e o resultado esperado.
+     * Retorna uma data anterior ao dia atual para exercitar a rejeição da visita.
      *
-     * @return resultado da operação
+     * @return data e hora fora do período permitido para reagendamento
      * @since 2.0
      */
     private Instant dataDesejadaInvalida() {
@@ -607,9 +607,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de acoes e o resultado esperado.
+     * Fornece as ações do participante usadas nos testes parametrizados.
      *
-     * @return resultado da operação
+     * @return casos parametrizados de ações do participante sobre a visita
      * @since 2.0
      */
     static Stream<Arguments> acoes() {
@@ -617,9 +617,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de acoes E Estados Estudo Invalidos e o resultado esperado.
+     * Combina as ações com estados do estudo que devem impedir a operação do participante.
      *
-     * @return resultado da operação
+     * @return combinações de ação e estado de estudo que devem ser rejeitadas
      * @since 2.0
      */
     static Stream<Arguments> acoesEEstadosEstudoInvalidos() {
@@ -631,9 +631,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de acoes E Situacoes Visita Invalidas e o resultado esperado.
+     * Combina as ações com situações de visita diferentes de {@code AGENDADA}.
      *
-     * @return resultado da operação
+     * @return combinações de ação e situação da visita que devem ser rejeitadas
      * @since 2.0
      */
     static Stream<Arguments> acoesESituacoesVisitaInvalidas() {
@@ -644,9 +644,9 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de acoes E Instantes Passados e o resultado esperado.
+     * Combina as ações com datas de visita anteriores ao momento atual.
      *
-     * @return resultado da operação
+     * @return combinações de ação e instante passado que devem ser rejeitadas
      * @since 2.0
      */
     static Stream<Arguments> acoesEInstantesPassados() {
@@ -659,10 +659,10 @@ class VisitaParticipanteServiceTest {
     }
 
     /**
-     * Verifica o cenário de assert Codigo e o resultado esperado.
+     * Verifica que a operação lança uma exceção de regra de negócio com o código informado.
      *
-     * @param acao valor de acao
-     * @param codigo valor de codigo
+     * @param acao operação do serviço exercitada pelo teste
+     * @param codigo código de erro esperado na resposta
      * @since 2.0
      */
     private void assertCodigo(Runnable acao, String codigo) {

@@ -86,7 +86,7 @@ class TrocaSenhaPersistenciaIT {
     /**
      * Verifica a migração de uma V13 com contas existentes e o padrão para novas inserções SQL.
      *
-     * @throws SQLException se a operação no banco falhar
+     * @throws SQLException se a criação do schema temporário ou a execução das instruções SQL falhar
      * @since 2.0
      */
     @Test
@@ -230,7 +230,7 @@ class TrocaSenhaPersistenciaIT {
      * ficar bloqueada no PostgreSQL, reproduzindo a disputa pela mesma conta.
      *
      * @param reativar true para reativação; false para desativação
-     * @throws Exception se a operação concorrente falhar
+     * @throws Exception se a execução concorrente for interrompida, falhar ou exceder o tempo limite
      * @since 2.0
      */
     @ParameterizedTest

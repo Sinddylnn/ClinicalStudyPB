@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 // <-------------------PERSISTENCIA DE ELEGIBILIDADE------------------->
 /**
- * Agrupa verificações automatizadas de avaliacao elegibilidade persistencia it.
+ * Verifica a persistência de avaliações de elegibilidade e a compatibilidade das migrações no PostgreSQL.
  *
  * @author Luiz
  * @version 2.0
@@ -77,7 +77,7 @@ class AvaliacaoElegibilidadePersistenciaIT {
     private EntityManager entidades;
 
     /**
-     * Verifica o cenário de configurar Banco e o resultado esperado.
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
      *
      * @param propriedades propriedades de configuração
      * @since 1.0
@@ -103,7 +103,7 @@ class AvaliacaoElegibilidadePersistenciaIT {
     // <-------------------TESTE DE PERSISTENCIA------------------->
 
     /**
-     * Verifica o cenário de salva Atualiza E Consulta Avaliacao No Postgresql e o resultado esperado.
+     * Salva atualiza e consulta avaliação no PostgreSQL.
      *
      * @since 1.0
      */
@@ -348,7 +348,6 @@ class AvaliacaoElegibilidadePersistenciaIT {
     /**
      * Aplica V9 sobre inclusões legadas sem apagar registros ou inventar candidatos.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test

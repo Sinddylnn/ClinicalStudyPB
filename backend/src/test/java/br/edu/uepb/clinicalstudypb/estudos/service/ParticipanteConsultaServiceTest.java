@@ -76,7 +76,7 @@ class ParticipanteConsultaServiceTest {
     // <-------------------PREPARAÇÃO DOS CENÁRIOS------------------->
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -114,7 +114,7 @@ class ParticipanteConsultaServiceTest {
     // <-------------------ESTUDOS (RF17)------------------->
 
     /**
-     * Verifica o cenário de lista Estudos Da Conta Inclusive Os Retirados e o resultado esperado.
+     * Lista estudos da conta inclusive os retirados.
      *
      * @since 2.0
      */
@@ -139,7 +139,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de conta Sem Participacao Recebe Lista Vazia e o resultado esperado.
+     * Conta sem participação recebe lista vazia.
      *
      * @since 2.0
      */
@@ -152,7 +152,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de estudos Incluem Pedidos De Retirada Recentes E Encerrados e o resultado esperado.
+     * Estudos incluem pedidos de retirada recentes e encerrados.
      *
      * @since 2.0
      */
@@ -189,7 +189,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de estudo Sem Pedidos De Retirada Devolve Lista Vazia e o resultado esperado.
+     * Estudo sem pedidos de retirada devolve lista vazia.
      *
      * @since 2.0
      */
@@ -207,7 +207,7 @@ class ParticipanteConsultaServiceTest {
     // <-------------------PRÓXIMAS VISITAS (RF18)------------------->
 
     /**
-     * Verifica o cenário de proximas Usa Todas As Participacoes EO Inicio Do Dia De Hoje e o resultado esperado.
+     * Inclui visitas das participações ativa e retirada a partir do início do dia atual.
      *
      * @since 2.0
      */
@@ -236,7 +236,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de proximas Com Estudo Id Filtra Somente Aquela Participacao e o resultado esperado.
+     * Filtra as próximas visitas pela participação vinculada ao estudo informado.
      *
      * @since 2.0
      */
@@ -255,7 +255,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de proximas Sem Participacoes Nao Consulta Visitas e o resultado esperado.
+     * Próximas sem participações não consulta visitas.
      *
      * @since 2.0
      */
@@ -270,7 +270,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de proximas Com Estudo Sem Vinculo Recebe404 e o resultado esperado.
+     * Próximas com estudo sem vínculo recebe HTTP 404.
      *
      * @since 2.0
      */
@@ -289,7 +289,7 @@ class ParticipanteConsultaServiceTest {
     // <-------------------HISTÓRICO (RF18)------------------->
 
     /**
-     * Verifica o cenário de historico Consulta Somente Situacoes Permitidas E Sem Dados De Gestao e o resultado esperado.
+     * Histórico consulta somente situações permitidas e sem dados de gestão.
      *
      * @since 2.0
      */
@@ -315,7 +315,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de proximas Agrupa Pedidos Ordenados Sem Misturar Visitas E Inclui Estados Encerrados e o resultado esperado.
+     * Próximas agrupa pedidos ordenados sem misturar visitas e inclui estados encerrados.
      *
      * @since 2.0
      */
@@ -383,7 +383,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de historico Agrupa Pedidos Ordenados Sem Misturar Visitas E Inclui Estados Encerrados e o resultado esperado.
+     * Agrupa os pedidos do histórico por visita, mantém a ordenação e inclui solicitações encerradas.
      *
      * @since 2.0
      */
@@ -452,7 +452,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de consultas Sem Visitas Nao Consultam Pedidos e o resultado esperado.
+     * Consultas sem visitas não consultam pedidos.
      *
      * @since 2.0
      */
@@ -475,7 +475,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de historico Com Estudo Sem Vinculo Recebe404 e o resultado esperado.
+     * Histórico com estudo sem vínculo recebe HTTP 404.
      *
      * @since 2.0
      */
@@ -493,9 +493,9 @@ class ParticipanteConsultaServiceTest {
     // <-------------------PERFIS SEM PERMISSÃO------------------->
 
     /**
-     * Verifica o cenário de outros Perfis Recebem Acesso Negado e o resultado esperado.
+     * Outros perfis recebem acesso negado.
      *
-     * @param perfil valor de perfil
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -516,7 +516,7 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de autenticacao Ausente Recebe Acesso Negado e o resultado esperado.
+     * Autenticação ausente recebe acesso negado.
      *
      * @since 2.0
      */
@@ -531,12 +531,12 @@ class ParticipanteConsultaServiceTest {
     // <-------------------APOIO AOS CENÁRIOS------------------->
 
     /**
-     * Verifica o cenário de visita e o resultado esperado.
+     * Cria uma visita agendada vinculada à participação, com a data informada.
      *
-     * @param id identificador do registro
-     * @param participacao participação relacionada à operação
-     * @param dataHora data e hora relacionadas à operação
-     * @return resultado da operação
+     * @param id identificador atribuído à visita agendada
+     * @param participacao participação criada para o cenário
+     * @param dataHora instante de início da visita
+     * @return visita agendada vinculada à participação e à visita prevista
      * @since 2.0
      */
     private VisitaAgendada visita(Long id, Participacao participacao, Instant dataHora) {
@@ -546,11 +546,11 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedidos Com Todos Os Estados e o resultado esperado.
+     * Monta solicitações de reagendamento que cobrem todas as situações possíveis.
      *
-     * @param visita visita relacionada à operação
-     * @param outraVisita valor de outra visita
-     * @return resultado da operação
+     * @param visita visita agendada criada para o cenário
+     * @param outraVisita visita alternativa usada no cenário
+     * @return pedidos de reagendamento nos estados exercitados pelo teste
      * @since 2.0
      */
     private List<SolicitacaoReagendamento> pedidosComTodosOsEstados(
@@ -575,12 +575,12 @@ class ParticipanteConsultaServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido e o resultado esperado.
+     * Cria uma solicitação de reagendamento com data, situação e instante de solicitação definidos.
      *
-     * @param visita visita relacionada à operação
-     * @param id identificador do registro
-     * @param solicitadaEm valor de solicitada em
-     * @return resultado da operação
+     * @param visita visita agendada criada para o cenário
+     * @param id identificador atribuído à solicitação de reagendamento
+     * @param solicitadaEm instante em que o pedido foi registrado
+     * @return solicitação de reagendamento persistida para o cenário
      * @since 2.0
      */
     private SolicitacaoReagendamento pedido(

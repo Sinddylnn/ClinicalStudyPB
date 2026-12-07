@@ -73,7 +73,7 @@ class ParticipantePedidosPersistenciaIT {
     @Autowired private EntityManager entidades;
 
     /**
-     * Verifica o cenário de configurar Banco e o resultado esperado.
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
      *
      * @param propriedades propriedades de configuração
      * @since 2.0
@@ -89,7 +89,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de confirma Duas Vezes Grava Confirmacao Sem Alterar A Visita e o resultado esperado.
+     * Confirma duas vezes grava confirmação sem alterar a visita.
      *
      * @since 2.0
      */
@@ -122,7 +122,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de grava Pedido Pendente Impede Segundo E Resposta Permite Novo Pedido e o resultado esperado.
+     * Impede um segundo pedido enquanto há um pedido pendente e permite nova solicitação após a resposta.
      *
      * @since 2.0
      */
@@ -183,7 +183,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de consultas Persistidas Isolam Conta E Mapeiam Pedidos Por Visita e o resultado esperado.
+     * Consultas persistidas isolam conta e mapeiam pedidos por visita.
      *
      * @since 2.0
      */
@@ -298,7 +298,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de outro Participante E Retirada Ou Cancelamento Nao Gravam e o resultado esperado.
+     * Rejeita pedidos e cancelamentos feitos por outro participante sem persistir alterações.
      *
      * @since 2.0
      */
@@ -338,7 +338,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de indice Parcial Rejeita Segundo Pedido Pendente e o resultado esperado.
+     * Índice parcial rejeita segundo pedido pendente.
      *
      * @since 2.0
      */
@@ -365,7 +365,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de pedido Voluntario Conclui Retirada Cancela Visitas E Reagendamentos E Impede Novo Pedido e o resultado esperado.
+     * Conclui a retirada voluntária, cancela visitas e reagendamentos pendentes e impede novos pedidos.
      *
      * @since 2.0
      */
@@ -481,7 +481,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de retirada Direta Conclui Pedido Pendente E Cancela Reagendamentos e o resultado esperado.
+     * Retirada direta conclui pedido pendente e cancela reagendamentos.
      *
      * @since 2.0
      */
@@ -511,7 +511,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de consultas De Retirada Isolam Estudos E Participantes E Mapeiam Pedidos Concluidos e o resultado esperado.
+     * Consultas de retirada isolam estudos e participantes e mapeiam pedidos concluídos.
      *
      * @since 2.0
      */
@@ -609,7 +609,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de registrar Visita Cancela Pedido Pendente E Libera Encerramento e o resultado esperado.
+     * Registrar visita cancela pedido pendente e libera encerramento.
      *
      * @since 2.0
      */
@@ -653,7 +653,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de pedido De Retirada Pendente Bloqueia Ate Conclusao e o resultado esperado.
+     * Pedido de retirada pendente bloqueia até conclusão.
      *
      * @since 2.0
      */
@@ -690,7 +690,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de pendencias De Outro Estudo E Pedidos Encerrados Nao Bloqueiam Encerramento e o resultado esperado.
+     * Pendências de outro estudo e pedidos encerrados não bloqueiam encerramento.
      *
      * @since 2.0
      */
@@ -757,7 +757,7 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de respostas Do Coordenador Exibem Confirmacao E Reagendamento A Limpa e o resultado esperado.
+     * Exibe a confirmação de presença e limpa a informação de reagendamento na resposta do coordenador.
      *
      * @since 2.0
      */
@@ -811,10 +811,10 @@ class ParticipantePedidosPersistenciaIT {
 
     // cria um pedido de reagendamento já recusado e outro pendente na mesma visita
     /**
-     * Verifica o cenário de criar Reagendamentos e o resultado esperado.
+     * Cria solicitações de reagendamento em diferentes situações para o cenário de persistência.
      *
-     * @param cenario valor de cenario
-     * @return resultado da operação
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identificadores dos pedidos recusado e pendente criados para a visita
      * @since 2.0
      */
     private PedidosDeReagendamento criarReagendamentos(Cenario cenario) {
@@ -836,9 +836,9 @@ class ParticipantePedidosPersistenciaIT {
 
     // chamar depois de flush() e clear(): o pendente vira CANCELADA e o recusado fica intacto
     /**
-     * Verifica o cenário de conferir Reagendamentos Apos Retirada e o resultado esperado.
+     * Verifica que a retirada cancela os pedidos de reagendamento pendentes e preserva os encerrados.
      *
-     * @param criados valor de criados
+     * @param criados identificadores dos pedidos criados no cenário
      * @since 2.0
      */
     private void conferirReagendamentosAposRetirada(PedidosDeReagendamento criados) {
@@ -856,10 +856,10 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de ids Dos e o resultado esperado.
+     * Extrai os identificadores das solicitações de retirada informadas.
      *
-     * @param pedidos valor de pedidos
-     * @return resultado da operação
+     * @param pedidos pedidos de retirada cujos identificadores serão extraídos
+     * @return identificadores dos pedidos de retirada recebidos
      * @since 2.0
      */
     private static List<Long> idsDos(List<SolicitacaoRetirada> pedidos) {
@@ -867,10 +867,10 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Agrupa verificações automatizadas de pedidos de reagendamento.
+     * Armazena os identificadores dos pedidos de reagendamento recusado e pendente.
      *
-     * @param recusadoId valor de recusado id
-     * @param pendenteId valor de pendente id
+     * @param recusadoId identificador do pedido de reagendamento recusado
+     * @param pendenteId identificador do pedido de reagendamento pendente
      *
      * @author Georis
      * @version 2.0
@@ -881,10 +881,10 @@ class ParticipantePedidosPersistenciaIT {
 
     // procura na cadeia a violação do Hibernate; a causa raiz é o erro do driver, não ela
     /**
-     * Verifica o cenário de nome Da Restricao e o resultado esperado.
+     * Obtém o nome da restrição de banco presente na cadeia de causas da exceção.
      *
-     * @param erro valor de erro
-     * @return resultado da operação
+     * @param erro exceção de persistência cuja restrição violada será identificada
+     * @return nome da restrição violada, ou {@code null} quando não identificada
      * @since 2.0
      */
     private static String nomeDaRestricao(Throwable erro) {
@@ -897,9 +897,9 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de criar Cenario e o resultado esperado.
+     * Cria os usuários e registros necessários para o cenário de persistência.
      *
-     * @return resultado da operação
+     * @return cenário persistido com estudo, contas vinculadas, participação e visita
      * @since 2.0
      */
     private Cenario criarCenario() {
@@ -907,10 +907,10 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de criar Cenario e o resultado esperado.
+     * Cria os usuários e registros necessários para o cenário de persistência.
      *
-     * @param participante valor de participante
-     * @return resultado da operação
+     * @param participante conta do participante usada no cenário
+     * @return cenário persistido com estudo, contas vinculadas, participação e visita
      * @since 2.0
      */
     private Cenario criarCenario(Usuario participante) {
@@ -951,10 +951,10 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(PerfilUsuario perfil) {
@@ -968,13 +968,13 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     /**
-     * Agrupa verificações automatizadas de cenario.
+     * Reúne as contas, o estudo, a participação e a visita preparados para os testes de persistência.
      *
-     * @param pesquisador valor de pesquisador
-     * @param coordenador valor de coordenador
-     * @param participante valor de participante
-     * @param participacao participação relacionada à operação
-     * @param visita visita relacionada à operação
+     * @param pesquisador conta do pesquisador responsável pelo estudo de teste
+     * @param coordenador conta do coordenador usada no cenário
+     * @param participante conta do participante usada no cenário
+     * @param participacao participação criada para o cenário
+     * @param visita visita agendada criada para o cenário
      *
      * @author Georis
      * @version 2.0

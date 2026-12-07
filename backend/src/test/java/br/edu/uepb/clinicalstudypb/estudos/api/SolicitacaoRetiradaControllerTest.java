@@ -68,7 +68,7 @@ class SolicitacaoRetiradaControllerTest {
     private UsuarioAutenticado autenticado;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -80,9 +80,8 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Lista Com Esem Filtro e o resultado esperado.
+     * Lista pedidos do coordenador com e sem filtro de situação.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -103,9 +102,8 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Lista Pedidos Concluidos Com Dados Da Conclusao e o resultado esperado.
+     * Coordenador lista pedidos concluídos com dados da conclusão.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -131,10 +129,9 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de filtro Aceita Situacao De Outro Fluxo e o resultado esperado.
+     * Filtro aceita situação de outro fluxo.
      *
-     * @param situacao situação usada na operação
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param situacao situação do outro fluxo enviada como filtro da listagem
      * @since 2.0
      */
     @ParameterizedTest
@@ -154,9 +151,8 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Conclui Pedido e o resultado esperado.
+     * Conclui a solicitação de retirada pendente e retorna sua situação atualizada.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -171,10 +167,9 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de outros Perfis Recebem403 Nas Rotas e o resultado esperado.
+     * Outros perfis recebem HTTP 403 nas rotas.
      *
-     * @param perfil valor de perfil
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -195,9 +190,8 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de csrf Ausente Recebe403 e o resultado esperado.
+     * Rejeita a requisição sem token CSRF com HTTP 403.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -208,11 +202,8 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de pedido Nao Pendente Retorna400 E Recurso Fora Do Vinculo Retorna404 e o resultado esperado.
+     * Pedido não pendente retorna HTTP 400 e recurso fora do vínculo retorna HTTP 404.
      *
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -235,9 +226,8 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de sem Sessao Recebe401 Nas Duas Rotas e o resultado esperado.
+     * Sem sessão recebe HTTP 401 nas duas rotas.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -251,9 +241,8 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de filtro De Situacao Invalido Retorna400 e o resultado esperado.
+     * Filtro de situação inválido retorna HTTP 400.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -266,10 +255,8 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Sem Vinculo Na Listagem Recebe404 e o resultado esperado.
+     * Coordenador sem vínculo na listagem recebe HTTP 404.
      *
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -284,11 +271,9 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de regras De Negocio Da Conclusao Retornam400 Com Codigo e o resultado esperado.
+     * Regras de negócio da conclusão retornam HTTP 400 com código.
      *
-     * @param codigo valor de codigo
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param codigo código de erro esperado na resposta
      * @since 2.0
      */
     @ParameterizedTest
@@ -304,10 +289,10 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de resposta e o resultado esperado.
+     * Monta a resposta do pedido de retirada com a situação e os dados de conclusão informados.
      *
-     * @param situacao situação usada na operação
-     * @return resultado da operação
+     * @param situacao situação atribuída à resposta preparada para o teste
+     * @return resposta do pedido de retirada com situação e dados de conclusão correspondentes
      * @since 2.0
      */
     private SolicitacaoRetiradaResposta resposta(SituacaoSolicitacao situacao) {
@@ -318,11 +303,11 @@ class SolicitacaoRetiradaControllerTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {

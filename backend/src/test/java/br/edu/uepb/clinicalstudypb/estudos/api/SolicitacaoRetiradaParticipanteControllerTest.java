@@ -66,7 +66,7 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     private Usuario participante;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -77,9 +77,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de participante Pede Retirada Sem Corpo e o resultado esperado.
+     * Aceita pedido de retirada sem corpo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -97,9 +96,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de aceita Objeto Vazio E Trim Do Motivo e o resultado esperado.
+     * Aceita objeto vazio e trim do motivo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -123,9 +121,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de motivo Somente Com Espacos E Tratado Como Opcional e o resultado esperado.
+     * Trata motivo formado apenas por espaços como ausente.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -147,9 +144,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de motivo Acima De500 Caracteres Retorna Erro De Validacao e o resultado esperado.
+     * Retorna HTTP 400 quando o motivo excede 500 caracteres.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -165,10 +161,9 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de outros Perfis Recebem403 e o resultado esperado.
+     * Outros perfis recebem HTTP 403.
      *
-     * @param perfil valor de perfil
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param perfil perfil atribuído à conta usada no cenário
      * @since 2.0
      */
     @ParameterizedTest
@@ -185,9 +180,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de csrf Ausente Recebe403 e o resultado esperado.
+     * Rejeita a requisição sem token CSRF com HTTP 403.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -198,9 +192,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de sessao Ausente Recebe401 e o resultado esperado.
+     * Sessão ausente recebe HTTP 401.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -211,11 +204,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de encaminha404 E409 Do Servico e o resultado esperado.
+     * Encaminha HTTP 404 e HTTP 409 do serviço.
      *
-     * @throws ResponseStatusException quando o recurso solicitado não puder ser localizado ou acessado
-     * @throws ConflitoException quando a operação conflitar com o estado atual dos dados
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -235,11 +225,9 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de regras De Negocio Do Pedido Retornam400 Com Codigo e o resultado esperado.
+     * Regras de negócio do pedido retornam HTTP 400 com código.
      *
-     * @param codigo valor de codigo
-     * @throws RegraNegocioException quando uma regra de negócio da operação não for atendida
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param codigo código de erro esperado na resposta
      * @since 2.0
      */
     @ParameterizedTest
@@ -254,10 +242,9 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de aceita Motivo Nos Limites De Um E500 Caracteres e o resultado esperado.
+     * Aceita motivos com um e com 500 caracteres.
      *
-     * @param tamanho valor de tamanho
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
+     * @param tamanho comprimento do motivo submetido para validação
      * @since 2.0
      */
     @ParameterizedTest
@@ -275,9 +262,8 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de espacos Das Pontas Nao Contam No Limite De500 Caracteres e o resultado esperado.
+     * Ignora os espaços externos ao validar o limite de 500 caracteres do motivo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test
@@ -298,10 +284,10 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de resposta e o resultado esperado.
+     * Monta a resposta do pedido de retirada com a situação informada.
      *
-     * @param motivo motivo informado para a operação
-     * @return resultado da operação
+     * @param motivo motivo informado no pedido de retirada
+     * @return resposta de retirada pendente com o motivo informado
      * @since 2.0
      */
     private SolicitacaoRetiradaParticipanteResposta resposta(String motivo) {
@@ -310,11 +296,11 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {

@@ -57,7 +57,7 @@ import org.springframework.web.server.ResponseStatusException;
 class SolicitacaoReagendamentoServiceTest {
 
     /**
-     * Agrupa verificações automatizadas de acao.
+     * Identifica a operação de listagem, aprovação ou recusa selecionada pelo teste.
      *
      * <ul>
      * <li>{@code LISTAR}: valor listar</li>
@@ -95,7 +95,7 @@ class SolicitacaoReagendamentoServiceTest {
     private Instant confirmacao;
 
     /**
-     * Verifica o cenário de preparar e o resultado esperado.
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
      *
      * @since 2.0
      */
@@ -157,7 +157,7 @@ class SolicitacaoReagendamentoServiceTest {
     // <-------------------LISTAGEM------------------->
 
     /**
-     * Verifica o cenário de lista Pedidos Do Estudo Sem Filtro e o resultado esperado.
+     * Lista pedidos do estudo sem filtro.
      *
      * @since 2.0
      */
@@ -191,7 +191,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de lista Pedidos Com Filtro De Situacao e o resultado esperado.
+     * Lista pedidos com filtro de situação.
      *
      * @since 2.0
      */
@@ -217,7 +217,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de retorna Lista Vazia Quando Nao Ha Pedidos e o resultado esperado.
+     * Retorna lista vazia quando não há pedidos.
      *
      * @since 2.0
      */
@@ -234,7 +234,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de permite Consultar Pedidos Encerrados Em Estudo Encerrado e o resultado esperado.
+     * Permite consultar pedidos encerrados em estudo encerrado.
      *
      * @since 2.0
      */
@@ -262,9 +262,9 @@ class SolicitacaoReagendamentoServiceTest {
     // <-------------------APROVAÇÃO------------------->
 
     /**
-     * Verifica o cenário de aprova Pedido E Reagenda A Mesma Visita e o resultado esperado.
+     * Aprova pedido e reagenda a mesma visita.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -300,7 +300,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Data Aprovada Nula e o resultado esperado.
+     * Rejeita data aprovada nula.
      *
      * @since 2.0
      */
@@ -317,7 +317,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Data Anterior A Hoje e o resultado esperado.
+     * Rejeita data anterior a hoje.
      *
      * @since 2.0
      */
@@ -337,7 +337,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Data Posterior Ao Fim Do Estudo e o resultado esperado.
+     * Rejeita data posterior ao fim do estudo.
      *
      * @since 2.0
      */
@@ -357,7 +357,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Data Anterior Ao Inicio Do Estudo e o resultado esperado.
+     * Rejeita data anterior ao início do estudo.
      *
      * @since 2.0
      */
@@ -382,9 +382,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de aceita Hoje EO Ultimo Dia Do Estudo e o resultado esperado.
+     * Aceita hoje e o último dia do estudo.
      *
-     * @param dias valor de dias
+     * @param dias quantidade de dias a partir da data de referência
      * @since 2.0
      */
     @ParameterizedTest
@@ -406,7 +406,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de aceita Data Aprovada No Inicio Do Estudo e o resultado esperado.
+     * Aceita data aprovada no início do estudo.
      *
      * @since 2.0
      */
@@ -434,9 +434,9 @@ class SolicitacaoReagendamentoServiceTest {
     // <-------------------RECUSA------------------->
 
     /**
-     * Verifica o cenário de recusa Pedido Sem Alterar Visita e o resultado esperado.
+     * Recusa pedido sem alterar visita.
      *
-     * @param estado valor de estado
+     * @param estado estado do estudo usado para parametrizar o teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -467,9 +467,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Justificativa Ausente Ou Vazia e o resultado esperado.
+     * Rejeita justificativa ausente ou vazia.
      *
-     * @param justificativa valor de justificativa
+     * @param justificativa justificativa registrada para a recusa do pedido
      * @since 2.0
      */
     @ParameterizedTest
@@ -487,7 +487,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Justificativa Com Mais De500 Caracteres e o resultado esperado.
+     * Rejeita justificativas com mais de 500 caracteres.
      *
      * @since 2.0
      */
@@ -504,9 +504,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de aceita Justificativa Nos Limites Permitidos e o resultado esperado.
+     * Aceita justificativa nos limites permitidos.
      *
-     * @param tamanho valor de tamanho
+     * @param tamanho comprimento do motivo submetido para validação
      * @since 2.0
      */
     @ParameterizedTest
@@ -530,7 +530,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de aceita Justificativa De500 Caracteres Apos Remover Espacos e o resultado esperado.
+     * Aceita justificativa com 500 caracteres após remover os espaços externos.
      *
      * @since 2.0
      */
@@ -557,9 +557,9 @@ class SolicitacaoReagendamentoServiceTest {
     // <-------------------REGRAS COMPARTILHADAS------------------->
 
     /**
-     * Verifica o cenário de rejeita Participacao Retirada e o resultado esperado.
+     * Rejeita participação retirada.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -580,9 +580,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Estudo Fora Dos Estados Permitidos e o resultado esperado.
+     * Rejeita estudo fora dos estados permitidos.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -604,9 +604,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Visita Que Nao Esta Agendada e o resultado esperado.
+     * Rejeita visita que não esta agendada.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -634,9 +634,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Pedido Que Nao Esta Pendente e o resultado esperado.
+     * Rejeita pedido que não esta pendente.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -662,9 +662,9 @@ class SolicitacaoReagendamentoServiceTest {
     // <-------------------PERMISSÕES E VÍNCULOS------------------->
 
     /**
-     * Verifica o cenário de rejeita Perfis Nao Autorizados e o resultado esperado.
+     * Rejeita perfis não autorizados.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -690,7 +690,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de listagem De Estudo Sem Vinculo Retorna404 e o resultado esperado.
+     * Listagem de estudo sem vínculo retorna HTTP 404.
      *
      * @since 2.0
      */
@@ -708,9 +708,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de resposta De Estudo Sem Vinculo Retorna404 e o resultado esperado.
+     * Resposta de estudo sem vínculo retorna HTTP 404.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -729,9 +729,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de pedido Inexistente Ou De Outro Estudo Retorna404 e o resultado esperado.
+     * Pedido inexistente ou de outro estudo retorna HTTP 404.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -752,9 +752,9 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Estudo Antes De Consultar Pedido e o resultado esperado.
+     * Bloqueia estudo antes de consultar pedido.
      *
-     * @param acao valor de acao
+     * @param acao operação do serviço exercitada pelo teste
      * @since 2.0
      */
     @ParameterizedTest
@@ -776,12 +776,12 @@ class SolicitacaoReagendamentoServiceTest {
     // <-------------------MÉTODOS AUXILIARES------------------->
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
      * @param nome nome informado
-     * @param perfil valor de perfil
-     * @param id identificador do registro
-     * @return resultado da operação
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @param id identificador atribuído à conta de teste
+     * @return conta persistida com o perfil informado para o teste
      * @since 2.0
      */
     private Usuario conta(String nome, PerfilUsuario perfil, Long id) {
@@ -794,7 +794,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de preparar Consulta e o resultado esperado.
+     * Configura os dados de estudo e os repositórios usados na consulta.
      *
      * @since 2.0
      */
@@ -804,7 +804,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de preparar Resposta e o resultado esperado.
+     * Configura os repositórios para responder à solicitação pendente.
      *
      * @since 2.0
      */
@@ -817,10 +817,10 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de executar e o resultado esperado.
+     * Executa no serviço a ação de listagem, aprovação ou recusa indicada pelo cenário.
      *
-     * @param acao valor de acao
-     * @param usuario valor de usuario
+     * @param acao operação do serviço exercitada pelo teste
+     * @param usuario identidade autenticada usada na consulta
      * @since 2.0
      */
     private void executar(Acao acao, UsuarioAutenticado usuario) {
@@ -838,10 +838,10 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de assert Codigo e o resultado esperado.
+     * Verifica que a operação lança uma exceção de regra de negócio com o código informado.
      *
-     * @param acao valor de acao
-     * @param codigo valor de codigo
+     * @param acao operação do serviço exercitada pelo teste
+     * @param codigo código de erro esperado na resposta
      * @since 2.0
      */
     private void assertCodigo(Runnable acao, String codigo) {
@@ -852,7 +852,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de verificar Visita Inalterada e o resultado esperado.
+     * Verifica que data, situação e identificação da visita permanecem inalteradas.
      *
      * @since 2.0
      */
@@ -864,7 +864,7 @@ class SolicitacaoReagendamentoServiceTest {
     }
 
     /**
-     * Verifica o cenário de verificar Pedido Inalterado e o resultado esperado.
+     * Verifica que situação, responsável e data de resposta do pedido permanecem inalterados.
      *
      * @since 2.0
      */

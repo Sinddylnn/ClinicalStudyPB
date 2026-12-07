@@ -124,9 +124,8 @@ class VisitaAgendadaControllerTest {
     }
 
     /**
-     * Verifica o cenário de visita Sem Confirmacao Inclui Campo Nulo No Json e o resultado esperado.
+     * Visita sem confirmação inclui campo nulo no JSON.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 2.0
      */
     @Test

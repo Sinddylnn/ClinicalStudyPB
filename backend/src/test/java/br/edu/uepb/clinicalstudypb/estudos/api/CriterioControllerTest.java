@@ -48,7 +48,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Agrupa verificações automatizadas de criterio controller test.
+ * Valida a configuração e a consulta dos critérios de inclusão e exclusão do protocolo.
  *
  * @author Luiz
  * @version 1.0
@@ -85,7 +85,7 @@ class CriterioControllerTest {
     private final Map<Long, Estudo> registros = new LinkedHashMap<>();
 
     /**
-     * Verifica o cenário de preparar Dados e o resultado esperado.
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
      *
      * @since 1.0
      */
@@ -129,9 +129,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de cadastra Criterio De Inclusao e o resultado esperado.
+     * Retorna o critério de inclusão cadastrado com identificador, tipo e descrição.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -151,9 +150,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de normaliza Descricao Antes Do Cadastro e o resultado esperado.
+     * Normaliza descrição antes do cadastro.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -171,9 +169,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Descricao Em Branco e o resultado esperado.
+     * Recusa descrição em branco.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -193,9 +190,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Alteracao Fora Do Planejamento e o resultado esperado.
+     * Rejeita alterações de critérios após o estudo sair do planejamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -221,9 +217,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Pesquisador De Alterar Estudo De Outro Responsavel e o resultado esperado.
+     * Impede pesquisador de alterar estudo de outro responsável.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -241,9 +236,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de permite Declarar Ausencia De Criterios De Exclusao e o resultado esperado.
+     * Permite declarar ausencia de critérios de exclusão.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -269,9 +263,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Declarar Ausencia Quando Existem Criterios De Exclusao e o resultado esperado.
+     * Recusa declarar ausencia quando existem critérios de exclusão.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -299,9 +292,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Exclusao Enquanto Declaracao Estiver Marcada e o resultado esperado.
+     * Recusa exclusão enquanto declaração estiver marcada.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -329,9 +321,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Coordenador Na Configuracao De Exclusao e o resultado esperado.
+     * Bloqueia coordenador na configuração de exclusão.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -346,9 +337,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de lista Criterios Do Estudo e o resultado esperado.
+     * Lista critérios do estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -383,9 +373,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de lista Vazia Quando Estudo Nao Possui Protocolo e o resultado esperado.
+     * Lista vazia quando estudo não possui protocolo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -402,9 +391,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de bloqueia Coordenador Nos Endpoints De Criterio e o resultado esperado.
+     * Bloqueia coordenador nos endpoints de critério.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -414,11 +402,11 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 1.0
      */
     private Usuario conta(long id, PerfilUsuario perfil) {
@@ -435,10 +423,10 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de estudo e o resultado esperado.
+     * Cria e persiste um estudo com os dados informados pelo cenário.
      *
-     * @param id identificador do registro
-     * @param responsavel valor de responsavel
+     * @param id identificador atribuído ao estudo de teste
+     * @param responsavel pesquisador responsável pelo estudo de teste
      * @since 1.0
      */
     private void estudo(long id, long responsavel) {
@@ -458,11 +446,11 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de como e o resultado esperado.
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
      *
-     * @param id identificador do registro
-     * @param pedido pedido relacionado à operação
-     * @return resultado da operação
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
      * @since 1.0
      */
     private MockHttpServletRequestBuilder como(
@@ -478,9 +466,8 @@ class CriterioControllerTest {
     // <-------------------CONSULTAS E ALTERAÇÕES DO PROTOCOLO------------------->
 
     /**
-     * Verifica o cenário de consulta Declaracao Sem Criar Protocolo E Recupera Valor Salvo e o resultado esperado.
+     * Consulta a declaração sem criar o protocolo e recupera o valor salvo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -495,9 +482,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de coordenador Vinculado Consulta Mas Nao Altera Mesmo Apos Encerramento e o resultado esperado.
+     * Coordenador vinculado consulta mas não altera mesmo após encerramento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -512,9 +498,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de edita E Remove Criterio Preservando Identidade E Declaracao e o resultado esperado.
+     * Edita e remove critério preservando identidade e declaração.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -530,9 +515,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de rejeita Troca Para Exclusao Com Declaracao Marcada e o resultado esperado.
+     * Rejeita troca para exclusão com declaração marcada.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -545,9 +529,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de nao Altera Criterio De Outro Protocolo e o resultado esperado.
+     * Impede alterações em critérios vinculados a outro protocolo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -561,9 +544,9 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de configurar Criterio e o resultado esperado.
+     * Cria um protocolo e associa a ele um critério de inclusão para o teste.
      *
-     * @return resultado da operação
+     * @return protocolo persistido com o critério de inclusão configurado
      * @since 1.0
      */
     private Protocolo configurarCriterio() {
@@ -577,9 +560,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de protege Nova Operacao0 e o resultado esperado.
+     * Restringe a edição do critério ao pesquisador responsável e ao estudo em planejamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -598,9 +580,8 @@ class CriterioControllerTest {
     }
 
     /**
-     * Verifica o cenário de protege Nova Operacao1 e o resultado esperado.
+     * Restringe a remoção do critério ao pesquisador responsável e ao estudo em planejamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test

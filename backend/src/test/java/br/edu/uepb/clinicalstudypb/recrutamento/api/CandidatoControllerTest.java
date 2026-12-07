@@ -44,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Agrupa verificações automatizadas de candidato controller test.
+ * Valida o cadastro e a consulta de candidatos, incluindo elegibilidade e vínculo do coordenador.
  *
  * @author Luiz
  * @version 1.0
@@ -78,7 +78,7 @@ class CandidatoControllerTest {
     private final Map<Long, Estudo> registros = new LinkedHashMap<>();
 
     /**
-     * Verifica o cenário de preparar Dados e o resultado esperado.
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
      *
      * @since 1.0
      */
@@ -131,9 +131,8 @@ class CandidatoControllerTest {
     // <-------------------CADASTRO------------------->
 
     /**
-     * Verifica o cenário de cadastra Candidato No Estudo e o resultado esperado.
+     * Cadastra candidato no estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -157,9 +156,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de normaliza Nome E Email e o resultado esperado.
+     * Normaliza nome e e-mail.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -177,9 +175,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Nome Em Branco e o resultado esperado.
+     * Recusa nome em branco.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -200,9 +197,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Email Invalido e o resultado esperado.
+     * Recusa e-mail inválido.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -221,9 +217,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de recusa Email Duplicado e o resultado esperado.
+     * Recusa e-mail duplicado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -247,9 +242,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Cadastro Fora Do Recrutamento e o resultado esperado.
+     * Impede cadastro fora do recrutamento.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -275,9 +269,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Coordenador De Outro Estudo e o resultado esperado.
+     * Impede coordenador de outro estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -295,9 +288,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Pesquisador De Cadastrar Candidato e o resultado esperado.
+     * Impede pesquisador de cadastrar candidato.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -317,9 +309,8 @@ class CandidatoControllerTest {
     // <-------------------LISTAGEM------------------->
 
     /**
-     * Verifica o cenário de lista Candidatos Do Estudo e o resultado esperado.
+     * Lista candidatos do estudo.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -346,9 +337,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de lista Candidato Com Elegibilidade E Consentimento Atualizados e o resultado esperado.
+     * Lista candidato com elegibilidade e consentimento atualizados.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -372,9 +362,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de lista Vazia Quando Nao Ha Candidatos e o resultado esperado.
+     * Lista vazia quando não há candidatos.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -385,9 +374,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de impede Listagem Por Outro Coordenador e o resultado esperado.
+     * Impede listagem por outro coordenador.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -397,9 +385,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de permite Pesquisador Responsavel Listar Candidatos e o resultado esperado.
+     * Permite pesquisador responsável listar candidatos.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -411,11 +398,11 @@ class CandidatoControllerTest {
     // <-------------------MÉTODOS AUXILIARES------------------->
 
     /**
-     * Verifica o cenário de conta e o resultado esperado.
+     * Cria uma conta de teste com o perfil informado.
      *
-     * @param id identificador do registro
-     * @param perfil valor de perfil
-     * @return resultado da operação
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
      * @since 1.0
      */
     private Usuario conta(long id, PerfilUsuario perfil) {
@@ -432,11 +419,11 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de estudo e o resultado esperado.
+     * Cria e persiste um estudo com os dados informados pelo cenário.
      *
-     * @param id identificador do registro
-     * @param responsavel valor de responsavel
-     * @return resultado da operação
+     * @param id identificador atribuído ao estudo de teste
+     * @param responsavel pesquisador responsável pelo estudo de teste
+     * @return estudo persistido com o responsável e o coordenador informados
      * @since 1.0
      */
     private Estudo estudo(long id, long responsavel) {
@@ -457,11 +444,11 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de como e o resultado esperado.
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
      *
-     * @param id identificador do registro
-     * @param pedido pedido relacionado à operação
-     * @return resultado da operação
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
      * @since 1.0
      */
     private MockHttpServletRequestBuilder como(
@@ -477,9 +464,8 @@ class CandidatoControllerTest {
     // <-------------------LEITURA DO PESQUISADOR------------------->
 
     /**
-     * Verifica o cenário de pesquisador Consulta Seu Estudo Mesmo Encerrado e o resultado esperado.
+     * Pesquisador consulta seu estudo mesmo encerrado.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
@@ -489,9 +475,8 @@ class CandidatoControllerTest {
     }
 
     /**
-     * Verifica o cenário de pesquisador Nao Consulta Estudo De Outro Responsavel e o resultado esperado.
+     * Pesquisador não consulta estudo de outro responsável.
      *
-     * @throws Exception quando ocorrer uma falha durante a execução do cenário
      * @since 1.0
      */
     @Test
