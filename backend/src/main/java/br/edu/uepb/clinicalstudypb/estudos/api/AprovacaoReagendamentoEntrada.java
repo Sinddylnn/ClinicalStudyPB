@@ -10,7 +10,7 @@ import java.time.Instant;
  *
  * @param dataHoraAprovada nova data e hora da visita
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record AprovacaoReagendamentoEntrada(

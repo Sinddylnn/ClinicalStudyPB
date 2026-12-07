@@ -22,7 +22,7 @@ import java.util.List;
  * @param presencaConfirmadaEm instante da confirmação de presença
  * @param solicitacoesReagendamento pedidos da visita
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 public record HistoricoVisitaParticipanteResposta(
@@ -42,6 +42,7 @@ public record HistoricoVisitaParticipanteResposta(
      * @param visita visita da conta autenticada
      * @param solicitacoesReagendamento pedidos da visita
      * @return dados do histórico de comparecimento
+     * @since 2.0
      */
     public static HistoricoVisitaParticipanteResposta de(
             VisitaAgendada visita,

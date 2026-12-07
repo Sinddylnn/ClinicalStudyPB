@@ -27,6 +27,8 @@ public record AlteracaoEstadoEntrada(
 
     /**
      * Normaliza o texto antes da validação, tratando espaços isolados como ausência.
+     * @param estado próximo estado, sujeito às regras da transição
+     * @param justificativaEncerramento motivo obrigatório no encerramento antecipado
      */
     public AlteracaoEstadoEntrada {
         if (justificativaEncerramento != null) {

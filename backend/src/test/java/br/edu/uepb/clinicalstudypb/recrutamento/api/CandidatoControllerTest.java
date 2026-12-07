@@ -43,6 +43,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Valida o cadastro e a consulta de candidatos, incluindo elegibilidade e vínculo do coordenador.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @WebMvcTest(CandidatoController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -70,6 +77,11 @@ class CandidatoControllerTest {
     private final Map<Long, Usuario> contas = new LinkedHashMap<>();
     private final Map<Long, Estudo> registros = new LinkedHashMap<>();
 
+    /**
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
+     *
+     * @since 1.0
+     */
     @BeforeEach
     void prepararDados() {
         conta(1, PerfilUsuario.PESQUISADOR);
@@ -118,6 +130,11 @@ class CandidatoControllerTest {
 
     // <-------------------CADASTRO------------------->
 
+    /**
+     * Cadastra candidato no estudo.
+     *
+     * @since 1.0
+     */
     @Test
     void cadastraCandidatoNoEstudo() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -138,6 +155,11 @@ class CandidatoControllerTest {
                         .value("PENDENTE"));
     }
 
+    /**
+     * Normaliza nome e e-mail.
+     *
+     * @since 1.0
+     */
     @Test
     void normalizaNomeEEmail() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -152,6 +174,11 @@ class CandidatoControllerTest {
                 .andExpect(jsonPath("$.email").value("maria@example.com"));
     }
 
+    /**
+     * Recusa nome em branco.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaNomeEmBranco() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -169,6 +196,11 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Recusa e-mail inválido.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaEmailInvalido() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -184,6 +216,11 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Recusa e-mail duplicado.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaEmailDuplicado() throws Exception {
         when(candidatos.existsByEstudoIdAndEmailIgnoreCase(
@@ -204,6 +241,11 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Impede cadastro fora do recrutamento.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeCadastroForaDoRecrutamento() throws Exception {
         ReflectionTestUtils.setField(
@@ -226,6 +268,11 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Impede coordenador de outro estudo.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeCoordenadorDeOutroEstudo() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -240,6 +287,11 @@ class CandidatoControllerTest {
         verify(candidatos, never()).save(any());
     }
 
+    /**
+     * Impede pesquisador de cadastrar candidato.
+     *
+     * @since 1.0
+     */
     @Test
     void impedePesquisadorDeCadastrarCandidato() throws Exception {
         var entrada = new CandidatoCadastroEntrada(
@@ -256,6 +308,11 @@ class CandidatoControllerTest {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Lista candidatos do estudo.
+     *
+     * @since 1.0
+     */
     @Test
     void listaCandidatosDoEstudo() throws Exception {
         Candidato candidato = new Candidato(
@@ -279,6 +336,11 @@ class CandidatoControllerTest {
                         .value("NAO_AVALIADO"));
     }
 
+    /**
+     * Lista candidato com elegibilidade e consentimento atualizados.
+     *
+     * @since 1.0
+     */
     @Test
     void listaCandidatoComElegibilidadeEConsentimentoAtualizados()
             throws Exception {
@@ -299,6 +361,11 @@ class CandidatoControllerTest {
                 .andExpect(jsonPath("$[0].consentimento").value("ACEITOU"));
     }
 
+    /**
+     * Lista vazia quando não há candidatos.
+     *
+     * @since 1.0
+     */
     @Test
     void listaVaziaQuandoNaoHaCandidatos() throws Exception {
         mvc.perform(como(2, get("/estudos/10/candidatos")))
@@ -306,12 +373,22 @@ class CandidatoControllerTest {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    /**
+     * Impede listagem por outro coordenador.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeListagemPorOutroCoordenador() throws Exception {
         mvc.perform(como(3, get("/estudos/10/candidatos")))
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Permite pesquisador responsável listar candidatos.
+     *
+     * @since 1.0
+     */
     @Test
     void permitePesquisadorResponsavelListarCandidatos() throws Exception {
         mvc.perform(como(1, get("/estudos/10/candidatos")))
@@ -320,6 +397,14 @@ class CandidatoControllerTest {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 1.0
+     */
     private Usuario conta(long id, PerfilUsuario perfil) {
         Usuario conta = new Usuario(
                 "Pessoa " + id,
@@ -333,6 +418,14 @@ class CandidatoControllerTest {
         return conta;
     }
 
+    /**
+     * Cria e persiste um estudo com os dados informados pelo cenário.
+     *
+     * @param id identificador atribuído ao estudo de teste
+     * @param responsavel pesquisador responsável pelo estudo de teste
+     * @return estudo persistido com o responsável e o coordenador informados
+     * @since 1.0
+     */
     private Estudo estudo(long id, long responsavel) {
         LocalDate data = LocalDate.of(2026, 11, 1);
 
@@ -350,6 +443,14 @@ class CandidatoControllerTest {
         return estudo;
     }
 
+    /**
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
+     *
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
+     * @since 1.0
+     */
     private MockHttpServletRequestBuilder como(
             long id,
             MockHttpServletRequestBuilder pedido) {
@@ -362,12 +463,22 @@ class CandidatoControllerTest {
 
     // <-------------------LEITURA DO PESQUISADOR------------------->
 
+    /**
+     * Pesquisador consulta seu estudo mesmo encerrado.
+     *
+     * @since 1.0
+     */
     @Test
     void pesquisadorConsultaSeuEstudoMesmoEncerrado() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "estado", EstadoEstudo.ENCERRADO);
         mvc.perform(como(1, get("/estudos/10/candidatos"))).andExpect(status().isOk());
     }
 
+    /**
+     * Pesquisador não consulta estudo de outro responsável.
+     *
+     * @since 1.0
+     */
     @Test
     void pesquisadorNaoConsultaEstudoDeOutroResponsavel() throws Exception {
         mvc.perform(como(4, get("/estudos/10/candidatos"))).andExpect(status().isNotFound());

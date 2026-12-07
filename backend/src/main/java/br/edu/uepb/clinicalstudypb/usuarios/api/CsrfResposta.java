@@ -7,10 +7,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Um record (gera construtor e métodos de acesso aos componentes, sem setters)
  * que informa o token e o cabeçalho que a interface deve enviar nas alterações.
  *
- * @author Georis
- * @version 1.0
  * @param token valor de proteção CSRF associado à sessão
  * @param headerName nome do cabeçalho HTTP esperado pelo Spring Security
+ * @author Georis
+ * @version 1.0
  * @since 21/10/2026
  */
 public record CsrfResposta(

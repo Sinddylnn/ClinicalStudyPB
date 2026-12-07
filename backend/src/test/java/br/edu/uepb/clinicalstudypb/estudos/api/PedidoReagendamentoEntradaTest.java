@@ -15,18 +15,28 @@ import org.junit.jupiter.api.Test;
  * Testa a validação dos dados informados pelo participante.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 class PedidoReagendamentoEntradaTest {
 
     private Validator validador;
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         validador = Validation.buildDefaultValidatorFactory().getValidator();
     }
 
+    /**
+     * Rejeita o pedido quando a data desejada está ausente.
+     *
+     * @since 2.0
+     */
     @Test
     void dataAusenteReprova() {
         Set<ConstraintViolation<PedidoReagendamentoEntrada>> erros =
@@ -36,6 +46,11 @@ class PedidoReagendamentoEntradaTest {
                 erro.getPropertyPath().toString().equals("dataHoraDesejada"));
     }
 
+    /**
+     * Aceita motivo com 500 caracteres.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoCom500CaracteresPassa() {
         PedidoReagendamentoEntrada entrada =
@@ -45,6 +60,11 @@ class PedidoReagendamentoEntradaTest {
         assertThat(entrada.motivo()).hasSize(500);
     }
 
+    /**
+     * Rejeita motivo com 501 caracteres.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoCom501CaracteresReprova() {
         Set<ConstraintViolation<PedidoReagendamentoEntrada>> erros =
@@ -55,6 +75,11 @@ class PedidoReagendamentoEntradaTest {
                 erro.getPropertyPath().toString().equals("motivo"));
     }
 
+    /**
+     * Normaliza o motivo removendo os espaços das extremidades.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoComEspacosNasPontasEApardo() {
         PedidoReagendamentoEntrada entrada =
@@ -63,6 +88,11 @@ class PedidoReagendamentoEntradaTest {
         assertThat(entrada.motivo()).isEqualTo("Consulta médica");
     }
 
+    /**
+     * Normaliza motivo formado apenas por espaços como valor ausente.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoSoComEspacosViraNuloEVazio() {
         PedidoReagendamentoEntrada entrada =

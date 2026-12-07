@@ -46,7 +46,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa sessão, CSRF, validação e resposta do endpoint de pedido voluntário.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @WebMvcTest(SolicitacaoRetiradaParticipanteController.class)
@@ -65,12 +65,22 @@ class SolicitacaoRetiradaParticipanteControllerTest {
     @MockitoBean private SolicitacaoRetiradaService solicitacoes;
     private Usuario participante;
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         participante = conta(5L, PerfilUsuario.PARTICIPANTE);
         when(usuarios.findById(5L)).thenReturn(Optional.of(participante));
     }
 
+    /**
+     * Aceita pedido de retirada sem corpo.
+     *
+     * @since 2.0
+     */
     @Test
     void participantePedeRetiradaSemCorpo() throws Exception {
         when(solicitacoes.pedir(eq(30L), isNull(), any(UsuarioAutenticado.class)))
@@ -85,6 +95,11 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(jsonPath("$.respondidaPorId").doesNotExist());
     }
 
+    /**
+     * Aceita objeto vazio e trim do motivo.
+     *
+     * @since 2.0
+     */
     @Test
     void aceitaObjetoVazioETrimDoMotivo() throws Exception {
         when(solicitacoes.pedir(eq(30L), any(PedidoRetiradaEntrada.class),
@@ -105,6 +120,11 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Trata motivo formado apenas por espaços como ausente.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoSomenteComEspacosETratadoComoOpcional() throws Exception {
         when(solicitacoes.pedir(eq(30L), any(PedidoRetiradaEntrada.class),
@@ -123,6 +143,11 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Retorna HTTP 400 quando o motivo excede 500 caracteres.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoAcimaDe500CaracteresRetornaErroDeValidacao() throws Exception {
         mvc.perform(post(ROTA).with(user(new UsuarioAutenticado(participante))).with(csrf())
@@ -135,6 +160,12 @@ class SolicitacaoRetiradaParticipanteControllerTest {
         verify(solicitacoes, never()).pedir(any(), any(), any());
     }
 
+    /**
+     * Outros perfis recebem HTTP 403.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"COORDENADOR", "PESQUISADOR", "ADMINISTRADOR"})
@@ -148,6 +179,11 @@ class SolicitacaoRetiradaParticipanteControllerTest {
         verify(solicitacoes, never()).pedir(any(), any(), any());
     }
 
+    /**
+     * Rejeita a requisição sem token CSRF com HTTP 403.
+     *
+     * @since 2.0
+     */
     @Test
     void csrfAusenteRecebe403() throws Exception {
         mvc.perform(post(ROTA).with(user(new UsuarioAutenticado(participante))))
@@ -155,6 +191,11 @@ class SolicitacaoRetiradaParticipanteControllerTest {
         verify(solicitacoes, never()).pedir(any(), any(), any());
     }
 
+    /**
+     * Sessão ausente recebe HTTP 401.
+     *
+     * @since 2.0
+     */
     @Test
     void sessaoAusenteRecebe401() throws Exception {
         mvc.perform(post(ROTA).with(csrf()))
@@ -162,6 +203,11 @@ class SolicitacaoRetiradaParticipanteControllerTest {
         verify(solicitacoes, never()).pedir(any(), any(), any());
     }
 
+    /**
+     * Encaminha HTTP 404 e HTTP 409 do serviço.
+     *
+     * @since 2.0
+     */
     @Test
     void encaminha404E409DoServico() throws Exception {
         when(solicitacoes.pedir(eq(30L), isNull(), any(UsuarioAutenticado.class)))
@@ -178,6 +224,12 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(jsonPath("$.codigo").value("SOLICITACAO_JA_PENDENTE"));
     }
 
+    /**
+     * Regras de negócio do pedido retornam HTTP 400 com código.
+     *
+     * @param codigo código de erro esperado na resposta
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {"PARTICIPACAO_INVALIDA", "ESTADO_ESTUDO_INVALIDO"})
     void regrasDeNegocioDoPedidoRetornam400ComCodigo(String codigo) throws Exception {
@@ -189,6 +241,12 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(jsonPath("$.codigo").value(codigo));
     }
 
+    /**
+     * Aceita motivos com um e com 500 caracteres.
+     *
+     * @param tamanho comprimento do motivo submetido para validação
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(ints = {1, 500})
     void aceitaMotivoNosLimitesDeUmE500Caracteres(int tamanho) throws Exception {
@@ -203,6 +261,11 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 .andExpect(jsonPath("$.motivo").value(motivo));
     }
 
+    /**
+     * Ignora os espaços externos ao validar o limite de 500 caracteres do motivo.
+     *
+     * @since 2.0
+     */
     @Test
     void espacosDasPontasNaoContamNoLimiteDe500Caracteres() throws Exception {
         String motivo = "x".repeat(500);
@@ -220,11 +283,26 @@ class SolicitacaoRetiradaParticipanteControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Monta a resposta do pedido de retirada com a situação informada.
+     *
+     * @param motivo motivo informado no pedido de retirada
+     * @return resposta de retirada pendente com o motivo informado
+     * @since 2.0
+     */
     private SolicitacaoRetiradaParticipanteResposta resposta(String motivo) {
         return new SolicitacaoRetiradaParticipanteResposta(
                 701L, SituacaoSolicitacao.PENDENTE, motivo, Instant.now(), null);
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Usuario " + id, "usuario" + id + "@teste.com", "senha-ficticia", perfil);

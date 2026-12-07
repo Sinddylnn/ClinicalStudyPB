@@ -43,7 +43,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.service.AutenticacaoService;
  * Testa permissões, CSRF, validações e resposta do endpoint de retirada.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 16/11/2026
  */
 @WebMvcTest(RetiradaParticipanteController.class)
@@ -63,12 +63,22 @@ class RetiradaParticipanteControllerTest {
 
     private Usuario coordenador;
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         coordenador = conta(1L, PerfilUsuario.COORDENADOR);
         when(usuarios.findById(1L)).thenReturn(Optional.of(coordenador));
     }
 
+    /**
+     * Coordenador registra retirada e recebe resposta.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorRegistraRetiradaERecebeResposta() throws Exception {
         Instant agora = Instant.parse("2026-11-16T16:00:00Z");
@@ -92,6 +102,12 @@ class RetiradaParticipanteControllerTest {
                 any(RetiradaEntrada.class), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Perfil sem permissão recebe HTTP 403.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"PESQUISADOR", "ADMINISTRADOR", "PARTICIPANTE"})
@@ -109,6 +125,11 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Sem login recebe HTTP 401.
+     *
+     * @since 2.0
+     */
     @Test
     void semLoginRecebe401() throws Exception {
         mvc.perform(post(URL)
@@ -120,6 +141,11 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Sem CSRF recebe HTTP 403.
+     *
+     * @since 2.0
+     */
     @Test
     void semCsrfRecebe403() throws Exception {
         mvc.perform(post(URL)
@@ -132,6 +158,12 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Motivo ausente ou em branco recebe HTTP 400.
+     *
+     * @param corpo corpo JSON enviado na requisição
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"motivo\":null}", "{\"motivo\":\"   \"}"})
     void motivoAusenteOuEmBrancoRecebe400(String corpo) throws Exception {
@@ -147,6 +179,11 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Retorna HTTP 400 quando o motivo excede 500 caracteres.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoAcimaDe500CaracteresRecebe400() throws Exception {
         mvc.perform(post(URL)
@@ -160,6 +197,11 @@ class RetiradaParticipanteControllerTest {
         verify(retiradas, never()).registrar(any(), any(), any(), any());
     }
 
+    /**
+     * Motivo com um caractere é aceito.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoComUmCaractereEhAceito() throws Exception {
         when(retiradas.registrar(eq(10L), eq(20L), any(RetiradaEntrada.class),
@@ -179,6 +221,11 @@ class RetiradaParticipanteControllerTest {
                 any(RetiradaEntrada.class), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Motivo com espaços nas pontas é normalizado antes do serviço.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoComEspacosNasPontasEhNormalizadoAntesDoServico() throws Exception {
         when(retiradas.registrar(eq(10L), eq(20L), any(RetiradaEntrada.class),
@@ -199,6 +246,14 @@ class RetiradaParticipanteControllerTest {
                 .isEqualTo("Participante desistiu");
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Usuario " + id, "usuario" + id + "@teste.com",
                 "senha-ficticia", perfil);

@@ -49,7 +49,7 @@ import br.edu.uepb.clinicalstudypb.recrutamento.repository.CandidatoRepository;
  * somente neste teste. A execução normal continua exigindo PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.2
+ * @version 2.0
  * @since 29/11/2026
  */
 @SpringBootTest(properties = "spring.autoconfigure.exclude="
@@ -104,7 +104,7 @@ class DocumentacaoApiTest {
         String corpo = mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("ClinicalStudyPB API"))
-                .andExpect(jsonPath("$.info.version").value("1.0"))
+                .andExpect(jsonPath("$.info.version").value("2.0"))
                 .andReturn().getResponse().getContentAsString();
 
         JsonNode contrato = json.readTree(corpo);
@@ -161,7 +161,7 @@ class DocumentacaoApiTest {
      * Confere o contrato gerado para a troca de senha e a proteção das credenciais.
      *
      * @throws Exception se a consulta ou leitura do contrato falhar
-     * @since 1.2
+     * @since 2.0
      */
     @Test
     void documentaTrocaDaPropriaSenha() throws Exception {
@@ -373,10 +373,10 @@ class DocumentacaoApiTest {
     }
 
     /**
-     * Mantém o Swagger e o OpenAPI acessíveis sem liberar as operações protegidas.
+     * Mantém a documentação acessível sem liberar as operações com troca pendente.
      *
      * @throws Exception se alguma requisição falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void disponibilizaDocumentacaoComTrocaPendente() throws Exception {
@@ -433,7 +433,11 @@ class DocumentacaoApiTest {
                 .andExpect(jsonPath("$.codigo").value("CSRF_INVALIDO"));
     }
 
-    /** Mantém o contrato das novas operações disponível para a integração da web. */
+    /**
+     * Mantém o contrato das novas operações disponível para a integração da web.
+     *
+     * @since 1.0
+     */
     @Test
     void documentaConfiguracaoCompletaDoProtocolo() throws Exception {
         JsonNode rotas = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -454,7 +458,11 @@ class DocumentacaoApiTest {
         }
     }
 
-    /** Confere as operações e limites publicados para a integração da web. */
+    /**
+     * Confere as operações e limites publicados para a integração da web.
+     *
+     * @since 1.0
+     */
     @Test
     void documentaConsentimentoEInclusao() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -475,7 +483,11 @@ class DocumentacaoApiTest {
         assertThat(rotas.path(base + "/inclusao").path("post").path("responses").has("409")).isTrue();
     }
 
-    /** Confere rotas, corpos, respostas, segurança e códigos documentados das visitas. */
+    /**
+     * Confere rotas, corpos, respostas, segurança e códigos documentados das visitas.
+     *
+     * @since 2.0
+     */
     @Test
     void documentaOperacoesDeVisita() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -547,7 +559,11 @@ class DocumentacaoApiTest {
                 .contains("CORRECAO_BLOQUEADA");
     }
 
-    /** Confere rotas, schemas e erros publicados para cadastro e edição de resultados. */
+    /**
+     * Confere rotas, schemas e erros publicados para cadastro e edição de resultados.
+     *
+     * @since 2.0
+     */
     @Test
     void documentaOperacoesDeResultados() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -601,7 +617,11 @@ class DocumentacaoApiTest {
                 .contains("ESTADO_ESTUDO_INVALIDO", "RESULTADO_INVALIDO", "VALIDACAO_INVALIDA");
     }
 
-    /** Confere a consulta das participações e o schema de seus dados. */
+    /**
+     * Confere a consulta das participações e o schema de seus dados.
+     *
+     * @since 2.0
+     */
     @Test
     void documentaListagemDeParticipacoes() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -636,7 +656,11 @@ class DocumentacaoApiTest {
         }
     }
 
-    /** Confere que a retirada de participantes está publicada no contrato. */
+    /**
+     * Confere que a retirada de participantes está publicada no contrato.
+     *
+     * @since 2.0
+     */
     @Test
     void documentaRetiradaDeParticipantes() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -665,7 +689,11 @@ class DocumentacaoApiTest {
         assertThat(resposta.has("retiradaPorId")).isTrue();
     }
 
-    /** Confere que as consultas do participante estão publicadas, sem exigir CSRF. */
+    /**
+     * Confere que as consultas do participante estão publicadas, sem exigir CSRF.
+     *
+     * @since 2.0
+     */
     @Test
     void documentaConsultasDoParticipante() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -702,6 +730,11 @@ class DocumentacaoApiTest {
                 .contains("VISITAS_PENDENTES", "SOLICITACOES_PENDENTES");
     }
 
+    /**
+     * Confere os contratos de pedido e conclusão da retirada voluntária e os erros publicados.
+     *
+     * @since 2.0
+     */
     @Test
     void documentaRotasEPedidosDeRetiradaVoluntaria() throws Exception {
         JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
@@ -730,16 +763,49 @@ class DocumentacaoApiTest {
             assertThat(pedidoParticipante.path("responses").has(codigo))
                     .as("POST do participante documenta HTTP %s", codigo).isTrue();
         }
+        assertThat(pedidoParticipante.path("responses").path("403")
+                .path("description").asText()).contains("TROCA_SENHA_OBRIGATORIA");
         for (String codigo : new String[]{"200", "400", "401", "403", "404"}) {
             assertThat(listagem.path("responses").has(codigo))
                     .as("GET do coordenador documenta HTTP %s", codigo).isTrue();
             assertThat(conclusao.path("responses").has(codigo))
                     .as("POST de conclusão documenta HTTP %s", codigo).isTrue();
         }
+        for (JsonNode operacao : new JsonNode[]{listagem, conclusao}) {
+            assertThat(operacao.path("responses").path("403")
+                    .path("description").asText()).contains("TROCA_SENHA_OBRIGATORIA");
+        }
+
+        JsonNode corpoPedido = pedidoParticipante.path("requestBody");
+        assertThat(corpoPedido.path("required").asBoolean()).isFalse();
+        assertThat(corpoPedido.path("content").path("application/json")
+                .path("schema").path("$ref").asText()).endsWith("/PedidoRetiradaEntrada");
+        assertThat(conclusao.has("requestBody")).isFalse();
+
+        boolean temFiltroSituacao = false;
+        for (JsonNode parametro : listagem.path("parameters")) {
+            if ("situacao".equals(parametro.path("name").asText())) {
+                temFiltroSituacao = true;
+                assertThat(parametro.path("in").asText()).isEqualTo("query");
+                assertThat(parametro.path("required").asBoolean()).isFalse();
+                assertThat(parametro.path("description").asText())
+                        .contains("APROVADA", "RECUSADA", "CANCELADA", "lista vazia");
+            }
+        }
+        assertThat(temFiltroSituacao).as("Filtro opcional de situação da retirada").isTrue();
 
         JsonNode schemas = contrato.path("components").path("schemas");
         assertThat(schemas.has("SolicitacaoRetiradaParticipanteResposta")).isTrue();
         assertThat(schemas.has("SolicitacaoRetiradaResposta")).isTrue();
+        assertThat(pedidoParticipante.path("responses").path("201").path("content")
+                .path("*/*").path("schema").path("$ref").asText())
+                .endsWith("/SolicitacaoRetiradaParticipanteResposta");
+        assertThat(listagem.path("responses").path("200").path("content")
+                .path("*/*").path("schema").path("items").path("$ref").asText())
+                .endsWith("/SolicitacaoRetiradaResposta");
+        assertThat(conclusao.path("responses").path("200").path("content")
+                .path("*/*").path("schema").path("$ref").asText())
+                .endsWith("/SolicitacaoRetiradaResposta");
         assertThat(schemas.path("SolicitacaoRetiradaParticipanteResposta")
                 .path("properties").has("respondidaPorId")).isFalse();
     }
@@ -748,7 +814,7 @@ class DocumentacaoApiTest {
      * Confere os contratos GET da visita e de seus resultados para a web.
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaConsultasDaVisitaEDosResultados() throws Exception {
@@ -813,7 +879,7 @@ class DocumentacaoApiTest {
      * Confere a publicação da consulta do histórico completo de gestão (RF15).
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaHistoricoCompletoDaParticipacao() throws Exception {
@@ -877,7 +943,7 @@ class DocumentacaoApiTest {
      * Confere a publicação do painel de indicadores (RF21).
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaPainelDeIndicadores() throws Exception {
@@ -915,6 +981,8 @@ class DocumentacaoApiTest {
                     .as("Schema de erro HTTP %s", codigo)
                     .endsWith("/ErroApi");
         }
+        assertThat(operacao.path("responses").path("403").path("description").asText())
+                .contains("TROCA_SENHA_OBRIGATORIA");
 
         assertThat(operacao.path("responses").path("200").path("content")
                 .path("*/*").path("schema").path("$ref").asText())
@@ -949,7 +1017,7 @@ class DocumentacaoApiTest {
      * Confere a publicação do relatório PDF do estudo (RF22).
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaRelatorioDoEstudo() throws Exception {
@@ -979,6 +1047,109 @@ class DocumentacaoApiTest {
                     .path("schema").path("$ref").asText())
                     .as("Schema de erro HTTP %s", codigo).endsWith("/ErroApi");
         }
+        assertThat(respostas.path("403").path("description").asText())
+                .contains("TROCA_SENHA_OBRIGATORIA");
+    }
+
+    /**
+     * Confere as rotas, respostas, schemas e proteção CSRF das ações do participante.
+     *
+     * @throws Exception se a consulta ou a leitura do contrato falhar
+     * @since 2.0
+     */
+    @Test
+    void documentaConfirmacaoEReagendamentoDoParticipante() throws Exception {
+        JsonNode contrato = json.readTree(mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        JsonNode rotas = contrato.path("paths");
+        JsonNode confirmacao = rotas.path("/participante/visitas/{visitaId}/confirmacao")
+                .path("post");
+        JsonNode reagendamento = rotas.path("/participante/visitas/{visitaId}/reagendamentos")
+                .path("post");
+
+        assertThat(confirmacao.isMissingNode()).isFalse();
+        assertThat(reagendamento.isMissingNode()).isFalse();
+        for (JsonNode operacao : new JsonNode[]{confirmacao, reagendamento}) {
+            assertThat(operacao.path("security").path(0).has("sessao")).isTrue();
+            assertThat(operacao.path("parameters").toString()).contains("visitaId", "TokenCsrf");
+            assertThat(operacao.path("responses").path("403").path("description").asText())
+                    .contains("TROCA_SENHA_OBRIGATORIA");
+            for (String codigo : new String[]{"400", "401", "403", "404"}) {
+                assertThat(operacao.path("responses").path(codigo).path("content")
+                        .path("*/*").path("schema").path("$ref").asText())
+                        .as("Schema de erro HTTP %s", codigo).endsWith("/ErroApi");
+            }
+        }
+
+        assertThat(confirmacao.has("requestBody")).isFalse();
+        for (String codigo : new String[]{"200", "400", "401", "403", "404"}) {
+            assertThat(confirmacao.path("responses").has(codigo))
+                    .as("Resposta HTTP %s da confirmação", codigo).isTrue();
+        }
+        assertThat(confirmacao.path("responses").path("200").path("content")
+                .path("*/*").path("schema").path("$ref").asText())
+                .endsWith("/ConfirmacaoPresencaResposta");
+
+        assertThat(reagendamento.path("requestBody").path("required").asBoolean()).isTrue();
+        assertThat(reagendamento.path("requestBody").path("content").path("application/json")
+                .path("schema").path("$ref").asText()).endsWith("/PedidoReagendamentoEntrada");
+        for (String codigo : new String[]{"201", "400", "401", "403", "404", "409"}) {
+            assertThat(reagendamento.path("responses").has(codigo))
+                    .as("Resposta HTTP %s do pedido de reagendamento", codigo).isTrue();
+        }
+        assertThat(reagendamento.path("responses").path("201").path("content")
+                .path("*/*").path("schema").path("$ref").asText())
+                .endsWith("/SolicitacaoReagendamentoParticipanteResposta");
+        assertThat(reagendamento.path("responses").path("409").path("content")
+                .path("*/*").path("schema").path("$ref").asText())
+                .endsWith("/ErroApi");
+
+        JsonNode schemas = contrato.path("components").path("schemas");
+        String[] nomesSchemas = {
+                "ConfirmacaoPresencaResposta",
+                "SolicitacaoReagendamentoParticipanteResposta",
+                "SolicitacaoReagendamentoResposta",
+                "SolicitacaoRetiradaResposta",
+                "SolicitacaoRetiradaParticipanteResposta",
+                "RetiradaResposta"};
+        String[][] camposSchemas = {
+            {"visitaAgendadaId", "estudoId", "tituloEstudo", "nomeVisita",
+                    "dataHora", "situacao", "presencaConfirmadaEm"},
+            {"id", "situacao", "dataHoraOriginal", "dataHoraDesejada", "motivo",
+                    "solicitadaEm", "dataHoraAprovada", "justificativaRecusa", "encerradaEm"},
+            {"id", "visitaAgendadaId", "visitaPrevistaId", "visitaNome", "participacaoId",
+                    "participanteId", "participanteNome", "dataHoraOriginal", "dataHoraDesejada",
+                    "motivo", "situacao", "solicitadaEm", "respondidaPorId", "encerradaEm",
+                    "dataHoraAprovada", "justificativaRecusa"},
+            {"id", "participacaoId", "participanteId", "participanteNome", "motivo",
+                    "situacao", "solicitadaEm", "respondidaPorId", "encerradaEm"},
+            {"id", "situacao", "motivo", "solicitadaEm", "encerradaEm"},
+            {"participacaoId", "situacao", "dataRetirada", "motivoRetirada", "retiradaPorId"}
+        };
+        for (int indice = 0; indice < nomesSchemas.length; indice++) {
+            String nome = nomesSchemas[indice];
+            JsonNode propriedades = schemas.path(nome).path("properties");
+            assertThat(propriedades.size()).as("Propriedades de %s", nome)
+                    .isEqualTo(camposSchemas[indice].length);
+            for (String campo : camposSchemas[indice]) {
+                assertThat(propriedades.path(campo).path("description").asText())
+                        .as("Descrição de %s.%s", nome, campo).isNotBlank();
+                assertThat(propriedades.path(campo).path("example").asText())
+                        .as("Exemplo de %s.%s", nome, campo).isNotBlank();
+            }
+        }
+        JsonNode respostaConfirmacao = schemas.path("ConfirmacaoPresencaResposta").path("properties");
+        assertThat(respostaConfirmacao.path("visitaAgendadaId").path("example").asText())
+                .isEqualTo("501");
+        assertThat(respostaConfirmacao.path("situacao").path("example").asText())
+                .isEqualTo("AGENDADA");
+        JsonNode respostaPedido = schemas.path("SolicitacaoReagendamentoParticipanteResposta")
+                .path("properties");
+        assertThat(respostaPedido.path("dataHoraAprovada").path("example").asText())
+                .isEqualTo("2026-12-04T17:00:00Z");
+        assertThat(respostaPedido.path("justificativaRecusa").path("example").asText())
+                .isEqualTo("Sem disponibilidade no horário solicitado");
     }
 
     // <-------------------CONTRATO DOS PEDIDOS DE REAGENDAMENTO (RF19)------------------->
@@ -986,7 +1157,7 @@ class DocumentacaoApiTest {
      * Confere as rotas, os schemas e os mecanismos de acesso dos pedidos de reagendamento.
      *
      * @throws Exception se a consulta ou a leitura do contrato falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void documentaRespostaAosPedidosDeReagendamento() throws Exception {
@@ -1001,6 +1172,8 @@ class DocumentacaoApiTest {
         for (JsonNode operacao : new JsonNode[]{listagem, aprovacao, recusa}) {
             assertThat(operacao.isMissingNode()).isFalse();
             assertThat(operacao.path("security").path(0).has("sessao")).isTrue();
+            assertThat(operacao.path("responses").path("403").path("description").asText())
+                    .contains("TROCA_SENHA_OBRIGATORIA");
             for (String codigo : new String[]{"200", "400", "401", "403", "404"}) {
                 assertThat(operacao.path("responses").has(codigo))
                         .as("Resposta HTTP %s", codigo).isTrue();
@@ -1024,7 +1197,8 @@ class DocumentacaoApiTest {
                 temFiltroSituacao = true;
                 assertThat(parametro.path("in").asText()).isEqualTo("query");
                 assertThat(parametro.path("required").asBoolean()).isFalse();
-                assertThat(parametro.path("description").asText()).contains("CONCLUIDA", "lista vazia");
+                assertThat(parametro.path("description").asText())
+                        .contains("CONCLUIDA", "lista vazia");
             }
         }
         assertThat(temFiltroSituacao).as("Filtro opcional de situação").isTrue();

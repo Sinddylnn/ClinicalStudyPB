@@ -47,7 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
  * dos pedidos de reagendamento pelo coordenador.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @WebMvcTest(SolicitacaoReagendamentoController.class)
@@ -92,6 +92,11 @@ class SolicitacaoReagendamentoControllerTest {
 
     private UsuarioAutenticado autenticado;
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         Usuario coordenador = conta(5L, PerfilUsuario.COORDENADOR);
@@ -103,6 +108,11 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Coordenador lista pedidos sem filtro.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorListaPedidosSemFiltro() throws Exception {
         when(solicitacoes.listar(
@@ -133,6 +143,12 @@ class SolicitacaoReagendamentoControllerTest {
                 eq(30L), eq(null), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Coordenador lista pedidos com filtro.
+     *
+     * @param situacao situação solicitada no filtro da listagem
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = SituacaoSolicitacao.class,
             names = {"PENDENTE", "APROVADA", "RECUSADA", "CANCELADA"})
@@ -152,6 +168,11 @@ class SolicitacaoReagendamentoControllerTest {
                 eq(30L), eq(situacao), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Retorna lista vazia quando não há pedidos.
+     *
+     * @since 2.0
+     */
     @Test
     void retornaListaVaziaQuandoNaoHaPedidos() throws Exception {
         when(solicitacoes.listar(
@@ -163,6 +184,11 @@ class SolicitacaoReagendamentoControllerTest {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    /**
+     * Filtro aceita situação concluída de outro fluxo.
+     *
+     * @since 2.0
+     */
     @Test
     void filtroAceitaSituacaoConcluidaDeOutroFluxo() throws Exception {
         when(solicitacoes.listar(
@@ -182,6 +208,11 @@ class SolicitacaoReagendamentoControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Filtro inválido retorna HTTP 400.
+     *
+     * @since 2.0
+     */
     @Test
     void filtroInvalidoRetorna400() throws Exception {
         mvc.perform(get(ROTA)
@@ -196,6 +227,11 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------APROVAÇÃO------------------->
 
+    /**
+     * Coordenador aprova pedido com nova data.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorAprovaPedidoComNovaData() throws Exception {
         when(solicitacoes.aprovar(
@@ -226,6 +262,12 @@ class SolicitacaoReagendamentoControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Data aprovada ausente ou nula retorna HTTP 400.
+     *
+     * @param json corpo JSON enviado ao endpoint
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {
             "{}",
@@ -246,6 +288,11 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Formato de data inválido retorna HTTP 400.
+     *
+     * @since 2.0
+     */
     @Test
     void formatoDeDataInvalidoRetorna400() throws Exception {
         mvc.perform(post(APROVACAO)
@@ -259,6 +306,11 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Data fora do período mantém código de negócio.
+     *
+     * @since 2.0
+     */
     @Test
     void dataForaDoPeriodoMantemCodigoDeNegocio() throws Exception {
         when(solicitacoes.aprovar(
@@ -280,6 +332,11 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------RECUSA------------------->
 
+    /**
+     * Coordenador recusa pedido com justificativa.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorRecusaPedidoComJustificativa() throws Exception {
         when(solicitacoes.recusar(
@@ -307,6 +364,12 @@ class SolicitacaoReagendamentoControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Justificativa inválida mantém código de negócio.
+     *
+     * @param json corpo JSON enviado ao endpoint
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {
             "{}",
@@ -332,6 +395,11 @@ class SolicitacaoReagendamentoControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Preserva o código de negócio quando a justificativa excede 500 caracteres.
+     *
+     * @since 2.0
+     */
     @Test
     void justificativaAcimaDe500MantemCodigoDeNegocio() throws Exception {
         prepararErroRecusa();
@@ -355,6 +423,11 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------AUTENTICAÇÃO E PERMISSÕES------------------->
 
+    /**
+     * Sem sessão recebe HTTP 401 nas três rotas.
+     *
+     * @since 2.0
+     */
     @Test
     void semSessaoRecebe401NasTresRotas() throws Exception {
         mvc.perform(get(ROTA))
@@ -371,6 +444,12 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Outros perfis recebem HTTP 403 nas três rotas.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "PARTICIPANTE"})
@@ -401,6 +480,12 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Rejeita a requisição sem token CSRF com HTTP 403.
+     *
+     * @param rota caminho HTTP da rota a chamar
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {APROVACAO, RECUSA})
     void csrfAusenteRetorna403(String rota) throws Exception {
@@ -411,6 +496,12 @@ class SolicitacaoReagendamentoControllerTest {
         verifyNoInteractions(solicitacoes);
     }
 
+    /**
+     * Rejeita a requisição com token CSRF inválido e retorna HTTP 403.
+     *
+     * @param rota caminho HTTP da rota a chamar
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {APROVACAO, RECUSA})
     void csrfInvalidoRetorna403(String rota) throws Exception {
@@ -425,6 +516,11 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------ERROS DE VÍNCULO E REGRAS DE NEGÓCIO------------------->
 
+    /**
+     * Estudo fora do vínculo retorna HTTP 404 na listagem.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoForaDoVinculoRetorna404NaListagem() throws Exception {
         when(solicitacoes.listar(
@@ -438,6 +534,11 @@ class SolicitacaoReagendamentoControllerTest {
                         .value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Pedido fora do vínculo retorna HTTP 404 nas respostas.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoForaDoVinculoRetorna404NasRespostas() throws Exception {
         when(solicitacoes.aprovar(
@@ -467,6 +568,12 @@ class SolicitacaoReagendamentoControllerTest {
                         .value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Preserva códigos de negócio nas respostas.
+     *
+     * @param codigo código de erro esperado na resposta
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {
             "SOLICITACAO_NAO_PENDENTE",
@@ -503,6 +610,12 @@ class SolicitacaoReagendamentoControllerTest {
                 .andExpect(jsonPath("$.codigo").value(codigo));
     }
 
+    /**
+     * Rejeita um corpo JSON malformado com HTTP 400.
+     *
+     * @param rota caminho HTTP da rota a chamar
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {APROVACAO, RECUSA})
     void jsonMalformadoRetorna400(String rota) throws Exception {
@@ -519,6 +632,11 @@ class SolicitacaoReagendamentoControllerTest {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Configura o serviço para simular a recusa da solicitação.
+     *
+     * @since 2.0
+     */
     private void prepararErroRecusa() {
         when(solicitacoes.recusar(
                 eq(30L), eq(701L),
@@ -529,6 +647,13 @@ class SolicitacaoReagendamentoControllerTest {
                         "Informe uma justificativa de 1 a 500 caracteres."));
     }
 
+    /**
+     * Monta uma requisição HTTP com a rota e o corpo de entrada selecionados.
+     *
+     * @param rota caminho HTTP da rota a chamar
+     * @return requisição HTTP configurada para a rota indicada
+     * @since 2.0
+     */
     private MockHttpServletRequestBuilder requisicao(String rota) {
         return post(rota)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -536,6 +661,13 @@ class SolicitacaoReagendamentoControllerTest {
                         ? JSON_APROVACAO : JSON_RECUSA);
     }
 
+    /**
+     * Monta a resposta do pedido de reagendamento com a situação e as datas informadas.
+     *
+     * @param situacao situação atribuída à resposta preparada para o teste
+     * @return resposta do pedido de reagendamento com a situação e as datas correspondentes
+     * @since 2.0
+     */
     private SolicitacaoReagendamentoResposta resposta(
             SituacaoSolicitacao situacao) {
         boolean respondida = situacao == SituacaoSolicitacao.APROVADA
@@ -563,6 +695,14 @@ class SolicitacaoReagendamentoControllerTest {
                         ? "Sem disponibilidade" : null);
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Usuario " + id,

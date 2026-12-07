@@ -39,7 +39,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Confere as consultas e os efeitos das respostas aos pedidos no PostgreSQL real.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @SpringBootTest
@@ -56,6 +56,12 @@ class SolicitacaoReagendamentoPersistenciaIT {
     @Autowired private VisitaAgendadaRepository visitas;
     @Autowired private EntityManager entidades;
 
+    /**
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 2.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url",
@@ -66,6 +72,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
                 () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Aprovação persiste nova data na mesma visita e limpa confirmação.
+     *
+     * @since 2.0
+     */
     @Test
     void aprovacaoPersisteNovaDataNaMesmaVisitaELimpaConfirmacao() {
         Cenario cenario = criarCenario();
@@ -109,6 +120,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
         assertThat(pedidoApp.encerradaEm()).isNotNull();
     }
 
+    /**
+     * Recusa persiste justificativa e mantém visita e confirmação.
+     *
+     * @since 2.0
+     */
     @Test
     void recusaPersisteJustificativaEMantemVisitaEConfirmacao() {
         Cenario cenario = criarCenario();
@@ -146,6 +162,12 @@ class SolicitacaoReagendamentoPersistenciaIT {
         assertThat(pedidoApp.justificativaRecusa()).isEqualTo("Sem disponibilidade");
     }
 
+    /**
+     * Resposta permite novo pedido para mesma visita.
+     *
+     * @param aprovar indica se a operação concorrente deve aprovar ou recusar o pedido
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void respostaPermiteNovoPedidoParaMesmaVisita(boolean aprovar) {
@@ -180,6 +202,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
                         aprovar ? SituacaoSolicitacao.APROVADA : SituacaoSolicitacao.RECUSADA);
     }
 
+    /**
+     * Listagem filtra ordena e isola estudos no banco.
+     *
+     * @since 2.0
+     */
     @Test
     void listagemFiltraOrdenaEIsolaEstudosNoBanco() {
         Cenario cenario = criarCenario();
@@ -220,6 +247,12 @@ class SolicitacaoReagendamentoPersistenciaIT {
                 .isEmpty();
     }
 
+    /**
+     * Rejeita resposta ao pedido de outro estudo.
+     *
+     * @param aprovar indica se a operação concorrente deve aprovar ou recusar o pedido
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void rejeitaRespostaAoPedidoDeOutroEstudo(boolean aprovar) {
@@ -244,6 +277,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
                 .isEqualTo(SituacaoSolicitacao.PENDENTE);
     }
 
+    /**
+     * Impede que coordenador sem vínculo consulte os pedidos do estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorSemVinculoNaoConsultaPedidosDoEstudo() {
         Cenario cenario = criarCenario();
@@ -256,6 +294,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
                         erro -> assertThat(erro.getStatusCode().value()).isEqualTo(404));
     }
 
+    /**
+     * Listagem ignora pedido com protocolo de outro estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void listagemIgnoraPedidoComProtocoloDeOutroEstudo() {
         Cenario cenario = criarCenario();
@@ -272,6 +315,12 @@ class SolicitacaoReagendamentoPersistenciaIT {
                 .containsExactly(validoId);
     }
 
+    /**
+     * Rejeita resposta ao pedido com protocolo de outro estudo.
+     *
+     * @param aprovar indica se a operação concorrente deve aprovar ou recusar o pedido
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void rejeitaRespostaAoPedidoComProtocoloDeOutroEstudo(boolean aprovar) {
@@ -315,6 +364,11 @@ class SolicitacaoReagendamentoPersistenciaIT {
         assertThat(visita.getPresencaConfirmadaEm()).isEqualTo(confirmacao);
     }
 
+    /**
+     * Retorna lista vazia quando o filtro não corresponde a pedidos de reagendamento.
+     *
+     * @since 2.0
+     */
     @Test
     void filtroConcluidaRetornaListaVazia() {
         Cenario cenario = criarCenario();
@@ -326,6 +380,13 @@ class SolicitacaoReagendamentoPersistenciaIT {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Cria solicitação de reagendamento associada a um protocolo pertencente a outro estudo.
+     *
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identificador do pedido criado com protocolo de outro estudo
+     * @since 2.0
+     */
     private Long criarPedidoComProtocoloDeOutroEstudo(Cenario cenario) {
         Cenario outro = criarCenario();
 
@@ -347,6 +408,13 @@ class SolicitacaoReagendamentoPersistenciaIT {
         return pedido.getId();
     }
 
+    /**
+     * Registra pedido de reagendamento para a visita do cenário e devolve seu identificador.
+     *
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identificador do pedido de reagendamento persistido
+     * @since 2.0
+     */
     private Long pedir(Cenario cenario) {
         recarregar();
         Long id = visitasParticipante.pedirReagendamento(cenario.visita().getId(),
@@ -356,19 +424,44 @@ class SolicitacaoReagendamentoPersistenciaIT {
         return id;
     }
 
+    /**
+     * Sincroniza as alterações e limpa o contexto de persistência para recarregar os registros.
+     *
+     * @since 2.0
+     */
     private void recarregar() {
         entidades.flush();
         entidades.clear();
     }
 
+    /**
+     * Cria a identidade autenticada do coordenador vinculado ao cenário.
+     *
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identidade autenticada do coordenador do cenário
+     * @since 2.0
+     */
     private UsuarioAutenticado coordenador(Cenario cenario) {
         return new UsuarioAutenticado(cenario.coordenador());
     }
 
+    /**
+     * Cria a identidade autenticada do participante vinculado ao cenário.
+     *
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identidade autenticada do participante do cenário
+     * @since 2.0
+     */
     private UsuarioAutenticado participante(Cenario cenario) {
         return new UsuarioAutenticado(cenario.participante());
     }
 
+    /**
+     * Cria os usuários e registros necessários para o cenário de persistência.
+     *
+     * @return cenário persistido com estudo, contas vinculadas, participação e visita
+     * @since 2.0
+     */
     private Cenario criarCenario() {
         LocalDate hoje = LocalDate.now(ZONA);
         Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
@@ -397,6 +490,13 @@ class SolicitacaoReagendamentoPersistenciaIT {
         return new Cenario(estudo, coordenador, participante, participacao, visita);
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Teste " + perfil,
                 UUID.randomUUID() + "@example.test", "hash-ficticio", perfil);
@@ -404,6 +504,19 @@ class SolicitacaoReagendamentoPersistenciaIT {
         return usuario;
     }
 
+    /**
+     * Reúne as contas, o estudo, a participação e a visita preparados para os testes de persistência.
+     *
+     * @param estudo estudo relacionado à operação
+     * @param coordenador conta do coordenador usada no cenário
+     * @param participante conta do participante usada no cenário
+     * @param participacao participação criada para o cenário
+     * @param visita visita agendada criada para o cenário
+     *
+     * @author Luiz
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private record Cenario(Estudo estudo, Usuario coordenador, Usuario participante,
                            Participacao participacao, VisitaAgendada visita) {
     }

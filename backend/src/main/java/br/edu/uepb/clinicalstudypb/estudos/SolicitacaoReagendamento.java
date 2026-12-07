@@ -24,8 +24,9 @@ import java.util.Objects;
  * troca é feita pelo serviço na mesma visita, sem criar outra. Os serviços conferem o
  * estado atual da visita antes de chamar {@link #aprovar}, {@link #recusar} ou
  * {@link #cancelar}.</p>
+ *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 25/11/2026
  */
 @Entity
@@ -69,12 +70,14 @@ public class SolicitacaoReagendamento {
     @Column(name = "justificativa_recusa", length = 500)
     private String justificativaRecusa;
 
-    /** Construtor protegido utilizado pelo JPA. */
+    /**
+     * Construtor protegido utilizado pelo JPA.
+     */
     protected SolicitacaoReagendamento() {
     }
 
     /**
-     * Cria o pedido PENDENTE a partir de dados já validados pelo serviço.
+     * Cria o pedido Pendente a partir de dados já validados pelo serviço.
      *
      * <p>A data atual da visita é copiada para {@code dataHoraOriginal}. Um motivo só com
      * espaços é tratado como ausente, pois o campo é opcional.</p>
@@ -95,45 +98,56 @@ public class SolicitacaoReagendamento {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+
     public Long getId() {
         return id;
     }
+
 
     public VisitaAgendada getVisitaAgendada() {
         return visitaAgendada;
     }
 
+
     public Instant getDataHoraOriginal() {
         return dataHoraOriginal;
     }
+
 
     public Instant getDataHoraDesejada() {
         return dataHoraDesejada;
     }
 
+
     public String getMotivo() {
         return motivo;
     }
+
 
     public SituacaoSolicitacao getSituacao() {
         return situacao;
     }
 
+
     public Instant getSolicitadaEm() {
         return solicitadaEm;
     }
+
 
     public Usuario getRespondidaPor() {
         return respondidaPor;
     }
 
+
     public Instant getEncerradaEm() {
         return encerradaEm;
     }
 
+
     public Instant getDataHoraAprovada() {
         return dataHoraAprovada;
     }
+
 
     public String getJustificativaRecusa() {
         return justificativaRecusa;
@@ -150,6 +164,7 @@ public class SolicitacaoReagendamento {
      * @param responsavel coordenador vinculado ao estudo
      * @param dataHoraAprovada nova data e hora, que pode diferir da desejada
      * @param encerradaEm instante da resposta
+     * @since 2.0
      */
     public void aprovar(Usuario responsavel, Instant dataHoraAprovada, Instant encerradaEm) {
         exigirPendente();
@@ -165,6 +180,9 @@ public class SolicitacaoReagendamento {
      * @param responsavel coordenador vinculado ao estudo
      * @param justificativa explicação obrigatória, de 1 a 500 caracteres
      * @param encerradaEm instante da resposta
+     * @throws RegraNegocioException se o pedido não estiver Pendente ou
+     * a justificativa estiver ausente, vazia ou exceder 500 caracteres
+     * @since 2.0
      */
     public void recusar(Usuario responsavel, String justificativa, Instant encerradaEm) {
         exigirPendente();
@@ -186,6 +204,7 @@ public class SolicitacaoReagendamento {
      * Cancela o pedido sem resposta do coordenador, por exemplo na retirada do participante.
      *
      * @param encerradaEm instante do cancelamento
+     * @since 2.0
      */
     public void cancelar(Instant encerradaEm) {
         exigirPendente();
@@ -196,6 +215,12 @@ public class SolicitacaoReagendamento {
     // <-------------------REGRAS INTERNAS------------------->
 
     // somente pedidos pendentes podem receber resposta ou cancelamento
+    /**
+     * Impede responder ou cancelar um pedido que já não esteja pendente.
+     *
+     * @throws RegraNegocioException se o pedido já tiver sido respondido ou cancelado
+     * @since 2.0
+     */
     private void exigirPendente() {
         if (situacao != SituacaoSolicitacao.PENDENTE) {
             throw new RegraNegocioException("SOLICITACAO_NAO_PENDENTE",
@@ -204,6 +229,13 @@ public class SolicitacaoReagendamento {
     }
 
     // texto opcional: espaços das pontas retirados e valor vazio tratado como ausente
+    /**
+     * Remove espaços das pontas e trata texto nulo ou vazio como ausente.
+     *
+     * @param texto texto opcional informado
+     * @return texto normalizado ou {@code null} quando ausente ou vazio
+     * @since 2.0
+     */
     private static String textoOpcional(String texto) {
         if (texto == null) {
             return null;

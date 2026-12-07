@@ -16,7 +16,7 @@ import java.time.Instant;
  * @param atualizadoPorId identificador do responsável pela última edição
  * @param atualizadoEm instante da última edição
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 public record ResultadoAtividadeResposta(
@@ -36,7 +36,7 @@ public record ResultadoAtividadeResposta(
      *
      * @param resultado resultado registrado
      * @return dados do resultado de atividade
-     * @since 1.0
+     * @since 2.0
      */
     public static ResultadoAtividadeResposta de(ResultadoAtividade resultado) {
         return new ResultadoAtividadeResposta(

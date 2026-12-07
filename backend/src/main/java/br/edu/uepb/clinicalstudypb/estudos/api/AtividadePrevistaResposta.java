@@ -16,6 +16,13 @@ public record AtividadePrevistaResposta(
         String descricao
 ) {
 
+    /**
+     * Converte a atividade prevista em seus dados de resposta.
+     *
+     * @param atividade atividade prevista a representar
+     * @return identificador e descrição da atividade
+     * @since 1.0
+     */
     public static AtividadePrevistaResposta de(AtividadePrevista atividade) {
         return new AtividadePrevistaResposta(
                 atividade.getId(),

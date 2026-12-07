@@ -36,7 +36,7 @@ import org.springframework.web.server.ResponseStatusException;
  * opcional de estudo é validado contra essas participações.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -80,6 +80,7 @@ public class ParticipanteConsultaService {
      * @param autenticado participante conectado
      * @return estudos com a situação da participação
      * @throws AccessDeniedException se o usuário não for participante
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<ParticipanteEstudoResposta> listarEstudos(UsuarioAutenticado autenticado) {
@@ -118,6 +119,7 @@ public class ParticipanteConsultaService {
      * @return próximas visitas da conta
      * @throws AccessDeniedException se o usuário não for participante
      * @throws ResponseStatusException se o estudo não pertencer às participações da conta
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<ProximaVisitaParticipanteResposta> listarProximasVisitas(
@@ -154,6 +156,7 @@ public class ParticipanteConsultaService {
      * @return histórico de comparecimento da conta
      * @throws AccessDeniedException se o usuário não for participante
      * @throws ResponseStatusException se o estudo não pertencer às participações da conta
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<HistoricoVisitaParticipanteResposta> listarHistorico(
@@ -186,6 +189,9 @@ public class ParticipanteConsultaService {
      * @param estudoId estudo opcional
      * @param autenticado participante conectado
      * @return identificadores das participações permitidas
+     * @throws ResponseStatusException se o filtro indicar um estudo sem participação
+     * da conta autenticada
+     * @since 2.0
      */
     private List<Long> idsDasParticipacoes(Long estudoId, UsuarioAutenticado autenticado) {
         exigirParticipante(autenticado);
@@ -206,6 +212,13 @@ public class ParticipanteConsultaService {
         return minhas.stream().map(Participacao::getId).toList();
     }
 
+    /**
+     * Agrupa as solicitações de reagendamento por visita e converte-as em respostas.
+     *
+     * @param visitas visitas cujas solicitações devem ser consultadas
+     * @return solicitações de cada visita, indexadas pelo identificador da visita
+     * @since 2.0
+     */
     private Map<Long, List<SolicitacaoReagendamentoParticipanteResposta>>
             agruparPedidos(List<VisitaAgendada> visitas) {
         if (visitas.isEmpty()) {
@@ -230,6 +243,7 @@ public class ParticipanteConsultaService {
      *
      * @param autenticado usuário conectado
      * @throws AccessDeniedException se o perfil for outro
+     * @since 2.0
      */
     private void exigirParticipante(UsuarioAutenticado autenticado) {
         if (autenticado == null

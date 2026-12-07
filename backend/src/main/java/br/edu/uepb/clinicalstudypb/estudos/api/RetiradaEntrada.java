@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param motivo motivo informado, de 1 a 500 caracteres após retirar espaços das pontas
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 16/11/2026
  */
 public record RetiradaEntrada(
@@ -24,6 +24,7 @@ public record RetiradaEntrada(
 
     /**
      * Retira espaços das pontas antes da validação do campo.
+     * @param motivo motivo informado, de 1 a 500 caracteres após retirar espaços das pontas
      */
     public RetiradaEntrada {
         if (motivo != null) {

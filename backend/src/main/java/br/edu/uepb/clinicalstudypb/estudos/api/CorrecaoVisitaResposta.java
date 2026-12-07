@@ -9,8 +9,18 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
 /**
  * Representa os dados de uma correção de visita.
  *
+ * @param id identificador da correção
+ * @param visitaAgendadaId identificador da visita corrigida
+ * @param situacaoAnterior situação registrada antes da correção
+ * @param situacaoNova situação registrada após a correção
+ * @param justificativa justificativa informada para a correção
+ * @param motivoAnterior motivo registrado antes da correção
+ * @param motivoNovo motivo registrado após a correção
+ * @param corrigidaPorId identificador de quem realizou a correção
+ * @param corrigidaPorNome nome de quem realizou a correção
+ * @param corrigidaEm instante em que a correção foi registrada
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 15/11/2026
  */
 public record CorrecaoVisitaResposta(
@@ -35,7 +45,6 @@ public record CorrecaoVisitaResposta(
      * @param justificativa justificativa da correção
      * @param corrigidaPorId identificador de quem corrigiu
      * @param corrigidaEm instante da correção
-     * @since 1.0
      */
     public CorrecaoVisitaResposta(
             Long id,
@@ -61,7 +70,6 @@ public record CorrecaoVisitaResposta(
      * @param motivoNovo motivo após a correção
      * @param corrigidaPorId identificador de quem corrigiu
      * @param corrigidaEm instante da correção
-     * @since 1.0
      */
     public CorrecaoVisitaResposta(
             Long id,
@@ -82,7 +90,7 @@ public record CorrecaoVisitaResposta(
      *
      * @param correcao correção registrada
      * @return dados da correção
-     * @since 1.0
+     * @since 2.0
      */
     public static CorrecaoVisitaResposta de(CorrecaoVisita correcao) {
         Usuario responsavel = correcao.getCorrigidaPor();

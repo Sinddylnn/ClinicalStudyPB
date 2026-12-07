@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Cada execução utiliza schemas exclusivos e requisições com os filtros reais.
  *
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 05/12/2026
  */
 @SpringBootTest
@@ -65,7 +65,7 @@ class TrocaSenhaPersistenciaIT {
      * Configura um schema independente, conforme o padrão dos testes de persistência.
      *
      * @param propriedades propriedades do contexto Spring
-     * @since 1.0
+     * @since 2.0
      */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
@@ -86,8 +86,8 @@ class TrocaSenhaPersistenciaIT {
     /**
      * Verifica a migração de uma V13 com contas existentes e o padrão para novas inserções SQL.
      *
-     * @throws SQLException se a operação no banco falhar
-     * @since 1.0
+     * @throws SQLException se a criação do schema temporário ou a execução das instruções SQL falhar
+     * @since 2.0
      */
     @Test
     void migraV13PreservandoContasEAplicaPadraoFalse() throws SQLException {
@@ -155,7 +155,7 @@ class TrocaSenhaPersistenciaIT {
      * @param prefixo prefixo do e-mail de demonstração
      * @param rota rota protegida permitida para o perfil
      * @throws Exception se a requisição falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @CsvSource({"admin,/usuarios", "pesquisador,/estudos", "coordenador,/estudos", "participante,/participante/estudos"})
@@ -173,7 +173,7 @@ class TrocaSenhaPersistenciaIT {
      * As transações do service são efetivamente confirmadas no banco.
      *
      * @throws Exception se a requisição falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void cadastraBloqueiaEAlteraSenhaNaMesmaSessao() throws Exception {
@@ -230,8 +230,8 @@ class TrocaSenhaPersistenciaIT {
      * ficar bloqueada no PostgreSQL, reproduzindo a disputa pela mesma conta.
      *
      * @param reativar true para reativação; false para desativação
-     * @throws Exception se a operação concorrente falhar
-     * @since 1.1
+     * @throws Exception se a execução concorrente for interrompida, falhar ou exceder o tempo limite
+     * @since 2.0
      */
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
@@ -305,7 +305,12 @@ class TrocaSenhaPersistenciaIT {
         assertThat(senhas.matches(SENHA_INICIAL, atualizada.getSenhaHash())).isFalse();
     }
 
-    /** Remove somente o schema temporário criado por esta classe. */
+    /**
+     * Remove somente o schema temporário criado por esta classe.
+     *
+     * @throws SQLException se a remoção do schema falhar
+     * @since 2.0
+     */
     @AfterAll
     static void removerSchema() throws SQLException {
         try (var conexao = conectar(); var sql = conexao.createStatement()) {
@@ -313,21 +318,52 @@ class TrocaSenhaPersistenciaIT {
         }
     }
 
+    /**
+     * Abre conexão direta com o PostgreSQL isolado dos testes.
+     *
+     * @return conexão para operações SQL auxiliares
+     * @throws SQLException se não for possível conectar ao banco
+     * @since 2.0
+     */
     private static Connection conectar() throws SQLException {
         return DriverManager.getConnection(System.getenv("CLINICALSTUDYPB_TEST_DB_URL"),
                 System.getenv("CLINICALSTUDYPB_TEST_DB_USER"), System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Configura o Flyway para aplicar migrações no schema informado.
+     *
+     * @param schema schema isolado do cenário
+     * @return configuração do Flyway para o banco de testes
+     * @since 2.0
+     */
     private static org.flywaydb.core.api.configuration.FluentConfiguration flyway(String schema) {
         return Flyway.configure().dataSource(System.getenv("CLINICALSTUDYPB_TEST_DB_URL"),
                 System.getenv("CLINICALSTUDYPB_TEST_DB_USER"), System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"))
                 .schemas(schema).defaultSchema(schema);
     }
 
+    /**
+     * Localiza uma conta persistida pelo e-mail.
+     *
+     * @param email e-mail usado na busca
+     * @return conta encontrada
+     * @since 2.0
+     */
     private Usuario conta(String email) {
         return usuarios.buscarPorEmail(email).orElseThrow();
     }
 
+    /**
+     * Autentica uma conta e confirma o estado de pendência exposto pela sessão.
+     *
+     * @param email e-mail da conta
+     * @param senha senha usada na autenticação
+     * @param pendencia estado de troca obrigatória esperado
+     * @return sessão autenticada
+     * @throws Exception se a autenticação falhar
+     * @since 2.0
+     */
     private MockHttpSession entrar(String email, String senha, boolean pendencia) throws Exception {
         MockHttpSession sessao = new MockHttpSession();
         mvc.perform(comCsrf(post("/auth/login"), sessao).contentType(MediaType.APPLICATION_JSON)
@@ -337,6 +373,15 @@ class TrocaSenhaPersistenciaIT {
         return sessao;
     }
 
+    /**
+     * Acrescenta à requisição o token CSRF obtido para a sessão.
+     *
+     * @param requisicao requisição HTTP que receberá o token
+     * @param sessao sessão usada para obter o token
+     * @return requisição com sessão e cabeçalho CSRF
+     * @throws Exception se a obtenção do token falhar
+     * @since 2.0
+     */
     private MockHttpServletRequestBuilder comCsrf(MockHttpServletRequestBuilder requisicao,
             MockHttpSession sessao) throws Exception {
         var resultado = mvc.perform(get("/auth/csrf").session(sessao)).andExpect(status().isOk()).andReturn();
@@ -344,10 +389,26 @@ class TrocaSenhaPersistenciaIT {
         return requisicao.session(sessao).header(token.get("headerName").asText(), token.get("token").asText());
     }
 
+    /**
+     * Serializa as credenciais usadas no login.
+     *
+     * @param email e-mail da conta
+     * @param senha senha da conta
+     * @return objeto JSON de credenciais
+     * @since 2.0
+     */
     private String credenciais(String email, String senha) {
         return json.writeValueAsString(Map.of("email", email, "senha", senha));
     }
 
+    /**
+     * Serializa as senhas atual e nova para a operação de troca.
+     *
+     * @param atual senha atual da conta
+     * @param nova senha desejada
+     * @return objeto JSON para a troca de senha
+     * @since 2.0
+     */
     private String corpoSenha(String atual, String nova) {
         return json.writeValueAsString(Map.of("senhaAtual", atual, "novaSenha", nova));
     }

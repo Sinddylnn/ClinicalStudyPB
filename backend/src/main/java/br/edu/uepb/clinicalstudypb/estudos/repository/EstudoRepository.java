@@ -14,7 +14,7 @@ import org.springframework.data.repository.query.Param;
  * Centraliza o acesso aos estudos persistidos no PostgreSQL.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 25/10/2026
  */
 public interface EstudoRepository extends JpaRepository<Estudo, Long> {
@@ -27,12 +27,14 @@ public interface EstudoRepository extends JpaRepository<Estudo, Long> {
      *
      * @param id identificador do estudo
      * @return estudo com bloqueio de escrita, ou resultado vazio
-     * @since 1.0
+     * @since 2.0
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Estudo e where e.id = :id")
     Optional<Estudo> bloquearPorId(@Param("id") Long id);
 
+
+    // Carrega o nome do responsável junto da lista, evitando uma consulta por estudo
     /**
      * Lista os estudos do pesquisador pela ordem decrescente dos IDs de cadastro.
      *
@@ -40,7 +42,6 @@ public interface EstudoRepository extends JpaRepository<Estudo, Long> {
      * @return estudos associados ao pesquisador informado
      * @since 1.0
      */
-    // Carrega o nome do responsável junto da lista, evitando uma consulta por estudo
     @EntityGraph(attributePaths = "responsavel")
     List<Estudo> findByResponsavelIdOrderByIdDesc(Long responsavelId);
 
@@ -100,10 +101,25 @@ public interface EstudoRepository extends JpaRepository<Estudo, Long> {
      */
     boolean existsByCoordenadorId(Long coordenadorId);
 
-    /** Localiza o estudo apenas quando o coordenador está vinculado a ele. */
+    /**
+     * Localiza o estudo apenas quando o coordenador está vinculado a ele.
+     *
+     * @param id identificador do estudo a localizar
+     * @param coordenadorId identificador do coordenador
+     * @return estudo somente quando o identificador e o vínculo do coordenador corresponderem
+     * @since 1.0
+     */
     Optional<Estudo> findByIdAndCoordenadorId(Long id, Long coordenadorId);
 
     // Bloqueia o estudo vinculado ao coordenador durante o cadastro.
+    /**
+     * Busca e bloqueia para escrita o estudo associado ao coordenador informado.
+     *
+     * @param id identificador do estudo a localizar e bloquear
+     * @param coordenadorId identificador do coordenador
+     * @return estudo bloqueado quando existir e pertencer ao coordenador
+     * @since 1.0
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             SELECT e FROM Estudo e

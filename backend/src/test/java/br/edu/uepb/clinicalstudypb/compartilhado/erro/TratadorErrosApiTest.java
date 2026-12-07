@@ -45,9 +45,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * <p>Os cenários não precisam de PostgreSQL nem de uma porta HTTP aberta.</p>
  *
- * @author Georis
- * @version 1.0
  * @see TratadorErrosApi
+ * @author Georis
+ * @version 2.0
  * @since 20/10/2026
  */
 @SpringBootTest(properties =
@@ -217,6 +217,11 @@ class TratadorErrosApiTest {
                 .andExpect(jsonPath("$.trace").doesNotExist());
     }
 
+    /**
+     * Pedido de reagendamento pendente em concorrência resulta em HTTP 409.
+     *
+     * @since 2.0
+     */
     @Test
     void reagendamentoPendenteEmConcorrenciaRecebe409() throws Exception {
         mockMvc.perform(get("/__teste/integridade/reagendamento"))
@@ -224,6 +229,11 @@ class TratadorErrosApiTest {
                 .andExpect(jsonPath("$.codigo").value("SOLICITACAO_JA_PENDENTE"));
     }
 
+    /**
+     * Pedido de retirada pendente em concorrência resulta em HTTP 409.
+     *
+     * @since 2.0
+     */
     @Test
     void retiradaPendenteEmConcorrenciaRecebe409() throws Exception {
         mockMvc.perform(get("/__teste/integridade/retirada"))
@@ -231,6 +241,11 @@ class TratadorErrosApiTest {
                 .andExpect(jsonPath("$.codigo").value("SOLICITACAO_JA_PENDENTE"));
     }
 
+    /**
+     * E-mail duplicado mantém HTTP 409.
+     *
+     * @since 2.0
+     */
     @Test
     void emailDuplicadoContinua409() throws Exception {
         mockMvc.perform(get("/__teste/integridade/email"))
@@ -238,6 +253,11 @@ class TratadorErrosApiTest {
                 .andExpect(jsonPath("$.codigo").value("EMAIL_JA_CADASTRADO"));
     }
 
+    /**
+     * Restrição desconhecida continua HTTP 500.
+     *
+     * @since 2.0
+     */
     @Test
     void restricaoDesconhecidaContinua500() throws Exception {
         mockMvc.perform(get("/__teste/integridade/desconhecida"))
@@ -253,7 +273,7 @@ class TratadorErrosApiTest {
      * <p>Estas rotas não entram no JAR nem são funcionalidades do sistema.</p>
      *
      * @author Georis
-     * @version 1.0
+     * @version 2.0
      * @since 20/10/2026
      */
     @RestController
@@ -295,6 +315,11 @@ class TratadorErrosApiTest {
             throw new IllegalStateException("Detalhe interno que não deve chegar ao cliente.");
         }
 
+        /**
+         * Provoca reagendamento pendente.
+         *
+         * @since 2.0
+         */
         @GetMapping("/__teste/integridade/reagendamento")
         void provocarReagendamentoPendente() {
             throw new DataIntegrityViolationException("x",
@@ -302,6 +327,11 @@ class TratadorErrosApiTest {
                             "x", null, "uk_solicitacoes_reagendamento_pendente"));
         }
 
+        /**
+         * Provoca retirada pendente.
+         *
+         * @since 2.0
+         */
         @GetMapping("/__teste/integridade/retirada")
         void provocarRetiradaPendente() {
             throw new DataIntegrityViolationException("x",
@@ -309,12 +339,22 @@ class TratadorErrosApiTest {
                             "x", null, "uk_solicitacoes_retirada_pendente"));
         }
 
+        /**
+         * Provoca e-mail duplicado.
+         *
+         * @since 2.0
+         */
         @GetMapping("/__teste/integridade/email")
         void provocarEmailDuplicado() {
             throw new DataIntegrityViolationException("x",
                     new ConstraintViolationException("x", null, "uk_usuarios_email"));
         }
 
+        /**
+         * Provoca restrição desconhecida.
+         *
+         * @since 2.0
+         */
         @GetMapping("/__teste/integridade/desconhecida")
         void provocarRestricaoDesconhecida() {
             throw new DataIntegrityViolationException("x",
@@ -325,9 +365,9 @@ class TratadorErrosApiTest {
     /**
      * Representa uma entrada mínima para verificar a validação dos campos.
      *
+     * @param nome campo obrigatório usado nos cenários de validação
      * @author Georis
      * @version 1.0
-     * @param nome campo obrigatório usado nos cenários de validação
      * @since 20/10/2026
      */
     record EntradaDeTeste(@NotBlank(message = "Informe o nome.") String nome) {

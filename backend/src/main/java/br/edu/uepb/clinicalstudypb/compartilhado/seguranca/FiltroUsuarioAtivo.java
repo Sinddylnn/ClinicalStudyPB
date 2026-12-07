@@ -25,7 +25,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * perfil, situação da conta e pendência de troca de senha sem exigir um novo login.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 21/10/2026
  */
 public class FiltroUsuarioAtivo extends OncePerRequestFilter {
@@ -94,7 +94,7 @@ public class FiltroUsuarioAtivo extends OncePerRequestFilter {
      *
      * @param request requisição em processamento
      * @return true somente para os métodos e caminhos liberados
-     * @since 1.1
+     * @since 2.0
      */
     private boolean rotaLiberada(HttpServletRequest request) {
         String caminho = request.getRequestURI().substring(request.getContextPath().length());

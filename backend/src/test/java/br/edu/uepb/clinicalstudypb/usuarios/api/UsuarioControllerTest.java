@@ -60,7 +60,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * concorrentes precisa de testes de integração com PostgreSQL.</p>
  *
  * @author Georis
- * @version 1.2
+ * @version 2.0
  * @since 23/10/2026
  */
 @WebMvcTest(UsuarioController.class)
@@ -594,7 +594,11 @@ class UsuarioControllerTest {
         return conta;
     }
 
-    /** Preserva o perfil necessário para consultar participações históricas. */
+    /**
+     * Preserva o perfil necessário para consultar participações históricas.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeRetirarPerfilDeContaComParticipacao() throws Exception {
         contas.put(2L, conta(2L, PerfilUsuario.PARTICIPANTE));
@@ -609,7 +613,7 @@ class UsuarioControllerTest {
      * Recusa a mudança de e-mail de uma conta com participação, sem alterar seus dados.
      *
      * @throws Exception se a requisição falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void impedeTrocarEmailDeParticipanteVinculado() throws Exception {
@@ -633,7 +637,7 @@ class UsuarioControllerTest {
      * Aceita a edição de nome com e-mail equivalente após normalização.
      *
      * @throws Exception se a requisição falhar
-     * @since 1.1
+     * @since 2.0
      */
     @Test
     void permiteEmailEquivalenteDeParticipanteVinculado() throws Exception {
@@ -657,7 +661,7 @@ class UsuarioControllerTest {
      *
      * @param perfil perfil da conta editada
      * @throws Exception se a requisição falhar
-     * @since 1.1
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"COORDENADOR", "PESQUISADOR", "PARTICIPANTE"})

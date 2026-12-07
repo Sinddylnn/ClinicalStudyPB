@@ -47,6 +47,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Valida cadastro, consulta e remoção de visitas previstas e atividades do protocolo.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 03/11/2026
+ */
 @WebMvcTest(VisitaPrevistaController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -80,6 +87,11 @@ class VisitaPrevistaControllerTest {
     private final Map<Long, Usuario> contas = new LinkedHashMap<>();
     private final Map<Long, Estudo> registros = new LinkedHashMap<>();
 
+    /**
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
+     *
+     * @since 1.0
+     */
     @BeforeEach
     void prepararDados() {
         conta(1, PerfilUsuario.PESQUISADOR);
@@ -128,6 +140,11 @@ class VisitaPrevistaControllerTest {
                 });
     }
 
+    /**
+     * Cadastra visita prevista com nome, descrição e ordem no protocolo do estudo.
+     *
+     * @since 1.0
+     */
     @Test
     void cadastraVisitaPrevista() throws Exception {
         var entrada = new VisitaPrevistaCadastroEntrada(
@@ -147,6 +164,11 @@ class VisitaPrevistaControllerTest {
                 .andExpect(jsonPath("$.atividades").isArray());
     }
 
+    /**
+     * Normaliza dados da visita.
+     *
+     * @since 1.0
+     */
     @Test
     void normalizaDadosDaVisita() throws Exception {
         var entrada = new VisitaPrevistaCadastroEntrada(
@@ -163,6 +185,11 @@ class VisitaPrevistaControllerTest {
                         .value("Avaliação inicial."));
     }
 
+    /**
+     * Recusa ordem duplicada.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaOrdemDuplicada() throws Exception {
         Protocolo protocolo = protocolo();
@@ -188,6 +215,11 @@ class VisitaPrevistaControllerTest {
         verify(visitas, never()).save(any());
     }
 
+    /**
+     * Impede cadastro fora do planejamento.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeCadastroForaDoPlanejamento() throws Exception {
         ReflectionTestUtils.setField(
@@ -211,6 +243,11 @@ class VisitaPrevistaControllerTest {
         verify(visitas, never()).save(any());
     }
 
+    /**
+     * Cadastra atividade na visita.
+     *
+     * @since 1.0
+     */
     @Test
     void cadastraAtividadeNaVisita() throws Exception {
         Protocolo protocolo = protocolo();
@@ -234,6 +271,11 @@ class VisitaPrevistaControllerTest {
                         .value("Realizar aferição da pressão arterial."));
     }
 
+    /**
+     * Recusa atividade em visita de outro estudo.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaAtividadeEmVisitaDeOutroEstudo() throws Exception {
         Protocolo protocolo = protocolo();
@@ -255,6 +297,11 @@ class VisitaPrevistaControllerTest {
         verify(atividades, never()).save(any());
     }
 
+    /**
+     * Impede cadastro de atividade sem protocolo.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeCadastroDeAtividadeSemProtocolo() throws Exception {
         var entrada = new AtividadePrevistaCadastroEntrada(
@@ -271,6 +318,11 @@ class VisitaPrevistaControllerTest {
         verify(atividades, never()).save(any());
     }
 
+    /**
+     * Lista visitas com atividades.
+     *
+     * @since 1.0
+     */
     @Test
     void listaVisitasComAtividades() throws Exception {
         Protocolo protocolo = protocolo();
@@ -306,12 +358,23 @@ class VisitaPrevistaControllerTest {
                 .andExpect(jsonPath("$[1].atividades").isEmpty());
     }
 
+    /**
+     * Bloqueia coordenador nos endpoints de visita.
+     *
+     * @since 1.0
+     */
     @Test
     void bloqueiaCoordenadorNosEndpointsDeVisita() throws Exception {
         mvc.perform(como(3, get("/estudos/10/visitas")))
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Cria o protocolo de teste usado para cadastrar visitas e critérios.
+     *
+     * @return protocolo persistido para o estudo do cenário
+     * @since 1.0
+     */
     private Protocolo protocolo() {
         Protocolo protocolo = new Protocolo(
                 registros.get(10L),
@@ -322,6 +385,15 @@ class VisitaPrevistaControllerTest {
         return protocolo;
     }
 
+    /**
+     * Cria uma visita prevista vinculada ao protocolo, com a ordem informada.
+     *
+     * @param protocolo protocolo do estudo usado no cenário
+     * @param id identificador atribuído à visita prevista
+     * @param ordem posição na sequência
+     * @return visita prevista persistida para o protocolo e a ordem informados
+     * @since 1.0
+     */
     private VisitaPrevista visita(
             Protocolo protocolo,
             Long id,
@@ -338,6 +410,14 @@ class VisitaPrevistaControllerTest {
         return visita;
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 1.0
+     */
     private Usuario conta(long id, PerfilUsuario perfil) {
         Usuario conta = new Usuario(
                 "Pessoa " + id,
@@ -352,6 +432,13 @@ class VisitaPrevistaControllerTest {
         return conta;
     }
 
+    /**
+     * Cria e persiste um estudo com os dados informados pelo cenário.
+     *
+     * @param id identificador atribuído ao estudo de teste
+     * @param responsavel pesquisador responsável pelo estudo de teste
+     * @since 1.0
+     */
     private void estudo(long id, long responsavel) {
         LocalDate data = LocalDate.of(2026, 11, 1);
 
@@ -368,6 +455,14 @@ class VisitaPrevistaControllerTest {
         registros.put(id, estudo);
     }
 
+    /**
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
+     *
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
+     * @since 1.0
+     */
     private MockHttpServletRequestBuilder como(
             long id,
             MockHttpServletRequestBuilder pedido) {
@@ -380,6 +475,11 @@ class VisitaPrevistaControllerTest {
 
     // <-------------------EDIÇÃO, REMOÇÃO E CONSULTA VINCULADA------------------->
 
+    /**
+     * Coordenador vinculado consulta visitas após encerramento.
+     *
+     * @since 1.0
+     */
     @Test
     void coordenadorVinculadoConsultaVisitasAposEncerramento() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "coordenador", contas.get(3L));
@@ -388,6 +488,11 @@ class VisitaPrevistaControllerTest {
         mvc.perform(como(2, get("/estudos/10/visitas"))).andExpect(status().isNotFound());
     }
 
+    /**
+     * Edita visita e atividade preservando IDs.
+     *
+     * @since 1.0
+     */
     @Test
     void editaVisitaEAtividadePreservandoIds() throws Exception {
         configurarVisita();
@@ -401,6 +506,11 @@ class VisitaPrevistaControllerTest {
                 .andExpect(jsonPath("$.descricao").value("Nova atividade"));
     }
 
+    /**
+     * Recusa ordem de outra visita na edição.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaOrdemDeOutraVisitaNaEdicao() throws Exception {
         configurarVisita();
@@ -410,6 +520,11 @@ class VisitaPrevistaControllerTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("ORDEM_VISITA_DUPLICADA"));
     }
 
+    /**
+     * Remove atividade e visita.
+     *
+     * @since 1.0
+     */
     @Test
     void removeAtividadeEVisita() throws Exception {
         configurarVisita();
@@ -419,6 +534,11 @@ class VisitaPrevistaControllerTest {
         verify(visitas).delete(any(VisitaPrevista.class));
     }
 
+    /**
+     * Recusa IDs de outra visita ou atividade.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaIdsDeOutraVisitaOuAtividade() throws Exception {
         configurarVisita();
@@ -434,6 +554,11 @@ class VisitaPrevistaControllerTest {
         verify(atividades, never()).delete(any(AtividadePrevista.class));
     }
 
+    /**
+     * Configura protocolo, visita prevista e atividade para as requisições do teste.
+     *
+     * @since 1.0
+     */
     private void configurarVisita() {
         Protocolo protocolo = protocolo();
         VisitaPrevista visita = visita(protocolo, 30L, 1);
@@ -444,6 +569,11 @@ class VisitaPrevistaControllerTest {
         when(atividades.findByIdAndVisitaPrevistaId(40L, 30L)).thenReturn(Optional.of(atividade));
     }
 
+    /**
+     * Restringe a atualização da visita prevista ao pesquisador responsável durante o planejamento.
+     *
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao0() throws Exception {
         mvc.perform(como(2, put("/estudos/10/visitas/30").content("{\"nome\":\"Visita\",\"ordem\":1}"))).andExpect(status().isNotFound());
@@ -459,6 +589,11 @@ class VisitaPrevistaControllerTest {
         }
     }
 
+    /**
+     * Restringe a remoção da visita prevista ao pesquisador responsável durante o planejamento.
+     *
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao1() throws Exception {
         mvc.perform(como(2, delete("/estudos/10/visitas/30").content("{}"))).andExpect(status().isNotFound());
@@ -474,6 +609,11 @@ class VisitaPrevistaControllerTest {
         }
     }
 
+    /**
+     * Restringe a atualização da atividade ao pesquisador responsável durante o planejamento.
+     *
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao2() throws Exception {
         mvc.perform(como(2, put("/estudos/10/visitas/30/atividades/40").content("{\"descricao\":\"Atividade\"}"))).andExpect(status().isNotFound());
@@ -489,6 +629,11 @@ class VisitaPrevistaControllerTest {
         }
     }
 
+    /**
+     * Restringe a remoção da atividade ao pesquisador responsável durante o planejamento.
+     *
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao3() throws Exception {
         mvc.perform(como(2, delete("/estudos/10/visitas/30/atividades/40").content("{}"))).andExpect(status().isNotFound());

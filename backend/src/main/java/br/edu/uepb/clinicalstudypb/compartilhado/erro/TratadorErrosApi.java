@@ -29,10 +29,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * utilizem o mesmo formato de resposta. Falhas inesperadas recebem uma mensagem
  * genérica, sem expor detalhes internos ao cliente.</p>
  *
- * @author Georis
- * @version 1.0
  * @see ErroApi
  * @see RegraNegocioException
+ * @author Georis
+ * @version 2.0
  * @since 20/10/2026
  */
 @RestControllerAdvice

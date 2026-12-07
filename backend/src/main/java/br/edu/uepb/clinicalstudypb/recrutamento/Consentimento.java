@@ -10,6 +10,8 @@ import java.time.Instant;
  * Uma correção cria outro registro, mantendo o anterior para consulta.
  *
  * @author Georis
+ * @version 1.0
+ * @since 04/11/2026
  */
 @Entity
 @Table(name = "consentimentos")
@@ -36,10 +38,20 @@ public class Consentimento {
     @Column(name = "registrado_em", nullable = false)
     private Instant registradoEm;
 
-    /** Construtor utilizado pelo JPA. */
+    /**
+     * Construtor utilizado pelo JPA.
+     */
     protected Consentimento() { }
 
-    /** Registra dados validados pelo serviço, sem permitir edição do histórico. */
+    /**
+     * Registra dados validados pelo serviço, sem permitir edição do histórico.
+     *
+     * @param candidato candidato ao qual o consentimento se refere
+     * @param resposta decisão de consentimento registrada
+     * @param observacao observação associada à resposta, quando informada
+     * @param registradoPor usuário que registrou a resposta
+     * @param registradoEm instante do registro
+     */
     public Consentimento(Candidato candidato, RespostaConsentimento resposta, String observacao,
             Usuario registradoPor, Instant registradoEm) {
         this.candidato = candidato;
@@ -50,10 +62,16 @@ public class Consentimento {
     }
 
     // <-------------------CONSULTA DOS DADOS------------------->
+
     public Long getId() { return id; }
+
     public Candidato getCandidato() { return candidato; }
+
     public RespostaConsentimento getResposta() { return resposta; }
+
     public String getObservacao() { return observacao; }
+
     public Usuario getRegistradoPor() { return registradoPor; }
+
     public Instant getRegistradoEm() { return registradoEm; }
 }

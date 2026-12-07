@@ -44,7 +44,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.PerfilUsuario;
  * e consulta de visitas e participações dos estudos.
  *
  * @author Luiz
- * @version 1.2
+ * @version 2.0
  * @since 01/12/2026
  */
 @Service
@@ -91,19 +91,19 @@ public class VisitaAgendadaService {
 
     // <-------AGENDAMENTO DE VISITAS------->
    /**
-    * Agenda uma visita prevista para um participante ativo do estudo.
-    *
-    * @param estudoId identificador do estudo
-    * @param participacaoId identificador da participação
-    * @param entrada dados para o agendamento
-    * @param autenticado usuário autenticado
-    * @return dados da visita agendada
-    * @throws AccessDeniedException se o usuário não for coordenador
-    * @throws ResponseStatusException se algum vínculo não for encontrado
-    * @throws RegraNegocioException se o estado, participação ou data for inválido
-    * @throws ConflitoException se já existir um agendamento pendente
-    * @since 1.0
-    */
+     * Agenda uma visita prevista para um participante ativo do estudo.
+     *
+     * @param estudoId identificador do estudo
+     * @param participacaoId identificador da participação
+     * @param entrada dados para o agendamento
+     * @param autenticado usuário autenticado
+     * @return dados da visita agendada
+     * @throws AccessDeniedException se o usuário não for coordenador
+     * @throws ResponseStatusException se algum vínculo não for encontrado
+     * @throws RegraNegocioException se o estado, participação ou data for inválido
+     * @throws ConflitoException se já existir um agendamento pendente
+     * @since 2.0
+     */
     @Transactional
     public VisitaAgendadaResposta agendar(
             Long estudoId,
@@ -193,7 +193,7 @@ public class VisitaAgendadaService {
      * @throws AccessDeniedException se o usuário não for coordenador
      * @throws ResponseStatusException se algum vínculo não for encontrado
      * @throws RegraNegocioException se o reagendamento não for permitido
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional
     public VisitaAgendadaResposta reagendar(
@@ -269,7 +269,7 @@ public class VisitaAgendadaService {
      * @throws AccessDeniedException se o usuário não for coordenador
      * @throws ResponseStatusException se algum vínculo não for encontrado
      * @throws RegraNegocioException se o registro não for permitido
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional
     public VisitaAgendadaResposta registrarSituacao(
@@ -384,7 +384,7 @@ public class VisitaAgendadaService {
      * @throws AccessDeniedException se o usuário não for coordenador
      * @throws ResponseStatusException se algum vínculo não for encontrado
      * @throws RegraNegocioException se a correção não for permitida
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional
     public CorrecaoVisitaResposta corrigirSituacao(
@@ -520,7 +520,7 @@ public class VisitaAgendadaService {
      * @return dados da visita
      * @throws AccessDeniedException se o usuário não for coordenador
      * @throws ResponseStatusException se o estudo ou a visita não estiver no vínculo
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public VisitaAgendadaResposta consultarVisita(
@@ -564,7 +564,7 @@ public class VisitaAgendadaService {
      * @return lista de participações do estudo
      * @throws AccessDeniedException se o perfil não tiver permissão
      * @throws ResponseStatusException se o estudo não for encontrado
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<ParticipacaoResumoResposta> listarParticipacoes(

@@ -50,7 +50,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Confere confirmação e pedidos de reagendamento no PostgreSQL real.
  *
  * @author Georis
- * @version 1.2
+ * @version 2.0
  * @since 01/12/2026
  */
 @SpringBootTest
@@ -72,6 +72,12 @@ class ParticipantePedidosPersistenciaIT {
     @Autowired private HistoricoParticipacaoService historico;
     @Autowired private EntityManager entidades;
 
+    /**
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 2.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url",
@@ -82,6 +88,11 @@ class ParticipantePedidosPersistenciaIT {
                 () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Confirma duas vezes grava confirmação sem alterar a visita.
+     *
+     * @since 2.0
+     */
     @Test
     void confirmaDuasVezesGravaConfirmacaoSemAlterarAVisita() {
         Cenario cenario = criarCenario();
@@ -110,6 +121,11 @@ class ParticipantePedidosPersistenciaIT {
         assertThat(atualizada.getPresencaConfirmadaEm()).isNotNull();
     }
 
+    /**
+     * Impede um segundo pedido enquanto há um pedido pendente e permite nova solicitação após a resposta.
+     *
+     * @since 2.0
+     */
     @Test
     void gravaPedidoPendenteImpedeSegundoERespostaPermiteNovoPedido() {
         Cenario cenario = criarCenario();
@@ -166,6 +182,11 @@ class ParticipantePedidosPersistenciaIT {
                 .hasSize(2);
     }
 
+    /**
+     * Consultas persistidas isolam conta e mapeiam pedidos por visita.
+     *
+     * @since 2.0
+     */
     @Test
     void consultasPersistidasIsolamContaEMapeiamPedidosPorVisita() {
         Cenario cenario = criarCenario();
@@ -276,6 +297,11 @@ class ParticipantePedidosPersistenciaIT {
                         .anyMatch(pedido -> "Pedido de outra conta".equals(pedido.motivo())));
     }
 
+    /**
+     * Rejeita pedidos e cancelamentos feitos por outro participante sem persistir alterações.
+     *
+     * @since 2.0
+     */
     @Test
     void outroParticipanteERetiradaOuCancelamentoNaoGravam() {
         Cenario cenario = criarCenario();
@@ -311,6 +337,11 @@ class ParticipantePedidosPersistenciaIT {
                                 .isEqualTo("PARTICIPACAO_INVALIDA"));
     }
 
+    /**
+     * Índice parcial rejeita segundo pedido pendente.
+     *
+     * @since 2.0
+     */
     @Test
     void indiceParcialRejeitaSegundoPedidoPendente() {
         Cenario cenario = criarCenario();
@@ -333,6 +364,11 @@ class ParticipantePedidosPersistenciaIT {
                         .isEqualTo("uk_solicitacoes_reagendamento_pendente"));
     }
 
+    /**
+     * Conclui a retirada voluntária, cancela visitas e reagendamentos pendentes e impede novos pedidos.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoVoluntarioConcluiRetiradaCancelaVisitasEReagendamentosEImpedeNovoPedido() {
         Cenario cenario = criarCenario();
@@ -377,6 +413,8 @@ class ParticipantePedidosPersistenciaIT {
 
     /**
      * Confere a retirada sem motivo e o isolamento entre estudos da mesma conta.
+     *
+     * @since 2.0
      */
     @Test
     void retiradaSemMotivoPreservaContaHistoricoEOutroEstudo() {
@@ -442,6 +480,11 @@ class ParticipantePedidosPersistenciaIT {
                 });
     }
 
+    /**
+     * Retirada direta conclui pedido pendente e cancela reagendamentos.
+     *
+     * @since 2.0
+     */
     @Test
     void retiradaDiretaConcluiPedidoPendenteECancelaReagendamentos() {
         Cenario cenario = criarCenario();
@@ -467,6 +510,11 @@ class ParticipantePedidosPersistenciaIT {
         conferirReagendamentosAposRetirada(criados);
     }
 
+    /**
+     * Consultas de retirada isolam estudos e participantes e mapeiam pedidos concluídos.
+     *
+     * @since 2.0
+     */
     @Test
     void consultasDeRetiradaIsolamEstudosEParticipantesEMapeiamPedidosConcluidos() {
         Cenario primeiro = criarCenario();
@@ -560,6 +608,11 @@ class ParticipantePedidosPersistenciaIT {
                 .map(pedido -> pedido.getId()).orElseThrow()).isEqualTo(pendenteId);
     }
 
+    /**
+     * Registrar visita cancela pedido pendente e libera encerramento.
+     *
+     * @since 2.0
+     */
     @Test
     void registrarVisitaCancelaPedidoPendenteELiberaEncerramento() {
         Cenario cenario = criarCenario();
@@ -599,6 +652,11 @@ class ParticipantePedidosPersistenciaIT {
                 pesquisador).estado()).isEqualTo(EstadoEstudo.ENCERRADO);
     }
 
+    /**
+     * Pedido de retirada pendente bloqueia até conclusão.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoDeRetiradaPendenteBloqueiaAteConclusao() {
         Cenario cenario = criarCenario();
@@ -631,6 +689,11 @@ class ParticipantePedidosPersistenciaIT {
                 pesquisador).estado()).isEqualTo(EstadoEstudo.ENCERRADO);
     }
 
+    /**
+     * Pendências de outro estudo e pedidos encerrados não bloqueiam encerramento.
+     *
+     * @since 2.0
+     */
     @Test
     void pendenciasDeOutroEstudoEPedidosEncerradosNaoBloqueiamEncerramento() {
         Cenario cenario = criarCenario();
@@ -693,6 +756,11 @@ class ParticipantePedidosPersistenciaIT {
                         outroEstudo.getId(), SituacaoSolicitacao.PENDENTE)).isEqualTo(1);
     }
 
+    /**
+     * Exibe a confirmação de presença e limpa a informação de reagendamento na resposta do coordenador.
+     *
+     * @since 2.0
+     */
     @Test
     void respostasDoCoordenadorExibemConfirmacaoEReagendamentoALimpa() {
         Cenario cenario = criarCenario();
@@ -742,6 +810,13 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     // cria um pedido de reagendamento já recusado e outro pendente na mesma visita
+    /**
+     * Cria solicitações de reagendamento em diferentes situações para o cenário de persistência.
+     *
+     * @param cenario dados preparados para o cenário de persistência
+     * @return identificadores dos pedidos recusado e pendente criados para a visita
+     * @since 2.0
+     */
     private PedidosDeReagendamento criarReagendamentos(Cenario cenario) {
         VisitaAgendada visita = cenario.visita();
         Instant base = Instant.now().minus(1, ChronoUnit.HOURS);
@@ -760,6 +835,12 @@ class ParticipantePedidosPersistenciaIT {
     }
 
     // chamar depois de flush() e clear(): o pendente vira CANCELADA e o recusado fica intacto
+    /**
+     * Verifica que a retirada cancela os pedidos de reagendamento pendentes e preserva os encerrados.
+     *
+     * @param criados identificadores dos pedidos criados no cenário
+     * @since 2.0
+     */
     private void conferirReagendamentosAposRetirada(PedidosDeReagendamento criados) {
         SolicitacaoReagendamento cancelado =
                 entidades.find(SolicitacaoReagendamento.class, criados.pendenteId());
@@ -774,14 +855,38 @@ class ParticipantePedidosPersistenciaIT {
         assertThat(preservado.getRespondidaPor()).isNotNull();
     }
 
+    /**
+     * Extrai os identificadores das solicitações de retirada informadas.
+     *
+     * @param pedidos pedidos de retirada cujos identificadores serão extraídos
+     * @return identificadores dos pedidos de retirada recebidos
+     * @since 2.0
+     */
     private static List<Long> idsDos(List<SolicitacaoRetirada> pedidos) {
         return pedidos.stream().map(pedido -> pedido.getId()).toList();
     }
 
+    /**
+     * Armazena os identificadores dos pedidos de reagendamento recusado e pendente.
+     *
+     * @param recusadoId identificador do pedido de reagendamento recusado
+     * @param pendenteId identificador do pedido de reagendamento pendente
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private record PedidosDeReagendamento(Long recusadoId, Long pendenteId) {
     }
 
     // procura na cadeia a violação do Hibernate; a causa raiz é o erro do driver, não ela
+    /**
+     * Obtém o nome da restrição de banco presente na cadeia de causas da exceção.
+     *
+     * @param erro exceção de persistência cuja restrição violada será identificada
+     * @return nome da restrição violada, ou {@code null} quando não identificada
+     * @since 2.0
+     */
     private static String nomeDaRestricao(Throwable erro) {
         for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
             if (causa instanceof ConstraintViolationException violacao) {
@@ -791,10 +896,23 @@ class ParticipantePedidosPersistenciaIT {
         return null;
     }
 
+    /**
+     * Cria os usuários e registros necessários para o cenário de persistência.
+     *
+     * @return cenário persistido com estudo, contas vinculadas, participação e visita
+     * @since 2.0
+     */
     private Cenario criarCenario() {
         return criarCenario(conta(PerfilUsuario.PARTICIPANTE));
     }
 
+    /**
+     * Cria os usuários e registros necessários para o cenário de persistência.
+     *
+     * @param participante conta do participante usada no cenário
+     * @return cenário persistido com estudo, contas vinculadas, participação e visita
+     * @since 2.0
+     */
     private Cenario criarCenario(Usuario participante) {
         LocalDate hoje = LocalDate.now(ZONA);
         Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
@@ -832,6 +950,13 @@ class ParticipantePedidosPersistenciaIT {
         return new Cenario(pesquisador, coordenador, participante, participacao, visita);
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Teste " + perfil,
@@ -842,6 +967,19 @@ class ParticipantePedidosPersistenciaIT {
         return usuario;
     }
 
+    /**
+     * Reúne as contas, o estudo, a participação e a visita preparados para os testes de persistência.
+     *
+     * @param pesquisador conta do pesquisador responsável pelo estudo de teste
+     * @param coordenador conta do coordenador usada no cenário
+     * @param participante conta do participante usada no cenário
+     * @param participacao participação criada para o cenário
+     * @param visita visita agendada criada para o cenário
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private record Cenario(
             Usuario pesquisador,
             Usuario coordenador,

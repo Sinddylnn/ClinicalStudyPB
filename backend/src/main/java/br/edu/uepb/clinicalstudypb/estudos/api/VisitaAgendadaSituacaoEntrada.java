@@ -8,8 +8,10 @@ import jakarta.validation.constraints.Size;
 /**
  * Recebe os dados para registrar a situação de uma visita.
  *
+ * @param situacao situação final a registrar para a visita
+ * @param motivo motivo opcional, limitado a 500 caracteres
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 15/11/2026
  */
 public record VisitaAgendadaSituacaoEntrada(
@@ -20,6 +22,12 @@ public record VisitaAgendadaSituacaoEntrada(
         @Size(max = 500, message = "O motivo deve ter no máximo 500 caracteres.")
         String motivo
 ) {
+    /**
+     * Normaliza o motivo informado para a situação da visita.
+     *
+     * @param situacao situação final a registrar para a visita
+     * @param motivo motivo opcional, limitado a 500 caracteres
+     */
     public VisitaAgendadaSituacaoEntrada {
         if (motivo != null) {
             motivo = motivo.strip();

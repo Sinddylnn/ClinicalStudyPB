@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Expõe a confirmação de presença e o pedido de reagendamento do participante.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @RestController
@@ -35,9 +35,12 @@ import org.springframework.web.bind.annotation.RestController;
         description = "Ações e consultas do participante autenticado no aplicativo.")
 @SecurityRequirement(name = "sessao")
 @ApiResponses({
-    @ApiResponse(responseCode = "401", description = "Sessão ausente, expirada ou conta desativada.",
+    @ApiResponse(responseCode = "401",
+            description = "AUTENTICACAO_NECESSARIA: sessão ausente, expirada ou conta desativada.",
             content = @Content(schema = @Schema(implementation = ErroApi.class))),
-    @ApiResponse(responseCode = "403", description = "Perfil diferente de participante ou CSRF inválido.",
+    @ApiResponse(responseCode = "403",
+            description = "ACESSO_NEGADO, CSRF_INVALIDO ou TROCA_SENHA_OBRIGATORIA: "
+                    + "perfil sem permissão, CSRF inválido ou troca de senha obrigatória pendente.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
 })
 public class VisitaParticipanteController {
@@ -59,6 +62,7 @@ public class VisitaParticipanteController {
      * @param visitaId identificador da visita
      * @param autenticado participante conectado
      * @return dados da confirmação
+     * @since 2.0
      */
     @PostMapping("/{visitaId}/confirmacao")
     @Operation(
@@ -71,9 +75,11 @@ public class VisitaParticipanteController {
         @ApiResponse(responseCode = "200", description = "Confirmação registrada.",
                 content = @Content(schema = @Schema(implementation = ConfirmacaoPresencaResposta.class))),
         @ApiResponse(responseCode = "400",
-                description = "PARTICIPACAO_INVALIDA, ESTADO_ESTUDO_INVALIDO ou TRANSICAO_VISITA_INVALIDA.",
+                description = "PARTICIPACAO_INVALIDA, ESTADO_ESTUDO_INVALIDO, "
+                        + "TRANSICAO_VISITA_INVALIDA ou REQUISICAO_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
-        @ApiResponse(responseCode = "404", description = "Visita fora da conta autenticada.",
+        @ApiResponse(responseCode = "404",
+                description = "RECURSO_NAO_ENCONTRADO: visita fora da conta autenticada.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
     public ConfirmacaoPresencaResposta confirmar(
@@ -90,6 +96,7 @@ public class VisitaParticipanteController {
      * @param entrada nova data e motivo do pedido
      * @param autenticado participante conectado
      * @return pedido criado
+     * @since 2.0
      */
     @PostMapping("/{visitaId}/reagendamentos")
     @ResponseStatus(HttpStatus.CREATED)
@@ -104,9 +111,11 @@ public class VisitaParticipanteController {
                         implementation = SolicitacaoReagendamentoParticipanteResposta.class))),
         @ApiResponse(responseCode = "400",
                 description = "PARTICIPACAO_INVALIDA, ESTADO_ESTUDO_INVALIDO, "
-                        + "TRANSICAO_VISITA_INVALIDA, DATA_VISITA_INVALIDA ou VALIDACAO_INVALIDA.",
+                        + "TRANSICAO_VISITA_INVALIDA, DATA_VISITA_INVALIDA, "
+                        + "VALIDACAO_INVALIDA ou REQUISICAO_INVALIDA.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
-        @ApiResponse(responseCode = "404", description = "Visita fora da conta autenticada.",
+        @ApiResponse(responseCode = "404",
+                description = "RECURSO_NAO_ENCONTRADO: visita fora da conta autenticada.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "409",
                 description = "SOLICITACAO_JA_PENDENTE: já existe pedido de reagendamento pendente para a visita.",

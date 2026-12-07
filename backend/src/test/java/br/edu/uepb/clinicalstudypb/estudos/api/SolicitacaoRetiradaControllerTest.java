@@ -46,7 +46,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa as rotas do coordenador para consultar e concluir pedidos de retirada.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @WebMvcTest(SolicitacaoRetiradaController.class)
@@ -67,6 +67,11 @@ class SolicitacaoRetiradaControllerTest {
     private Usuario coordenador;
     private UsuarioAutenticado autenticado;
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         coordenador = conta(5L, PerfilUsuario.COORDENADOR);
@@ -74,6 +79,11 @@ class SolicitacaoRetiradaControllerTest {
         when(usuarios.findById(5L)).thenReturn(Optional.of(coordenador));
     }
 
+    /**
+     * Lista pedidos do coordenador com e sem filtro de situação.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorListaComEsemFiltro() throws Exception {
         when(solicitacoes.listar(eq(30L), any(), any(UsuarioAutenticado.class)))
@@ -91,6 +101,11 @@ class SolicitacaoRetiradaControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Coordenador lista pedidos concluídos com dados da conclusão.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorListaPedidosConcluidosComDadosDaConclusao() throws Exception {
         when(solicitacoes.listar(eq(30L), eq(SituacaoSolicitacao.CONCLUIDA),
@@ -113,6 +128,12 @@ class SolicitacaoRetiradaControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Filtro aceita situação de outro fluxo.
+     *
+     * @param situacao situação do outro fluxo enviada como filtro da listagem
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = SituacaoSolicitacao.class,
             names = {"APROVADA", "RECUSADA", "CANCELADA"})
@@ -129,6 +150,11 @@ class SolicitacaoRetiradaControllerTest {
         verify(solicitacoes).listar(eq(30L), eq(situacao), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Conclui a solicitação de retirada pendente e retorna sua situação atualizada.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorConcluiPedido() throws Exception {
         when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
@@ -140,6 +166,12 @@ class SolicitacaoRetiradaControllerTest {
                 .andExpect(jsonPath("$.situacao").value("CONCLUIDA"));
     }
 
+    /**
+     * Outros perfis recebem HTTP 403 nas rotas.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"PARTICIPANTE", "PESQUISADOR", "ADMINISTRADOR"})
@@ -157,6 +189,11 @@ class SolicitacaoRetiradaControllerTest {
         verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
     }
 
+    /**
+     * Rejeita a requisição sem token CSRF com HTTP 403.
+     *
+     * @since 2.0
+     */
     @Test
     void csrfAusenteRecebe403() throws Exception {
         mvc.perform(post(ROTA + "/701/conclusao").with(user(autenticado)))
@@ -164,6 +201,11 @@ class SolicitacaoRetiradaControllerTest {
         verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
     }
 
+    /**
+     * Pedido não pendente retorna HTTP 400 e recurso fora do vínculo retorna HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoNaoPendenteRetorna400ERecursoForaDoVinculoRetorna404() throws Exception {
         when(retiradas.concluirSolicitacao(eq(30L), eq(701L), any(UsuarioAutenticado.class)))
@@ -183,6 +225,11 @@ class SolicitacaoRetiradaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Sem sessão recebe HTTP 401 nas duas rotas.
+     *
+     * @since 2.0
+     */
     @Test
     void semSessaoRecebe401NasDuasRotas() throws Exception {
         mvc.perform(get(ROTA)).andExpect(status().isUnauthorized());
@@ -193,6 +240,11 @@ class SolicitacaoRetiradaControllerTest {
         verify(retiradas, never()).concluirSolicitacao(any(), any(), any());
     }
 
+    /**
+     * Filtro de situação inválido retorna HTTP 400.
+     *
+     * @since 2.0
+     */
     @Test
     void filtroDeSituacaoInvalidoRetorna400() throws Exception {
         mvc.perform(get(ROTA).param("situacao", "INEXISTENTE").with(user(autenticado)))
@@ -202,6 +254,11 @@ class SolicitacaoRetiradaControllerTest {
         verify(solicitacoes, never()).listar(any(), any(), any());
     }
 
+    /**
+     * Coordenador sem vínculo na listagem recebe HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorSemVinculoNaListagemRecebe404() throws Exception {
         when(solicitacoes.listar(eq(30L), any(), any(UsuarioAutenticado.class)))
@@ -213,6 +270,12 @@ class SolicitacaoRetiradaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Regras de negócio da conclusão retornam HTTP 400 com código.
+     *
+     * @param codigo código de erro esperado na resposta
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {"ESTADO_ESTUDO_INVALIDO", "PARTICIPACAO_JA_RETIRADA"})
     void regrasDeNegocioDaConclusaoRetornam400ComCodigo(String codigo) throws Exception {
@@ -225,6 +288,13 @@ class SolicitacaoRetiradaControllerTest {
                 .andExpect(jsonPath("$.codigo").value(codigo));
     }
 
+    /**
+     * Monta a resposta do pedido de retirada com a situação e os dados de conclusão informados.
+     *
+     * @param situacao situação atribuída à resposta preparada para o teste
+     * @return resposta do pedido de retirada com situação e dados de conclusão correspondentes
+     * @since 2.0
+     */
     private SolicitacaoRetiradaResposta resposta(SituacaoSolicitacao situacao) {
         return new SolicitacaoRetiradaResposta(
                 701L, 120L, 9L, "Participante Fictício", "Mudança de cidade",
@@ -232,6 +302,14 @@ class SolicitacaoRetiradaControllerTest {
                 situacao == SituacaoSolicitacao.PENDENTE ? null : Instant.now());
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 perfil == PerfilUsuario.COORDENADOR ? "Coordenador" : "Participante Fictício",

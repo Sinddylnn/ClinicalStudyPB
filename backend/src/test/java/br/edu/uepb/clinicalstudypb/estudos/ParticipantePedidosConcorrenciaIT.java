@@ -46,7 +46,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Confere que o bloqueio do estudo serializa pedidos simultâneos no PostgreSQL.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 01/12/2026
  */
 @SpringBootTest
@@ -71,6 +71,12 @@ class ParticipantePedidosConcorrenciaIT {
     private UsuarioAutenticado autenticadoPesquisador;
     private ExecutorService executor;
 
+    /**
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 2.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url",
@@ -81,6 +87,11 @@ class ParticipantePedidosConcorrenciaIT {
                 () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         transacao = new TransactionTemplate(gerenteDeTransacao);
@@ -135,6 +146,12 @@ class ParticipantePedidosConcorrenciaIT {
         });
     }
 
+    /**
+     * Encerra o executor e remove os registros criados pelo teste.
+     *
+     * @throws InterruptedException se a thread for interrompida durante a espera pelo encerramento do executor
+     * @since 2.0
+     */
     @AfterEach
     void limpar() throws InterruptedException {
         encerrarExecutor();
@@ -187,6 +204,11 @@ class ParticipantePedidosConcorrenciaIT {
         ids = null;
     }
 
+    /**
+     * Impede mais de um pedido pendente simultâneo para o mesmo estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void bloqueioDoEstudoPermiteSomenteUmPedidoSimultaneo() throws Exception {
         Instant dataDesejada = LocalDate.now(ZONA).plusDays(3)
@@ -249,6 +271,11 @@ class ParticipantePedidosConcorrenciaIT {
         assertThat(contagens).containsExactly(1L, 1L);
     }
 
+    /**
+     * Impede mais de um pedido de retirada pendente simultâneo para o mesmo estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void bloqueioDoEstudoPermiteSomenteUmPedidoDeRetiradaSimultaneo() throws Exception {
         CyclicBarrier barreira = new CyclicBarrier(QUANTIDADE_TENTATIVAS);
@@ -306,6 +333,11 @@ class ParticipantePedidosConcorrenciaIT {
         assertThat(contagens).containsExactly(1L, 1L);
     }
 
+    /**
+     * Efetiva apenas uma conclusão quando duas operações de retirada são processadas simultaneamente.
+     *
+     * @since 2.0
+     */
     @Test
     void somenteUmaConclusaoSimultaneaEfetivaRetirada() throws Exception {
         Long pedidoId = pedidosRetirada.pedir(
@@ -365,6 +397,11 @@ class ParticipantePedidosConcorrenciaIT {
         });
     }
 
+    /**
+     * Pedido e retirada direta simultâneos não deixam pedido pendente em participação retirada.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoERetiradaDiretaSimultaneosNaoDeixamPedidoPendenteEmParticipacaoRetirada()
             throws Exception {
@@ -418,6 +455,11 @@ class ParticipantePedidosConcorrenciaIT {
         assertThat(situacao).isEqualTo(SituacaoParticipacao.RETIRADA);
     }
 
+    /**
+     * Pedido de retirada concorrente com encerramento não deixa pedido em estudo encerrado.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoDeRetiradaConcorrenteComEncerramentoNaoDeixaPedidoEmEstudoEncerrado()
             throws Exception {
@@ -502,6 +544,13 @@ class ParticipantePedidosConcorrenciaIT {
         }
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Teste " + perfil,
@@ -512,6 +561,12 @@ class ParticipantePedidosConcorrenciaIT {
         return usuario;
     }
 
+    /**
+     * Remove do banco a conta identificada, quando o identificador está disponível.
+     *
+     * @param usuarioId identificador da conta a remover do banco de teste
+     * @since 2.0
+     */
     private void apagarUsuario(Long usuarioId) {
         if (usuarioId != null) {
             entidades.createNativeQuery("DELETE FROM usuarios WHERE id = :id")
@@ -520,6 +575,12 @@ class ParticipantePedidosConcorrenciaIT {
         }
     }
 
+    /**
+     * Interrompe o executor de operações concorrentes e aguarda seu encerramento.
+     *
+     * @throws InterruptedException se a thread for interrompida durante a espera pelo encerramento do executor
+     * @since 2.0
+     */
     private void encerrarExecutor() throws InterruptedException {
         if (executor == null) {
             return;
@@ -531,6 +592,13 @@ class ParticipantePedidosConcorrenciaIT {
         executor = null;
     }
 
+    /**
+     * Armazena os identificadores dos usuários, do estudo, do protocolo, da participação e da visita do cenário.
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private static class CenarioIds {
         private Long pesquisadorId;
         private Long coordenadorId;
@@ -542,6 +610,16 @@ class ParticipantePedidosConcorrenciaIT {
         private Long visitaId;
     }
 
+    /**
+     * Representa o estado do estudo e a quantidade esperada de pedidos pendentes.
+     *
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @param pedidosPendentes quantidade de pedidos pendentes esperada no estado
+     *
+     * @author Georis
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private record EstadoEContagem(EstadoEstudo estado, Long pedidosPendentes) {
     }
 }

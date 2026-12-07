@@ -45,7 +45,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa as validações, permissões e consultas dos pedidos de retirada.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -62,6 +62,11 @@ class SolicitacaoRetiradaServiceTest {
     private UsuarioAutenticado participanteAutenticado;
     private UsuarioAutenticado coordenadorAutenticado;
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         Usuario pesquisador = conta("Pesquisador", PerfilUsuario.PESQUISADOR, 2L);
@@ -78,6 +83,11 @@ class SolicitacaoRetiradaServiceTest {
         coordenadorAutenticado = new UsuarioAutenticado(coordenador);
     }
 
+    /**
+     * Cria uma solicitação de retirada pendente sem motivo informado.
+     *
+     * @since 2.0
+     */
     @Test
     void criaPedidoSemCorpo() {
         prepararPedidoComPersistencia();
@@ -94,6 +104,11 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(participacao.getRetiradaPor()).isNull();
     }
 
+    /**
+     * Cria pedido com motivo normalizado.
+     *
+     * @since 2.0
+     */
     @Test
     void criaPedidoComMotivoNormalizado() {
         prepararPedidoComPersistencia();
@@ -104,6 +119,11 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(resposta.motivo()).isEqualTo("Mudança de cidade");
     }
 
+    /**
+     * Motivo em branco é tratado como ausente.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoEmBrancoEhTratadoComoAusente() {
         prepararPedidoComPersistencia();
@@ -114,6 +134,12 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(resposta.motivo()).isNull();
     }
 
+    /**
+     * Aceita pedido durante recrutamento ou execução.
+     *
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
     void aceitaPedidoDuranteRecrutamentoOuExecucao(EstadoEstudo estado) {
@@ -124,6 +150,11 @@ class SolicitacaoRetiradaServiceTest {
                 .isEqualTo(SituacaoSolicitacao.PENDENTE);
     }
 
+    /**
+     * Perfil não participante não acessa repositorios.
+     *
+     * @since 2.0
+     */
     @Test
     void perfilNaoParticipanteNaoAcessaRepositorios() {
         UsuarioAutenticado outroPerfil =
@@ -135,6 +166,11 @@ class SolicitacaoRetiradaServiceTest {
         verifyNoInteractions(estudos, participacoes, pedidos);
     }
 
+    /**
+     * Participante sem vínculo recebe HTTP 404 sem bloquear estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void participanteSemVinculoRecebe404SemBloquearEstudo() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
@@ -148,6 +184,11 @@ class SolicitacaoRetiradaServiceTest {
         verify(participacoes, never()).findById(20L);
     }
 
+    /**
+     * Participação de outro participante não é encontrada.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoDeOutroParticipanteNaoEhEncontrada() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
@@ -159,6 +200,11 @@ class SolicitacaoRetiradaServiceTest {
         verify(estudos, never()).bloquearPorId(10L);
     }
 
+    /**
+     * Retorna HTTP 404 quando o estudo não é encontrado durante o bloqueio, sem criar pedido.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoInexistenteDuranteBloqueioRetorna404SemCriarPedido() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
@@ -176,6 +222,11 @@ class SolicitacaoRetiradaServiceTest {
         assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.ATIVA);
     }
 
+    /**
+     * Retorna HTTP 404 quando a participação não é encontrada após o bloqueio, sem criar pedido.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoInexistenteDepoisDoBloqueioRetorna404SemCriarPedido() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
@@ -192,6 +243,11 @@ class SolicitacaoRetiradaServiceTest {
         verifyNoInteractions(pedidos);
     }
 
+    /**
+     * Bloqueia estudo antes de reler participação.
+     *
+     * @since 2.0
+     */
     @Test
     void bloqueiaEstudoAntesDeRelerParticipacao() {
         prepararPedidoComPersistencia();
@@ -204,6 +260,11 @@ class SolicitacaoRetiradaServiceTest {
         ordem.verify(participacoes).findById(20L);
     }
 
+    /**
+     * Participação retirada não pode solicitar novamente.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoRetiradaNaoPodeSolicitarNovamente() {
         participacao.registrarRetirada("Motivo", Instant.now(), coordenador);
@@ -216,6 +277,12 @@ class SolicitacaoRetiradaServiceTest {
         verify(pedidos, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Rejeita a solicitação de retirada nos estados PLANEJAMENTO e ENCERRADO.
+     *
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "ENCERRADO"})
     void estadoInvalidoImpedePedido(EstadoEstudo estado) {
@@ -229,6 +296,11 @@ class SolicitacaoRetiradaServiceTest {
         verify(pedidos, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Pedido pendente existente retorna conflito.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoPendenteExistenteRetornaConflito() {
         prepararPedido();
@@ -242,6 +314,11 @@ class SolicitacaoRetiradaServiceTest {
         verify(pedidos, never()).saveAndFlush(org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Lista pedidos do coordenador sem filtro.
+     *
+     * @since 2.0
+     */
     @Test
     void listaPedidosDoCoordenadorSemFiltro() {
         SolicitacaoRetirada pedido = pedido(30L, "Motivo");
@@ -260,6 +337,11 @@ class SolicitacaoRetiradaServiceTest {
                         org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
+    /**
+     * Lista pedidos do coordenador com filtro.
+     *
+     * @since 2.0
+     */
     @Test
     void listaPedidosDoCoordenadorComFiltro() {
         when(estudos.findByIdAndCoordenadorId(10L, 3L)).thenReturn(Optional.of(estudo));
@@ -273,6 +355,11 @@ class SolicitacaoRetiradaServiceTest {
                 .findByParticipacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(10L);
     }
 
+    /**
+     * Coordenador não vinculado recebe HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorNaoVinculadoRecebe404() {
         when(estudos.findByIdAndCoordenadorId(10L, 3L)).thenReturn(Optional.empty());
@@ -284,6 +371,11 @@ class SolicitacaoRetiradaServiceTest {
         verifyNoInteractions(pedidos);
     }
 
+    /**
+     * Perfil não coordenador não pode listar.
+     *
+     * @since 2.0
+     */
     @Test
     void perfilNaoCoordenadorNaoPodeListar() {
         assertThatThrownBy(() -> servico.listar(10L, null, participanteAutenticado))
@@ -292,6 +384,11 @@ class SolicitacaoRetiradaServiceTest {
         verifyNoInteractions(estudos, pedidos);
     }
 
+    /**
+     * Configura o pedido e os retornos dos repositórios necessários ao teste.
+     *
+     * @since 2.0
+     */
     private void prepararPedido() {
         when(participacoes.buscarIdDaParticipacaoDoParticipante(10L, 4L))
                 .thenReturn(Optional.of(20L));
@@ -299,6 +396,11 @@ class SolicitacaoRetiradaServiceTest {
         when(participacoes.findById(20L)).thenReturn(Optional.of(participacao));
     }
 
+    /**
+     * Configura o pedido pendente e a persistência para o cenário de retirada.
+     *
+     * @since 2.0
+     */
     private void prepararPedidoComPersistencia() {
         prepararPedido();
         when(pedidos.existsByParticipacaoIdAndSituacao(
@@ -312,12 +414,29 @@ class SolicitacaoRetiradaServiceTest {
                 });
     }
 
+    /**
+     * Cria uma solicitação de retirada vinculada à participação e com o motivo informado.
+     *
+     * @param id identificador atribuído à solicitação de retirada
+     * @param motivo motivo informado no pedido de retirada
+     * @return solicitação de retirada persistida para o cenário
+     * @since 2.0
+     */
     private SolicitacaoRetirada pedido(Long id, String motivo) {
         SolicitacaoRetirada pedido = new SolicitacaoRetirada(participacao, motivo, Instant.now());
         ReflectionTestUtils.setField(pedido, "id", id);
         return pedido;
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param nome nome informado
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @param id identificador atribuído à conta de teste
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(String nome, PerfilUsuario perfil, Long id) {
         Usuario conta = new Usuario(nome, nome.toLowerCase() + "@teste.com", "senha", perfil);
         ReflectionTestUtils.setField(conta, "id", id);

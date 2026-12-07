@@ -29,7 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Cria pedidos do participante e lista os pedidos do coordenador vinculado.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -56,7 +56,7 @@ public class SolicitacaoRetiradaService {
     }
 
     /**
-     * Registra um pedido PENDENTE para a participação da conta autenticada.
+     * Registra um pedido Pendente para a participação da conta autenticada.
      *
      * @param estudoId identificador do estudo
      * @param entrada motivo opcional do pedido
@@ -66,6 +66,7 @@ public class SolicitacaoRetiradaService {
      * @throws ResponseStatusException se estudo ou participação não forem encontrados
      * @throws RegraNegocioException se a participação ou o estudo não permitirem o pedido
      * @throws ConflitoException se já existir pedido pendente
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoRetiradaParticipanteResposta pedir(
@@ -115,6 +116,7 @@ public class SolicitacaoRetiradaService {
      * @return pedidos do mais recente para o mais antigo
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o coordenador não estiver vinculado ao estudo
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<SolicitacaoRetiradaResposta> listar(
@@ -133,6 +135,13 @@ public class SolicitacaoRetiradaService {
         return resultado.stream().map(SolicitacaoRetiradaResposta::de).toList();
     }
 
+    /**
+     * Exige que o estudo esteja em recrutamento ou execução para aceitar pedidos de retirada.
+     *
+     * @param estudo estudo em que o participante solicitou a retirada
+     * @throws RegraNegocioException se o estudo não estiver em recrutamento nem execução
+     * @since 2.0
+     */
     private void validarEstado(Estudo estudo) {
         if (estudo.getEstado() != EstadoEstudo.RECRUTAMENTO
                 && estudo.getEstado() != EstadoEstudo.EXECUCAO) {
@@ -142,6 +151,13 @@ public class SolicitacaoRetiradaService {
         }
     }
 
+    /**
+     * Restringe a criação de pedidos de retirada ao perfil participante.
+     *
+     * @param autenticado usuário que tenta criar o pedido
+     * @throws AccessDeniedException se o usuário não estiver autenticado como participante
+     * @since 2.0
+     */
     private void exigirParticipante(UsuarioAutenticado autenticado) {
         if (autenticado == null || autenticado.getPerfil() != PerfilUsuario.PARTICIPANTE) {
             throw new AccessDeniedException(
@@ -149,6 +165,13 @@ public class SolicitacaoRetiradaService {
         }
     }
 
+    /**
+     * Restringe a gestão dos pedidos de retirada ao perfil coordenador.
+     *
+     * @param autenticado usuário que tenta consultar os pedidos
+     * @throws AccessDeniedException se o usuário não estiver autenticado como coordenador
+     * @since 2.0
+     */
     private void exigirCoordenador(UsuarioAutenticado autenticado) {
         if (autenticado == null || autenticado.getPerfil() != PerfilUsuario.COORDENADOR) {
             throw new AccessDeniedException(

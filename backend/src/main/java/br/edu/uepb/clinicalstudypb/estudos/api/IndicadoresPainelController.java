@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Disponibiliza os indicadores do painel de um estudo.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 @RestController
@@ -47,7 +47,7 @@ public class IndicadoresPainelController {
      * @param estudoId identificador do estudo
      * @param autenticado usuário autenticado
      * @return indicadores do estudo
-     * @since 1.0
+     * @since 2.0
      */
     @GetMapping
     @Operation(
@@ -64,19 +64,20 @@ public class IndicadoresPainelController {
                 content = @Content(schema = @Schema(
                         implementation = IndicadoresPainelResposta.class))),
         @ApiResponse(responseCode = "400",
-                description = "Identificador do estudo inválido",
+                description = "REQUISICAO_INVALIDA: identificador do estudo inválido.",
                 content = @Content(schema = @Schema(
                         implementation = ErroApi.class))),
         @ApiResponse(responseCode = "401",
-                description = "Sessão ausente ou inválida",
+                description = "AUTENTICACAO_NECESSARIA: sessão ausente ou inválida.",
                 content = @Content(schema = @Schema(
                         implementation = ErroApi.class))),
         @ApiResponse(responseCode = "403",
-                description = "Perfil sem permissão",
+                description = "ACESSO_NEGADO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "perfil sem permissão ou troca de senha obrigatória pendente.",
                 content = @Content(schema = @Schema(
                         implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
-                description = "Estudo inexistente ou fora do vínculo autorizado",
+                description = "RECURSO_NAO_ENCONTRADO: estudo inexistente ou fora do vínculo autorizado.",
                 content = @Content(schema = @Schema(
                         implementation = ErroApi.class)))
     })

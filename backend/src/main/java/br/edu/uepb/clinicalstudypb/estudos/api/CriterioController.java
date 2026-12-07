@@ -47,12 +47,26 @@ public class CriterioController {
 
     private final CriterioService criterios;
 
+    /**
+     * Inicializa o controller com o serviço de critérios.
+     *
+     * @param criterios serviço que cadastra, consulta, edita e remove critérios
+     */
     public CriterioController(CriterioService criterios) {
         this.criterios = criterios;
     }
 
     // <-------------------CADASTRO------------------->
 
+    /**
+     * Cadastra um critério de inclusão ou exclusão no protocolo de um estudo em planejamento.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada tipo e descrição do critério
+     * @param usuarioAutenticado pesquisador responsável autenticado
+     * @return dados do critério cadastrado
+     * @since 1.0
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
@@ -81,6 +95,15 @@ public class CriterioController {
 
     // <-------------------CONFIGURAÇÃO DE EXCLUSÃO------------------->
 
+    /**
+     * Atualiza a declaração de ausência de critérios de exclusão do protocolo.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada declaração sobre a existência de critérios de exclusão
+     * @param usuarioAutenticado pesquisador responsável autenticado
+     * @return configuração atualizada do protocolo
+     * @since 1.0
+     */
     @PutMapping("/exclusao")
     @Operation(
             summary = "Configurar critérios de exclusão",
@@ -113,6 +136,14 @@ public class CriterioController {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Lista os critérios do protocolo de um estudo acessível ao usuário autenticado.
+     *
+     * @param estudoId identificador do estudo
+     * @param usuarioAutenticado pesquisador responsável ou coordenador vinculado
+     * @return critérios em ordem crescente de identificador, ou lista vazia
+     * @since 1.0
+     */
     @GetMapping
     @Operation(
             summary = "Listar critérios",
@@ -136,6 +167,14 @@ public class CriterioController {
 
     // <-------------------CONSULTA DA DECLARAÇÃO------------------->
 
+    /**
+     * Consulta a declaração de ausência de critérios de exclusão do protocolo.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return declaração atual, ou {@code false} quando ainda não houver protocolo
+     * @since 1.0
+     */
     @ApiResponse(responseCode = "404", description = "Estudo inexistente ou fora do vínculo permitido.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
     @GetMapping("/exclusao")
@@ -148,6 +187,16 @@ public class CriterioController {
 
     // <-------------------EDIÇÃO E REMOÇÃO------------------->
 
+    /**
+     * Atualiza o tipo e a descrição de um critério do estudo.
+     *
+     * @param estudoId identificador do estudo
+     * @param criterioId identificador do critério a editar
+     * @param entrada novo tipo e descrição do critério
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return dados atualizados do critério
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -163,6 +212,14 @@ public class CriterioController {
         return criterios.editar(estudoId, criterioId, entrada, autenticado);
     }
 
+    /**
+     * Remove um critério do protocolo do estudo.
+     *
+     * @param estudoId identificador do estudo
+     * @param criterioId identificador do critério a remover
+     * @param autenticado pesquisador responsável pelo estudo
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),

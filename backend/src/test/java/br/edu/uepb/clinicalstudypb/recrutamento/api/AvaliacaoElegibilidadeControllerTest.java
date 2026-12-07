@@ -54,6 +54,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.inOrder;
 
+/**
+ * Valida a avaliação de elegibilidade, as respostas dos critérios e a autorização das rotas.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @WebMvcTest(AvaliacaoElegibilidadeController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -105,6 +112,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------PREPARAÇÃO DOS TESTES------------------->
 
+    /**
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
+     *
+     * @since 1.0
+     */
     @BeforeEach
     void prepararDados() {
         conta(1, PerfilUsuario.PESQUISADOR);
@@ -211,6 +223,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------CONSULTA------------------->
 
+    /**
+     * Consulta candidato ainda não avaliado.
+     *
+     * @since 1.0
+     */
     @Test
     void consultaCandidatoAindaNaoAvaliado() throws Exception {
         mvc.perform(como(2, get(URL)))
@@ -227,6 +244,11 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(jsonPath("$.avaliadoEm").isEmpty());
     }
 
+    /**
+     * Consulta candidato sem protocolo.
+     *
+     * @since 1.0
+     */
     @Test
     void consultaCandidatoSemProtocolo() throws Exception {
         when(protocolos.findByEstudoId(10L))
@@ -242,6 +264,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------AVALIAÇÃO ELEGÍVEL------------------->
 
+    /**
+     * Considera elegível quando todos critérios são válidos.
+     *
+     * @since 1.0
+     */
     @Test
     void consideraElegivelQuandoTodosCriteriosSaoValidos()
             throws Exception {
@@ -271,6 +298,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------AVALIAÇÃO INCOMPLETA------------------->
 
+    /**
+     * Permite salvar avaliação incompleta.
+     *
+     * @since 1.0
+     */
     @Test
     void permiteSalvarAvaliacaoIncompleta() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -293,6 +325,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------AVALIAÇÃO INELEGÍVEL------------------->
 
+    /**
+     * Considera inelegível quando inclusão não foi atendida.
+     *
+     * @since 1.0
+     */
     @Test
     void consideraInelegivelQuandoInclusaoNaoFoiAtendida()
             throws Exception {
@@ -313,6 +350,11 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("INELEGIVEL"));
     }
 
+    /**
+     * Considera inelegível quando exclusão esta presente.
+     *
+     * @since 1.0
+     */
     @Test
     void consideraInelegivelQuandoExclusaoEstaPresente()
             throws Exception {
@@ -333,6 +375,11 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("INELEGIVEL"));
     }
 
+    /**
+     * Mantem incompleta mesmo com critério reprovado.
+     *
+     * @since 1.0
+     */
     @Test
     void mantemIncompletaMesmoComCriterioReprovado()
             throws Exception {
@@ -353,6 +400,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------VALIDAÇÕES------------------->
 
+    /**
+     * Recusa avaliação sem nenhuma resposta.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaAvaliacaoSemNenhumaResposta() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -369,6 +421,11 @@ class AvaliacaoElegibilidadeControllerTest {
         verify(avaliacoes, never()).save(any());
     }
 
+    /**
+     * Recusa resposta incompatível com tipo do critério.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaRespostaIncompativelComTipoDoCriterio()
             throws Exception {
@@ -386,6 +443,11 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("VALIDACAO_INVALIDA"));
     }
 
+    /**
+     * Recusa critério fora do protocolo.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaCriterioForaDoProtocolo() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -401,6 +463,11 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("VALIDACAO_INVALIDA"));
     }
 
+    /**
+     * Recusa critério duplicado.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaCriterioDuplicado() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -419,6 +486,11 @@ class AvaliacaoElegibilidadeControllerTest {
                         .value("VALIDACAO_INVALIDA"));
     }
 
+    /**
+     * Impede avaliação fora do recrutamento.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeAvaliacaoForaDoRecrutamento() throws Exception {
         ReflectionTestUtils.setField(
@@ -440,6 +512,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------PERMISSÕES------------------->
 
+    /**
+     * Impede pesquisador de avaliar.
+     *
+     * @since 1.0
+     */
     @Test
     void impedePesquisadorDeAvaliar() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -453,6 +530,11 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Impede outro coordenador de avaliar.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeOutroCoordenadorDeAvaliar() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -466,12 +548,22 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Impede consulta por outro coordenador.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeConsultaPorOutroCoordenador() throws Exception {
         mvc.perform(como(3, get(URL)))
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Impede avaliação de candidato inexistente.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeAvaliacaoDeCandidatoInexistente()
             throws Exception {
@@ -481,6 +573,11 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Exige CSRF para salvar avaliação.
+     *
+     * @since 1.0
+     */
     @Test
     void exigeCsrfParaSalvarAvaliacao() throws Exception {
         mvc.perform(put(URL)
@@ -501,6 +598,11 @@ class AvaliacaoElegibilidadeControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Bloqueia coordenador antes do estudo.
+     *
+     * @since 1.0
+     */
     @Test
     void bloqueiaCoordenadorAntesDoEstudo() throws Exception {
         var entrada = new AvaliacaoElegibilidadeEntrada(List.of(
@@ -524,6 +626,14 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------MÉTODOS AUXILIARES------------------->
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 1.0
+     */
     private Usuario conta(long id, PerfilUsuario perfil) {
         Usuario conta = new Usuario(
                 "Pessoa " + id,
@@ -538,6 +648,14 @@ class AvaliacaoElegibilidadeControllerTest {
         return conta;
     }
 
+    /**
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
+     *
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
+     * @since 1.0
+     */
     private MockHttpServletRequestBuilder como(
             long id,
             MockHttpServletRequestBuilder pedido) {
@@ -550,12 +668,22 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------LEITURA DO PESQUISADOR------------------->
 
+    /**
+     * Pesquisador consulta seu estudo mesmo encerrado.
+     *
+     * @since 1.0
+     */
     @Test
     void pesquisadorConsultaSeuEstudoMesmoEncerrado() throws Exception {
         ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.ENCERRADO);
         mvc.perform(como(1, get(URL))).andExpect(status().isOk());
     }
 
+    /**
+     * Pesquisador não consulta estudo de outro responsável.
+     *
+     * @since 1.0
+     */
     @Test
     void pesquisadorNaoConsultaEstudoDeOutroResponsavel() throws Exception {
         mvc.perform(como(4, get(URL))).andExpect(status().isNotFound());
@@ -563,6 +691,11 @@ class AvaliacaoElegibilidadeControllerTest {
 
     // <-------------------AVALIAÇÃO PRESERVADA APÓS INCLUSÃO------------------->
 
+    /**
+     * Impede edição após inclusão sem gravar respostas ou registro.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeEdicaoAposInclusaoSemGravarRespostasOuRegistro() throws Exception {
         when(participacoes.existsByCandidatoId(40L)).thenReturn(true);

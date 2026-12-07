@@ -28,6 +28,12 @@ public record CriterioCadastroEntrada(
         String descricao
 ) {
 
+    /**
+     * Remove espaços das extremidades da descrição, quando informada.
+     *
+     * @param tipo finalidade do critério
+     * @param descricao descrição do critério
+     */
     public CriterioCadastroEntrada {
         if (descricao != null) {
             descricao = descricao.strip();

@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
  * Repositório responsável pelos resultados das atividades.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 15/11/2026
  */
 public interface ResultadoAtividadeRepository
@@ -22,7 +22,7 @@ public interface ResultadoAtividadeRepository
      *
      * @param visitaAgendadaId identificador da visita
      * @return true se existir algum resultado vinculado
-     * @since 1.0
+     * @since 2.0
      */
     boolean existsByVisitaAgendada_Id(Long visitaAgendadaId);
 
@@ -32,7 +32,7 @@ public interface ResultadoAtividadeRepository
      * @param visitaAgendadaId identificador da visita
      * @param atividadePrevistaId identificador da atividade prevista
      * @return true se já existir resultado para a atividade na visita
-     * @since 1.0
+     * @since 2.0
      */
     boolean existsByVisitaAgendada_IdAndAtividadePrevista_Id(
             Long visitaAgendadaId, Long atividadePrevistaId);
@@ -43,7 +43,7 @@ public interface ResultadoAtividadeRepository
      * @param id identificador do resultado
      * @param visitaAgendadaId identificador da visita
      * @return resultado encontrado, quando pertencer à visita
-     * @since 1.0
+     * @since 2.0
      */
     Optional<ResultadoAtividade> findByIdAndVisitaAgendada_Id(
             Long id, Long visitaAgendadaId);
@@ -53,7 +53,7 @@ public interface ResultadoAtividadeRepository
      *
      * @param visitaAgendadaId identificador da visita
      * @return resultados registrados, ou lista vazia se não houver
-     * @since 1.0
+     * @since 2.0
      */
     @Query("""
             SELECT r FROM ResultadoAtividade r
@@ -70,7 +70,7 @@ public interface ResultadoAtividadeRepository
      *
      * @param participacaoId identificador da participação
      * @return resultados ordenados por visita e atividade
-     * @since 1.0
+     * @since 2.0
      */
     @Query("""
             SELECT r FROM ResultadoAtividade r

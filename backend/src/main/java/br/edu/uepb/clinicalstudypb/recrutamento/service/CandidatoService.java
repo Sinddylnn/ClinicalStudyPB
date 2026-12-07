@@ -30,6 +30,12 @@ public class CandidatoService {
     private final EstudoRepository estudos;
     private final CandidatoRepository candidatos;
 
+    /**
+     * Inicializa o serviço com os repositórios de estudos e candidatos.
+     *
+     * @param estudos repositório para localizar e bloquear estudos
+     * @param candidatos repositório para consultar e persistir candidatos
+     */
     public CandidatoService(
             EstudoRepository estudos,
             CandidatoRepository candidatos) {
@@ -40,6 +46,18 @@ public class CandidatoService {
 
     // <-------------------CADASTRO------------------->
 
+    /**
+     * Cadastra um candidato em estudo em recrutamento, validando vínculo e e-mail.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada nome e e-mail do candidato a cadastrar
+     * @param autenticado coordenador vinculado ao estudo
+     * @return dados do candidato criado com as situações iniciais de elegibilidade e consentimento
+     * @throws ResponseStatusException se o estudo não existir ou não estiver vinculado ao coordenador
+     * @throws RegraNegocioException se o estudo não estiver em recrutamento
+     * @throws ConflitoException se o e-mail já estiver cadastrado no estudo
+     * @since 1.0
+     */
     @Transactional
     public CandidatoResposta cadastrar(
             Long estudoId,
@@ -83,6 +101,15 @@ public class CandidatoService {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Lista os candidatos de um estudo autorizado ao usuário autenticado.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return candidatos ordenados pelo identificador
+     * @throws ResponseStatusException se o estudo não existir ou não estiver acessível ao usuário
+     * @since 1.0
+     */
     @Transactional(readOnly = true)
     public List<CandidatoResposta> listar(
             Long estudoId,
@@ -102,7 +129,14 @@ public class CandidatoService {
 
     // <-------------------PERMISSÃO DE CONSULTA------------------->
 
-    /** Permite leitura ao pesquisador responsável ou ao coordenador vinculado. */
+    /**
+     * Permite leitura ao pesquisador responsável ou ao coordenador vinculado.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado usuário que consulta o estudo
+     * @return estudo quando o usuário for pesquisador responsável ou coordenador vinculado
+     * @since 1.0
+     */
     private java.util.Optional<Estudo> consultarEstudoPermitido(Long estudoId, UsuarioAutenticado autenticado) {
         return switch (autenticado.getPerfil()) {
             case PESQUISADOR -> estudos.findByIdAndResponsavelId(estudoId, autenticado.getId());

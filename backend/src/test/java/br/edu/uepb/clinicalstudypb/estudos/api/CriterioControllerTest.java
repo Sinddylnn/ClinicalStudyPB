@@ -47,6 +47,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Valida a configuração e a consulta dos critérios de inclusão e exclusão do protocolo.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 03/11/2026
+ */
 @WebMvcTest(CriterioController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -77,6 +84,11 @@ class CriterioControllerTest {
     private final Map<Long, Usuario> contas = new LinkedHashMap<>();
     private final Map<Long, Estudo> registros = new LinkedHashMap<>();
 
+    /**
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
+     *
+     * @since 1.0
+     */
     @BeforeEach
     void prepararDados() {
         conta(1, PerfilUsuario.PESQUISADOR);
@@ -116,6 +128,11 @@ class CriterioControllerTest {
                 });
     }
 
+    /**
+     * Retorna o critério de inclusão cadastrado com identificador, tipo e descrição.
+     *
+     * @since 1.0
+     */
     @Test
     void cadastraCriterioDeInclusao() throws Exception {
         var entrada = new CriterioCadastroEntrada(
@@ -132,6 +149,11 @@ class CriterioControllerTest {
                         .value("Ter idade igual ou superior a 18 anos."));
     }
 
+    /**
+     * Normaliza descrição antes do cadastro.
+     *
+     * @since 1.0
+     */
     @Test
     void normalizaDescricaoAntesDoCadastro() throws Exception {
         var entrada = new CriterioCadastroEntrada(
@@ -146,6 +168,11 @@ class CriterioControllerTest {
                         .value("Participar de outro estudo clínico."));
     }
 
+    /**
+     * Recusa descrição em branco.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaDescricaoEmBranco() throws Exception {
         var entrada = new CriterioCadastroEntrada(
@@ -162,6 +189,11 @@ class CriterioControllerTest {
         verify(criterios, never()).save(any());
     }
 
+    /**
+     * Rejeita alterações de critérios após o estudo sair do planejamento.
+     *
+     * @since 1.0
+     */
     @Test
     void impedeAlteracaoForaDoPlanejamento() throws Exception {
         ReflectionTestUtils.setField(
@@ -184,6 +216,11 @@ class CriterioControllerTest {
         verify(criterios, never()).save(any());
     }
 
+    /**
+     * Impede pesquisador de alterar estudo de outro responsável.
+     *
+     * @since 1.0
+     */
     @Test
     void impedePesquisadorDeAlterarEstudoDeOutroResponsavel() throws Exception {
         var entrada = new CriterioCadastroEntrada(
@@ -198,6 +235,11 @@ class CriterioControllerTest {
         verify(criterios, never()).save(any());
     }
 
+    /**
+     * Permite declarar ausencia de critérios de exclusão.
+     *
+     * @since 1.0
+     */
     @Test
     void permiteDeclararAusenciaDeCriteriosDeExclusao() throws Exception {
         Protocolo protocolo = new Protocolo(registros.get(10L), false);
@@ -220,6 +262,11 @@ class CriterioControllerTest {
                         .value(true));
     }
 
+    /**
+     * Recusa declarar ausencia quando existem critérios de exclusão.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaDeclararAusenciaQuandoExistemCriteriosDeExclusao()
             throws Exception {
@@ -244,6 +291,11 @@ class CriterioControllerTest {
                         .value("CRITERIOS_EXCLUSAO_INCONSISTENTES"));
     }
 
+    /**
+     * Recusa exclusão enquanto declaração estiver marcada.
+     *
+     * @since 1.0
+     */
     @Test
     void recusaExclusaoEnquantoDeclaracaoEstiverMarcada()
             throws Exception {
@@ -268,6 +320,11 @@ class CriterioControllerTest {
         verify(criterios, never()).save(any());
     }
 
+    /**
+     * Bloqueia coordenador na configuração de exclusão.
+     *
+     * @since 1.0
+     */
     @Test
     void bloqueiaCoordenadorNaConfiguracaoDeExclusao()
             throws Exception {
@@ -279,6 +336,11 @@ class CriterioControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Lista critérios do estudo.
+     *
+     * @since 1.0
+     */
     @Test
     void listaCriteriosDoEstudo() throws Exception {
         Protocolo protocolo = new Protocolo(registros.get(10L), false);
@@ -310,6 +372,11 @@ class CriterioControllerTest {
                 .andExpect(jsonPath("$[1].tipo").value("EXCLUSAO"));
     }
 
+    /**
+     * Lista vazia quando estudo não possui protocolo.
+     *
+     * @since 1.0
+     */
     @Test
     void listaVaziaQuandoEstudoNaoPossuiProtocolo() throws Exception {
         when(protocolos.findByEstudoId(10L))
@@ -323,12 +390,25 @@ class CriterioControllerTest {
                 .findByProtocoloIdOrderByIdAsc(anyLong());
     }
 
+    /**
+     * Bloqueia coordenador nos endpoints de critério.
+     *
+     * @since 1.0
+     */
     @Test
     void bloqueiaCoordenadorNosEndpointsDeCriterio() throws Exception {
         mvc.perform(como(3, get("/estudos/10/criterios")))
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 1.0
+     */
     private Usuario conta(long id, PerfilUsuario perfil) {
         Usuario conta = new Usuario(
                 "Pessoa " + id,
@@ -342,6 +422,13 @@ class CriterioControllerTest {
         return conta;
     }
 
+    /**
+     * Cria e persiste um estudo com os dados informados pelo cenário.
+     *
+     * @param id identificador atribuído ao estudo de teste
+     * @param responsavel pesquisador responsável pelo estudo de teste
+     * @since 1.0
+     */
     private void estudo(long id, long responsavel) {
         LocalDate data = LocalDate.of(2026, 11, 1);
 
@@ -358,6 +445,14 @@ class CriterioControllerTest {
         registros.put(id, estudo);
     }
 
+    /**
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
+     *
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
+     * @since 1.0
+     */
     private MockHttpServletRequestBuilder como(
             long id,
             MockHttpServletRequestBuilder pedido) {
@@ -370,6 +465,11 @@ class CriterioControllerTest {
 
     // <-------------------CONSULTAS E ALTERAÇÕES DO PROTOCOLO------------------->
 
+    /**
+     * Consulta a declaração sem criar o protocolo e recupera o valor salvo.
+     *
+     * @since 1.0
+     */
     @Test
     void consultaDeclaracaoSemCriarProtocoloERecuperaValorSalvo() throws Exception {
         mvc.perform(como(1, get("/estudos/10/criterios/exclusao")))
@@ -381,6 +481,11 @@ class CriterioControllerTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.semCriteriosExclusao").value(true));
     }
 
+    /**
+     * Coordenador vinculado consulta mas não altera mesmo após encerramento.
+     *
+     * @since 1.0
+     */
     @Test
     void coordenadorVinculadoConsultaMasNaoAlteraMesmoAposEncerramento() throws Exception {
         ReflectionTestUtils.setField(registros.get(10L), "coordenador", contas.get(3L));
@@ -392,6 +497,11 @@ class CriterioControllerTest {
         mvc.perform(como(3, delete("/estudos/10/criterios/30"))).andExpect(status().isForbidden());
     }
 
+    /**
+     * Edita e remove critério preservando identidade e declaração.
+     *
+     * @since 1.0
+     */
     @Test
     void editaERemoveCriterioPreservandoIdentidadeEDeclaracao() throws Exception {
         Protocolo protocolo = configurarCriterio();
@@ -404,6 +514,11 @@ class CriterioControllerTest {
         org.junit.jupiter.api.Assertions.assertFalse(protocolo.isSemCriteriosExclusao());
     }
 
+    /**
+     * Rejeita troca para exclusão com declaração marcada.
+     *
+     * @since 1.0
+     */
     @Test
     void rejeitaTrocaParaExclusaoComDeclaracaoMarcada() throws Exception {
         configurarCriterio().definirSemCriteriosExclusao(true);
@@ -413,6 +528,11 @@ class CriterioControllerTest {
                 .andExpect(jsonPath("$.codigo").value("CRITERIOS_EXCLUSAO_INCONSISTENTES"));
     }
 
+    /**
+     * Impede alterações em critérios vinculados a outro protocolo.
+     *
+     * @since 1.0
+     */
     @Test
     void naoAlteraCriterioDeOutroProtocolo() throws Exception {
         configurarCriterio();
@@ -423,6 +543,12 @@ class CriterioControllerTest {
         verify(criterios, never()).delete(any(Criterio.class));
     }
 
+    /**
+     * Cria um protocolo e associa a ele um critério de inclusão para o teste.
+     *
+     * @return protocolo persistido com o critério de inclusão configurado
+     * @since 1.0
+     */
     private Protocolo configurarCriterio() {
         Protocolo protocolo = new Protocolo(registros.get(10L), false);
         ReflectionTestUtils.setField(protocolo, "id", 20L);
@@ -433,6 +559,11 @@ class CriterioControllerTest {
         return protocolo;
     }
 
+    /**
+     * Restringe a edição do critério ao pesquisador responsável e ao estudo em planejamento.
+     *
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao0() throws Exception {
         mvc.perform(como(2, put("/estudos/10/criterios/30").content("{\"tipo\":\"INCLUSAO\",\"descricao\":\"Inclusão\"}"))).andExpect(status().isNotFound());
@@ -448,6 +579,11 @@ class CriterioControllerTest {
         }
     }
 
+    /**
+     * Restringe a remoção do critério ao pesquisador responsável e ao estudo em planejamento.
+     *
+     * @since 1.0
+     */
     @Test
     void protegeNovaOperacao1() throws Exception {
         mvc.perform(como(2, delete("/estudos/10/criterios/30").content("{}"))).andExpect(status().isNotFound());

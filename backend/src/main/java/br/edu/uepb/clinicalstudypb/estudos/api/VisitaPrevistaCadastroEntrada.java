@@ -33,6 +33,15 @@ public record VisitaPrevistaCadastroEntrada(
         Integer ordem
 ) {
 
+    /**
+     * Normaliza o nome e a descrição da visita.
+     *
+     * <p>Remove espaços das extremidades e converte descrição vazia em {@code null}.</p>
+     *
+     * @param nome nome da visita
+     * @param descricao descrição opcional
+     * @param ordem posição da visita no protocolo
+     */
     public VisitaPrevistaCadastroEntrada {
         if (nome != null) {
             nome = nome.strip();

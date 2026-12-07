@@ -25,6 +25,7 @@ public class ConflitoException extends RuntimeException {
         this.codigo = codigo;
     }
 
+
     public String getCodigo() {
         return codigo;
     }

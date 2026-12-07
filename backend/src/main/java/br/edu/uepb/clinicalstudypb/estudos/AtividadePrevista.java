@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
  *
  * <p>Os serviços de configuração bloqueiam o
  * estudo e conferem PLANEJAMENTO antes de alterar o protocolo ou seus itens.</p>
+ *
  * @author Georis
  * @version 1.0
  * @since 29/10/2026
@@ -35,7 +36,9 @@ public class AtividadePrevista {
     @Column(nullable = false, length = 1000)
     private String descricao;
 
-    /** Construtor protegido utilizado pelo JPA. */
+    /**
+     * Construtor protegido utilizado pelo JPA.
+     */
     protected AtividadePrevista() {
     }
 
@@ -52,13 +55,16 @@ public class AtividadePrevista {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+
     public Long getId() {
         return id;
     }
 
+
     public VisitaPrevista getVisitaPrevista() {
         return visitaPrevista;
     }
+
 
     public String getDescricao() {
         return descricao;
@@ -66,7 +72,12 @@ public class AtividadePrevista {
 
     // <-------------------EDIÇÃO DOS DADOS------------------->
 
-    /** Atualiza os dados já validados, preservando o identificador e o vínculo. */
+    /**
+     * Atualiza os dados já validados, preservando o identificador e o vínculo.
+     *
+     * @param descricao descrição informada
+     * @since 1.0
+     */
     public void editar(String descricao) {
         this.descricao = descricao.strip();
     }

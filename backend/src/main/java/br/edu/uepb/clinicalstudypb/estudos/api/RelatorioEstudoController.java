@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Disponibiliza o relatório PDF de um estudo com as permissões do painel.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 30/11/2026
  */
 @RestController
@@ -53,7 +53,7 @@ public class RelatorioEstudoController {
      * @param estudoId identificador do estudo
      * @param autenticado usuário autenticado
      * @return arquivo PDF para download
-     * @since 1.0
+     * @since 2.0
      */
     @GetMapping
     @Operation(
@@ -71,23 +71,24 @@ public class RelatorioEstudoController {
                 content = @Content(mediaType = "application/pdf",
                         schema = @Schema(type = "string", format = "binary"))),
         @ApiResponse(responseCode = "400",
-                description = "Identificador do estudo inválido",
+                description = "REQUISICAO_INVALIDA: identificador do estudo inválido.",
                 content = @Content(mediaType = "application/json",
                         schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "401",
-                description = "Sessão ausente ou inválida",
+                description = "AUTENTICACAO_NECESSARIA: sessão ausente ou inválida.",
                 content = @Content(mediaType = "application/json",
                         schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "403",
-                description = "Perfil sem permissão",
+                description = "ACESSO_NEGADO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "perfil sem permissão ou troca de senha obrigatória pendente.",
                 content = @Content(mediaType = "application/json",
                         schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
-                description = "Estudo inexistente ou fora do vínculo autorizado",
+                description = "RECURSO_NAO_ENCONTRADO: estudo inexistente ou fora do vínculo autorizado.",
                 content = @Content(mediaType = "application/json",
                         schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "500",
-                description = "Falha interna na geração do relatório",
+                description = "ERRO_INTERNO: erro na geração do PDF, sem expor detalhes internos.",
                 content = @Content(mediaType = "application/json",
                         schema = @Schema(implementation = ErroApi.class)))
     })

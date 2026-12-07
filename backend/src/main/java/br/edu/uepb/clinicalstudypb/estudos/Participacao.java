@@ -23,8 +23,9 @@ import java.util.Objects;
  *
  * <p>Base para RF11: a criação pela aplicação deverá validar elegibilidade, consentimento,
  * conta ativa, vagas e estado. A retirada preserva este registro para a contagem histórica.</p>
+ *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 11/11/2026
  */
 @Entity
@@ -65,7 +66,9 @@ public class Participacao {
     @JoinColumn(name = "retirada_por_id")
     private Usuario retiradaPor;
 
-    /** Construtor protegido utilizado pelo JPA. */
+    /**
+     * Construtor protegido utilizado pelo JPA.
+     */
     protected Participacao() {
     }
 
@@ -85,17 +88,21 @@ public class Participacao {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+
     public Long getId() {
         return id;
     }
+
 
     public Estudo getEstudo() {
         return estudo;
     }
 
+
     public Usuario getParticipante() {
         return participante;
     }
+
 
     public Instant getDataInclusao() {
         return dataInclusao;
@@ -117,21 +124,26 @@ public class Participacao {
         candidato.registrarParticipacao(this);
     }
 
+
     public Candidato getCandidato() {
         return candidato;
     }
+
 
     public SituacaoParticipacao getSituacao() {
         return situacao;
     }
 
+
     public Instant getDataRetirada() {
         return dataRetirada;
     }
 
+
     public String getMotivoRetirada() {
         return motivoRetirada;
     }
+
 
     public Usuario getRetiradaPor() {
         return retiradaPor;
@@ -145,6 +157,9 @@ public class Participacao {
      * @param motivo motivo informado para a retirada
      * @param dataRetirada instante em que a retirada foi registrada
      * @param responsavel usuário que registrou a retirada
+     * @throws RegraNegocioException se a participação não estiver ativa ou se o motivo tiver menos de 1
+     * ou mais de 500 caracteres
+     * @since 2.0
      */
     public void registrarRetirada(String motivo, Instant dataRetirada, Usuario responsavel) {
         String motivoNormalizado = motivo == null ? null : motivo.strip();

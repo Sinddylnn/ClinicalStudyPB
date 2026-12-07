@@ -19,7 +19,7 @@ import java.time.Instant;
  * Preserva a correção de situação de uma visita já registrada.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 11/11/2026
  */
 @Entity
@@ -58,6 +58,9 @@ public class CorrecaoVisita {
     @Column(name = "corrigida_em", nullable = false)
     private Instant corrigidaEm;
 
+    /**
+     * Inicializa a entidade de correção para uso pelo JPA.
+     */
     protected CorrecaoVisita() {
     }
 
@@ -94,13 +97,22 @@ public class CorrecaoVisita {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+
     public Long getId() { return id; }
+
     public VisitaAgendada getVisitaAgendada() { return visitaAgendada; }
+
     public SituacaoVisita getSituacaoAnterior() { return situacaoAnterior; }
+
     public SituacaoVisita getSituacaoNova() { return situacaoNova; }
+
     public String getJustificativa() { return justificativa; }
+
     public String getMotivoAnterior() { return motivoAnterior; }
+
     public String getMotivoNovo() { return motivoNovo; }
+
     public Usuario getCorrigidaPor() { return corrigidaPor; }
+
     public Instant getCorrigidaEm() { return corrigidaEm; }
 }

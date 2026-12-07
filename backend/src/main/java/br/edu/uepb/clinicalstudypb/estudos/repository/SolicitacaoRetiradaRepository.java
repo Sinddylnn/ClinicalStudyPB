@@ -15,18 +15,19 @@ import org.springframework.data.repository.query.Param;
  * Repositório responsável pelos pedidos de retirada voluntária.
  *
  * @author Georis
- * @version 1.3
+ * @version 2.0
  * @since 29/11/2026
  */
 public interface SolicitacaoRetiradaRepository
         extends JpaRepository<SolicitacaoRetirada, Long> {
 
     /**
-     * Confere se a participação já tem um pedido na situação informada (use PENDENTE).
+     * Confere se a participação já tem um pedido na situação informada (use Pendente).
      *
      * @param participacaoId identificador da participação
      * @param situacao situação procurada
      * @return se existe ao menos um pedido nessa situação
+     * @since 2.0
      */
     boolean existsByParticipacaoIdAndSituacao(Long participacaoId, SituacaoSolicitacao situacao);
 
@@ -36,7 +37,7 @@ public interface SolicitacaoRetiradaRepository
      * @param estudoId identificador do estudo
      * @param situacao situação dos pedidos
      * @return quantidade de pedidos encontrados
-     * @since 1.3
+     * @since 2.0
      */
     long countByParticipacao_Estudo_IdAndSituacao(Long estudoId, SituacaoSolicitacao situacao);
 
@@ -45,7 +46,7 @@ public interface SolicitacaoRetiradaRepository
      *
      * @param participacaoId identificador da participação
      * @return o pedido pendente, se existir
-     * @since 1.1
+     * @since 2.0
      */
     @Query("""
             SELECT s FROM SolicitacaoRetirada s
@@ -55,17 +56,47 @@ public interface SolicitacaoRetiradaRepository
     Optional<SolicitacaoRetirada> buscarPendentePorParticipacao(
             @Param("participacaoId") Long participacaoId);
 
+    /**
+     * Lista os pedidos das participações indicadas, dos mais recentes aos mais antigos.
+     *
+     * @param participacaoIds identificadores das participações cujos pedidos serão consultados
+     * @return pedidos ordenados por data de solicitação decrescente e, em caso de empate, por identificador
+     * @since 2.0
+     */
     List<SolicitacaoRetirada> findByParticipacaoIdInOrderBySolicitadaEmDescIdDesc(
             Collection<Long> participacaoIds);
 
+    /**
+     * Lista os pedidos de retirada do estudo, dos mais recentes aos mais antigos.
+     *
+     * @param estudoId identificador do estudo
+     * @return pedidos do estudo ordenados por data de solicitação decrescente e identificador decrescente
+     * @since 2.0
+     */
     @EntityGraph(attributePaths = {"participacao", "participacao.participante"})
     List<SolicitacaoRetirada> findByParticipacao_Estudo_IdOrderBySolicitadaEmDescIdDesc(
             Long estudoId);
 
+    /**
+     * Lista os pedidos do estudo com a situação indicada, dos mais recentes aos mais antigos.
+     *
+     * @param estudoId identificador do estudo
+     * @param situacao situação usada para filtrar os pedidos
+     * @return pedidos correspondentes ordenados por data de solicitação decrescente e identificador decrescente
+     * @since 2.0
+     */
     @EntityGraph(attributePaths = {"participacao", "participacao.participante"})
     List<SolicitacaoRetirada> findByParticipacao_Estudo_IdAndSituacaoOrderBySolicitadaEmDescIdDesc(
             Long estudoId, SituacaoSolicitacao situacao);
 
+    /**
+     * Localiza um pedido pelo identificador, limitado ao estudo indicado.
+     *
+     * @param id identificador do pedido de retirada
+     * @param estudoId identificador do estudo
+     * @return pedido encontrado, ou {@code Optional.empty()} se não pertencer ao estudo
+     * @since 2.0
+     */
     @Query("""
             SELECT s FROM SolicitacaoRetirada s
             WHERE s.id = :id AND s.participacao.estudo.id = :estudoId

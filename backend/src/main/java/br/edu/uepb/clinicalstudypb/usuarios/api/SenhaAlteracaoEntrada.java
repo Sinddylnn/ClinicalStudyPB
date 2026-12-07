@@ -20,7 +20,7 @@ import java.nio.charset.StandardCharsets;
  * @param senhaAtual senha original da conta
  * @param novaSenha nova senha escolhida pelo usuário
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 05/12/2026
  */
 @Schema(description = "Credenciais para alterar a própria senha.")
@@ -42,7 +42,7 @@ public record SenhaAlteracaoEntrada(
      * Evita expor as credenciais na representação textual do DTO.
      *
      * @return representação sem os valores das senhas
-     * @since 1.0
+     * @since 2.0
      */
     @Override
     public String toString() {
@@ -53,17 +53,36 @@ public record SenhaAlteracaoEntrada(
      * Limita a senha ao tamanho aceito pelo BCrypt em bytes UTF-8.
      *
      * @author Luiz
-     * @version 1.0
+     * @version 2.0
      * @since 05/12/2026
      */
     @Target({ElementType.FIELD, ElementType.RECORD_COMPONENT})
     @Retention(RetentionPolicy.RUNTIME)
     @Constraint(validatedBy = ValidadorMaximo72Bytes.class)
     public @interface Maximo72Bytes {
+
+        /**
+         * Define a mensagem usada quando a senha excede o limite em bytes.
+         *
+         * @return mensagem de violação da restrição
+         * @since 2.0
+         */
         String message() default "A nova senha deve ter no máximo 72 bytes em UTF-8.";
 
+        /**
+         * Define os grupos de validação aos quais a restrição pertence.
+         *
+         * @return grupos de validação
+         * @since 2.0
+         */
         Class<?>[] groups() default {};
 
+        /**
+         * Define metadados adicionais da restrição de validação.
+         *
+         * @return metadados da restrição
+         * @since 2.0
+         */
         Class<? extends Payload>[] payload() default {};
     }
 
@@ -71,7 +90,7 @@ public record SenhaAlteracaoEntrada(
      * Confere o tamanho em bytes sem alterar a senha informada.
      *
      * @author Luiz
-     * @version 1.0
+     * @version 2.0
      * @since 05/12/2026
      */
     public static final class ValidadorMaximo72Bytes implements ConstraintValidator<Maximo72Bytes, String> {
@@ -82,7 +101,7 @@ public record SenhaAlteracaoEntrada(
          * @param valor senha informada
          * @param contexto contexto da validação
          * @return true quando o valor é nulo ou tem até 72 bytes
-         * @since 1.0
+         * @since 2.0
          */
         @Override
         public boolean isValid(String valor, ConstraintValidatorContext contexto) {

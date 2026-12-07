@@ -47,7 +47,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa permissões, CSRF, validação e respostas das ações do participante.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @WebMvcTest(VisitaParticipanteController.class)
@@ -67,12 +67,22 @@ class VisitaParticipanteControllerTest {
 
     private Usuario participante;
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         participante = conta(5L, PerfilUsuario.PARTICIPANTE);
         when(usuarios.findById(5L)).thenReturn(Optional.of(participante));
     }
 
+    /**
+     * Retorna a confirmação de presença registrada para a visita do participante.
+     *
+     * @since 2.0
+     */
     @Test
     void participanteConfirmaPresenca() throws Exception {
         Instant confirmada = Instant.parse("2026-11-28T13:30:00Z");
@@ -93,6 +103,11 @@ class VisitaParticipanteControllerTest {
         verify(visitas).confirmarPresenca(eq(40L), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Converte para UTC a data de reagendamento informada com fuso UTC-03:00.
+     *
+     * @since 2.0
+     */
     @Test
     void participantePedeReagendamentoComOffsetMenosTres() throws Exception {
         Instant solicitada = Instant.parse("2026-11-28T13:30:00Z");
@@ -118,6 +133,13 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.respondidaPorId").doesNotExist());
     }
 
+    /**
+     * Participante pede reagendamento com motivo opcional ou no limite.
+     *
+     * @param corpo corpo JSON enviado na requisição
+     * @param motivoEsperado motivo esperado após a normalização da entrada
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("motivosOpcionaisEValidos")
     void participantePedeReagendamentoComMotivoOpcionalOuNoLimite(
@@ -147,6 +169,12 @@ class VisitaParticipanteControllerTest {
                 any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Fornece motivos ausentes, válidos e no limite de caracteres aceito pela requisição.
+     *
+     * @return casos parametrizados de motivos opcionais válidos
+     * @since 2.0
+     */
     private static Stream<Arguments> motivosOpcionaisEValidos() {
         String data = "{\"dataHoraDesejada\":\"2026-12-03T14:00:00-03:00\"";
         String motivoLimite = "x".repeat(500);
@@ -156,6 +184,11 @@ class VisitaParticipanteControllerTest {
                         motivoLimite));
     }
 
+    /**
+     * Sem sessão recebe HTTP 401.
+     *
+     * @since 2.0
+     */
     @Test
     void semSessaoRecebe401() throws Exception {
         mvc.perform(post(CONFIRMACAO).with(csrf()))
@@ -168,6 +201,12 @@ class VisitaParticipanteControllerTest {
         verify(visitas, never()).pedirReagendamento(any(), any(), any());
     }
 
+    /**
+     * Outros perfis recebem HTTP 403.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "COORDENADOR"})
@@ -188,6 +227,13 @@ class VisitaParticipanteControllerTest {
         verify(visitas, never()).pedirReagendamento(any(), any(), any());
     }
 
+    /**
+     * Csrf ausente recebe HTTP 403.
+     *
+     * @param rota caminho HTTP da rota a chamar
+     * @param reagendamento indica se a requisição é de reagendamento, em vez de confirmação de presença
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("rotasPost")
     void csrfAusenteRecebe403(String rota, boolean reagendamento) throws Exception {
@@ -201,6 +247,13 @@ class VisitaParticipanteControllerTest {
         verificarOperacaoNaoExecutada(reagendamento);
     }
 
+    /**
+     * Csrf inválido recebe HTTP 403.
+     *
+     * @param rota caminho HTTP da rota a chamar
+     * @param reagendamento indica se a requisição é de reagendamento, em vez de confirmação de presença
+     * @since 2.0
+     */
     @ParameterizedTest
     @MethodSource("rotasPost")
     void csrfInvalidoRecebe403(String rota, boolean reagendamento) throws Exception {
@@ -215,6 +268,11 @@ class VisitaParticipanteControllerTest {
         verificarOperacaoNaoExecutada(reagendamento);
     }
 
+    /**
+     * Rejeita uma requisição sem data desejada com HTTP 400.
+     *
+     * @since 2.0
+     */
     @Test
     void dataAusenteRecebe400() throws Exception {
         mvc.perform(post(REAGENDAMENTO)
@@ -226,6 +284,11 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.errosCampos.dataHoraDesejada").exists());
     }
 
+    /**
+     * Motivo acima de HTTP 500 recebe HTTP 400.
+     *
+     * @since 2.0
+     */
     @Test
     void motivoAcimaDe500Recebe400() throws Exception {
         mvc.perform(post(REAGENDAMENTO)
@@ -237,6 +300,11 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.errosCampos.motivo").exists());
     }
 
+    /**
+     * Rejeita um corpo JSON malformado com HTTP 400.
+     *
+     * @since 2.0
+     */
     @Test
     void jsonMalformadoRecebe400() throws Exception {
         mvc.perform(post(REAGENDAMENTO)
@@ -247,6 +315,11 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
     }
 
+    /**
+     * Visita não numérica recebe HTTP 400.
+     *
+     * @since 2.0
+     */
     @Test
     void visitaNaoNumericaRecebe400() throws Exception {
         mvc.perform(post("/participante/visitas/abc/confirmacao")
@@ -254,6 +327,11 @@ class VisitaParticipanteControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Preserva nas respostas HTTP os códigos de negócio lançados pelo serviço.
+     *
+     * @since 2.0
+     */
     @Test
     void errosDoServicoMantemCodigos() throws Exception {
         when(visitas.confirmarPresenca(eq(40L), any(UsuarioAutenticado.class)))
@@ -287,6 +365,14 @@ class VisitaParticipanteControllerTest {
                 .andExpect(jsonPath("$.codigo").value("TRANSICAO_VISITA_INVALIDA"));
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Usuario " + id, "usuario" + id + "@teste.com",
@@ -295,12 +381,26 @@ class VisitaParticipanteControllerTest {
         return usuario;
     }
 
+    /**
+     * Fornece as rotas POST do teste e informa se cada uma exige CSRF.
+     *
+     * @return casos parametrizados das rotas que aceitam requisições POST
+     * @since 2.0
+     */
     private static Stream<Arguments> rotasPost() {
         return Stream.of(
                 Arguments.of(CONFIRMACAO, false),
                 Arguments.of(REAGENDAMENTO, true));
     }
 
+    /**
+     * Monta uma requisição HTTP com a rota e o corpo de entrada selecionados.
+     *
+     * @param rota caminho HTTP da rota a chamar
+     * @param reagendamento indica se a requisição é de reagendamento, em vez de confirmação de presença
+     * @return requisição HTTP configurada para a rota indicada
+     * @since 2.0
+     */
     private MockHttpServletRequestBuilder requisicao(String rota, boolean reagendamento) {
         MockHttpServletRequestBuilder requisicao = post(rota);
         if (reagendamento) {
@@ -311,6 +411,12 @@ class VisitaParticipanteControllerTest {
         return requisicao;
     }
 
+    /**
+     * Verifica que o serviço não executou a operação após a requisição ser recusada.
+     *
+     * @param reagendamento indica se a requisição é de reagendamento, em vez de confirmação de presença
+     * @since 2.0
+     */
     private void verificarOperacaoNaoExecutada(boolean reagendamento) {
         if (reagendamento) {
             verify(visitas, never()).pedirReagendamento(any(), any(), any());

@@ -34,6 +34,13 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 // <-------------------PERSISTENCIA DE ELEGIBILIDADE------------------->
+/**
+ * Verifica a persistência de avaliações de elegibilidade e a compatibilidade das migrações no PostgreSQL.
+ *
+ * @author Luiz
+ * @version 2.0
+ * @since 04/11/2026
+ */
 @SpringBootTest
 @Transactional
 @EnabledIfEnvironmentVariable(
@@ -69,6 +76,12 @@ class AvaliacaoElegibilidadePersistenciaIT {
     @Autowired
     private EntityManager entidades;
 
+    /**
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 1.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add(
@@ -89,6 +102,11 @@ class AvaliacaoElegibilidadePersistenciaIT {
 
     // <-------------------TESTE DE PERSISTENCIA------------------->
 
+    /**
+     * Salva atualiza e consulta avaliação no PostgreSQL.
+     *
+     * @since 1.0
+     */
     @Test
     void salvaAtualizaEConsultaAvaliacaoNoPostgresql() {
 
@@ -279,7 +297,11 @@ class AvaliacaoElegibilidadePersistenciaIT {
     @Autowired
     private org.springframework.transaction.PlatformTransactionManager transacoes;
 
-    /** Impede sobrescrever respostas e metadados após uma inclusão já confirmada. */
+    /**
+     * Impede sobrescrever respostas e metadados após uma inclusão já confirmada.
+     *
+     * @since 1.0
+     */
     @Test
     @org.springframework.transaction.annotation.Transactional(
             propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
@@ -323,7 +345,11 @@ class AvaliacaoElegibilidadePersistenciaIT {
         assertThat(depois.avaliadoEm()).isEqualTo(antes.avaliadoEm());
     }
 
-    /** Aplica V9 sobre inclusões legadas sem apagar registros ou inventar candidatos. */
+    /**
+     * Aplica V9 sobre inclusões legadas sem apagar registros ou inventar candidatos.
+     *
+     * @since 1.0
+     */
     @Test
     void migraV8PreservandoInclusoesLegadas() throws Exception {
         String url = System.getenv("CLINICALSTUDYPB_TEST_DB_URL");

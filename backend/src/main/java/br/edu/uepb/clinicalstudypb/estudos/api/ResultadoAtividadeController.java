@@ -31,7 +31,7 @@ import jakarta.validation.Valid;
  * Disponibiliza o cadastro, a edição e a consulta dos resultados fictícios das atividades.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 @RestController
@@ -65,7 +65,7 @@ public class ResultadoAtividadeController {
      * @param visitaAgendadaId identificador da visita
      * @param autenticado usuário autenticado
      * @return resultados registrados, ou lista vazia quando não houver
-     * @since 1.0
+     * @since 2.0
      */
     @GetMapping
     @Operation(
@@ -102,7 +102,7 @@ public class ResultadoAtividadeController {
      * @param entrada dados da atividade e do resultado
      * @param autenticado usuário autenticado
      * @return dados do resultado registrado
-     * @since 1.0
+     * @since 2.0
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -147,7 +147,7 @@ public class ResultadoAtividadeController {
      * @param entrada texto atualizado
      * @param autenticado usuário autenticado
      * @return resultado atualizado
-     * @since 1.0
+     * @since 2.0
      */
     @PutMapping("/{resultadoId}")
     @ResponseStatus(HttpStatus.OK)

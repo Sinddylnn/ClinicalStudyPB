@@ -17,7 +17,7 @@ import java.time.Instant;
  * Registra o resultado fictício de uma atividade realizada em uma visita.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 11/11/2026
  */
 @Entity
@@ -53,6 +53,9 @@ public class ResultadoAtividade {
     @Column(name = "atualizado_em")
     private Instant atualizadoEm;
 
+    /**
+     * Inicializa a entidade de resultado para uso pelo JPA.
+     */
     protected ResultadoAtividade() {
     }
 
@@ -80,33 +83,41 @@ public class ResultadoAtividade {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+
     public Long getId() {
         return id;
     }
+
 
     public VisitaAgendada getVisitaAgendada() {
         return visitaAgendada;
     }
 
+
     public AtividadePrevista getAtividadePrevista() {
         return atividadePrevista;
     }
+
 
     public String getTexto() {
         return texto;
     }
 
+
     public Usuario getRegistradoPor() {
         return registradoPor;
     }
+
 
     public Instant getRegistradoEm() {
         return registradoEm;
     }
 
+
     public Usuario getAtualizadoPor() {
         return atualizadoPor;
     }
+
 
     public Instant getAtualizadoEm() {
         return atualizadoEm;
@@ -118,6 +129,7 @@ public class ResultadoAtividade {
      * @param texto texto atualizado, previamente validado pelo serviço
      * @param atualizadoPor usuário que realizou a atualização
      * @param atualizadoEm instante da atualização
+     * @since 2.0
      */
     public void atualizar(String texto, Usuario atualizadoPor, Instant atualizadoEm) {
         this.texto = texto == null ? null : texto.strip();

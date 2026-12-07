@@ -112,21 +112,26 @@ public class Estudo {
 
     // <-------------------Métodos de acesso------------------->
 
+
     public Long getId() {
         return id;
     }
+
 
     public String getTitulo() {
         return titulo;
     }
 
+
     public String getObjetivo() {
         return objetivo;
     }
 
+
     public Usuario getResponsavel() {
         return responsavel;
     }
+
 
     public Usuario getCoordenador() {
         return coordenador;
@@ -136,6 +141,7 @@ public class Estudo {
      * Atribui ou substitui o coordenador previamente validado pelo serviço.
      *
      * @param coordenador conta ativa com perfil de coordenador
+     * @throws RegraNegocioException se o estudo estiver encerrado
      * @since 1.0
      */
     public void atribuirCoordenador(Usuario coordenador) {
@@ -146,17 +152,21 @@ public class Estudo {
         this.coordenador = java.util.Objects.requireNonNull(coordenador);
     }
 
+
     public LocalDate getDataInicio() {
         return dataInicio;
     }
+
 
     public LocalDate getDataFim() {
         return dataFim;
     }
 
+
     public Integer getLimiteParticipantes() {
         return limiteParticipantes;
     }
+
 
     public EstadoEstudo getEstado() {
         return estado;
@@ -200,6 +210,7 @@ public class Estudo {
         this.estado = destino;
         this.justificativaEncerramento = motivo;
     }
+
 
     public String getJustificativaEncerramento() {
         return justificativaEncerramento;

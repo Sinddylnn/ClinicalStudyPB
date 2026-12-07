@@ -53,9 +53,23 @@ public class Candidato {
 
     // <-------------------CONSTRUTORES------------------->
 
+    /**
+     * Inicializa a entidade de candidato para uso pelo JPA.
+     */
     protected Candidato() {
     }
 
+    /**
+     * Cria um candidato com situações iniciais de elegibilidade e consentimento.
+     *
+     * <p>Remove espaços das extremidades do nome e do e-mail, converte o e-mail
+     * para minúsculas e define elegibilidade como {@code NAO_AVALIADO} e
+     * consentimento como {@code Pendente}.</p>
+     *
+     * @param estudo estudo ao qual o candidato está vinculado
+     * @param nome nome informado para o candidato
+     * @param email e-mail informado para contato e possível inclusão
+     */
     public Candidato(Estudo estudo, String nome, String email) {
         this.estudo = estudo;
         this.nome = nome.strip();
@@ -66,46 +80,69 @@ public class Candidato {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+
     public Long getId() {
         return id;
     }
+
 
     public Estudo getEstudo() {
         return estudo;
     }
 
+
     public String getNome() {
         return nome;
     }
+
 
     public String getEmail() {
         return email;
     }
 
+
     public SituacaoElegibilidade getElegibilidade() {
         return elegibilidade;
     }
+
 
     public SituacaoConsentimento getConsentimento() {
         return consentimento;
     }
 
     // Atualiza a situação após avaliar os critérios.
+    /**
+     * Substitui a situação de elegibilidade registrada para o candidato.
+     *
+     * @param situacao nova situação de elegibilidade
+     * @since 1.0
+     */
     public void atualizarElegibilidade(SituacaoElegibilidade situacao) {
         this.elegibilidade = java.util.Objects.requireNonNull(situacao);
     }
 
     // <-------------------CONSENTIMENTO E INCLUSÃO------------------->
 
-    /** Atualiza o resumo do candidato junto do registro histórico de consentimento. */
+    /**
+     * Atualiza o resumo do candidato junto do registro histórico de consentimento.
+     *
+     * @param resposta nova situação do consentimento
+     * @since 1.0
+     */
     public void registrarConsentimento(RespostaConsentimento resposta) {
         this.consentimento = SituacaoConsentimento.valueOf(resposta.name());
     }
 
-    /** Mantém os dois lados do vínculo na memória após uma inclusão validada. */
+    /**
+     * Mantém os dois lados do vínculo na memória após uma inclusão validada.
+     *
+     * @param participacao participação recém-criada para o candidato
+     * @since 1.0
+     */
     public void registrarParticipacao(br.edu.uepb.clinicalstudypb.estudos.Participacao participacao) {
         this.participacao = participacao;
     }
+
 
     public br.edu.uepb.clinicalstudypb.estudos.Participacao getParticipacao() {
         return participacao;

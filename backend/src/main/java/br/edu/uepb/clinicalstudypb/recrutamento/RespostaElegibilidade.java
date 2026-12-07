@@ -14,6 +14,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 // <-------------------RESPOSTA DE ELEGIBILIDADE------------------->
+/**
+ * Vincula um critério do protocolo à resposta registrada na avaliação.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @Entity
 @Table(name = "respostas_elegibilidade")
 public class RespostaElegibilidade {
@@ -34,9 +41,19 @@ public class RespostaElegibilidade {
     @Column(nullable = false, length = 15)
     private RespostaCriterio resposta;
 
+    /**
+     * Inicializa a entidade de resposta de elegibilidade para uso pelo JPA.
+     */
     protected RespostaElegibilidade() {
     }
 
+    /**
+     * Cria uma resposta para um critério da avaliação de elegibilidade.
+     *
+     * @param avaliacao avaliação à qual a resposta pertence
+     * @param criterio critério avaliado
+     * @param resposta resposta informada para o critério avaliado
+     */
     public RespostaElegibilidade(
             AvaliacaoElegibilidade avaliacao,
             Criterio criterio,
@@ -47,21 +64,31 @@ public class RespostaElegibilidade {
         this.resposta = resposta;
     }
 
+    /**
+     * Substitui o valor registrado para o critério.
+     *
+     * @param resposta nova resposta registrada para o critério avaliado
+     * @since 1.0
+     */
     public void atualizarResposta(RespostaCriterio resposta) {
         this.resposta = resposta;
     }
+
 
     public Long getId() {
         return id;
     }
 
+
     public AvaliacaoElegibilidade getAvaliacao() {
         return avaliacao;
     }
 
+
     public Criterio getCriterio() {
         return criterio;
     }
+
 
     public RespostaCriterio getResposta() {
         return resposta;

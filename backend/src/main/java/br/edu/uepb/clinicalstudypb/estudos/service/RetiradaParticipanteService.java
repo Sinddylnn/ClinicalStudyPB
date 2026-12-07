@@ -39,7 +39,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
  * nem apaga visitas já registradas ou seus resultados.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -80,7 +80,7 @@ public class RetiradaParticipanteService {
 
     // <-------------------REGISTRO DA RETIRADA------------------->
     /**
-     * Marca a participação como RETIRADA e cancela as visitas AGENDADA na mesma transação.
+     * Marca a participação como Retirada e cancela as visitas AGENDADA na mesma transação.
      *
      * @param estudoId identificador do estudo
      * @param participacaoId identificador da participação
@@ -90,6 +90,7 @@ public class RetiradaParticipanteService {
      * @throws AccessDeniedException se o usuário não for coordenador
      * @throws ResponseStatusException se o estudo ou a participação não forem encontrados
      * @throws RegraNegocioException se o estado do estudo ou a situação da participação forem inválidos
+     * @since 2.0
      */
     @Transactional
     public RetiradaResposta registrar(
@@ -144,6 +145,7 @@ public class RetiradaParticipanteService {
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o estudo ou pedido não pertencer ao vínculo da rota
      * @throws RegraNegocioException se o pedido, estudo ou participação não permitirem conclusão
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoRetiradaResposta concluirSolicitacao(
@@ -187,6 +189,15 @@ public class RetiradaParticipanteService {
         return SolicitacaoRetiradaResposta.de(pedido);
     }
 
+    /**
+     * Registra a retirada e cancela visitas agendadas e pedidos de reagendamento pendentes.
+     *
+     * @param participacao participação que será retirada
+     * @param motivo motivo registrado para a retirada
+     * @param responsavel coordenador que efetiva a retirada
+     * @param agora instante usado nos registros de retirada e cancelamento
+     * @since 2.0
+     */
     private void efetivarRetirada(
             Participacao participacao,
             String motivo,

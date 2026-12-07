@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Disponibiliza a consulta do histórico completo de uma participação.
  *
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @RestController
@@ -48,7 +48,7 @@ public class HistoricoParticipacaoController {
      * @param participacaoId identificador da participação
      * @param autenticado usuário autenticado
      * @return histórico completo em ordem cronológica
-     * @since 1.0
+     * @since 2.0
      */
     @GetMapping
     @Operation(

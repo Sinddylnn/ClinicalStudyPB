@@ -29,7 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Confirma presença e recebe pedidos de reagendamento do participante.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -64,6 +64,7 @@ public class VisitaParticipanteService {
      * @throws AccessDeniedException se o perfil não for participante
      * @throws ResponseStatusException se o vínculo ou a visita não existir
      * @throws RegraNegocioException se a ação não estiver permitida pelo estado atual
+     * @since 2.0
      */
     @Transactional
     public ConfirmacaoPresencaResposta confirmarPresenca(
@@ -99,6 +100,7 @@ public class VisitaParticipanteService {
      * @throws ResponseStatusException se o vínculo ou a visita não existir
      * @throws RegraNegocioException se o estado ou a data não permitirem o pedido
      * @throws ConflitoException se já existir pedido pendente
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoReagendamentoParticipanteResposta pedirReagendamento(
@@ -137,6 +139,15 @@ public class VisitaParticipanteService {
         return SolicitacaoReagendamentoParticipanteResposta.de(pedido);
     }
 
+    /**
+     * Localiza o estudo da visita quando ela pertence ao participante autenticado.
+     *
+     * @param visitaId identificador da visita
+     * @param autenticado participante dono da visita
+     * @return identificador do estudo da visita
+     * @throws ResponseStatusException se a visita não pertencer ao participante ou não existir
+     * @since 2.0
+     */
     private Long buscarEstudoIdDaVisita(
             Long visitaId, UsuarioAutenticado autenticado) {
         return visitasAgendadas
@@ -146,6 +157,16 @@ public class VisitaParticipanteService {
                         "Visita agendada não encontrada."));
     }
 
+    /**
+     * Confere se participação, estudo e visita permitem a ação do participante.
+     *
+     * @param visita visita em que será registrada a ação
+     * @param estudo estudo ao qual a visita pertence
+     * @param agora instante atual usado para verificar se a visita ainda é futura
+     * @throws RegraNegocioException se a participação não estiver ativa,
+     * o estudo não estiver em recrutamento ou execução, ou a visita não estiver agendada e futura
+     * @since 2.0
+     */
     private void validarAcao(
             VisitaAgendada visita, Estudo estudo, Instant agora) {
         if (visita.getParticipacao().getSituacao() != SituacaoParticipacao.ATIVA) {
@@ -169,6 +190,13 @@ public class VisitaParticipanteService {
         }
     }
 
+    /**
+     * Impede que perfis diferentes de participante usem as ações do aplicativo.
+     *
+     * @param autenticado usuário que tenta confirmar presença ou pedir reagendamento
+     * @throws AccessDeniedException se o usuário não estiver autenticado como participante
+     * @since 2.0
+     */
     private void exigirParticipante(UsuarioAutenticado autenticado) {
         if (autenticado == null
                 || autenticado.getPerfil() != PerfilUsuario.PARTICIPANTE) {

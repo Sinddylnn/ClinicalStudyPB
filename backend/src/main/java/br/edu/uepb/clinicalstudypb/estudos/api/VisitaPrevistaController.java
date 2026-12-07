@@ -56,12 +56,26 @@ public class VisitaPrevistaController {
 
     private final VisitaPrevistaService visitas;
 
+    /**
+     * Inicializa o controller com o serviço de visitas previstas.
+     *
+     * @param visitas serviço que gerencia visitas previstas e suas atividades
+     */
     public VisitaPrevistaController(VisitaPrevistaService visitas) {
         this.visitas = visitas;
     }
 
     // <-------------------CADASTRO DE VISITA------------------->
 
+    /**
+     * Cadastra uma visita prevista no protocolo de um estudo em planejamento.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada nome, descrição e ordem da visita
+     * @param usuarioAutenticado pesquisador responsável autenticado
+     * @return visita prevista cadastrada, inicialmente sem atividades
+     * @since 1.0
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
@@ -101,6 +115,16 @@ public class VisitaPrevistaController {
 
     // <-------------------CADASTRO DE ATIVIDADE------------------->
 
+    /**
+     * Cadastra uma atividade na visita prevista do protocolo do estudo.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param entrada descrição da atividade
+     * @param usuarioAutenticado pesquisador responsável autenticado
+     * @return atividade prevista cadastrada
+     * @since 1.0
+     */
     @PostMapping("/{visitaId}/atividades")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
@@ -142,6 +166,14 @@ public class VisitaPrevistaController {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Lista as visitas previstas do protocolo e as atividades de cada visita.
+     *
+     * @param estudoId identificador do estudo
+     * @param usuarioAutenticado pesquisador responsável ou coordenador vinculado
+     * @return visitas em ordem crescente, ou lista vazia
+     * @since 1.0
+     */
     @GetMapping
     @Operation(
             summary = "Listar visitas previstas",
@@ -169,6 +201,16 @@ public class VisitaPrevistaController {
 
     // <-------------------EDIÇÃO E REMOÇÃO DE VISITA------------------->
 
+    /**
+     * Atualiza nome, descrição e ordem de uma visita prevista.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param entrada nome, descrição e ordem atualizados da visita prevista
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return visita atualizada e suas atividades
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -184,6 +226,14 @@ public class VisitaPrevistaController {
         return visitas.editarVisita(estudoId, visitaId, entrada, autenticado);
     }
 
+    /**
+     * Remove uma visita prevista e as atividades associadas.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param autenticado pesquisador responsável pelo estudo
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -202,6 +252,17 @@ public class VisitaPrevistaController {
 
     // <-------------------EDIÇÃO E REMOÇÃO DE ATIVIDADE------------------->
 
+    /**
+     * Atualiza a descrição de uma atividade prevista da visita informada.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param atividadeId identificador da atividade prevista
+     * @param entrada nova descrição da atividade
+     * @param autenticado pesquisador responsável pelo estudo
+     * @return atividade prevista atualizada
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
@@ -217,6 +278,15 @@ public class VisitaPrevistaController {
         return visitas.editarAtividade(estudoId, visitaId, atividadeId, entrada, autenticado);
     }
 
+    /**
+     * Remove uma atividade prevista da visita informada.
+     *
+     * @param estudoId identificador do estudo
+     * @param visitaId identificador da visita
+     * @param atividadeId identificador da atividade prevista
+     * @param autenticado pesquisador responsável pelo estudo
+     * @since 1.0
+     */
     @ApiResponses({
         @ApiResponse(responseCode = "400", description = "Dados inválidos, inconsistência ou estudo fora de planejamento.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),

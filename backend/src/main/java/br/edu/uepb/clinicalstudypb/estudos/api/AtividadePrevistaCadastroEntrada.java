@@ -20,6 +20,11 @@ public record AtividadePrevistaCadastroEntrada(
         String descricao
 ) {
 
+    /**
+     * Remove espaços das extremidades da descrição, quando informada.
+     *
+     * @param descricao descrição da atividade
+     */
     public AtividadePrevistaCadastroEntrada {
         if (descricao != null) {
             descricao = descricao.strip();

@@ -28,7 +28,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.*;
 
 // <-------------------INCLUSÃO COM POSTGRESQL REAL------------------->
-/** Confere commits, histórico e concorrência em um banco exclusivo de testes. */
+/**
+ * Confere commits, histórico e concorrência em um banco exclusivo de testes.
+ *
+ * @author Georis
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @SpringBootTest
 @EnabledIfEnvironmentVariable(named = "CLINICALSTUDYPB_TEST_DB_URL", matches = ".+")
 class ConsentimentoInclusaoPersistenciaIT {
@@ -45,6 +51,12 @@ class ConsentimentoInclusaoPersistenciaIT {
     @Autowired EntityManager entidades;
     @Autowired PlatformTransactionManager transacoes;
 
+    /**
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 1.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url", () -> System.getenv("CLINICALSTUDYPB_TEST_DB_URL"));
@@ -54,6 +66,11 @@ class ConsentimentoInclusaoPersistenciaIT {
 
     // <-------------------PERSISTÊNCIA E PRESERVAÇÃO DO HISTÓRICO------------------->
 
+    /**
+     * Registra corrige inclui e preserva histórico.
+     *
+     * @since 1.0
+     */
     @Test
     void registraCorrigeIncluiEPreservaHistorico() {
         Cenario c = preparar(2, 1);
@@ -94,6 +111,11 @@ class ConsentimentoInclusaoPersistenciaIT {
         assertThat(servico.obterInclusao(c.estudoId(), p.candidatoId(), c.pesquisador()).incluidos()).isEqualTo(1);
     }
 
+    /**
+     * Última recusa impede inclusão mesmo depois de aceite.
+     *
+     * @since 1.0
+     */
     @Test
     void ultimaRecusaImpedeInclusaoMesmoDepoisDeAceite() {
         Cenario c = preparar(1, 1);
@@ -106,6 +128,11 @@ class ConsentimentoInclusaoPersistenciaIT {
         assertThat(servico.historico(c.estudoId(), p.candidatoId(), c.coordenador())).hasSize(2);
     }
 
+    /**
+     * Não confia em resumo elegível quando respostas reprovam.
+     *
+     * @since 1.0
+     */
     @Test
     void naoConfiaEmResumoElegivelQuandoRespostasReprovam() {
         Cenario c = preparar(1, 1);
@@ -121,6 +148,11 @@ class ConsentimentoInclusaoPersistenciaIT {
 
     // <-------------------OPERAÇÕES SIMULTÂNEAS------------------->
 
+    /**
+     * Avaliação e inclusão simultâneas preservam consistência.
+     *
+     * @since 1.0
+     */
     @Test
     void avaliacaoEInclusaoSimultaneasPreservamConsistencia() throws Exception {
         Cenario c = preparar(1, 1);
@@ -198,6 +230,11 @@ class ConsentimentoInclusaoPersistenciaIT {
         }
     }
 
+    /**
+     * Duas inclusões disputam última vaga sem ultrapassar limite.
+     *
+     * @since 1.0
+     */
     @Test
     void duasInclusoesDisputamUltimaVagaSemUltrapassarLimite() throws Exception {
         Cenario c = preparar(1, 2);
@@ -234,6 +271,11 @@ class ConsentimentoInclusaoPersistenciaIT {
         }
     }
 
+    /**
+     * Inclusão aguarda encerramento e reconfere estado.
+     *
+     * @since 1.0
+     */
     @Test
     void inclusaoAguardaEncerramentoEReconfereEstado() throws Exception {
         Cenario c = preparar(1, 1);
@@ -272,6 +314,11 @@ class ConsentimentoInclusaoPersistenciaIT {
         }
     }
 
+    /**
+     * Inclusão reconfere conta depois de troca concorrente de perfil.
+     *
+     * @since 1.0
+     */
     @Test
     void inclusaoReconfereContaDepoisDeTrocaConcorrenteDePerfil() throws Exception {
         Cenario c = preparar(1, 1);
@@ -305,6 +352,14 @@ class ConsentimentoInclusaoPersistenciaIT {
 
     // <-------------------DADOS E TRANSAÇÕES INDEPENDENTES------------------->
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @param limite limite de participantes configurado para o estudo
+     * @param quantidade número de candidatos e contas de participante a criar
+     * @return cenário de recrutamento com estudo, critério, visita e pessoas cadastrados
+     * @since 1.0
+     */
     private Cenario preparar(int limite, int quantidade) {
         Cenario c = tx().execute(status -> {
             Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR, UUID.randomUUID() + "@example.test");
@@ -329,26 +384,77 @@ class ConsentimentoInclusaoPersistenciaIT {
         return c;
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @param email endereço de e-mail da conta a criar
+     * @return conta persistida com o perfil informado para o teste
+     * @since 1.0
+     */
     private Usuario conta(PerfilUsuario perfil, String email) {
         Usuario usuario = new Usuario("Pessoa de teste", email, "hash", perfil);
         entidades.persist(usuario);
         return usuario;
     }
+    /**
+     * Registra as respostas de elegibilidade do candidato no estudo do cenário.
+     *
+     * @param c cenário com estudo, usuários e critério preparados
+     * @param p par de candidato e conta de participante do cenário
+     * @param resposta resposta informada para o critério ou para o consentimento testado
+     * @since 1.0
+     */
     private void avaliar(Cenario c, Pessoa p, RespostaCriterio resposta) {
         elegibilidade.salvar(c.estudoId(), p.candidatoId(), new AvaliacaoElegibilidadeEntrada(List.of(
                 new RespostaCriterioEntrada(c.criterioId(), resposta))), c.coordenador());
     }
+    /**
+     * Registra a resposta de consentimento do candidato no estudo do cenário.
+     *
+     * @param c cenário com estudo, usuários e critério preparados
+     * @param p par de candidato e conta de participante do cenário
+     * @param resposta resposta informada para o critério ou para o consentimento testado
+     * @since 1.0
+     */
     private void consentir(Cenario c, Pessoa p, RespostaConsentimento resposta) {
         servico.registrarConsentimento(c.estudoId(), p.candidatoId(),
                 new ConsentimentoEntrada(resposta, "Registro fictício"), c.coordenador());
     }
+    /**
+     * Inclui o candidato após a avaliação de elegibilidade e o consentimento registrados.
+     *
+     * @param c cenário com estudo, usuários e critério preparados
+     * @param p par de candidato e conta de participante do cenário
+     * @return participação criada para o candidato do estudo
+     * @since 1.0
+     */
     private CandidatoResposta incluir(Cenario c, Pessoa p) {
         return servico.incluir(c.estudoId(), p.candidatoId(), new InclusaoEntrada(p.contaId()), c.coordenador());
     }
+    /**
+     * Consulta a quantidade de participações registradas para o estudo.
+     *
+     * @param c cenário com estudo, usuários e critério preparados
+     * @return quantidade de participações persistidas no estudo
+     * @since 1.0
+     */
     private long total(Cenario c) {
         return tx().execute(status -> participacoes.countByEstudoId(c.estudoId()));
     }
+    /**
+     * Cria um executor transacional para as operações de persistência do teste.
+     *
+     * @return template transacional associado ao gerenciador de transações dos testes
+     * @since 1.0
+     */
     private TransactionTemplate tx() { return new TransactionTemplate(transacoes); }
+    /**
+     * Aguarda a sincronização concorrente e falha se o sinal não chegar no prazo definido.
+     *
+     * @param sinal latch usado para sincronizar as threads do teste
+     * @since 1.0
+     */
     private void aguardar(CountDownLatch sinal) {
         try {
             if (!sinal.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Tempo de espera excedido.");
@@ -357,7 +463,30 @@ class ConsentimentoInclusaoPersistenciaIT {
             throw new IllegalStateException(erro);
         }
     }
+    /**
+     * Associa o identificador do candidato à conta usada na tentativa de inclusão.
+     *
+     * @param candidatoId identificador do candidato
+     * @param contaId identificador da conta alvo da tentativa de inclusão
+     *
+     * @author Georis
+     * @version 1.0
+     * @since 04/11/2026
+     */
     private record Pessoa(Long candidatoId, Long contaId) { }
+    /**
+     * Reúne o estudo, as contas, o critério e os candidatos usados nos testes de recrutamento.
+     *
+     * @param estudoId identificador do estudo
+     * @param pesquisador conta do pesquisador responsável pelo estudo de teste
+     * @param coordenador conta do coordenador usada no cenário
+     * @param criterioId identificador do critério usado na avaliação
+     * @param pessoas candidatos e contas de participante preparados para o estudo
+     *
+     * @author Georis
+     * @version 1.0
+     * @since 04/11/2026
+     */
     private record Cenario(Long estudoId, UsuarioAutenticado pesquisador, UsuarioAutenticado coordenador,
             Long criterioId, List<Pessoa> pessoas) { }
 }

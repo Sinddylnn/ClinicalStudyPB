@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
  * @param atividadePrevistaId identificador da atividade avaliada
  * @param texto resultado fictício informado
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 public record ResultadoAtividadeCadastroEntrada(
@@ -27,6 +27,8 @@ public record ResultadoAtividadeCadastroEntrada(
 
     /**
      * Remove espaços das pontas antes da validação.
+     * @param atividadePrevistaId identificador da atividade avaliada
+     * @param texto resultado fictício informado
      */
     public ResultadoAtividadeCadastroEntrada {
         if (texto != null) {

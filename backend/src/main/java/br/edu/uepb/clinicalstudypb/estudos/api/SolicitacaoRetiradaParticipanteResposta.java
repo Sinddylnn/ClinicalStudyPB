@@ -2,6 +2,7 @@ package br.edu.uepb.clinicalstudypb.estudos.api;
 
 import br.edu.uepb.clinicalstudypb.estudos.SituacaoSolicitacao;
 import br.edu.uepb.clinicalstudypb.estudos.SolicitacaoRetirada;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 // <-------------------RESPOSTA DO PEDIDO DE RETIRADA AO PARTICIPANTE------------------->
@@ -14,14 +15,22 @@ import java.time.Instant;
  * @param solicitadaEm instante em que o pedido foi feito
  * @param encerradaEm instante em que o pedido foi concluído, ou {@code null}
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record SolicitacaoRetiradaParticipanteResposta(
+        @Schema(description = "Identificador do pedido.", example = "701")
         Long id,
+        @Schema(description = "Situação atual do pedido.", example = "PENDENTE")
         SituacaoSolicitacao situacao,
+        @Schema(description = "Motivo opcional informado pelo participante.",
+                example = "Mudança de cidade", nullable = true)
         String motivo,
+        @Schema(description = "Instante em que o pedido foi registrado.",
+                example = "2026-11-28T13:30:00Z")
         Instant solicitadaEm,
+        @Schema(description = "Instante de conclusão, ou null enquanto pendente.",
+                example = "2026-11-28T15:00:00Z", nullable = true)
         Instant encerradaEm
 ) {
     /**
@@ -29,6 +38,7 @@ public record SolicitacaoRetiradaParticipanteResposta(
      *
      * @param pedido pedido de retirada
      * @return dados públicos do pedido
+     * @since 2.0
      */
     public static SolicitacaoRetiradaParticipanteResposta de(SolicitacaoRetirada pedido) {
         return new SolicitacaoRetiradaParticipanteResposta(

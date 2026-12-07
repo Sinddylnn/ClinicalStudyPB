@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *
  * @param justificativaRecusa justificativa obrigatória, de 1 a 500 caracteres
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record RecusaReagendamentoEntrada(

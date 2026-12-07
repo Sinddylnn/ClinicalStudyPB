@@ -51,7 +51,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Os dados são preparados em um schema exclusivo e descartável.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 26/11/2026
  */
 @SpringBootTest
@@ -85,7 +85,7 @@ class IndicadoresPainelIT {
      * Configura um schema independente no banco exclusivo de testes.
      *
      * @param propriedades propriedades do contexto Spring
-     * @since 1.0
+     * @since 2.0
      */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
@@ -112,7 +112,7 @@ class IndicadoresPainelIT {
      * Prepara e confirma os registros antes de executar as requisições HTTP.
      * A transação do service não fica subordinada a uma transação do teste.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @BeforeAll
     void prepararDados() {
@@ -194,38 +194,62 @@ class IndicadoresPainelIT {
         });
     }
 
-    /** Confere os indicadores do estudo para o pesquisador responsável. */
+    /**
+     * Confere os indicadores do estudo para o pesquisador responsável.
+     *
+     * @since 2.0
+     */
     @Test
     void pesquisadorConsultaContagensDoEstudo() throws Exception {
         conferirIndicadores(pesquisador, estudoId, 3, 2, 1, 1, 1, 2);
     }
 
-    /** Confere os mesmos indicadores para o coordenador vinculado. */
+    /**
+     * Confere os mesmos indicadores para o coordenador vinculado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorConsultaContagensDoEstudo() throws Exception {
         conferirIndicadores(coordenador, estudoId, 3, 2, 1, 1, 1, 2);
     }
 
-    /** Confere as contagens independentes do outro estudo. */
+    /**
+     * Confere as contagens independentes do outro estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void outroEstudoPossuiContagensIndependentes() throws Exception {
         conferirIndicadores(outroCoordenador, outroEstudoId, 1, 1, 1, 0, 1, 1);
     }
 
-    /** Confere o retorno zerado para um estudo acessível sem registros. */
+    /**
+     * Confere o retorno zerado para um estudo acessível sem registros.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoSemRegistrosRetornaZeros() throws Exception {
         conferirIndicadores(pesquisador, estudoVazioId, 0, 0, 0, 0, 0, 0);
     }
 
-    /** Confere todos os candidatos, independentemente da elegibilidade e sem inclusões. */
+    /**
+     * Confere todos os candidatos, independentemente da elegibilidade e sem inclusões.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoEmRecrutamentoContaCandidatosSemInclusao() throws Exception {
         conferirIndicadores(pesquisador, estudoRecrutamentoId, 4, 0, 0, 0, 0, 0);
         conferirIndicadores(coordenador, estudoRecrutamentoId, 4, 0, 0, 0, 0, 0);
     }
 
-    /** Confere que estudos inexistentes retornam 404 para ambos os perfis autorizados. */
+    /**
+     * Confere que estudos inexistentes retornam 404 para ambos os perfis autorizados.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoInexistenteRetorna404() throws Exception {
         for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{pesquisador, coordenador}) {
@@ -235,7 +259,11 @@ class IndicadoresPainelIT {
         }
     }
 
-    /** Confere o bloqueio de ambos os perfis sem vínculo com o estudo. */
+    /**
+     * Confere o bloqueio de ambos os perfis sem vínculo com o estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void usuariosSemVinculoRecebem404() throws Exception {
         for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{outroPesquisador, outroCoordenador}) {
@@ -245,42 +273,66 @@ class IndicadoresPainelIT {
         }
     }
 
-    /** Confere o relatório do pesquisador com as mesmas contagens do painel. */
+    /**
+     * Confere o relatório do pesquisador com as mesmas contagens do painel.
+     *
+     * @since 2.0
+     */
     @Test
     void pesquisadorBaixaRelatorioDoEstudo() throws Exception {
         conferirRelatorio(pesquisador, estudoId, "Estudo do painel", "Execução",
                 3, 2, 1, 1, 1, 2);
     }
 
-    /** Confere o relatório do coordenador vinculado. */
+    /**
+     * Confere o relatório do coordenador vinculado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorBaixaRelatorioDoEstudo() throws Exception {
         conferirRelatorio(coordenador, estudoId, "Estudo do painel", "Execução",
                 3, 2, 1, 1, 1, 2);
     }
 
-    /** Confere que os registros de outros estudos não entram no relatório. */
+    /**
+     * Confere que os registros de outros estudos não entram no relatório.
+     *
+     * @since 2.0
+     */
     @Test
     void relatorioDeOutroEstudoPossuiContagensIndependentes() throws Exception {
         conferirRelatorio(outroCoordenador, outroEstudoId, "Outro estudo", "Execução",
                 1, 1, 1, 0, 1, 1);
     }
 
-    /** Confere a geração do PDF de um estudo sem registros. */
+    /**
+     * Confere a geração do PDF de um estudo sem registros.
+     *
+     * @since 2.0
+     */
     @Test
     void relatorioDeEstudoSemRegistrosRetornaZeros() throws Exception {
         conferirRelatorio(pesquisador, estudoVazioId, "Estudo sem registros", "Planejamento",
                 0, 0, 0, 0, 0, 0);
     }
 
-    /** Confere que o coordenador vinculado pode consultar um estudo encerrado. */
+    /**
+     * Confere que o coordenador vinculado pode consultar um estudo encerrado.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorBaixaRelatorioDeEstudoEncerrado() throws Exception {
         conferirRelatorio(coordenador, estudoEncerradoId, "Estudo encerrado", "Encerrado",
                 0, 0, 0, 0, 0, 0);
     }
 
-    /** Confere o relatório de recrutamento para os dois perfis autorizados. */
+    /**
+     * Confere o relatório de recrutamento para os dois perfis autorizados.
+     *
+     * @since 2.0
+     */
     @Test
     void relatorioDeEstudoEmRecrutamentoContaCandidatosSemInclusao() throws Exception {
         conferirRelatorio(pesquisador, estudoRecrutamentoId, "Estudo em recrutamento",
@@ -289,7 +341,11 @@ class IndicadoresPainelIT {
                 "Recrutamento", 4, 0, 0, 0, 0, 0);
     }
 
-    /** Confere que o PDF não expõe dados individuais dos registros do estudo. */
+    /**
+     * Confere que o PDF não expõe dados individuais dos registros do estudo.
+     *
+     * @since 2.0
+     */
     @Test
     void relatorioNaoExpoeDadosIndividuais() throws Exception {
         for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{pesquisador, coordenador}) {
@@ -309,7 +365,11 @@ class IndicadoresPainelIT {
         }
     }
 
-    /** Confere que usuários sem vínculo e estudos inexistentes não retornam PDF. */
+    /**
+     * Confere que usuários sem vínculo e estudos inexistentes não retornam PDF.
+     *
+     * @since 2.0
+     */
     @Test
     void relatorioNaoDisponibilizaEstudoInacessivel() throws Exception {
         for (UsuarioAutenticado usuario : new UsuarioAutenticado[]{outroPesquisador, outroCoordenador}) {
@@ -319,7 +379,12 @@ class IndicadoresPainelIT {
         conferirRelatorioNaoEncontrado(coordenador, Long.MAX_VALUE);
     }
 
-    /** Remove apenas o schema temporário criado por esta classe. */
+    /**
+     * Remove apenas o schema temporário criado por esta classe.
+     *
+     * @throws SQLException se a conexão com PostgreSQL ou a remoção do schema temporário falhar
+     * @since 2.0
+     */
     @AfterAll
     static void removerSchema() throws SQLException {
         try (var conexao = DriverManager.getConnection(
@@ -331,6 +396,19 @@ class IndicadoresPainelIT {
         }
     }
 
+    /**
+     * Consulta os indicadores do estudo e verifica os valores esperados na resposta HTTP.
+     *
+     * @param usuario identidade autenticada usada na consulta
+     * @param id identificador do estudo consultado
+     * @param candidatos quantidade esperada de candidatos cadastrados
+     * @param incluidos quantidade esperada de participantes incluídos
+     * @param ativos quantidade esperada de participações ativas
+     * @param retirados quantidade esperada de participações retiradas
+     * @param realizadas quantidade esperada de visitas realizadas
+     * @param pendentes quantidade esperada de pedidos pendentes
+     * @since 2.0
+     */
     private void conferirIndicadores(UsuarioAutenticado usuario, Long id,
             int candidatos, int incluidos, int ativos, int retirados,
             int realizadas, int pendentes) throws Exception {
@@ -346,6 +424,21 @@ class IndicadoresPainelIT {
                 .andExpect(jsonPath("$.visitasPendentes").value(pendentes));
     }
 
+    /**
+     * Verifica a geração e o conteúdo do relatório PDF para o estudo informado.
+     *
+     * @param usuario identidade autenticada usada na consulta
+     * @param id identificador do estudo cujo relatório será conferido
+     * @param titulo título do estudo a criar
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @param candidatos quantidade esperada de candidatos cadastrados
+     * @param incluidos quantidade esperada de participantes incluídos
+     * @param ativos quantidade esperada de participações ativas
+     * @param retirados quantidade esperada de participações retiradas
+     * @param realizadas quantidade esperada de visitas realizadas
+     * @param pendentes quantidade esperada de pedidos pendentes
+     * @since 2.0
+     */
     private void conferirRelatorio(UsuarioAutenticado usuario, Long id, String titulo,
             String estado, int candidatos, int incluidos, int ativos, int retirados,
             int realizadas, int pendentes) throws Exception {
@@ -390,6 +483,13 @@ class IndicadoresPainelIT {
         }
     }
 
+    /**
+     * Verifica que a consulta do relatório para um estudo inexistente retorna HTTP 404.
+     *
+     * @param usuario identidade autenticada usada na consulta
+     * @param id identificador do estudo inexistente consultado
+     * @since 2.0
+     */
     private void conferirRelatorioNaoEncontrado(UsuarioAutenticado usuario, Long id) throws Exception {
         mvc.perform(get(URL_RELATORIO, id).with(user(usuario))
                         .accept(MediaType.APPLICATION_PDF, MediaType.APPLICATION_JSON))
@@ -399,6 +499,13 @@ class IndicadoresPainelIT {
                 .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Teste " + perfil, UUID.randomUUID() + "@example.test",
                 "hash-ficticio", perfil);
@@ -406,6 +513,15 @@ class IndicadoresPainelIT {
         return usuario;
     }
 
+    /**
+     * Cria e persiste um estudo com os dados informados pelo cenário.
+     *
+     * @param titulo título do estudo a criar
+     * @param responsavel pesquisador responsável pelo estudo de teste
+     * @param coordenador conta do coordenador usada no cenário
+     * @return estudo persistido com o responsável e o coordenador informados
+     * @since 2.0
+     */
     private Estudo estudo(String titulo, Usuario responsavel, Usuario coordenador) {
         Estudo estudo = new Estudo(titulo, "Objetivo fictício", responsavel,
                 LocalDate.now().minusDays(30), LocalDate.now().plusDays(30), 10);
@@ -414,6 +530,14 @@ class IndicadoresPainelIT {
         return estudo;
     }
 
+    /**
+     * Registra a participação do candidato elegível no estudo do cenário.
+     *
+     * @param estudo estudo relacionado à operação
+     * @param agora instante de referência usado para criar os registros do cenário
+     * @return participação criada para o candidato do estudo
+     * @since 2.0
+     */
     private Participacao incluir(Estudo estudo, Instant agora) {
         Usuario participante = conta(PerfilUsuario.PARTICIPANTE);
         Candidato candidato = new Candidato(estudo, participante.getNome(), participante.getEmail());
@@ -425,12 +549,32 @@ class IndicadoresPainelIT {
         return participacao;
     }
 
+    /**
+     * Cria e persiste uma visita prevista na ordem informada para o protocolo.
+     *
+     * @param protocolo protocolo do estudo usado no cenário
+     * @param ordem posição na sequência
+     * @return visita prevista persistida na ordem indicada
+     * @since 2.0
+     */
     private VisitaPrevista prevista(Protocolo protocolo, int ordem) {
         VisitaPrevista prevista = new VisitaPrevista(protocolo, "Visita " + ordem, null, ordem);
         entidades.persist(prevista);
         return prevista;
     }
 
+    /**
+     * Cria e configura uma visita agendada com data, situação e responsável informados.
+     *
+     * @param participacao participação criada para o cenário
+     * @param prevista visita prevista vinculada ao protocolo
+     * @param data instante agendado para a visita
+     * @param situacao situação atribuída à visita
+     * @param motivo texto registrado junto à situação da visita
+     * @param coordenador conta do coordenador usada no cenário
+     * @param registro instante em que a visita recebeu a situação informada
+     * @since 2.0
+     */
     private void visita(Participacao participacao, VisitaPrevista prevista, Instant data,
             SituacaoVisita situacao, String motivo, Usuario coordenador, Instant registro) {
         VisitaAgendada visita = new VisitaAgendada(participacao, prevista, data);

@@ -27,7 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Gera o relatório PDF de um estudo a partir dos dados e permissões do painel.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 30/11/2026
  */
 @Service
@@ -62,7 +62,7 @@ public class RelatorioEstudoService {
      * @throws AccessDeniedException quando o perfil não permite a consulta
      * @throws ResponseStatusException quando o estudo não existe ou não está vinculado
      * @throws UncheckedIOException quando não for possível gerar o PDF
-     * @since 1.0
+     * @since 2.0
      */
     public byte[] gerar(Long estudoId, UsuarioAutenticado autenticado) {
         DadosPainel dados = painel.consultarDados(estudoId, autenticado);
@@ -104,7 +104,7 @@ public class RelatorioEstudoService {
      * @param largura largura disponível para o texto
      * @return linhas do relatório
      * @throws IOException quando não for possível medir o texto
-     * @since 1.0
+     * @since 2.0
      */
     private List<String> montarLinhas(DadosPainel dados, Instant geradoEm,
                                       PDFont fonte, float largura) throws IOException {
@@ -140,7 +140,7 @@ public class RelatorioEstudoService {
      * @param fonte fonte utilizada no relatório
      * @return texto compatível com a fonte PDF
      * @throws IOException quando houver falha na codificação
-     * @since 1.0
+     * @since 2.0
      */
     private String textoCompativel(String texto, PDFont fonte) throws IOException {
         String normalizado = Normalizer.normalize(texto, Normalizer.Form.NFC);
@@ -169,7 +169,7 @@ public class RelatorioEstudoService {
      * @param largura largura máxima da linha
      * @return linhas ajustadas à página
      * @throws IOException quando não for possível medir o texto
-     * @since 1.0
+     * @since 2.0
      */
     private List<String> quebrarLinhas(String texto, PDFont fonte, float largura) throws IOException {
         List<String> linhas = new ArrayList<>();
@@ -202,7 +202,7 @@ public class RelatorioEstudoService {
      * @param y posição vertical
      * @param texto texto da linha
      * @throws IOException quando não for possível escrever a linha
-     * @since 1.0
+     * @since 2.0
      */
     private void escreverLinha(PDPageContentStream conteudo, PDFont fonte,
                                float tamanho, float y, String texto) throws IOException {

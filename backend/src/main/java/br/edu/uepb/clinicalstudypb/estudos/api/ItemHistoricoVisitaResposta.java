@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Representa uma visita no histórico completo da participação.
  *
- * @param tipo tipo do item, identificado como VISITA
+ * @param tipo tipo do item, identificado como Visita
  * @param visitaAgendadaId identificador da visita
  * @param nomeVisita nome da visita prevista
  * @param dataHora data e hora agendadas
@@ -20,7 +20,7 @@ import java.util.List;
  * @param resultados resultados das atividades da visita
  * @param correcoes histórico de correções da visita
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 public record ItemHistoricoVisitaResposta(
@@ -52,7 +52,6 @@ public record ItemHistoricoVisitaResposta(
      * @param registradoEm instante do registro
      * @param resultados resultados das atividades da visita
      * @param correcoes histórico de correções da visita
-     * @since 1.0
      */
     public ItemHistoricoVisitaResposta(
             String tipo,

@@ -30,7 +30,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 // <-------------------CONTRATO E REGRAS DO RF10 E RF11------------------->
-/** Executa controller, segurança e serviços reais; apenas os repositórios são simulados. */
+/**
+ * Executa controller, segurança e serviços reais; apenas os repositórios são simulados.
+ *
+ * @author Georis
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @WebMvcTest(ConsentimentoInclusaoController.class)
 @Import({ConfiguracaoSeguranca.class, RespostaErroSeguranca.class, AutenticacaoService.class,
         ConsentimentoInclusaoService.class, AvaliacaoElegibilidadeService.class})
@@ -54,6 +60,11 @@ class ConsentimentoInclusaoControllerTest {
     private Candidato candidato;
     private static final String BASE = "/estudos/10/candidatos/40";
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 1.0
+     */
     @BeforeEach
     void preparar() {
         conta(1, PerfilUsuario.PESQUISADOR, "pesquisador@example.test");
@@ -109,6 +120,11 @@ class ConsentimentoInclusaoControllerTest {
 
     // <-------------------FLUXOS PERMITIDOS E HISTÓRICO------------------->
 
+    /**
+     * Inclui o candidato, retorna a data do registro e impede uma segunda inclusão.
+     *
+     * @since 1.0
+     */
     @Test
     void incluiRetornaDataEImpedeDuplicata() throws Exception {
         incluir(4).andExpect(status().isCreated()).andExpect(jsonPath("$.dataInclusao").isNotEmpty());
@@ -124,6 +140,11 @@ class ConsentimentoInclusaoControllerTest {
         ordem.verify(participacoes).save(any());
     }
 
+    /**
+     * Corrige consentimento preservando recusa e autor.
+     *
+     * @since 1.0
+     */
     @Test
     void corrigeConsentimentoPreservandoRecusaEAutor() throws Exception {
         registrar("{\"resposta\":\"RECUSOU\",\"observacao\":\"  Sem interesse  \"}")
@@ -138,6 +159,11 @@ class ConsentimentoInclusaoControllerTest {
         assertThat(historico).hasSize(3);
     }
 
+    /**
+     * Consulta o consentimento pendente sem criar um novo registro.
+     *
+     * @since 1.0
+     */
     @Test
     void consultaPendenteSemCriarRegistro() throws Exception {
         historico.clear();
@@ -148,6 +174,11 @@ class ConsentimentoInclusaoControllerTest {
         verify(consentimentos, never()).save(any());
     }
 
+    /**
+     * Consulta conta correspondente sem expor gestão de usuários.
+     *
+     * @since 1.0
+     */
     @Test
     void consultaContaCorrespondenteSemExporGestaoDeUsuarios() throws Exception {
         mvc.perform(como(2, get(BASE + "/inclusao"))).andExpect(status().isOk())
@@ -160,6 +191,12 @@ class ConsentimentoInclusaoControllerTest {
 
     // <-------------------REGRAS QUE IMPEDEM A INCLUSÃO------------------->
 
+    /**
+     * Rejeita conta incompatível.
+     *
+     * @param contaId identificador da conta alvo da tentativa de inclusão
+     * @since 1.0
+     */
     @ParameterizedTest
     @ValueSource(longs = {1, 6, 7, 9, 99})
     void rejeitaContaIncompativel(long contaId) throws Exception {
@@ -167,6 +204,11 @@ class ConsentimentoInclusaoControllerTest {
         verify(participacoes, never()).save(any());
     }
 
+    /**
+     * Rejeita limite histórico e conta já incluída.
+     *
+     * @since 1.0
+     */
     @Test
     void rejeitaLimiteHistoricoEContaJaIncluida() throws Exception {
         when(participacoes.countByEstudoId(10L)).thenReturn(2L);
@@ -176,6 +218,12 @@ class ConsentimentoInclusaoControllerTest {
         verify(participacoes, never()).save(any());
     }
 
+    /**
+     * Rejeita elegibilidade inválida.
+     *
+     * @param situacao situação de elegibilidade atribuída ao candidato no cenário
+     * @since 1.0
+     */
     @ParameterizedTest
     @EnumSource(value = SituacaoElegibilidade.class, names = {"NAO_AVALIADO", "INCOMPLETA", "INELEGIVEL"})
     void rejeitaElegibilidadeInvalida(SituacaoElegibilidade situacao) throws Exception {
@@ -183,6 +231,12 @@ class ConsentimentoInclusaoControllerTest {
         rejeitarInclusao("ELEGIBILIDADE_INVALIDA");
     }
 
+    /**
+     * Reconfere respostas mesmo com resumo elegível.
+     *
+     * @param resposta resposta informada para o critério ou para o consentimento testado
+     * @since 1.0
+     */
     @ParameterizedTest
     @EnumSource(value = RespostaCriterio.class, names = {"NAO_ATENDIDO", "PRESENTE", "AUSENTE"})
     void reconfereRespostasMesmoComResumoElegivel(RespostaCriterio resposta) throws Exception {
@@ -190,6 +244,11 @@ class ConsentimentoInclusaoControllerTest {
         rejeitarInclusao("ELEGIBILIDADE_INVALIDA");
     }
 
+    /**
+     * Exige respostas completas e avaliação persistida.
+     *
+     * @since 1.0
+     */
     @Test
     void exigeRespostasCompletasEAvaliacaoPersistida() throws Exception {
         marcacoes.clear();
@@ -200,12 +259,22 @@ class ConsentimentoInclusaoControllerTest {
                 .andExpect(jsonPath("$.codigo").value("AVALIACAO_PENDENTE"));
     }
 
+    /**
+     * Rejeita a inclusão quando o protocolo não possui critério de inclusão.
+     *
+     * @since 1.0
+     */
     @Test
     void rejeitaProtocoloSemCriterioInclusao() throws Exception {
         when(criterios.findByProtocoloIdOrderByIdAsc(20L)).thenReturn(List.of());
         rejeitarInclusao("ELEGIBILIDADE_INVALIDA");
     }
 
+    /**
+     * Exige histórico de aceite e não apenas resumo.
+     *
+     * @since 1.0
+     */
     @Test
     void exigeHistoricoDeAceiteENaoApenasResumo() throws Exception {
         historico.clear();
@@ -214,6 +283,11 @@ class ConsentimentoInclusaoControllerTest {
         rejeitarInclusao("CONSENTIMENTO_NAO_ACEITO");
     }
 
+    /**
+     * Não corrige consentimento após inclusão.
+     *
+     * @since 1.0
+     */
     @Test
     void naoCorrigeConsentimentoAposInclusao() throws Exception {
         when(participacoes.existsByCandidatoId(40L)).thenReturn(true);
@@ -225,6 +299,12 @@ class ConsentimentoInclusaoControllerTest {
 
     // <-------------------VALIDAÇÃO E SEGURANÇA------------------->
 
+    /**
+     * Rejeita resposta inválida.
+     *
+     * @param corpo corpo JSON enviado na requisição
+     * @since 1.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"resposta\":null}", "{\"resposta\":\"PENDENTE\"}", "{\"resposta\":\"OUTRA\"}"})
     void rejeitaRespostaInvalida(String corpo) throws Exception {
@@ -232,6 +312,11 @@ class ConsentimentoInclusaoControllerTest {
         verify(consentimentos, never()).save(any());
     }
 
+    /**
+     * Valida limite da observação após normalizar.
+     *
+     * @since 1.0
+     */
     @Test
     void validaLimiteDaObservacaoAposNormalizar() throws Exception {
         registrar(json.writeValueAsString(new ConsentimentoEntrada(RespostaConsentimento.ACEITOU, "x".repeat(501))))
@@ -240,12 +325,24 @@ class ConsentimentoInclusaoControllerTest {
                 .andExpect(status().isOk());
     }
 
+    /**
+     * Exige identificador válido.
+     *
+     * @param corpo corpo JSON enviado na requisição
+     * @since 1.0
+     */
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"contaId\":0}", "{\"contaId\":-1}"})
     void exigeIdentificadorValido(String corpo) throws Exception {
         mvc.perform(como(2, post(BASE + "/inclusao")).content(corpo)).andExpect(status().isBadRequest());
     }
 
+    /**
+     * Bloqueia escrita fora do recrutamento.
+     *
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @since 1.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "EXECUCAO", "ENCERRADO"})
     void bloqueiaEscritaForaDoRecrutamento(EstadoEstudo estado) throws Exception {
@@ -256,6 +353,12 @@ class ConsentimentoInclusaoControllerTest {
         mvc.perform(como(1, get(BASE + "/consentimento"))).andExpect(status().isOk());
     }
 
+    /**
+     * Bloqueia escrita de outros perfis.
+     *
+     * @param id identificador da conta sem permissão para executar a escrita
+     * @since 1.0
+     */
     @ParameterizedTest
     @ValueSource(longs = {1, 4, 9})
     void bloqueiaEscritaDeOutrosPerfis(long id) throws Exception {
@@ -264,6 +367,11 @@ class ConsentimentoInclusaoControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * Exige vínculos nas leituras e escritas.
+     *
+     * @since 1.0
+     */
     @Test
     void exigeVinculosNasLeiturasEEscritas() throws Exception {
         for (long id : new long[]{3, 5}) {
@@ -279,6 +387,11 @@ class ConsentimentoInclusaoControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Exige sessão e CSRF.
+     *
+     * @since 1.0
+     */
     @Test
     void exigeSessaoECsrf() throws Exception {
         for (String rota : List.of("/consentimento", "/consentimento/historico", "/inclusao")) {
@@ -291,21 +404,65 @@ class ConsentimentoInclusaoControllerTest {
                 .contentType("application/json").content("{\"resposta\":\"ACEITOU\"}")).andExpect(status().isForbidden());
     }
 
+    /**
+     * Envia a requisição de inclusão do candidato e devolve a resposta HTTP.
+     *
+     * @param contaId identificador da conta alvo da tentativa de inclusão
+     * @return resposta HTTP da tentativa de inclusão do candidato
+     * @since 1.0
+     */
     private ResultActions incluir(long contaId) throws Exception {
         return mvc.perform(como(2, post(BASE + "/inclusao")).content("{\"contaId\":" + contaId + "}"));
     }
+    /**
+     * Envia a requisição para atualizar o consentimento e devolve a resposta HTTP.
+     *
+     * @param corpo corpo JSON enviado na requisição
+     * @return resultado da requisição HTTP simulada
+     * @since 1.0
+     */
     private ResultActions registrar(String corpo) throws Exception {
         return mvc.perform(como(2, put(BASE + "/consentimento")).content(corpo));
     }
+    /**
+     * Verifica que a inclusão é recusada com o código informado e não salva a participação.
+     *
+     * @param codigo código de erro esperado na resposta
+     * @since 1.0
+     */
     private void rejeitarInclusao(String codigo) throws Exception {
         incluir(4).andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value(codigo));
         verify(participacoes, never()).save(any());
     }
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @param email endereço de e-mail da conta a criar
+     * @return conta persistida com o perfil informado para o teste
+     * @since 1.0
+     */
     private Usuario conta(long id, PerfilUsuario perfil, String email) {
         Usuario usuario = new Usuario("Pessoa " + id, email, "hash", perfil);
         id(usuario, id); contas.put(id, usuario); return usuario;
     }
+    /**
+     * Atribui um identificador ao objeto de teste por reflexão.
+     *
+     * @param objeto entidade que receberá o identificador de teste
+     * @param id identificador de teste atribuído à entidade
+     * @since 1.0
+     */
     private void id(Object objeto, long id) { ReflectionTestUtils.setField(objeto, "id", id); }
+    /**
+     * Monta uma requisição autenticada e inclui o token CSRF quando a rota o exige.
+     *
+     * @param id identificador da conta autenticada na requisição
+     * @param pedido requisição HTTP a configurar com a identidade autenticada
+     * @return requisição configurada com autenticação, CSRF e conteúdo JSON
+     * @since 1.0
+     */
     private MockHttpServletRequestBuilder como(long id, MockHttpServletRequestBuilder pedido) {
         return pedido.with(user(new UsuarioAutenticado(contas.get(id)))).with(csrf()).contentType("application/json");
     }

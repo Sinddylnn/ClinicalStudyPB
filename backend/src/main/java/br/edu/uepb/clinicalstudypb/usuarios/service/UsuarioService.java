@@ -26,7 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
  * mantendo as regras de e-mail único, vínculos de estudos e proteção do último administrador ativo.</p>
  *
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 23/10/2026
  */
 @Service
@@ -113,8 +113,8 @@ public class UsuarioService {
      * @return dados atualizados do usuário
      * @throws ConflitoException quando o e-mail já pertence a outra conta
      * @throws RegraNegocioException quando a alteração retiraria o perfil
-     *         do último administrador ativo, tornaria vínculos incompatíveis
-     *         ou alteraria o e-mail de uma conta com participação
+     * do último administrador ativo, tornaria vínculos incompatíveis ou mudaria
+     * o e-mail de uma conta com participação
      * @since 1.0
      */
     @Transactional
@@ -152,7 +152,7 @@ public class UsuarioService {
      * @throws RegraNegocioException quando os campos são inválidos, a senha atual
      *         não confere ou a nova senha é igual à atual
      * @throws ResponseStatusException quando a conta não existe
-     * @since 1.1
+     * @since 2.0
      */
     @Transactional
     public Usuario alterarSenha(Long id, String senhaAtual, String novaSenha) {
@@ -188,8 +188,7 @@ public class UsuarioService {
      *
      * @param id identificador do usuário que será desativado
      * @return dados da conta após a desativação
-     * @throws RegraNegocioException quando a operação tentaria desativar
-     *         o último administrador ativo
+     * @throws RegraNegocioException se o usuário for o último administrador ativo
      * @since 1.0
      */
     @Transactional
@@ -254,7 +253,7 @@ public class UsuarioService {
      * @param usuario conta que está sendo editada
      * @param novoEmail e-mail solicitado, já normalizado
      * @throws RegraNegocioException quando o e-mail muda e existe participação
-     * @since 1.1
+     * @since 2.0
      */
     private void validarEmailComVinculos(Usuario usuario, String novoEmail) {
         if (!normalizarEmail(usuario.getEmail()).equals(novoEmail)
@@ -300,7 +299,7 @@ public class UsuarioService {
      * @param id identificador procurado
      * @return usuário encontrado
      * @throws ResponseStatusException quando o usuário não existe
-     * @since 1.0
+     * @since 2.0
      */
     private Usuario buscarUsuarioBloqueado(Long id) {
         return usuarios.bloquearPorIds(List.of(id)).stream().findFirst()
@@ -339,7 +338,7 @@ public class UsuarioService {
      * @param usuario usuário que está sendo editado
      * @param novoPerfil perfil solicitado na edição
      * @throws RegraNegocioException quando a alteração deixaria o sistema
-     *         sem administradores ativos
+     * sem administradores ativos
      * @since 1.0
      */
     private void validarAlteracaoDoUltimoAdministrador(
@@ -364,8 +363,7 @@ public class UsuarioService {
      * Impede a desativação do último administrador ativo.
      *
      * @param usuario usuário que será desativado
-     * @throws RegraNegocioException quando a operação deixaria o sistema
-     *         sem administradores ativos
+     * @throws RegraNegocioException se o usuário for o último administrador ativo
      * @since 1.0
      */
     private void validarDesativacaoDoUltimoAdministrador(Usuario usuario) {

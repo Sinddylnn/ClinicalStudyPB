@@ -21,6 +21,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 // <-------------------AVALIAÇÃO DE ELEGIBILIDADE------------------->
+/**
+ * Expõe as operações HTTP relacionadas a avaliação elegibilidade.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @RestController
 @RequestMapping("/estudos/{estudoId}/candidatos/{candidatoId}/elegibilidade")
 @Tag(
@@ -44,6 +51,11 @@ public class AvaliacaoElegibilidadeController {
 
     private final AvaliacaoElegibilidadeService avaliacoes;
 
+    /**
+     * Inicializa o controller com o serviço de avaliação de elegibilidade.
+     *
+     * @param avaliacoes serviço que consulta e registra avaliações
+     */
     public AvaliacaoElegibilidadeController(
             AvaliacaoElegibilidadeService avaliacoes) {
         this.avaliacoes = avaliacoes;
@@ -51,6 +63,15 @@ public class AvaliacaoElegibilidadeController {
 
     // <-------------------CONSULTAR AVALIAÇÃO------------------->
 
+    /**
+     * Consulta critérios, respostas e situação de elegibilidade do candidato.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return avaliação e situação de elegibilidade do candidato
+     * @since 1.0
+     */
     @GetMapping
     @Operation(
             summary = "Consultar avaliação de elegibilidade",
@@ -80,6 +101,16 @@ public class AvaliacaoElegibilidadeController {
 
     // <-------------------SALVAR AVALIAÇÃO------------------->
 
+    /**
+     * Registra as respostas dos critérios e recalcula a elegibilidade do candidato.
+     *
+     * @param estudoId identificador do estudo
+     * @param candidatoId identificador do candidato
+     * @param entrada respostas informadas para os critérios avaliados
+     * @param autenticado coordenador vinculado ao estudo
+     * @return avaliação salva com a situação de elegibilidade atualizada
+     * @since 1.0
+     */
     @PutMapping
     @Operation(
             summary = "Salvar avaliação de elegibilidade",

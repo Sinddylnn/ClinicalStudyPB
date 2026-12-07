@@ -45,7 +45,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Testa permissões por perfil, sessão e o formato das respostas das rotas do aplicativo.
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @WebMvcTest(ParticipanteConsultaController.class)
@@ -68,12 +68,22 @@ class ParticipanteConsultaControllerTest {
 
     private Usuario participante;
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         participante = conta(5L, PerfilUsuario.PARTICIPANTE);
         when(usuarios.findById(5L)).thenReturn(Optional.of(participante));
     }
 
+    /**
+     * Participante consulta estudos sem expor campos de gestão.
+     *
+     * @since 2.0
+     */
     @Test
     void participanteConsultaEstudosSemExporCamposDeGestao() throws Exception {
         when(consultas.listarEstudos(any(UsuarioAutenticado.class)))
@@ -93,6 +103,11 @@ class ParticipanteConsultaControllerTest {
                 .andExpect(jsonPath("$[0].responsavel").doesNotExist());
     }
 
+    /**
+     * Participante consulta próximas visitas sem expor motivo.
+     *
+     * @since 2.0
+     */
     @Test
     void participanteConsultaProximasVisitasSemExporMotivo() throws Exception {
         Instant confirmada = Instant.parse("2026-11-20T12:30:00Z");
@@ -145,6 +160,11 @@ class ParticipanteConsultaControllerTest {
                         .doesNotExist());
     }
 
+    /**
+     * Participante consulta histórico filtrando por estudo sem expor dados internos.
+     *
+     * @since 2.0
+     */
     @Test
     void participanteConsultaHistoricoFiltrandoPorEstudoSemExporDadosInternos() throws Exception {
         Instant confirmada = Instant.parse("2026-11-09T12:30:00Z");
@@ -211,6 +231,11 @@ class ParticipanteConsultaControllerTest {
         verify(consultas).listarHistorico(eq(30L), any(UsuarioAutenticado.class));
     }
 
+    /**
+     * Estudo sem vínculo recebe HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoSemVinculoRecebe404() throws Exception {
         when(consultas.listarProximasVisitas(eq(99L), any(UsuarioAutenticado.class)))
@@ -222,6 +247,11 @@ class ParticipanteConsultaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("RECURSO_NAO_ENCONTRADO"));
     }
 
+    /**
+     * Estudo ID não numérico recebe HTTP 400.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoIdNaoNumericoRecebe400() throws Exception {
         mvc.perform(get("/participante/visitas/historico").param("estudoId", "abc")
@@ -230,6 +260,12 @@ class ParticipanteConsultaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
     }
 
+    /**
+     * Outros perfis recebem HTTP 403.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "COORDENADOR"})
@@ -245,6 +281,11 @@ class ParticipanteConsultaControllerTest {
         verify(consultas, never()).listarEstudos(any());
     }
 
+    /**
+     * Sem login recebe HTTP 401.
+     *
+     * @since 2.0
+     */
     @Test
     void semLoginRecebe401() throws Exception {
         for (String rota : ROTAS) {
@@ -252,6 +293,14 @@ class ParticipanteConsultaControllerTest {
         }
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Usuario " + id, "usuario" + id + "@teste.com",
                 "senha-ficticia", perfil);

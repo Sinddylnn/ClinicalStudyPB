@@ -42,7 +42,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Verifica o contrato HTTP e as permissões do relatório de estudo.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 30/11/2026
  */
 @WebMvcTest(controllers = RelatorioEstudoController.class,
@@ -66,7 +66,7 @@ class RelatorioEstudoControllerTest {
      *
      * @param perfil perfil autorizado
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"PESQUISADOR", "COORDENADOR"})
@@ -95,7 +95,7 @@ class RelatorioEstudoControllerTest {
      *
      * @param perfil perfil sem permissão
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"ADMINISTRADOR", "PARTICIPANTE"})
@@ -113,7 +113,7 @@ class RelatorioEstudoControllerTest {
      * Confere a exigência de autenticação.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void semLoginRecebe401() throws Exception {
@@ -129,7 +129,7 @@ class RelatorioEstudoControllerTest {
      *
      * @param perfil perfil anteriormente autorizado
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"PESQUISADOR", "COORDENADOR"})
@@ -153,7 +153,7 @@ class RelatorioEstudoControllerTest {
      *
      * @param perfil perfil anteriormente autorizado
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"PESQUISADOR", "COORDENADOR"})
@@ -174,7 +174,7 @@ class RelatorioEstudoControllerTest {
      * Confere que o nome do arquivo corresponde ao estudo solicitado.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void identificadorDoEstudoDefineNomeDoArquivo() throws Exception {
@@ -199,7 +199,7 @@ class RelatorioEstudoControllerTest {
      *
      * @param perfil perfil utilizado na consulta
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class, names = {"PESQUISADOR", "COORDENADOR"})
@@ -220,7 +220,7 @@ class RelatorioEstudoControllerTest {
      * Rejeita identificadores com formato inválido antes de gerar o PDF.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void identificadorInvalidoRecebe400() throws Exception {
@@ -237,7 +237,7 @@ class RelatorioEstudoControllerTest {
      * Confere que falhas de geração não expõem detalhes internos.
      *
      * @throws Exception se a chamada HTTP simulada falhar
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void falhaNaGeracaoRecebe500() throws Exception {
@@ -259,7 +259,7 @@ class RelatorioEstudoControllerTest {
      * @param id identificador do usuário
      * @param perfil perfil do usuário
      * @return usuário utilizado no teste
-     * @since 1.0
+     * @since 2.0
      */
     private Usuario conta(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario("Usuario " + id, "usuario" + id + "@teste.com",

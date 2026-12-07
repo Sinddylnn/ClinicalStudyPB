@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param texto resultado fictício atualizado
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 17/11/2026
  */
 public record ResultadoAtividadeEdicaoEntrada(
@@ -20,6 +20,7 @@ public record ResultadoAtividadeEdicaoEntrada(
 
     /**
      * Remove espaços das pontas antes da validação.
+     * @param texto resultado fictício atualizado
      */
     public ResultadoAtividadeEdicaoEntrada {
         if (texto != null) {

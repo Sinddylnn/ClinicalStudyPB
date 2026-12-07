@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param motivo motivo opcional, de até 500 caracteres
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 public record PedidoRetiradaEntrada(
@@ -20,6 +20,7 @@ public record PedidoRetiradaEntrada(
 ) {
     /**
      * Retira espaços das pontas do motivo opcional.
+     * @param motivo motivo opcional, de até 500 caracteres
      */
     public PedidoRetiradaEntrada {
         if (motivo != null) {

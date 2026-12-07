@@ -5,6 +5,15 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 // <-------------------CADASTRO DE CANDIDATO------------------->
+/**
+ * Informa o nome e o endereço de e-mail para cadastrar um candidato no estudo.
+ *
+ * @param nome nome obrigatório, limitado a 150 caracteres
+ * @param email endereço obrigatório, válido e limitado a 254 caracteres
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 public record CandidatoCadastroEntrada(
 
         @NotBlank(message = "Informe o nome do candidato.")
@@ -20,6 +29,12 @@ public record CandidatoCadastroEntrada(
         String email
 ) {
 
+    /**
+     * Remove espaços das extremidades do nome e do endereço de e-mail.
+     *
+     * @param nome nome obrigatório, limitado a 150 caracteres
+     * @param email endereço obrigatório, válido e limitado a 254 caracteres
+     */
     public CandidatoCadastroEntrada {
         if (nome != null) {
             nome = nome.strip();

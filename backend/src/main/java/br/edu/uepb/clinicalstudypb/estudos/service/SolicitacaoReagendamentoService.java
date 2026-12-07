@@ -28,7 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
  * Lista e responde aos pedidos de reagendamento pelo coordenador vinculado ao estudo.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @Service
@@ -61,7 +61,7 @@ public class SolicitacaoReagendamentoService {
      * @return pedidos do mais recente para o mais antigo
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o coordenador não estiver vinculado ao estudo
-     * @since 1.0
+     * @since 2.0
      */
     @Transactional(readOnly = true)
     public List<SolicitacaoReagendamentoResposta> listar(
@@ -98,8 +98,8 @@ public class SolicitacaoReagendamentoService {
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o estudo ou pedido estiver fora do vínculo autorizado
      * @throws RegraNegocioException se o pedido, a visita, a participação,
-     *         o estudo ou a data não permitirem a aprovação
-     * @since 1.0
+     * o estudo ou a data não permitirem a aprovação
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoReagendamentoResposta aprovar(
@@ -139,8 +139,8 @@ public class SolicitacaoReagendamentoService {
      * @throws AccessDeniedException se o perfil não for coordenador
      * @throws ResponseStatusException se o estudo ou pedido estiver fora do vínculo autorizado
      * @throws RegraNegocioException se o pedido, a visita, a participação,
-     *         o estudo ou a justificativa não permitirem a recusa
-     * @since 1.0
+     * o estudo ou a justificativa não permitirem a recusa
+     * @since 2.0
      */
     @Transactional
     public SolicitacaoReagendamentoResposta recusar(
@@ -164,6 +164,13 @@ public class SolicitacaoReagendamentoService {
 
     // <-------------------REGRAS INTERNAS------------------->
 
+    /**
+     * Exige que o usuário autenticado tenha perfil de coordenador.
+     *
+     * @param autenticado usuário que tenta gerenciar os pedidos
+     * @throws AccessDeniedException se o usuário não estiver autenticado como coordenador
+     * @since 2.0
+     */
     private void exigirCoordenador(UsuarioAutenticado autenticado) {
         if (autenticado == null
                 || autenticado.getPerfil() != PerfilUsuario.COORDENADOR) {
@@ -172,6 +179,15 @@ public class SolicitacaoReagendamentoService {
         }
     }
 
+    /**
+     * Localiza e bloqueia o estudo vinculado ao coordenador autenticado.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado coordenador que deve estar vinculado ao estudo
+     * @return estudo bloqueado para escrita
+     * @throws ResponseStatusException se o estudo não existir ou não estiver vinculado ao coordenador
+     * @since 2.0
+     */
     private Estudo bloquearEstudo(
             Long estudoId, UsuarioAutenticado autenticado) {
         return estudos.bloquearPorIdECoordenadorId(estudoId, autenticado.getId())
@@ -179,6 +195,15 @@ public class SolicitacaoReagendamentoService {
                         HttpStatus.NOT_FOUND, "Estudo não encontrado."));
     }
 
+    /**
+     * Localiza o pedido de reagendamento pertencente ao estudo informado.
+     *
+     * @param estudoId identificador do estudo
+     * @param solicitacaoId identificador do pedido
+     * @return pedido associado ao estudo
+     * @throws ResponseStatusException se o pedido não existir ou pertencer a outro estudo
+     * @since 2.0
+     */
     private SolicitacaoReagendamento buscarPedido(
             Long estudoId, Long solicitacaoId) {
         return pedidos.buscarPorIdEEstudoId(solicitacaoId, estudoId)
@@ -186,6 +211,16 @@ public class SolicitacaoReagendamentoService {
                         HttpStatus.NOT_FOUND, "Pedido de reagendamento não encontrado."));
     }
 
+    /**
+     * Confere se o pedido, a visita, a participação e o estudo permitem uma resposta.
+     *
+     * @param estudo estudo ao qual pertence a visita
+     * @param pedido pedido que será aprovado ou recusado
+     * @throws RegraNegocioException se o pedido não estiver pendente,
+     * a visita não estiver agendada, a participação não estiver ativa
+     * ou o estudo não estiver em recrutamento ou execução
+     * @since 2.0
+     */
     private void validarResposta(
             Estudo estudo, SolicitacaoReagendamento pedido) {
         if (pedido.getSituacao() != SituacaoSolicitacao.PENDENTE) {

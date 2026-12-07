@@ -15,7 +15,7 @@ import java.time.Instant;
  * @param situacao situação atual da participação
  * @param dataRetirada data da retirada, quando houver
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 13/11/2026
  */
 public record ParticipacaoResumoResposta(
@@ -33,7 +33,7 @@ public record ParticipacaoResumoResposta(
      *
      * @param participacao participação a ser convertida
      * @return resumo da participação
-     * @since 1.0
+     * @since 2.0
      */
     public static ParticipacaoResumoResposta de(Participacao participacao) {
         return new ParticipacaoResumoResposta(

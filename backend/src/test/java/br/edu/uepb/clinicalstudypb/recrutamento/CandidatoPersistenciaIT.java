@@ -41,6 +41,12 @@ class CandidatoPersistenciaIT {
     @Autowired
     private EntityManager entidades;
 
+    /**
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 1.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add(
@@ -61,6 +67,11 @@ class CandidatoPersistenciaIT {
 
     // <-------------------TESTE DE PERSISTÊNCIA------------------->
 
+    /**
+     * Salva e consulta candidato no banco.
+     *
+     * @since 1.0
+     */
     @Test
     void salvaEConsultaCandidatoNoBanco() {
 

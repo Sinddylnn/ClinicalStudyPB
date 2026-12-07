@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Expõe a listagem e a conclusão de pedidos ao coordenador vinculado.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @RestController
@@ -35,9 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Pedidos de retirada voluntária")
 @SecurityRequirement(name = "sessao")
 @ApiResponses({
-    @ApiResponse(responseCode = "401", description = "Sessão ausente, expirada ou conta desativada.",
-            content = @Content(schema = @Schema(implementation = ErroApi.class))),
-    @ApiResponse(responseCode = "403", description = "Perfil sem permissão ou CSRF inválido.",
+    @ApiResponse(responseCode = "401",
+            description = "AUTENTICACAO_NECESSARIA: sessão ausente, expirada ou conta desativada.",
             content = @Content(schema = @Schema(implementation = ErroApi.class)))
 })
 public class SolicitacaoRetiradaController {
@@ -65,20 +64,29 @@ public class SolicitacaoRetiradaController {
      * @param situacao filtro opcional de situação
      * @param autenticado coordenador conectado
      * @return pedidos do mais recente para o mais antigo
+     * @since 2.0
      */
     @GetMapping
     @Operation(summary = "Listar pedidos de retirada",
             description = "Lista pedidos do estudo vinculado ao coordenador, com filtro opcional por situação.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Pedidos de retirada."),
-        @ApiResponse(responseCode = "400", description = "Valor inválido para o filtro situacao.",
+        @ApiResponse(responseCode = "400",
+                description = "REQUISICAO_INVALIDA: identificador do estudo ou filtro situacao inválido.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
-        @ApiResponse(responseCode = "404", description = "Estudo fora do vínculo do coordenador.",
+        @ApiResponse(responseCode = "403",
+                description = "ACESSO_NEGADO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "Perfil sem permissão ou troca de senha obrigatória pendente.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "404",
+                description = "RECURSO_NAO_ENCONTRADO: estudo fora do vínculo do coordenador.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
     public List<SolicitacaoRetiradaResposta> listar(
             @PathVariable Long estudoId,
-            @Parameter(description = "Filtra pela situação atual do pedido.")
+            @Parameter(description = "Filtra pela situação atual do pedido. "
+                    + "APROVADA, RECUSADA e CANCELADA são aceitas pelo enum, "
+                    + "mas retornam uma lista vazia neste fluxo.")
             @RequestParam(required = false) SituacaoSolicitacao situacao,
             @Parameter(hidden = true)
             @AuthenticationPrincipal UsuarioAutenticado autenticado) {
@@ -92,6 +100,7 @@ public class SolicitacaoRetiradaController {
      * @param solicitacaoId identificador do pedido
      * @param autenticado coordenador conectado
      * @return pedido concluído
+     * @since 2.0
      */
     @PostMapping("/{solicitacaoId}/conclusao")
     @Operation(
@@ -105,10 +114,15 @@ public class SolicitacaoRetiradaController {
         @ApiResponse(responseCode = "200", description = "Retirada efetivada e pedido concluído.",
                 content = @Content(schema = @Schema(implementation = SolicitacaoRetiradaResposta.class))),
         @ApiResponse(responseCode = "400",
-                description = "SOLICITACAO_NAO_PENDENTE, ESTADO_ESTUDO_INVALIDO ou PARTICIPACAO_JA_RETIRADA.",
+                description = "SOLICITACAO_NAO_PENDENTE, ESTADO_ESTUDO_INVALIDO, "
+                        + "PARTICIPACAO_JA_RETIRADA ou REQUISICAO_INVALIDA.",
+                content = @Content(schema = @Schema(implementation = ErroApi.class))),
+        @ApiResponse(responseCode = "403",
+                description = "ACESSO_NEGADO, CSRF_INVALIDO ou TROCA_SENHA_OBRIGATORIA: "
+                        + "perfil sem permissão, CSRF inválido ou troca de senha obrigatória pendente.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class))),
         @ApiResponse(responseCode = "404",
-                description = "Estudo ou pedido fora do vínculo da rota.",
+                description = "RECURSO_NAO_ENCONTRADO: estudo ou pedido fora do vínculo da rota.",
                 content = @Content(schema = @Schema(implementation = ErroApi.class)))
     })
     public SolicitacaoRetiradaResposta concluir(

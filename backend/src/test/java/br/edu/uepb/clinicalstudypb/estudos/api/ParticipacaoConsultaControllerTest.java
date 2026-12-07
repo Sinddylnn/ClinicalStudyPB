@@ -35,6 +35,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Valida a consulta de participações por coordenadores e pesquisadores, incluindo filtros e restrições de acesso.
+ *
+ * @author Luiz
+ * @version 2.0
+ * @since 14/11/2026
+ */
 @WebMvcTest(ParticipacaoConsultaController.class)
 @Import({
         ConfiguracaoSeguranca.class,
@@ -52,6 +59,11 @@ class ParticipacaoConsultaControllerTest {
     @MockitoBean
     private VisitaAgendadaService visitas;
 
+    /**
+     * Coordenador pode listar participações.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorPodeListarParticipacoes() throws Exception {
         Usuario coordenador = criarUsuario(1L, PerfilUsuario.COORDENADOR);
@@ -91,7 +103,7 @@ class ParticipacaoConsultaControllerTest {
      * Verifica se o pesquisador pode consultar as participações
      * do estudo pelo qual é responsável.
      *
-     * @since 1.0
+     * @since 2.0
      */
     @Test
     void pesquisadorPodeListarParticipacoes() throws Exception {
@@ -126,6 +138,12 @@ class ParticipacaoConsultaControllerTest {
     }
 
 
+    /**
+     * Perfil sem permissão não pode listar.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PARTICIPANTE"})
@@ -142,6 +160,11 @@ class ParticipacaoConsultaControllerTest {
         verify(visitas, never()).listarParticipacoes(any(), any());
     }
 
+    /**
+     * Listagem sem login é bloqueada.
+     *
+     * @since 2.0
+     */
     @Test
     void listagemSemLoginEhBloqueada() throws Exception {
         mvc.perform(get("/estudos/10/participacoes"))
@@ -150,6 +173,11 @@ class ParticipacaoConsultaControllerTest {
         verify(visitas, never()).listarParticipacoes(any(), any());
     }
 
+    /**
+     * Estudo não encontrado retorna HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void estudoNaoEncontradoRetorna404() throws Exception {
         Usuario coordenador = criarUsuario(1L, PerfilUsuario.COORDENADOR);
@@ -167,6 +195,14 @@ class ParticipacaoConsultaControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    /**
+     * Cria um usuário de teste com o identificador e o perfil informados.
+     *
+     * @param id identificador atribuído à conta de teste
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return usuário criado com o identificador e o perfil informados
+     * @since 2.0
+     */
     private Usuario criarUsuario(Long id, PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Usuario " + id,

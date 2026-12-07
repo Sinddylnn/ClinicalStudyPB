@@ -14,7 +14,7 @@ import org.springframework.data.repository.query.Param;
  * Repositório responsável pelas consultas de visitas agendadas.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 13/11/2026
  */
 public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, Long> {
@@ -25,7 +25,7 @@ public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, 
      * @param visitaId identificador da visita
      * @param participanteId identificador da conta participante
      * @return identificador do estudo, ou resultado vazio
-     * @since 1.0
+     * @since 2.0
      */
     @Query("""
             SELECT p.estudo.id FROM VisitaAgendada v JOIN v.participacao p
@@ -36,15 +36,15 @@ public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, 
             @Param("participanteId") Long participanteId);
 
     /**
-    * Verifica se uma visita prevista já possui agendamento
-    * em determinada situação para uma participação.
-    *
-    * @param participacaoId identificador da participação
-    * @param visitaPrevistaId identificador da visita prevista
-    * @param situacao situação da visita
-    * @return true se existir agendamento correspondente
-    * @since 1.0
-    */
+     * Verifica se uma visita prevista já possui agendamento
+     * em determinada situação para uma participação.
+     *
+     * @param participacaoId identificador da participação
+     * @param visitaPrevistaId identificador da visita prevista
+     * @param situacao situação da visita
+     * @return true se existir agendamento correspondente
+     * @since 2.0
+     */
     boolean existsByParticipacaoIdAndVisitaPrevistaIdAndSituacao(
             Long participacaoId,
             Long visitaPrevistaId,
@@ -56,7 +56,7 @@ public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, 
      * @param participacaoId identificador da participação
      * @param situacao situação procurada
      * @return visitas encontradas, ou lista vazia
-     * @since 1.1
+     * @since 2.0
      */
     List<VisitaAgendada> findByParticipacao_IdAndSituacao(
             Long participacaoId, SituacaoVisita situacao);
@@ -67,7 +67,7 @@ public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, 
      *
      * @param participacaoId identificador da participação
      * @return lista de visitas ordenadas por data, hora e ID
-     * @since 1.0
+     * @since 2.0
      */
     @Query("""
             SELECT v FROM VisitaAgendada v
@@ -85,7 +85,7 @@ public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, 
      * @param estudoId identificador do estudo
      * @param situacao situação das visitas
      * @return quantidade de visitas encontradas
-     * @since 1.0
+     * @since 2.0
      */
     long countByParticipacao_Estudo_IdAndSituacao(
             Long estudoId, SituacaoVisita situacao);
@@ -97,7 +97,7 @@ public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, 
      * @param estudoId identificador do estudo
      * @param situacao situação das visitas
      * @return IDs dos participantes encontrados, em ordem crescente
-     * @since 1.0
+     * @since 2.0
      */
     @Query("""
             SELECT DISTINCT participante.id
@@ -121,7 +121,7 @@ public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, 
      * @param situacao situação procurada, normalmente AGENDADA
      * @param inicio instante inicial de consulta
      * @return visitas da mais próxima para a mais distante
-     * @since 1.1
+     * @since 2.0
      */
     @Query("""
             SELECT v FROM VisitaAgendada v
@@ -144,7 +144,7 @@ public interface VisitaAgendadaRepository extends JpaRepository<VisitaAgendada, 
      * @param participacaoIds participações da conta autenticada
      * @param situacoes situações que fazem parte do histórico
      * @return visitas da mais recente para a mais antiga
-     * @since 1.1
+     * @since 2.0
      */
     @Query("""
             SELECT v FROM VisitaAgendada v

@@ -21,10 +21,11 @@ import java.util.Objects;
  * Registra o pedido do participante para sair de um estudo; não processa a retirada sozinho.
  *
  * <p>A retirada em si é feita pelo coordenador com a operação do RF16
- * ({@link Participacao#registrarRetirada}), e só então o pedido passa a {@code CONCLUIDA}.
+ * ({@link Participação#registrarRetirada}), e só então o pedido passa a {@code CONCLUIDA}.
  * Não existe recusa da retirada voluntária.</p>
+ *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 25/11/2026
  */
 @Entity
@@ -56,12 +57,14 @@ public class SolicitacaoRetirada {
     @Column(name = "encerrada_em")
     private Instant encerradaEm;
 
-    /** Construtor protegido utilizado pelo JPA. */
+    /**
+     * Construtor protegido utilizado pelo JPA.
+     */
     protected SolicitacaoRetirada() {
     }
 
     /**
-     * Cria o pedido PENDENTE a partir de dados já validados pelo serviço.
+     * Cria o pedido Pendente a partir de dados já validados pelo serviço.
      *
      * <p>O motivo é opcional; um texto só com espaços é tratado como ausente.</p>
      *
@@ -77,29 +80,36 @@ public class SolicitacaoRetirada {
 
     // <-------------------CONSULTA DOS DADOS------------------->
 
+
     public Long getId() {
         return id;
     }
+
 
     public Participacao getParticipacao() {
         return participacao;
     }
 
+
     public String getMotivo() {
         return motivo;
     }
+
 
     public SituacaoSolicitacao getSituacao() {
         return situacao;
     }
 
+
     public Instant getSolicitadaEm() {
         return solicitadaEm;
     }
 
+
     public Usuario getRespondidaPor() {
         return respondidaPor;
     }
+
 
     public Instant getEncerradaEm() {
         return encerradaEm;
@@ -112,6 +122,8 @@ public class SolicitacaoRetirada {
      *
      * @param responsavel coordenador que efetivou a retirada
      * @param encerradaEm instante da conclusão
+     * @throws RegraNegocioException se o pedido não estiver pendente
+     * @since 2.0
      */
     public void concluir(Usuario responsavel, Instant encerradaEm) {
         if (situacao != SituacaoSolicitacao.PENDENTE) {

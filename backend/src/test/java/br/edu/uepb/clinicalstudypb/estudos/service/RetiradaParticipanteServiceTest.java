@@ -56,7 +56,7 @@ import br.edu.uepb.clinicalstudypb.usuarios.Usuario;
  * Testa as regras do registro de retirada de participantes.
  *
  * @author Georis
- * @version 1.0
+ * @version 2.0
  * @since 16/11/2026
  */
 @ExtendWith(MockitoExtension.class)
@@ -77,6 +77,11 @@ class RetiradaParticipanteServiceTest {
     private UsuarioAutenticado coordenador;
 
     // <-------------------PREPARAÇÃO DOS CENÁRIOS------------------->
+    /**
+     * Prepara contas, estudos e vínculos necessários às requisições do teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void prepararDados() {
         LocalDate hoje = LocalDate.now();
@@ -107,6 +112,12 @@ class RetiradaParticipanteServiceTest {
 
     // <-------------------CASOS DE SUCESSO------------------->
 
+    /**
+     * Registra retirada em recrutamento ou execução.
+     *
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
     void registraRetiradaEmRecrutamentoOuExecucao(EstadoEstudo estado) {
@@ -131,6 +142,11 @@ class RetiradaParticipanteServiceTest {
         assertThat(participacao.getSituacao()).isEqualTo(SituacaoParticipacao.RETIRADA);
     }
 
+    /**
+     * Cancela visitas pendentes e preserva visita finalizada.
+     *
+     * @since 2.0
+     */
     @Test
     void cancelaVisitasPendentesEPreservaVisitaFinalizada() {
         prepararVinculos();
@@ -158,6 +174,12 @@ class RetiradaParticipanteServiceTest {
         verify(visitasAgendadas).saveAll(List.of(pendente));
     }
 
+    /**
+     * Conclui o pedido com o motivo informado e registra a retirada da participação.
+     *
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"RECRUTAMENTO", "EXECUCAO"})
     void conclusaoDoPedidoUsaMotivoDoPedidoERegistraRetiradaCompleta(EstadoEstudo estado) {
@@ -200,6 +222,11 @@ class RetiradaParticipanteServiceTest {
         verify(participacoes).save(participacao);
     }
 
+    /**
+     * Conclusão sem motivo usa texto automático do RF-20.
+     *
+     * @since 2.0
+     */
     @Test
     void conclusaoSemMotivoUsaTextoAutomaticoDoRf20() {
         prepararConclusao(null);
@@ -216,6 +243,11 @@ class RetiradaParticipanteServiceTest {
                 .isEqualTo("Retirada voluntária solicitada pelo participante");
     }
 
+    /**
+     * Cancela as solicitações de reagendamento pendentes vinculadas à participação.
+     *
+     * @since 2.0
+     */
     @Test
     void conclusaoCancelaPedidosDeReagendamentoPendenteConformeModelagem() {
         prepararConclusao(null);
@@ -236,6 +268,12 @@ class RetiradaParticipanteServiceTest {
         assertThat(reagendamento.getEncerradaEm()).isNotNull();
     }
 
+    /**
+     * Perfil não coordenador não acessa repositorios na conclusão.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "PARTICIPANTE"})
@@ -250,6 +288,11 @@ class RetiradaParticipanteServiceTest {
                 solicitacoesRetirada, solicitacoesReagendamento);
     }
 
+    /**
+     * Autenticação ausente não pode concluir solicitação.
+     *
+     * @since 2.0
+     */
     @Test
     void autenticacaoAusenteNaoPodeConcluirSolicitacao() {
         assertThatThrownBy(() -> servico.concluirSolicitacao(10L, 70L, null))
@@ -259,6 +302,11 @@ class RetiradaParticipanteServiceTest {
                 solicitacoesRetirada, solicitacoesReagendamento);
     }
 
+    /**
+     * Pedido de outro estudo recebe HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoDeOutroEstudoRecebe404() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -273,6 +321,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    /**
+     * Coordenador não vinculado recebe HTTP 404 na conclusão.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorNaoVinculadoRecebe404NaConclusao() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -286,6 +339,11 @@ class RetiradaParticipanteServiceTest {
                 solicitacoesReagendamento);
     }
 
+    /**
+     * Pedido já concluído não altera participação.
+     *
+     * @since 2.0
+     */
     @Test
     void pedidoJaConcluidoNaoAlteraParticipacao() {
         SolicitacaoRetirada pedido = prepararConclusao(null);
@@ -300,6 +358,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    /**
+     * Concluir a retirada novamente não altera o pedido, as visitas ou os reagendamentos.
+     *
+     * @since 2.0
+     */
     @Test
     void conclusaoComParticipacaoJaRetiradaNaoAlteraPedidoVisitasNemReagendamentos() {
         SolicitacaoRetirada pedido = prepararConclusao("Mudança de cidade");
@@ -321,6 +384,12 @@ class RetiradaParticipanteServiceTest {
         verify(participacoes, never()).save(any());
     }
 
+    /**
+     * Estudo em estado inválido impede conclusão.
+     *
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "ENCERRADO"})
     void estudoEmEstadoInvalidoImpedeConclusao(EstadoEstudo estado) {
@@ -336,6 +405,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas, solicitacoesReagendamento);
     }
 
+    /**
+     * Retirada direta conclui pedido pendente.
+     *
+     * @since 2.0
+     */
     @Test
     void retiradaDiretaConcluiPedidoPendente() {
         prepararVinculos();
@@ -356,6 +430,12 @@ class RetiradaParticipanteServiceTest {
         assertThat(pedido.getEncerradaEm()).isNotNull();
     }
 
+    /**
+     * Aceita motivo nos limites permitidos.
+     *
+     * @param tamanho comprimento do motivo submetido para validação
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(ints = {1, 500})
     void aceitaMotivoNosLimitesPermitidos(int tamanho) {
@@ -376,6 +456,12 @@ class RetiradaParticipanteServiceTest {
 
     // <-------------------REJEIÇÕES------------------->
 
+    /**
+     * Impede retirada em estado inválido.
+     *
+     * @param estado estado do estudo usado para parametrizar o teste
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = EstadoEstudo.class, names = {"PLANEJAMENTO", "ENCERRADO"})
     void impedeRetiradaEmEstadoInvalido(EstadoEstudo estado) {
@@ -392,6 +478,12 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas);
     }
 
+    /**
+     * Perfil sem permissão não pode registrar retirada.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @since 2.0
+     */
     @ParameterizedTest
     @EnumSource(value = PerfilUsuario.class,
             names = {"ADMINISTRADOR", "PESQUISADOR", "PARTICIPANTE"})
@@ -406,6 +498,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(estudos, participacoes, visitasAgendadas);
     }
 
+    /**
+     * Autenticação ausente não pode registrar retirada.
+     *
+     * @since 2.0
+     */
     @Test
     void autenticacaoAusenteNaoPodeRegistrarRetirada() {
         assertThatThrownBy(() -> servico.registrar(
@@ -415,6 +512,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(estudos, participacoes, visitasAgendadas);
     }
 
+    /**
+     * Coordenador não vinculado recebe HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void coordenadorNaoVinculadoRecebe404() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -429,6 +531,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(participacoes, visitasAgendadas);
     }
 
+    /**
+     * Participação de outro estudo recebe HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoDeOutroEstudoRecebe404() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -450,6 +557,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(visitasAgendadas);
     }
 
+    /**
+     * Participação inexistente recebe HTTP 404.
+     *
+     * @since 2.0
+     */
     @Test
     void participacaoInexistenteRecebe404() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
@@ -465,6 +577,11 @@ class RetiradaParticipanteServiceTest {
         verifyNoInteractions(visitasAgendadas);
     }
 
+    /**
+     * Retirada é irreversivel e impede segundo registro.
+     *
+     * @since 2.0
+     */
     @Test
     void retiradaEhIrreversivelEImpedeSegundoRegistro() {
         prepararVinculos();
@@ -482,6 +599,12 @@ class RetiradaParticipanteServiceTest {
         verify(participacoes, never()).save(any());
     }
 
+    /**
+     * Rejeita motivo vazio sem alterar participação.
+     *
+     * @param motivo motivo informado no pedido de retirada
+     * @since 2.0
+     */
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"   "})
@@ -499,6 +622,11 @@ class RetiradaParticipanteServiceTest {
         verify(participacoes, never()).save(any());
     }
 
+    /**
+     * Rejeita motivo acima do limite.
+     *
+     * @since 2.0
+     */
     @Test
     void rejeitaMotivoAcimaDoLimite() {
         prepararVinculos();
@@ -515,12 +643,24 @@ class RetiradaParticipanteServiceTest {
 
     // <-------------------APOIO AOS CENÁRIOS------------------->
 
+    /**
+     * Configura os vínculos entre estudo, participação, visita e usuário necessários ao cenário.
+     *
+     * @since 2.0
+     */
     private void prepararVinculos() {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
                 .thenReturn(Optional.of(estudo));
         when(participacoes.findById(20L)).thenReturn(Optional.of(participacao));
     }
 
+    /**
+     * Configura o estudo e a solicitação pendente para testar sua conclusão.
+     *
+     * @param motivo motivo informado no pedido de retirada
+     * @return pedido de retirada preparado para o fluxo de conclusão
+     * @since 2.0
+     */
     private SolicitacaoRetirada prepararConclusao(String motivo) {
         when(estudos.bloquearPorIdECoordenadorId(10L, 1L))
                 .thenReturn(Optional.of(estudo));
@@ -530,6 +670,13 @@ class RetiradaParticipanteServiceTest {
         return pedido;
     }
 
+    /**
+     * Cria uma solicitação de retirada vinculada à participação e com o motivo informado.
+     *
+     * @param motivo motivo informado no pedido de retirada
+     * @return solicitação de retirada persistida para o cenário
+     * @since 2.0
+     */
     private SolicitacaoRetirada pedido(String motivo) {
         SolicitacaoRetirada pedido = new SolicitacaoRetirada(
                 participacao, motivo, Instant.now());
@@ -537,6 +684,14 @@ class RetiradaParticipanteServiceTest {
         return pedido;
     }
 
+    /**
+     * Cria uma visita agendada vinculada à participação, com a data informada.
+     *
+     * @param id identificador atribuído à visita agendada
+     * @param dataHora instante de início da visita
+     * @return visita agendada vinculada à participação e à visita prevista
+     * @since 2.0
+     */
     private VisitaAgendada visita(Long id, Instant dataHora) {
         VisitaAgendada visita = new VisitaAgendada(
                 participacao, visitaPrevista, dataHora);

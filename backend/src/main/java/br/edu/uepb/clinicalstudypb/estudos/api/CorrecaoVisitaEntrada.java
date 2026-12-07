@@ -8,8 +8,11 @@ import jakarta.validation.constraints.Size;
 /**
  * Recebe os dados para corrigir a situação de uma visita.
  *
+ * @param situacao nova situação a ser registrada para a visita
+ * @param justificativa motivo obrigatório da correção, com até 500 caracteres
+ * @param motivo motivo associado à situação, com até 500 caracteres
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 15/11/2026
  */
 public record CorrecaoVisitaEntrada(
@@ -24,6 +27,13 @@ public record CorrecaoVisitaEntrada(
         @Size(max = 500, message = "O motivo deve ter no máximo 500 caracteres.")
         String motivo
 ) {
+    /**
+     * Normaliza a justificativa e o motivo recebidos.
+     *
+     * @param situacao nova situação a ser registrada para a visita
+     * @param justificativa motivo obrigatório da correção, com até 500 caracteres
+     * @param motivo motivo associado à situação, com até 500 caracteres
+     */
     public CorrecaoVisitaEntrada {
         if (justificativa != null) {
             justificativa = justificativa.strip();

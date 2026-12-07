@@ -14,6 +14,13 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 // <-------------------AVALIAÇÃO DE ELEGIBILIDADE------------------->
+/**
+ * Registra a avaliação de um candidato e o usuário responsável por realizá-la.
+ *
+ * @author Luiz
+ * @version 1.0
+ * @since 04/11/2026
+ */
 @Entity
 @Table(name = "avaliacoes_elegibilidade")
 public class AvaliacaoElegibilidade {
@@ -33,9 +40,18 @@ public class AvaliacaoElegibilidade {
     @Column(name = "avaliado_em", nullable = false)
     private LocalDateTime avaliadoEm;
 
+    /**
+     * Inicializa a entidade de avaliação de elegibilidade para uso pelo JPA.
+     */
     protected AvaliacaoElegibilidade() {
     }
 
+    /**
+     * Cria uma avaliação vinculada ao candidato e registra responsável e instante atual.
+     *
+     * @param candidato candidato cuja elegibilidade será avaliada
+     * @param avaliadoPor usuário que iniciou a avaliação
+     */
     public AvaliacaoElegibilidade(Candidato candidato, Usuario avaliadoPor) {
         this.candidato = candidato;
         this.avaliadoPor = avaliadoPor;
@@ -43,22 +59,32 @@ public class AvaliacaoElegibilidade {
     }
 
     // Atualiza quem realizou a última avaliação.
+    /**
+     * Atualiza o responsável e o instante da avaliação.
+     *
+     * @param avaliadoPor usuário que realizou a atualização da avaliação
+     * @since 1.0
+     */
     public void atualizarRegistro(Usuario avaliadoPor) {
         this.avaliadoPor = avaliadoPor;
         this.avaliadoEm = LocalDateTime.now();
     }
 
+
     public Long getId() {
         return id;
     }
+
 
     public Candidato getCandidato() {
         return candidato;
     }
 
+
     public Usuario getAvaliadoPor() {
         return avaliadoPor;
     }
+
 
     public LocalDateTime getAvaliadoEm() {
         return avaliadoEm;

@@ -40,7 +40,7 @@ import org.springframework.http.HttpStatus;
  * consultam somente os estudos aos quais estão vinculados.</p>
  *
  * @author Luiz
- * @version 1.1
+ * @version 2.0
  * @since 29/11/2026
  */
 @Service
@@ -255,6 +255,7 @@ public class EstudoService {
      * @param autenticado pesquisador conectado
      * @return entidade gerenciada com bloqueio até o fim da transação
      * @throws ResponseStatusException quando não há estudo próprio correspondente
+     * @since 1.0
      */
     private Estudo bloquearEstudoProprio(Long estudoId, UsuarioAutenticado autenticado) {
         return estudos.bloquearPorIdEResponsavelId(estudoId, autenticado.getId())
@@ -266,6 +267,7 @@ public class EstudoService {
      *
      * @param estudo estudo já bloqueado na transação
      * @throws RegraNegocioException quando faltar coordenador ou configuração válida
+     * @since 1.0
      */
     private void validarAberturaRecrutamento(Estudo estudo) {
         if (estudo.getCoordenador() == null) {
@@ -313,8 +315,8 @@ public class EstudoService {
      *
      * @param estudo estudo já bloqueado na transação
      * @throws RegraNegocioException quando houver inclusões antes da execução,
-     *         solicitações pendentes ou visitas agendadas durante a execução
-     * @since 1.1
+     * solicitações pendentes ou visitas agendadas durante a execução
+     * @since 1.0
      */
     private void validarEncerramento(Estudo estudo) {
         // Considera todo o histórico de inclusões, mesmo se houver retirada depois

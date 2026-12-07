@@ -9,10 +9,10 @@ import jakarta.validation.constraints.Size;
 /**
  * Recebe as credenciais sem expor a entidade de usuário no contrato HTTP.
  *
- * @author Georis
- * @version 1.0
  * @param email endereço de acesso da conta
  * @param senha senha informada, que nunca deve ser registrada em logs
+ * @author Georis
+ * @version 1.0
  * @since 21/10/2026
  */
 public record LoginEntrada(

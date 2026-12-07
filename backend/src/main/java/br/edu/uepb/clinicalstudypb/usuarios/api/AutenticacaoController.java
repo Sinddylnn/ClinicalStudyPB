@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
  * {@code POST /auth/logout}, invalidando a sessão no servidor.</p>
  *
  * @author Georis
- * @version 1.1
+ * @version 2.0
  * @since 21/10/2026
  */
 @RestController
@@ -164,7 +164,7 @@ public class AutenticacaoController {
      * @return dados públicos da conta após a troca
      * @throws br.edu.uepb.clinicalstudypb.compartilhado.erro.RegraNegocioException
      *         se a senha atual não conferir ou a nova senha for inválida ou igual à atual
-     * @since 1.1
+     * @since 2.0
      */
     @PutMapping("/senha")
     @Operation(summary = "Alterar a própria senha", description = "Disponível para todos os perfis, "

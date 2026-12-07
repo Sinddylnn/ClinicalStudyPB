@@ -59,6 +59,7 @@ class EstudoEstadoPersistenciaIT {
      * Aponta exclusivamente para as credenciais do banco de testes.
      *
      * @param propriedades registro de configuração do contexto
+     * @since 1.0
      */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
@@ -67,7 +68,11 @@ class EstudoEstadoPersistenciaIT {
         propriedades.add("spring.datasource.password", () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
-    /** Persiste o fluxo completo e preserva o recrutamento quando uma condição falha. */
+    /**
+     * Persiste o fluxo completo e preserva o recrutamento quando uma condição falha.
+     *
+     * @since 1.0
+     */
     @Test
     void persisteFluxoPrincipalERejeitaEncerramentoComInclusao() {
         Cenario c = preparar(true);
@@ -92,7 +97,11 @@ class EstudoEstadoPersistenciaIT {
         conferirPersistido(c, EstadoEstudo.ENCERRADO, null);
     }
 
-    /** Salva o motivo nos dois encerramentos antecipados e bloqueia a troca de coordenador. */
+    /**
+     * Salva o motivo nos dois encerramentos antecipados e bloqueia a troca de coordenador.
+     *
+     * @since 1.0
+     */
     @Test
     void persisteEncerramentosAntecipadosEProtegeCoordenador() {
         for (boolean recrutar : new boolean[]{false, true}) {
@@ -114,7 +123,11 @@ class EstudoEstadoPersistenciaIT {
         }
     }
 
-    /** Confere a consulta real de visitas sem atividade e o protocolo com intervalos na ordem. */
+    /**
+     * Confere a consulta real de visitas sem atividade e o protocolo com intervalos na ordem.
+     *
+     * @since 1.0
+     */
     @Test
     void consultaAtividadesReaisAntesDeAbrirRecrutamento() {
         Cenario c = preparar(false);
@@ -133,6 +146,7 @@ class EstudoEstadoPersistenciaIT {
      * Mostra que a atribuição espera a transação concorrente e lê o estado já encerrado.
      *
      * @throws Exception se o controle das tarefas concorrentes falhar
+     * @since 1.0
      */
     @Test
     void bloqueioImpedeTrocaDeCoordenadorDuranteEncerramento() throws Exception {
@@ -176,6 +190,7 @@ class EstudoEstadoPersistenciaIT {
      * Aplica as migrações novas sobre V4 e preserva os estudos existentes.
      *
      * @throws Exception se a conexão ou a migração falhar
+     * @since 1.0
      */
     @Test
     void evoluiBancoV4SemApagarEstudos() throws Exception {
@@ -214,6 +229,7 @@ class EstudoEstadoPersistenciaIT {
      *
      * @param atividadeFinal se a última visita também recebe uma atividade
      * @return identificadores persistidos e identidade do responsável
+     * @since 1.0
      */
     private Cenario preparar(boolean atividadeFinal) {
         return tx().execute(status -> {
@@ -243,6 +259,7 @@ class EstudoEstadoPersistenciaIT {
      *
      * @param perfil papel necessário ao cenário
      * @return conta persistida na transação atual
+     * @since 1.0
      */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario conta = new Usuario("Teste", UUID.randomUUID() + "@example.test", "hash-ficticio", perfil);
@@ -256,6 +273,7 @@ class EstudoEstadoPersistenciaIT {
      * @param c cenário persistido
      * @param destino estado solicitado
      * @param motivo justificativa opcional
+     * @since 1.0
      */
     private void mudar(Cenario c, EstadoEstudo destino, String motivo) {
         servico.alterarEstado(c.estudoId(), new AlteracaoEstadoEntrada(destino, motivo), c.identidade());
@@ -267,6 +285,7 @@ class EstudoEstadoPersistenciaIT {
      * @param c cenário persistido
      * @param estado estado esperado após o commit ou rollback
      * @param motivo justificativa esperada
+     * @since 1.0
      */
     private void conferirPersistido(Cenario c, EstadoEstudo estado, String motivo) {
         tx().executeWithoutResult(status -> {
@@ -276,7 +295,10 @@ class EstudoEstadoPersistenciaIT {
         });
     }
 
-    /** @return executor de uma transação independente para preparar ou conferir dados */
+    /**
+     * @return executor de uma transação independente para preparar ou conferir dados
+     * @since 1.0
+     */
     private TransactionTemplate tx() {
         return new TransactionTemplate(transacoes);
     }
@@ -285,6 +307,7 @@ class EstudoEstadoPersistenciaIT {
      * Aguarda a liberação do cenário sem permitir uma espera indefinida.
      *
      * @param sinal evento que permite concluir a transação
+     * @since 1.0
      */
     private void aguardar(CountDownLatch sinal) {
         try {
@@ -297,12 +320,26 @@ class EstudoEstadoPersistenciaIT {
         }
     }
 
-    /** Identificadores mínimos utilizados entre transações distintas. */
+    /**
+     * Identificadores mínimos utilizados entre transações distintas.
+     *
+     * @param estudoId identificador do estudo
+     * @param coordenadorId identificador do coordenador
+     * @param visitaId identificador da visita
+     * @param identidade identidade autenticada do pesquisador do cenário
+     * @author Georis
+     * @version 1.0
+     * @since 29/10/2026
+     */
     private record Cenario(Long estudoId, Long coordenadorId, Long visitaId, UsuarioAutenticado identidade) { }
 
     // <-------------------PROTOCOLO CONFIGURADO PELOS SERVIÇOS------------------->
 
-    /** Confere edições, remoções e recrutamento por consultas após cada commit. */
+    /**
+     * Confere edições, remoções e recrutamento por consultas após cada commit.
+     *
+     * @since 1.0
+     */
     @Test
     void configuraProtocoloPersisteEdicoesERemocoesAntesDeRecrutar() {
         Cenario c = tx().execute(status -> {

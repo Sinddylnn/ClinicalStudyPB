@@ -54,12 +54,26 @@ public class CandidatoController {
 
     private final CandidatoService candidatos;
 
+    /**
+     * Inicializa o controller com o serviço de candidatos.
+     *
+     * @param candidatos serviço que cadastra e lista candidatos
+     */
     public CandidatoController(CandidatoService candidatos) {
         this.candidatos = candidatos;
     }
 
     // <-------------------CADASTRO------------------->
 
+    /**
+     * Cadastra um candidato em estudo em recrutamento pelo coordenador vinculado.
+     *
+     * @param estudoId identificador do estudo
+     * @param entrada nome e e-mail do candidato
+     * @param autenticado coordenador vinculado ao estudo
+     * @return dados do candidato cadastrado
+     * @since 1.0
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
@@ -100,6 +114,14 @@ public class CandidatoController {
 
     // <-------------------LISTAGEM------------------->
 
+    /**
+     * Lista os candidatos de um estudo acessível ao usuário autenticado.
+     *
+     * @param estudoId identificador do estudo
+     * @param autenticado pesquisador responsável ou coordenador vinculado
+     * @return candidatos ordenados pelo identificador, ou lista vazia
+     * @since 1.0
+     */
     @GetMapping
     @Operation(
             summary = "Listar candidatos",

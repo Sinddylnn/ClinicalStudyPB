@@ -44,7 +44,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Confere a concorrência entre respostas ao reagendamento e a retirada no PostgreSQL.
  *
  * @author Luiz
- * @version 1.0
+ * @version 2.0
  * @since 28/11/2026
  */
 @SpringBootTest
@@ -69,6 +69,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
     private Instant outraData;
     private Instant confirmacao;
 
+    /**
+     * Configura a conexão e o schema do banco utilizados pelo teste de persistência.
+     *
+     * @param propriedades propriedades de configuração
+     * @since 2.0
+     */
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry propriedades) {
         propriedades.add("spring.datasource.url",
@@ -79,6 +85,11 @@ class SolicitacaoReagendamentoConcorrenciaIT {
                 () -> System.getenv("CLINICALSTUDYPB_TEST_DB_PASSWORD"));
     }
 
+    /**
+     * Prepara os dados, usuários e vínculos necessários ao cenário de teste.
+     *
+     * @since 2.0
+     */
     @BeforeEach
     void preparar() {
         transacao = new TransactionTemplate(gerenteDeTransacao);
@@ -138,6 +149,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         });
     }
 
+    /**
+     * Encerra o executor e remove os registros criados pelo teste.
+     *
+     * @throws InterruptedException se a thread for interrompida durante a espera pelo encerramento do executor
+     * @since 2.0
+     */
     @AfterEach
     void limpar() throws InterruptedException {
         encerrarExecutor();
@@ -190,6 +207,11 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         ids = null;
     }
 
+    /**
+     * Somente uma aprovação simultânea altera a visita.
+     *
+     * @since 2.0
+     */
     @Test
     void somenteUmaAprovacaoSimultaneaAlteraAVisita() throws Exception {
         List<String> resultados = disputar(
@@ -208,6 +230,11 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         });
     }
 
+    /**
+     * Aprovação e recusa simultâneas não sobrescrevem resposta.
+     *
+     * @since 2.0
+     */
     @Test
     void aprovacaoERecusaSimultaneasNaoSobrescrevemResposta() throws Exception {
         List<String> resultados = disputar(
@@ -227,6 +254,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         });
     }
 
+    /**
+     * Preserva o estado final quando a resposta ao pedido concorre com a retirada.
+     *
+     * @param aprovar indica se a operação concorrente deve aprovar ou recusar o pedido
+     * @since 2.0
+     */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void respostaConcorrenteComRetiradaPreservaEstadoFinal(boolean aprovar) throws Exception {
@@ -259,17 +292,38 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         });
     }
 
+    /**
+     * Aprova o pedido de reagendamento do cenário e devolve a situação resultante.
+     *
+     * @param data data e hora aprovadas para a visita reagendada
+     * @return situação retornada após a tentativa concorrente de aprovação
+     * @since 2.0
+     */
     private String aprovar(Instant data) {
         return reagendamentos.aprovar(ids.estudoId, ids.pedidoId,
                 new AprovacaoReagendamentoEntrada(data), autenticado).situacao().name();
     }
 
+    /**
+     * Recusa o pedido de reagendamento do cenário e devolve a situação resultante.
+     *
+     * @return situação retornada após a tentativa concorrente de recusa
+     * @since 2.0
+     */
     private String recusar() {
         return reagendamentos.recusar(ids.estudoId, ids.pedidoId,
                 new RecusaReagendamentoEntrada("Sem disponibilidade"), autenticado).situacao().name();
     }
 
     // Cada chamada ocorre em uma thread própria e usa a transação do serviço.
+    /**
+     * Sincroniza e executa duas operações concorrentes, devolvendo os resultados de ambas.
+     *
+     * @param primeira primeira operação submetida à disputa concorrente
+     * @param segunda segunda operação submetida à disputa concorrente
+     * @return resultados das operações submetidas à disputa concorrente
+     * @since 2.0
+     */
     private List<String> disputar(Callable<String> primeira, Callable<String> segunda)
             throws Exception {
         CyclicBarrier barreira = new CyclicBarrier(2);
@@ -283,6 +337,14 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         }
     }
 
+    /**
+     * Aguarda a barreira e executa a operação concorrente, devolvendo o código da regra de negócio quando lançada.
+     *
+     * @param barreira barreira usada para iniciar as operações concorrentes juntas
+     * @param operacao operação executada pela thread concorrente
+     * @return valor devolvido pela operação concorrente ou código da {@link RegraNegocioException} capturada
+     * @since 2.0
+     */
     private String executar(CyclicBarrier barreira, Callable<String> operacao)
             throws Exception {
         barreira.await(30, TimeUnit.SECONDS);
@@ -293,6 +355,13 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         }
     }
 
+    /**
+     * Verifica a situação persistida do pedido de reagendamento após as operações concorrentes.
+     *
+     * @param situacao situação esperada para a solicitação de reagendamento
+     * @return pedido persistido após a transição para a situação informada
+     * @since 2.0
+     */
     private SolicitacaoReagendamento conferirPedido(SituacaoSolicitacao situacao) {
         SolicitacaoReagendamento pedido = entidades.find(SolicitacaoReagendamento.class, ids.pedidoId);
         assertThat(pedido).isNotNull();
@@ -312,6 +381,15 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         return pedido;
     }
 
+    /**
+     * Verifica a data, a situação e a confirmação de presença persistidas na visita.
+     *
+     * @param pedido solicitação de reagendamento cuja visita será conferida
+     * @param data data e hora esperadas para a visita
+     * @param situacao situação esperada para a visita
+     * @param presenca instante em que a presença foi confirmada
+     * @since 2.0
+     */
     private void conferirVisita(SolicitacaoReagendamento pedido, Instant data,
             SituacaoVisita situacao, Instant presenca) {
         VisitaAgendada visita = pedido.getVisitaAgendada();
@@ -325,6 +403,13 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         assertThat(total).isEqualTo(1L);
     }
 
+    /**
+     * Cria uma conta de teste com o perfil informado.
+     *
+     * @param perfil perfil atribuído à conta usada no cenário
+     * @return conta persistida com o perfil informado para o teste
+     * @since 2.0
+     */
     private Usuario conta(PerfilUsuario perfil) {
         Usuario usuario = new Usuario(
                 "Teste " + perfil,
@@ -335,6 +420,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         return usuario;
     }
 
+    /**
+     * Remove do banco a conta identificada, quando o identificador está disponível.
+     *
+     * @param usuarioId identificador da conta a remover do banco de teste
+     * @since 2.0
+     */
     private void apagarUsuario(Long usuarioId) {
         if (usuarioId != null) {
             entidades.createNativeQuery("DELETE FROM usuarios WHERE id = :id")
@@ -343,6 +434,12 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         }
     }
 
+    /**
+     * Interrompe o executor de operações concorrentes e aguarda seu encerramento.
+     *
+     * @throws InterruptedException se a thread for interrompida durante a espera pelo encerramento do executor
+     * @since 2.0
+     */
     private void encerrarExecutor() throws InterruptedException {
         if (executor == null) {
             return;
@@ -354,6 +451,13 @@ class SolicitacaoReagendamentoConcorrenciaIT {
         executor = null;
     }
 
+    /**
+     * Armazena os identificadores do estudo, do coordenador, da participação, da visita e do pedido concorrente.
+     *
+     * @author Luiz
+     * @version 2.0
+     * @since 28/11/2026
+     */
     private static class CenarioIds {
         private Long pesquisadorId;
         private Long coordenadorId;
