@@ -45,7 +45,7 @@ releases/release2/evidencias/backend/
 │   └── resumo-cobertura-terminal-sprint04.png
 └── postman/
     ├── rf12/ ... rf18/     (prints 01-rfXX-descricao.png)
-    ├── rf21/ e rf22/       (painel e relatório, prints 01-rfXX-descricao.png)
+    ├── rf19/, rf20/, rf21/ e rf22/       (pedidos do participante, painel e relatório, prints 01-rfXX-descricao.png)
     ├── runner/             (prints da execução completa)
     └── relatorio-execucao.md     
 ```
@@ -113,11 +113,11 @@ As capturas mostram as respostas reais, com tokens ocultados. O PDF da RF22 tem 
 
 ## 7. Postman
 
-A coleção `docs/postman/ClinicalStudyPB.postman_collection.json` reúne as pastas **1 a 7 e 13** (Release 1) e as pastas **8 a 12** (**RF12 a RF22** e sessão do app), com 180 requisições e 282 testes.
+A coleção `docs/postman/ClinicalStudyPB.postman_collection.json` reúne as pastas **1 a 7 e 14** (Release 1) e as pastas **8 a 13** (**RF12 a RF22** e sessão do app), com 270 requisições e 499 testes.
 
 | Item | Como fazer |
 |---|---|
-| Coleção | Manter atualizadas em `docs/postman/ClinicalStudyPB.postman_collection.json` as pastas da Release 2 (pastas **8 a 12**, cobrindo agendamento, situação/correção, resultados, histórico, retirada, consultas do participante, painel e relatório) |
+| Coleção | Manter atualizadas em `docs/postman/ClinicalStudyPB.postman_collection.json` as pastas da Release 2 (pastas **8 a 13**, cobrindo agendamento, situação/correção, resultados, histórico, retirada, consultas do participante, pedidos do participante, painel e relatório) |
 | Execução | Importar a coleção e o ambiente `Local` (`docs/postman/Local.postman_environment.json`); cada pasta faz o login do perfil de que precisa e a coleção não depende de IDs fixos. |
 | Prints por requisito | Runner mostrando a pasta do requisito, em `postman/rfXX/`, com o nome `01-rfXX-descricao.png` |
 | Execução completa | Print do Runner com a execução em `postman/runner/` |
@@ -133,6 +133,8 @@ Rotas cobertas:
 | RF15 | `GET /estudos/{estudoId}/participacoes/{participacaoId}/historico` |
 | RF16 | `POST /estudos/{estudoId}/participacoes/{participacaoId}/retirada` |
 | RF17 e RF18 | `GET /participante/estudos`, `/participante/visitas/proximas` e `/participante/visitas/historico` |
+| RF19 | `POST /participante/visitas/{visitaId}/confirmacao` e `/reagendamentos`; `GET` e `POST .../solicitacoes-reagendamento` (listar, `/aprovacao` e `/recusa`) |
+| RF20 | `POST /participante/estudos/{estudoId}/retirada-solicitacoes`; `GET` e `POST .../solicitacoes-retirada` (listar e `/conclusao`) |
 | RF21 | `GET /estudos/{estudoId}/indicadores` |
 | RF22 | `GET /estudos/{estudoId}/relatorio` |
 
