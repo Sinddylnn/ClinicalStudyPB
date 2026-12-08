@@ -83,6 +83,10 @@ export function definirAoExpirar(fn: (() => void) | null) {
   aoExpirar = fn;
 }
 
+let aoExigirTrocaSenha: (() => Promise<void>) | null = null;
+export function definirAoExigirTrocaSenha(fn: (() => Promise<void>) | null) {
+  aoExigirTrocaSenha = fn;
+}
 
 export async function requisitar(caminho: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetchComTimeout(`${API_URL}${caminho}`, {
@@ -91,6 +95,12 @@ export async function requisitar(caminho: string, init: RequestInit = {}): Promi
     headers: { Accept: 'application/json', ...(init.headers as Record<string, string>) },
   });
   if (res.status === 401) aoExpirar?.();
+  if (res.status === 403 && aoExigirTrocaSenha) {
+    const erro = await res.clone().json().catch(() => null);
+    if (erro?.codigo === 'TROCA_SENHA_OBRIGATORIA') {
+      await aoExigirTrocaSenha?.();
+    }
+  }
   return res;
 }
 

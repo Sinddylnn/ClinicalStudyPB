@@ -13,11 +13,13 @@ jest.mock('expo-splash-screen', () => ({
   hideAsync: jest.fn(),
 }));
 
-// Simula um participante já logado: com as rotas protegidas, o app abriria no login
+let mockTrocaObrigatoria = false;
+
+// Simula a sessão recebida pelo layout depois da restauração.
 jest.mock('../../contexts/AuthContext', () => ({
   AuthProvider: ({ children }: any) => children,
   useAuth: () => ({
-    sessao: { id: 1, nome: 'Maria Souza', email: 'maria.souza@exemplo.com', perfil: 'PARTICIPANTE', deveTrocarSenha: false },
+    sessao: { id: 1, nome: 'Maria Souza', email: 'maria.souza@exemplo.com', perfil: 'PARTICIPANTE', deveTrocarSenha: mockTrocaObrigatoria },
     autenticado: true,
     restaurando: false,
     alterarSenha: jest.fn(async () => undefined),
@@ -37,6 +39,19 @@ jest.mock('../../services/participanteService', () => ({
 jest.setTimeout(30000);
 
 const APP = './app';
+
+it('bloqueia as abas quando a sessão restaurada exige troca de senha', async () => {
+  mockTrocaObrigatoria = true;
+  try {
+    await renderRouter(APP);
+
+    expect(screen.getByText('Altere sua senha para acessar o aplicativo.')).toBeTruthy();
+    expect(screen.queryByText('Início')).toBeNull();
+    expect(screen.queryByText('Perfil')).toBeNull();
+  } finally {
+    mockTrocaObrigatoria = false;
+  }
+});
 
 describe('Estrutura inicial do app (Sprint 1)', () => {
   it('exibe os elementos principais da tela Início', async () => {

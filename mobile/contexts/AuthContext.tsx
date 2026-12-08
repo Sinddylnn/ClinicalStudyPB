@@ -38,6 +38,7 @@ export function useAuth(): AuthContextValue {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [sessao, setSessao] = useState<Sessao | null>(null);
+  const [restaurando, setRestaurando] = useState(true);
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
   const sessaoRef = useRef<Sessao | null>(null);
@@ -50,9 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAviso('SESSAO_EXPIRADA');
   }, []);
 
-  const entrar = useCallback(async (email: string, senha: string) => {
-    const novaSessao = await auth.login(email, senha);
-
+  const aceitar = useCallback((novaSessao: Sessao) => {
     if (novaSessao.perfil !== 'PARTICIPANTE') {
       auth.logout().catch(() => {
         // Se o logout falhar, a sessão no servidor expira por inatividade.
@@ -65,6 +64,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAviso(null);
     setSessao(novaSessao);
   }, []);
+
+  const entrar = useCallback(async (email: string, senha: string) => {
+    aceitar(await auth.login(email, senha));
+  }, [aceitar]);
+
+  const reconsultarSessao = useCallback(async () => {
+    const sessaoInicial = sessaoRef.current;
+    if (!sessaoInicial) return;
+
+    try {
+      const atual = await auth.consultarSessao();
+      if (sessaoRef.current !== sessaoInicial) return;
+
+      if (atual) aceitar(atual);
+      else expirar();
+    } catch {
+      // Uma falha na consulta mantém a sessão local.
+    }
+  }, [aceitar, expirar]);
 
   const alterarSenha = useCallback(
     async (senhaAtual: string, novaSenha: string) => {
@@ -101,6 +119,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => auth.definirAoExpirar(null);
   }, [expirar]);
 
+  useEffect(() => {
+    auth.definirAoExigirTrocaSenha(reconsultarSessao);
+
+    return () => auth.definirAoExigirTrocaSenha(null);
+  }, [reconsultarSessao]);
+
+  useEffect(() => {
+    let ativo = true;
+
+    auth.consultarSessao()
+      .then((atual) => {
+        if (ativo && atual) aceitar(atual);
+      })
+      .catch(() => {
+        // Se a consulta falhar, o aplicativo mostra o login.
+      })
+      .finally(() => {
+        if (ativo) setRestaurando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [aceitar]);
+
   // Verifica a sessão em uso quando o app volta ao primeiro plano.
   useEffect(() => {
     if (!sessao) return;
@@ -126,14 +169,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       sessao,
       autenticado: sessao !== null,
-      restaurando: false,
+      restaurando,
       aviso,
       entrar,
       alterarSenha,
       sair,
       limparAviso,
     }),
-    [sessao, aviso, entrar, alterarSenha, sair, limparAviso],
+    [sessao, restaurando, aviso, entrar, alterarSenha, sair, limparAviso],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

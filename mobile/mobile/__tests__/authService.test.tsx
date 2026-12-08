@@ -15,6 +15,7 @@ function resposta(status: number, corpo: unknown): Response {
     ok: status >= 200 && status < 300,
     status,
     json: async () => corpo,
+    clone: () => resposta(status, corpo),
   } as Response;
 }
 
@@ -26,7 +27,24 @@ function prepararFetch() {
 
 afterEach(() => {
   auth.definirAoExpirar(null);
+  auth.definirAoExigirTrocaSenha(null);
   jest.restoreAllMocks();
+});
+
+it.each([
+  ['TROCA_SENHA_OBRIGATORIA', 1],
+  ['ACESSO_NEGADO', 0],
+  ['CSRF_INVALIDO', 0],
+])('trata o 403 %s e preserva o corpo para o serviço', async (codigo, chamadas) => {
+  const aoExigirTrocaSenha = jest.fn(async () => undefined);
+  auth.definirAoExigirTrocaSenha(aoExigirTrocaSenha);
+  jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(resposta(403, { codigo }));
+
+  const res = await auth.requisitar('/participante/estudos');
+
+  expect(aoExigirTrocaSenha).toHaveBeenCalledTimes(chamadas);
+  expect(res.status).toBe(403);
+  await expect(res.json()).resolves.toEqual({ codigo });
 });
 
 it('busca o CSRF e envia o PUT com credenciais e as senhas digitadas', async () => {

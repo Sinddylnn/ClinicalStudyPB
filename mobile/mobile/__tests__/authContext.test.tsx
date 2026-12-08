@@ -10,6 +10,7 @@ jest.mock('../../services/authService', () => ({
   logout: jest.fn(),
   consultarSessao: jest.fn(),
   definirAoExpirar: jest.fn(),
+  definirAoExigirTrocaSenha: jest.fn(),
 }));
 
 const authMock = auth as jest.Mocked<typeof auth>;
@@ -40,6 +41,8 @@ describe('Sessão do participante (AuthProvider)', () => {
     authMock.alterarSenha.mockReset();
     authMock.logout.mockReset();
     authMock.consultarSessao.mockReset();
+    authMock.consultarSessao.mockResolvedValue(null);
+    authMock.definirAoExigirTrocaSenha.mockClear();
     authMock.logout.mockResolvedValue(undefined);
   });
 
@@ -102,16 +105,51 @@ describe('Sessão do participante (AuthProvider)', () => {
     expect(result.current.sessao).toBeNull();
   });
 
-  it('inicia sem sessão e sem consultar a sessão anterior', async () => {
-    authMock.consultarSessao.mockResolvedValue(PARTICIPANTE);
+  it('inicia sem autenticação quando o servidor não tem sessão ativa', async () => {
     const { result } = await montar();
 
     expect(result.current.restaurando).toBe(false);
     expect(result.current.autenticado).toBe(false);
     expect(result.current.sessao).toBeNull();
     expect(result.current.aviso).toBeNull();
-    expect(authMock.consultarSessao).not.toHaveBeenCalled();
+    expect(authMock.consultarSessao).toHaveBeenCalledTimes(1);
     expect(authMock.logout).not.toHaveBeenCalled();
+  });
+
+  it('restaura a sessão da participante com a troca obrigatória pendente', async () => {
+    const sessaoPendente = { ...PARTICIPANTE, deveTrocarSenha: true };
+    authMock.consultarSessao.mockResolvedValue(sessaoPendente);
+    const { result } = await montar();
+
+    expect(result.current.restaurando).toBe(false);
+    expect(result.current.autenticado).toBe(true);
+    expect(result.current.sessao).toEqual(sessaoPendente);
+    expect(authMock.login).not.toHaveBeenCalled();
+  });
+
+  it('recusa a sessão recuperada de outro perfil', async () => {
+    authMock.consultarSessao.mockResolvedValue(COORDENADOR);
+    const { result } = await montar();
+
+    expect(result.current.restaurando).toBe(false);
+    expect(result.current.autenticado).toBe(false);
+    expect(result.current.aviso).toBe('PERFIL_NAO_PARTICIPANTE');
+    expect(authMock.logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('reconsulta a sessão quando um serviço sinaliza troca obrigatória', async () => {
+    authMock.consultarSessao.mockResolvedValueOnce(PARTICIPANTE);
+    const { result } = await montar();
+    const sessaoPendente = { ...PARTICIPANTE, deveTrocarSenha: true };
+    authMock.consultarSessao.mockResolvedValueOnce(sessaoPendente);
+    const [aoExigirTrocaSenha] = authMock.definirAoExigirTrocaSenha.mock.calls[0];
+
+    await act(async () => {
+      await aoExigirTrocaSenha?.();
+    });
+
+    expect(authMock.consultarSessao).toHaveBeenCalledTimes(2);
+    expect(result.current.sessao).toEqual(sessaoPendente);
   });
 
   it('atualiza a sessão após a troca obrigatória, mantendo a participante autenticada', async () => {
