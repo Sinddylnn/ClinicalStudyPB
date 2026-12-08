@@ -14,7 +14,7 @@ export type EstudoParticipante = {
   dataFim: string; // AAAA-MM-DD
   situacaoParticipacao: SituacaoParticipacao;
   dataInclusao?: string | null; // instante ISO (Instant)
-  dataRetirada?: string | null; // a API ainda não envia: pedido ao backend (task 4058)
+  dataRetirada?: string | null; // instante ISO; null enquanto a participação está ativa
   solicitacoesRetirada?: PedidoRetirada[];
 };
 

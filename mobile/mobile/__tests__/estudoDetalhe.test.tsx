@@ -213,4 +213,20 @@ describe('Detalhe do estudo', () => {
       await screen.findByText('Não foi possível carregar o estudo. Tente novamente.')
     ).toBeTruthy();
   });
+
+    it('converte as datas de inclusão e retirada (instantes UTC) para o dia de Recife', async () => {
+    estudosMock.mockResolvedValue([
+      {
+        ...ATIVO,
+        situacaoParticipacao: 'RETIRADA',
+        dataInclusao: '2026-10-10T02:00:00Z', // 09/10 23:00 em Recife
+        dataRetirada: '2026-10-26T01:30:00Z', // 25/10 22:30 em Recife
+      },
+    ]);
+    proximasMock.mockResolvedValue([]);
+    await render(<EstudoDetalheScreen />);
+
+    expect(await screen.findByText('Retirada registrada em 25/10/2026')).toBeTruthy();
+    expect(screen.getByText('Participação: 09/10/2026 a 25/10/2026')).toBeTruthy();
+  });
 });
