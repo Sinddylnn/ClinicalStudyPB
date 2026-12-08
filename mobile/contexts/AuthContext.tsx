@@ -38,14 +38,22 @@ export function useAuth(): AuthContextValue {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [sessao, setSessao] = useState<Sessao | null>(null);
-  const [restaurando, setRestaurando] = useState(true);
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
   const sessaoRef = useRef<Sessao | null>(null);
   sessaoRef.current = sessao;
 
-  const aceitar = useCallback(async (nova: Sessao) => {
-    if (nova.perfil !== 'PARTICIPANTE') {
+  const expirar = useCallback(() => {
+    if (!sessaoRef.current) return;
+
+    setSessao(null);
+    setAviso('SESSAO_EXPIRADA');
+  }, []);
+
+  const entrar = useCallback(async (email: string, senha: string) => {
+    const novaSessao = await auth.login(email, senha);
+
+    if (novaSessao.perfil !== 'PARTICIPANTE') {
       auth.logout().catch(() => {
         // Se o logout falhar, a sessão no servidor expira por inatividade.
       });
@@ -55,22 +63,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     setAviso(null);
-    setSessao(nova);
+    setSessao(novaSessao);
   }, []);
-
-  const expirar = useCallback(() => {
-    if (!sessaoRef.current) return;
-
-    setSessao(null);
-    setAviso('SESSAO_EXPIRADA');
-  }, []);
-
-  const entrar = useCallback(
-    async (email: string, senha: string) => {
-      await aceitar(await auth.login(email, senha));
-    },
-    [aceitar],
-  );
 
   const alterarSenha = useCallback(
     async (senhaAtual: string, novaSenha: string) => {
@@ -107,28 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => auth.definirAoExpirar(null);
   }, [expirar]);
 
-  // Recupera a sessão ao abrir o aplicativo.
-  useEffect(() => {
-    let ativo = true;
-
-    auth
-      .consultarSessao()
-      .then((atual) => {
-        if (ativo && atual) return aceitar(atual);
-      })
-      .catch(() => {
-        // Sem conexão, o aplicativo mostra o login.
-      })
-      .finally(() => {
-        if (ativo) setRestaurando(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [aceitar]);
-
-  // Confere se a sessão ainda existe quando o app volta ao primeiro plano.
+  // Verifica a sessão em uso quando o app volta ao primeiro plano.
   useEffect(() => {
     if (!sessao) return;
 
@@ -136,29 +109,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (estado !== 'active') return;
 
       try {
-        if ((await auth.consultarSessao()) === null && sessaoRef.current === sessao) {
+        const sessaoNoServidor = await auth.consultarSessao();
+
+        if (sessaoNoServidor === null && sessaoRef.current === sessao) {
           expirar();
         }
       } catch {
-        // Sem conexão, o aplicativo mantém a sessão local.
+        // Se a consulta falhar, mantém a sessão local.
       }
     });
 
     return () => inscricao.remove();
   }, [sessao, expirar]);
 
-  const value = useMemo(
+  const value = useMemo<AuthContextValue>(
     () => ({
       sessao,
       autenticado: sessao !== null,
-      restaurando,
+      restaurando: false,
       aviso,
       entrar,
       alterarSenha,
       sair,
       limparAviso,
     }),
-    [sessao, restaurando, aviso, entrar, alterarSenha, sair, limparAviso],
+    [sessao, aviso, entrar, alterarSenha, sair, limparAviso],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
