@@ -116,6 +116,8 @@ Na Release 2, o aplicativo deixou de ser um protótipo e passou a consumir a API
 - **Confirmação de presença e reagendamento (RF19):** na visita futura agendada, o participante confirma presença ou pede uma nova data com motivo opcional, e acompanha a resposta do coordenador.
 - **Retirada voluntária (RF20):** no detalhe do estudo, "Solicitar retirada do estudo" abre a confirmação com motivo opcional, e o pedido fica pendente até o coordenador concluí-lo.
 
+#### Evidências do mobile
+
 | Fluxo | Sucesso | Erro ou validação |
 |---|---|---|
 | Login e acesso (RF02 e RF03) | [Login](evidencias/mobile/03-rf02-login-sucesso.jpeg) • [Sair](evidencias/mobile/04-rf02-login-aba-perfil-sair.jpeg) • [Sessão por cookie](evidencias/mobile/18-rf02-sessao-persistencia-cookie.jpeg) | [Credenciais inválidas](evidencias/mobile/02-rf02-login-erro-credenciais.jpeg) • [Pesquisador bloqueado](evidencias/mobile/05-rf02-acesso-pesquisador-bloqueado.jpeg) • [Coordenador bloqueado](evidencias/mobile/06-rf02-acesso-coordenador-bloqueado.jpeg) • [Sem conexão](evidencias/mobile/19-rf02-login-erro-conexao.jpeg) |
