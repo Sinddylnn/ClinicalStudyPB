@@ -1,0 +1,47 @@
+appId: host.exp.exponent
+env:
+  # Emulador Android. No celular por USB, use o IP do computador:
+  #   -e APP_URL=exp://192.168.0.6:8081
+  APP_URL: exp://10.0.2.2:8081
+---
+# Fluxo E2E do RF19: confirmação de presença em uma visita agendada.
+# Antes: backend no ar, "npx expo start" rodando e o Expo Go aberto no emulador.
+# O participante precisa ter uma visita futura AGENDADA ainda não confirmada.
+# Execução:
+#   maestro test -e EMAIL=<email> -e SENHA=<senha> .maestro/confirmacao-presenca.yaml
+
+- runFlow: subfluxos/entrar.yaml
+
+- extendedWaitUntil:
+    visible: "Visitas"
+    timeout: 15000
+- tapOn: "Visitas"
+- extendedWaitUntil:
+    visible: "Próximas visitas e comparecimento"
+    timeout: 10000
+
+# Há visita para confirmar: o botão aparece no cartão
+- extendedWaitUntil:
+    visible:
+      id: "botao-confirmar-presenca"
+    timeout: 15000
+
+# Confirma a primeira visita da lista
+- tapOn:
+    id: "botao-confirmar-presenca"
+
+# A visita continua agendada e passa a aparecer como Confirmada
+- extendedWaitUntil:
+    visible: "Confirmada"
+    timeout: 15000
+- assertNotVisible: "Não foi possível confirmar a presença. Tente novamente."
+
+# A confirmação fica salva: ao voltar para a aba, continua Confirmada
+- tapOn: "Estudos"
+- extendedWaitUntil:
+    visible: "Meus estudos"
+    timeout: 10000
+- tapOn: "Visitas"
+- extendedWaitUntil:
+    visible: "Confirmada"
+    timeout: 15000

@@ -1,0 +1,65 @@
+appId: host.exp.exponent
+env:
+  # Emulador Android. No celular por USB, use o IP do computador:
+  #   -e APP_URL=exp://192.168.0.6:8081
+  APP_URL: exp://10.0.2.2:8081
+  MOTIVO: "Não tenho tempo"
+---
+# Fluxo E2E do RF20: pedido de retirada voluntária pelo detalhe do estudo.
+# Antes: backend no ar, "npx expo start" rodando e o Expo Go aberto no emulador.
+# O participante precisa estar ativo no estudo e sem pedido de retirada pendente.
+# O pedido só é desfeito quando o coordenador conclui a retirada na web, então use
+# um participante de teste exclusivo para este fluxo.
+# ESTUDO é o título do estudo, como aparece no cartão.
+# Execução:
+#   maestro test -e EMAIL=<email> -e SENHA=<senha> -e ESTUDO="<título do estudo>" .maestro/retirada.yaml
+
+- runFlow: subfluxos/entrar.yaml
+
+- tapOn: "Estudos"
+- extendedWaitUntil:
+    visible: "Meus estudos"
+    timeout: 10000
+# O estudo ativo fica no fim da lista: rola até ele aparecer
+- scrollUntilVisible:
+    element: ".*${ESTUDO}.*"
+    direction: DOWN
+    timeout: 30000
+- tapOn: ".*${ESTUDO}.*"
+- extendedWaitUntil:
+    visible: "Solicitar retirada do estudo"
+    timeout: 15000
+
+# O nome do coordenador não aparece no detalhe (regra D13 da Sprint 4)
+- assertNotVisible: "Responsável.*"
+
+# Confirmação antes de enviar: ao voltar, nada foi pedido
+- tapOn:
+    id: "botao-solicitar-retirada"
+- assertVisible: "Solicitar retirada do estudo\\?"
+- assertVisible: "Motivo \\(opcional\\)"
+- tapOn:
+    id: "botao-voltar-retirada"
+- assertNotVisible: "Solicitar retirada do estudo\\?"
+- assertVisible:
+    id: "botao-solicitar-retirada"
+
+# Pede a retirada com motivo
+- tapOn:
+    id: "botao-solicitar-retirada"
+- tapOn:
+    id: "campo-motivo-retirada"
+- inputText: ${MOTIVO}
+- hideKeyboard
+- tapOn:
+    id: "botao-confirmar-retirada"
+
+# O pedido fica pendente com o motivo e o botão de retirada some
+- extendedWaitUntil:
+    visible: "Pedido de retirada"
+    timeout: 15000
+- assertVisible: "Pendente"
+- assertVisible: "Motivo: ${MOTIVO}"
+- assertVisible: "Aguardando o coordenador concluir o pedido."
+- assertNotVisible:
+    id: "botao-solicitar-retirada"
