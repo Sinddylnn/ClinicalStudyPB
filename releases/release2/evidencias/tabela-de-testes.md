@@ -557,7 +557,7 @@ Evidências: [execução dos testes](web/48-sprint4-testes.png) e [relatório de
 
 ### 4.2 Web (manuais)
 
-Cada linha é um print da web. Os prints 01 a 15 (WEBM-001 a WEBM-014: RF12, RF13 e pesquisador) foram feitos com o serviço de acompanhamento simulado (`VITE_ACOMPANHAMENTO_API=simulado`), com o login pelo backend local e só dados fictícios. Os prints 18 a 33 (WEBM-015 a WEBM-030: RF14, RF15 e RF16) usam a API real. Os cenários desses prints vêm da seção "Evidências da Sprint 3" do [guia de execução da web](../../../docs/execucao/guia-execucao-web.md). Os prints 34 a 47 (WEBM-031 a WEBM-044: Sprint 4) também são do modo simulado, com as quatro variáveis `VITE_*_API=simulado`, e os cenários vêm da seção "Evidências da Sprint 4" do mesmo guia.
+Cada linha é um print da web. Os prints 01 a 15 (WEBM-001 a WEBM-014: RF12, RF13 e pesquisador) foram feitos com o serviço de acompanhamento simulado (`VITE_ACOMPANHAMENTO_API=simulado`), com o login pelo backend local e só dados fictícios. Os prints 18 a 33 (WEBM-015 a WEBM-030: RF14, RF15 e RF16) usam a API real. Os cenários desses prints vêm da seção "Evidências da Sprint 3" do [guia de execução da web](../../../docs/execucao/guia-execucao-web.md). Os prints 34 a 47 (WEBM-031 a WEBM-044: Sprint 4) também são do modo simulado, com as quatro variáveis `VITE_*_API=simulado`, e os cenários vêm da seção "Evidências da Sprint 4" do mesmo guia. Os prints 66 a 72 (WEBM-045 a WEBM-051: painel e relatório, RF21 e RF22) usam a API real, com `VITE_PAINEL_API=real`, e os cenários vêm da seção "Evidências do painel e do relatório (Sprint 4)" do mesmo guia.
 
 | ID | Requisito | Cenário | Esperado | Resultado | Evidência |
 |---|---|---|---|---|---|
@@ -605,6 +605,13 @@ Cada linha é um print da web. Os prints 01 a 15 (WEBM-001 a WEBM-014: RF12, RF1
 | WEBM-042 | RF20, RF16 | Participante retirado na lista | João Pereira "Retirado", só com "Ver histórico", e o botão "Pedidos" sem número | Aprovado | [45-rf20-participante-retirado.png](web/45-rf20-participante-retirado.png) |
 | WEBM-043 | RF19 | Reagendamento recusado | Notificação "Pedido de reagendamento de Maria Souza recusado." e "Nenhum pedido pendente" em Reagendamento | Aprovado | [46-rf19-recusa-sucesso.png](web/46-rf19-recusa-sucesso.png) |
 | WEBM-044 | RF19, RF20 | Pesquisador abre a tela de pedidos | Tela "Acesso negado" (Erro 403), porque só o coordenador responde aos pedidos | Aprovado | [47-rf19-rf20-pesquisador-acesso-negado.png](web/47-rf19-rf20-pesquisador-acesso-negado.png) |
+| WEBM-045 | RF21 | Pesquisador abre o painel do estudo | "Qualidade do sono em idosos" em Recrutamento: 5 candidatos, 3 incluídos (3 de 20 vagas), 2 ativos, 1 retirado, 2 visitas realizadas e 2 pendentes | Aprovado | [66-rf21-painel-pesquisador.png](web/66-rf21-painel-pesquisador.png) |
+| WEBM-046 | RF21 | Coordenador vinculado abre o painel do mesmo estudo | As mesmas seis contagens, com o menu do coordenador | Aprovado | [67-rf21-painel-coordenador.png](web/67-rf21-painel-coordenador.png) |
+| WEBM-047 | RF22 | Pesquisador baixa o relatório | Notificação "Relatório baixado: relatorio-estudo-9.pdf." | Aprovado | [68-rf22-relatorio-baixado.png](web/68-rf22-relatorio-baixado.png) |
+| WEBM-048 | RF22 | PDF baixado aberto no navegador | Identificação, estado, data de geração em UTC e as mesmas seis contagens do painel | Aprovado | [69-rf22-relatorio-pdf.png](web/69-rf22-relatorio-pdf.png) |
+| WEBM-049 | RF21 | Painel com estudo inexistente no endereço (`?estudo=999`) | "Estudo não encontrado", sem contagens e sem o botão do relatório | Aprovado | [70-rf21-estudo-nao-encontrado.png](web/70-rf21-estudo-nao-encontrado.png) |
+| WEBM-050 | RF21, RF22 | Administrador abre `/painel` | Tela "Acesso negado" (Erro 403); o menu do administrador não tem o item Painel | Aprovado | [71-rf21-rf22-administrador-acesso-negado.png](web/71-rf21-rf22-administrador-acesso-negado.png) |
+| WEBM-051 | RF21, RF22 | Participante abre `/painel` | Tela "Acesso negado" (Erro 403); o menu do participante só tem Início | Aprovado | [72-rf21-rf22-participante-acesso-negado.png](web/72-rf21-rf22-participante-acesso-negado.png) |
 
 ### 4.3 Web (E2E)
 
