@@ -51,7 +51,7 @@ describe('Estrutura inicial do app (Sprint 1)', () => {
     expect(screen.getByText('ClinicalStudyPB')).toBeTruthy();
     expect(screen.getByText('Olá!')).toBeTruthy();
     expect(screen.getByText('Aplicativo do participante')).toBeTruthy();
-    expect(screen.getByText('Disponível na Sprint 3')).toBeTruthy();
+    expect(screen.getByText('Disponível nas próximas sprints')).toBeTruthy();
   });
 
   it('exibe os quatro botões da barra de navegação', async () => {
