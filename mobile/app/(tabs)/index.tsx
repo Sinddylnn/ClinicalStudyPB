@@ -24,7 +24,7 @@ export default function HomeScreen() {
             <View style={styles.iconCircle}>
               <Ionicons name="home-outline" size={24} color="#374151" />
             </View>
-            <Text style={styles.cardTitle}>Disponível na Sprint 3</Text>
+            <Text style={styles.cardTitle}>Disponível nas próximas sprints</Text>
             <Text style={styles.cardDescription}>
               Aqui você vai acompanhar a próxima visita, seus estudos e o comparecimento.
             </Text>
