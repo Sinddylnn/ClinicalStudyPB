@@ -8,6 +8,7 @@ export type Sessao = {
   nome: string;
   email: string;
   perfil: PerfilUsuario;
+  deveTrocarSenha: boolean;
 };
 
 // 401 em POST /auth/login (CREDENCIAIS_INVALIDAS)
@@ -122,4 +123,49 @@ export async function requisitarAlteracao(
       [csrf.headerName]: csrf.token,
     },
   });
+}
+
+type CampoSenhaApi = 'senhaAtual' | 'novaSenha';
+
+type ErroSenhaApi = {
+  codigo?: string;
+  errosCampos?: Partial<Record<CampoSenhaApi, string>>;
+};
+
+export class AlteracaoSenhaError extends Error {
+  constructor(
+    public readonly codigo: string,
+    public readonly errosCampos: ErroSenhaApi['errosCampos'] = {},
+  ) {
+    super(codigo);
+    this.name = 'AlteracaoSenhaError';
+  }
+}
+
+export async function alterarSenha(
+  senhaAtual: string,
+  novaSenha: string,
+): Promise<Sessao> {
+  const resposta = await requisitarAlteracao('/auth/senha', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ senhaAtual, novaSenha }),
+  });
+
+  if (resposta.ok) return resposta.json();
+
+  const erro: ErroSenhaApi | null = await resposta.json().catch(() => null);
+
+  if (resposta.status === 403 && erro?.codigo === 'CSRF_INVALIDO') {
+    // O Spring pode rejeitar o CSRF antes de verificar a autenticação.
+    if ((await consultarSessao()) === null) {
+      aoExpirar?.();
+      throw new AlteracaoSenhaError('AUTENTICACAO_NECESSARIA');
+    }
+  }
+
+  throw new AlteracaoSenhaError(
+    erro?.codigo ?? 'FALHA_ALTERACAO_SENHA',
+    erro?.errosCampos,
+  );
 }
