@@ -14,6 +14,7 @@ const COORDENADOR: UsuarioSessao = {
   nome: 'Carlos Coordenador',
   email: 'carlos.coordenador@exemplo.com',
   perfil: 'COORDENADOR',
+  deveTrocarSenha: false,
 };
 
 const ESTUDO: Estudo = {
@@ -98,6 +99,12 @@ function renderizar(servicos: ReturnType<typeof criarServicos>) {
   );
 }
 
+// Mesmo e-mail do candidato, nome diferente: só aviso, sem bloquear
+const CONTA_OUTRO_NOME = { id: 13, nome: 'Bianca Moreira', email: 'bruno.martins@exemplo.com' };
+const AVISO_NOME =
+  'O nome da conta (Bianca Moreira) é diferente do nome do candidato (Bruno Martins). ' +
+  'Confira se é a mesma pessoa antes de incluir.';
+
 const quadro = () => screen.findByRole('complementary', { name: 'Condições para inclusão' });
 const botaoIncluir = () => screen.getByRole('button', { name: 'Incluir participante' });
 
@@ -137,6 +144,75 @@ describe('InclusaoCandidato', () => {
     expect(screen.getByText('O e-mail desta conta é diferente do e-mail do candidato.')).toBeInTheDocument();
     expect(screen.getByText('Conta: bruno.m@exemplo.com • Candidato: bruno.martins@exemplo.com')).toBeInTheDocument();
     expect(botaoIncluir()).toBeDisabled();
+  });
+
+  it('avisa o nome diferente sem bloquear a inclusão', async () => {
+    const servicos = criarServicos({ ...DADOS, contas: [CONTA_OUTRO_NOME] });
+    renderizar(servicos);
+    const condicoes = await quadro();
+
+    const aviso = screen.getByText(AVISO_NOME);
+    expect(aviso).toBeInTheDocument();
+    const conta = screen.getByLabelText('Conta');
+    expect(conta).toHaveValue('13');
+    // Ligado ao select junto com a ajuda, sem marcar o campo como inválido
+    expect(conta).toHaveAttribute('aria-describedby', 'ajuda-conta aviso-nome-conta');
+    expect(conta).toHaveAttribute('aria-invalid', 'false');
+    expect(within(condicoes).getAllByRole('img', { name: 'Atendida' })).toHaveLength(6);
+    expect(botaoIncluir()).toBeEnabled();
+
+    await userEvent.click(botaoIncluir());
+
+    expect(servicos.candidatos.incluir).toHaveBeenCalledWith(3, 2, { contaId: 13 });
+  });
+
+  it('mostra o aviso de nome junto com o alerta de e-mail diferente', async () => {
+    renderizar(criarServicos({ ...DADOS, contas: [...DADOS.contas, CONTA_OUTRO_NOME] }));
+    await quadro();
+
+    // "Bruno M." tem e-mail e nome diferentes
+    await userEvent.selectOptions(screen.getByLabelText('Conta'), '11');
+
+    expect(screen.getByText('O e-mail desta conta é diferente do e-mail do candidato.')).toBeInTheDocument();
+    expect(
+      screen.getByText(/O nome da conta \(Bruno M\.\) é diferente do nome do candidato \(Bruno Martins\)/),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Conta')).toHaveAttribute('aria-describedby', 'erro-conta aviso-nome-conta');
+    expect(botaoIncluir()).toBeDisabled();
+  });
+
+  it('não avisa quando os nomes só diferem em maiúsculas, acentos e espaços', async () => {
+    const conta = { id: 14, nome: '  BRUNO   Martíns ', email: 'bruno.martins@exemplo.com' };
+    renderizar(criarServicos({ ...DADOS, contas: [conta] }));
+    await quadro();
+
+    expect(screen.getByLabelText('Conta')).toHaveValue('14');
+    expect(screen.queryByText(/O nome da conta/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Conta')).toHaveAttribute('aria-describedby', 'ajuda-conta');
+  });
+
+  it('não avisa sem conta selecionada', async () => {
+    // Nenhuma conta com o e-mail do candidato: nada vem selecionado
+    const outra = { id: 15, nome: 'Bianca Moreira', email: 'bianca.moreira@exemplo.com' };
+    renderizar(criarServicos({ ...DADOS, contas: [outra] }));
+    await quadro();
+
+    expect(screen.getByLabelText('Conta')).toHaveValue('');
+    expect(screen.queryByText(/O nome da conta/)).not.toBeInTheDocument();
+  });
+
+  it('não avisa depois que o candidato já foi incluído', async () => {
+    renderizar(
+      criarServicos({
+        ...DADOS,
+        candidato: { ...CANDIDATO, dataInclusao: '2026-10-28' },
+        contas: [CONTA_OUTRO_NOME],
+      }),
+    );
+    await quadro();
+
+    expect(screen.getByLabelText('Conta')).toHaveValue('13');
+    expect(screen.queryByText(/O nome da conta/)).not.toBeInTheDocument();
   });
 
   it('bloqueia o consentimento recusado e leva à correção', async () => {

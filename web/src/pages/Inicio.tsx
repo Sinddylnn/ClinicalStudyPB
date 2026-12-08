@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import type { PerfilUsuario } from '../api/autenticacao';
 import { useUsuarioLogado } from '../autenticacao/contextoAutenticacao';
 import BarraNavegacao from '../components/BarraNavegacao';
@@ -6,6 +7,11 @@ import Icone, { type NomeIcone } from '../components/icones';
 import { formatarHoje } from './formatacaoInicio';
 import '../estilos/comum.css';
 import './inicio.css';
+
+/** Estado da navegação para o Início mostrar uma notificação (ex.: depois da troca de senha). */
+export type AvisoInicio = { aviso: string };
+
+const DURACAO_NOTIFICACAO_MS = 6000;
 
 type Atalho = {
   titulo: string;
@@ -107,10 +113,33 @@ export default function Inicio() {
   const usuario = useUsuarioLogado();
   const painel = PAINEIS[usuario.perfil];
   const primeiroNome = usuario.nome.trim().split(/\s+/)[0];
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // <-------------------NOTIFICAÇÃO------------------->
+  // Vem no estado da navegação, que é limpo do histórico para não reaparecer ao recarregar
+  const [notificacao, setNotificacao] = useState<string | undefined>(
+    () => (location.state as AvisoInicio | null)?.aviso,
+  );
+  useEffect(() => {
+    if (location.state) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
+  useEffect(() => {
+    if (!notificacao) return;
+    const temporizador = setTimeout(() => setNotificacao(undefined), DURACAO_NOTIFICACAO_MS);
+    return () => clearTimeout(temporizador);
+  }, [notificacao]);
 
   return (
     <div className="pagina-interna inicio-pagina">
       <BarraNavegacao usuario={usuario} />
+
+      {notificacao && (
+        <p className="notificacao" role="status">
+          <Icone nome="sucesso" />
+          {notificacao}
+        </p>
+      )}
 
       <main className="inicio-conteudo">
         <nav className="trilha" aria-label="Trilha de navegação">

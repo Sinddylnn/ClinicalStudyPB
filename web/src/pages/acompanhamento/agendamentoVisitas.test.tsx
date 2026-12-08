@@ -19,7 +19,7 @@ import AgendamentoVisitas from './AgendamentoVisitas';
 // Hoje é 14/11/2026 às 12:00 em Recife; só o Date é simulado, os temporizadores continuam reais
 const AGORA = '2026-11-14T15:00:00Z';
 
-const COORDENADOR: UsuarioSessao = { id: 3, nome: 'Carlos Coordenador', email: 'carlos@exemplo.com', perfil: 'COORDENADOR' };
+const COORDENADOR: UsuarioSessao = { id: 3, nome: 'Carlos Coordenador', email: 'carlos@exemplo.com', perfil: 'COORDENADOR', deveTrocarSenha: false };
 
 const ESTUDO: Estudo = {
   id: 3,

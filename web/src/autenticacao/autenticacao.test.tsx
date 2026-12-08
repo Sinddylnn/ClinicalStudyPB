@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Link, MemoryRouter, Route, Routes } from 'react-router';
+import { Link, MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { login, logout, sessaoAtual, type UsuarioSessao } from '../api/autenticacao';
 import { registrarTratadoresSessao } from '../api/cliente';
@@ -21,6 +21,7 @@ const PAULA: UsuarioSessao = {
   nome: 'Paula Pesquisadora',
   email: 'paula@exemplo.com',
   perfil: 'PESQUISADOR',
+  deveTrocarSenha: false,
 };
 
 const CARLOS: UsuarioSessao = {
@@ -28,6 +29,7 @@ const CARLOS: UsuarioSessao = {
   nome: 'Carlos Coordenador',
   email: 'carlos@exemplo.com',
   perfil: 'COORDENADOR',
+  deveTrocarSenha: false,
 };
 
 // Tratadores que o provedor registrou no cliente HTTP
@@ -50,6 +52,28 @@ function PaginaEstudos({ titulo = 'Estudos protegidos' }: { titulo?: string }) {
   );
 }
 
+// Tela de troca simplificada: aplica a sessão devolvida pela troca e segue para outra rota
+function PaginaSenha() {
+  const usuario = useUsuarioLogado();
+  const { atualizarUsuario } = useAutenticacao();
+  const navigate = useNavigate();
+  return (
+    <>
+      <BarraNavegacao usuario={usuario} />
+      <h1>Troca de senha</h1>
+      <button
+        type="button"
+        onClick={() => {
+          atualizarUsuario({ ...usuario, deveTrocarSenha: false });
+          navigate('/estudos');
+        }}
+      >
+        Concluir troca
+      </button>
+    </>
+  );
+}
+
 function renderizarEm(caminho: string) {
   render(
     <MemoryRouter initialEntries={[caminho]}>
@@ -59,6 +83,7 @@ function renderizarEm(caminho: string) {
           <Route path="/acesso-negado" element={<h1>Acesso negado</h1>} />
           <Route element={<RotaProtegida />}>
             <Route path="/" element={<h1>Início</h1>} />
+            <Route path="/conta/senha" element={<PaginaSenha />} />
           </Route>
           <Route element={<RotaProtegida perfis={['PESQUISADOR']} />}>
             <Route path="/estudos" element={<PaginaEstudos />} />
@@ -157,6 +182,105 @@ describe('RotaProtegida', () => {
 
     expect(await screen.findByRole('heading', { name: 'Entrar na sua conta' })).toBeInTheDocument();
     expect(screen.queryByText('Não foi possível verificar sua sessão. Tente novamente.')).not.toBeInTheDocument();
+  });
+});
+
+// <-------------------TROCA DE SENHA OBRIGATÓRIA------------------->
+describe('troca de senha obrigatória', () => {
+  const PAULA_PENDENTE: UsuarioSessao = { ...PAULA, deveTrocarSenha: true };
+
+  it.each(['/', '/estudos', '/estudos/novo', '/usuarios'])(
+    'com a troca pendente, %s leva a /conta/senha',
+    async (caminho) => {
+      vi.mocked(sessaoAtual).mockResolvedValue(PAULA_PENDENTE);
+      renderizarEm(caminho);
+
+      expect(await screen.findByRole('heading', { name: 'Troca de senha' })).toBeInTheDocument();
+      // Antes do perfil: nem o acesso negado aparece
+      expect(screen.queryByRole('heading', { name: 'Acesso negado' })).not.toBeInTheDocument();
+    },
+  );
+
+  it('sem pendência, /conta/senha abre normalmente', async () => {
+    vi.mocked(sessaoAtual).mockResolvedValue(PAULA);
+    renderizarEm('/conta/senha');
+    expect(await screen.findByRole('heading', { name: 'Troca de senha' })).toBeInTheDocument();
+  });
+
+  it('depois do login com a troca pendente, vai para /conta/senha em vez da página guardada', async () => {
+    // Depois do login, /auth/sessao devolve a conta com a pendência, como o backend
+    vi.mocked(sessaoAtual).mockResolvedValueOnce(null).mockResolvedValue(PAULA_PENDENTE);
+    vi.mocked(login).mockResolvedValue(PAULA_PENDENTE);
+    renderizarEm('/estudos/novo');
+    await screen.findByRole('heading', { name: 'Entrar na sua conta' });
+
+    await entrarComo('paula@exemplo.com');
+
+    expect(await screen.findByRole('heading', { name: 'Troca de senha' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Novo estudo protegido' })).not.toBeInTheDocument();
+  });
+
+  it('a revalidação percebe a pendência marcada depois (mesmosDados compara deveTrocarSenha)', async () => {
+    vi.mocked(sessaoAtual).mockResolvedValueOnce(PAULA).mockResolvedValue(PAULA_PENDENTE);
+    renderizarEm('/estudos');
+    await screen.findByRole('heading', { name: 'Estudos protegidos' });
+
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Ir para novo estudo' }));
+
+    expect(await screen.findByRole('heading', { name: 'Troca de senha' })).toBeInTheDocument();
+  });
+
+  it('a revalidação percebe a troca concluída em outra aba e libera as rotas', async () => {
+    vi.mocked(sessaoAtual).mockResolvedValueOnce(PAULA_PENDENTE).mockResolvedValue(PAULA);
+    renderizarEm('/conta/senha');
+    await screen.findByRole('heading', { name: 'Troca de senha' });
+
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    await waitFor(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(vi.mocked(sessaoAtual).mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    // A barra sai do modo restrito: o menu principal volta
+    expect(await screen.findByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument();
+  });
+
+  it('403 TROCA_SENHA_OBRIGATORIA marca a pendência e leva a /conta/senha', async () => {
+    vi.mocked(sessaoAtual).mockReturnValueOnce(Promise.resolve(PAULA)).mockReturnValue(new Promise(() => {}));
+    renderizarEm('/estudos');
+    await screen.findByRole('heading', { name: 'Estudos protegidos' });
+
+    act(() => tratadores().trocaSenhaObrigatoria?.());
+
+    expect(await screen.findByRole('heading', { name: 'Troca de senha' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Acesso negado' })).not.toBeInTheDocument();
+  });
+
+  it('atualizarUsuario aplica a sessão da troca e libera as rotas sem nova consulta', async () => {
+    // Uma revalidação iniciada antes da troca ainda traz a pendência: é descartada.
+    // As consultas seguintes já refletem a troca, como no backend
+    let revalidacaoAntiga: (usuario: UsuarioSessao) => void = () => {};
+    vi.mocked(sessaoAtual)
+      .mockResolvedValueOnce(PAULA_PENDENTE)
+      .mockReturnValueOnce(new Promise((resolver) => (revalidacaoAntiga = resolver)))
+      .mockResolvedValue(PAULA);
+    renderizarEm('/conta/senha');
+    await screen.findByRole('heading', { name: 'Troca de senha' });
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    // Repetir o evento durante a revalidação só pede outra rodada, sem nova chamada agora
+    await waitFor(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(sessaoAtual).toHaveBeenCalledTimes(2);
+    });
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Concluir troca' }));
+    expect(await screen.findByRole('heading', { name: 'Estudos protegidos' })).toBeInTheDocument();
+
+    await act(async () => revalidacaoAntiga(PAULA_PENDENTE));
+
+    await waitFor(() => expect(sessaoAtual).toHaveBeenCalledTimes(3));
+    expect(screen.getByRole('heading', { name: 'Estudos protegidos' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Troca de senha' })).not.toBeInTheDocument();
   });
 });
 

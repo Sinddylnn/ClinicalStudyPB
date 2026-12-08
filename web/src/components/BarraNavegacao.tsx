@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import type { PerfilUsuario, UsuarioSessao } from '../api/autenticacao';
 import { useAutenticacao } from '../autenticacao/contextoAutenticacao';
+import { ROTA_ALTERAR_SENHA } from '../routes/caminhos';
 import Avatar from './Avatar';
 import Icone, { type NomeIcone } from './icones';
 import './BarraNavegacao.css';
@@ -31,8 +32,10 @@ const NOMES_PERFIL: Record<PerfilUsuario, string> = {
 };
 
 // <-------------------BARRA DE NAVEGAÇÃO------------------->
+// Com a troca de senha pendente, a barra fica restrita: só a marca e o menu da conta com "Sair"
 export default function BarraNavegacao({ usuario }: { usuario: UsuarioSessao }) {
   const { sair } = useAutenticacao();
+  const restrita = usuario.deveTrocarSenha;
   const [menuAberto, setMenuAberto] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [erroSair, setErroSair] = useState<string>();
@@ -71,22 +74,34 @@ export default function BarraNavegacao({ usuario }: { usuario: UsuarioSessao }) 
 
   return (
     <header className="barra-navegacao">
-      <Link className="barra-marca" to="/">
-        <span className="barra-logo">
-          <Icone nome="frasco" />
+      {/* Restrita, a marca não é link: o início levaria de volta à troca de senha */}
+      {restrita ? (
+        <span className="barra-marca">
+          <span className="barra-logo">
+            <Icone nome="frasco" />
+          </span>
+          ClinicalStudyPB
         </span>
-        ClinicalStudyPB
-      </Link>
+      ) : (
+        <Link className="barra-marca" to="/">
+          <span className="barra-logo">
+            <Icone nome="frasco" />
+          </span>
+          ClinicalStudyPB
+        </Link>
+      )}
 
-      <nav className="barra-menu" aria-label="Menu principal">
-        {itens.map((item) => (
-          // Só "Início" exige rota exata; "Meus estudos" segue ativo em /estudos/novo
-          <NavLink key={item.destino} to={item.destino} end={item.destino === '/'} className="barra-item">
-            <Icone nome={item.icone} />
-            {item.rotulo}
-          </NavLink>
-        ))}
-      </nav>
+      {!restrita && (
+        <nav className="barra-menu" aria-label="Menu principal">
+          {itens.map((item) => (
+            // Só "Início" exige rota exata; "Meus estudos" segue ativo em /estudos/novo
+            <NavLink key={item.destino} to={item.destino} end={item.destino === '/'} className="barra-item">
+              <Icone nome={item.icone} />
+              {item.rotulo}
+            </NavLink>
+          ))}
+        </nav>
+      )}
 
       <div className="barra-conta" ref={conta}>
         <button
@@ -116,6 +131,17 @@ export default function BarraNavegacao({ usuario }: { usuario: UsuarioSessao }) 
                 <span className="barra-conta-menu-email">{usuario.email}</span>
               </span>
             </div>
+            {!restrita && (
+              <Link
+                className="barra-conta-opcao"
+                role="menuitem"
+                to={ROTA_ALTERAR_SENHA}
+                onClick={() => setMenuAberto(false)}
+              >
+                <Icone nome="cadeado" />
+                Alterar senha
+              </Link>
+            )}
             <button
               type="button"
               className="barra-conta-sair"

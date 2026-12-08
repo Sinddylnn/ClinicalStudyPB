@@ -61,7 +61,7 @@ const BRUNO: Usuario = {
 
 const USUARIOS = [ANA, PAULA, CARLOS, JOAO];
 
-const sessaoDe = ({ id, nome, email, perfil }: Usuario): UsuarioSessao => ({ id, nome, email, perfil });
+const sessaoDe = ({ id, nome, email, perfil }: Usuario): UsuarioSessao => ({ id, nome, email, perfil, deveTrocarSenha: false });
 
 function criarServico(parcial: Partial<ServicoUsuarios> = {}): ServicoUsuarios {
   return {
@@ -412,6 +412,21 @@ describe('EditarUsuario', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível salvar. Confira os campos destacados.');
   });
 
+  it('mostra EMAIL_COM_VINCULOS como mensagem do formulário e mantém os dados digitados', async () => {
+    const mensagem = 'Não é possível alterar o e-mail de uma conta com participação em estudo.';
+    const servico = criarServico({
+      editar: vi.fn().mockRejectedValue(erroApi(400, 'EMAIL_COM_VINCULOS', mensagem)),
+    });
+    renderizar(servico, '/usuarios/4/editar');
+    await screen.findByLabelText('E-mail');
+    const usuario = await preencher({ 'E-mail': 'joao.novo@exemplo.com' });
+    await usuario.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(mensagem);
+    expect(screen.getByLabelText('E-mail')).toHaveValue('joao.novo@exemplo.com');
+    expect(screen.getByRole('heading', { name: 'Editar usuário' })).toBeInTheDocument();
+  });
+
   it('avisa quando o usuário não existe (404 ao carregar)', async () => {
     renderizar(criarServico(), '/usuarios/99/editar');
     expect(await screen.findByRole('heading', { name: 'Usuário não encontrado' })).toBeInTheDocument();
@@ -643,6 +658,7 @@ describe('a própria conta do administrador', () => {
       entrar: vi.fn(),
       sair: vi.fn(),
       atualizarSessao,
+      atualizarUsuario: vi.fn(),
     };
     const servico = criarServico({
       listar: vi.fn().mockResolvedValue([ANA, BRUNO]),
@@ -676,6 +692,7 @@ describe('a própria conta do administrador', () => {
       entrar: vi.fn(),
       sair: vi.fn(),
       atualizarSessao,
+      atualizarUsuario: vi.fn(),
     };
     const servico = criarServico({ editar: vi.fn().mockResolvedValue({ ...CARLOS, nome: 'Carlos Lima' }) });
     render(

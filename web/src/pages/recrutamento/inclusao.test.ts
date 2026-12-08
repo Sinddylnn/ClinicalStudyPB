@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Candidato, ContaParticipante, DadosInclusao } from '../../api/candidatos';
 import type { Estudo } from '../../api/estudos';
 import { formatarDataHora, proximaEtapa } from './formatacao';
-import { condicoesInclusao, mesmoEmail } from './inclusao';
+import { condicoesInclusao, mesmoEmail, mesmoNome } from './inclusao';
 import { validarConsentimento } from './validacao';
 
 // <-------------------TESTES DAS REGRAS DA INCLUSÃO------------------->
@@ -107,6 +107,30 @@ describe('mesmoEmail', () => {
   it('ignora maiúsculas e espaços', () => {
     expect(mesmoEmail(' Ana@Exemplo.com ', 'ana@exemplo.com')).toBe(true);
     expect(mesmoEmail('ana@exemplo.com', 'ana.m@exemplo.com')).toBe(false);
+  });
+});
+
+describe('mesmoNome', () => {
+  it('reconhece nomes iguais', () => {
+    expect(mesmoNome('Lívia Andrade Rocha', 'Lívia Andrade Rocha')).toBe(true);
+  });
+
+  it('ignora diferença só de maiúsculas', () => {
+    expect(mesmoNome('LÍVIA ANDRADE rocha', 'Lívia Andrade Rocha')).toBe(true);
+  });
+
+  it('ignora diferença só de acentos', () => {
+    expect(mesmoNome('Livia Andrade Rocha', 'Lívia Andrade Rocha')).toBe(true);
+    expect(mesmoNome('Joao Conceicao', 'João Conceição')).toBe(true);
+  });
+
+  it('ignora espaços nas pontas e repetidos', () => {
+    expect(mesmoNome('  Lívia   Andrade  Rocha ', 'Lívia Andrade Rocha')).toBe(true);
+  });
+
+  it('reconhece nomes realmente diferentes', () => {
+    expect(mesmoNome('Lívia Andrade', 'Lívia Andrade Rocha')).toBe(false);
+    expect(mesmoNome('Lívia Rocha', 'Lúcia Rocha')).toBe(false);
   });
 });
 

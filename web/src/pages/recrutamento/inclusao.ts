@@ -13,6 +13,24 @@ export function mesmoEmail(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
+// Sem acentos, em minúsculas, sem espaços nas pontas e com um só espaço entre as palavras
+function normalizarNome(nome: string): string {
+  return nome
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // marcas de acento separadas pelo NFD
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+/**
+ * Compara o nome da conta com o do candidato ignorando maiúsculas, acentos e espaços extras.
+ * Só gera aviso na tela: a regra de inclusão continua sendo o e-mail (Kickoff 8.3).
+ */
+export function mesmoNome(a: string, b: string): boolean {
+  return normalizarNome(a) === normalizarNome(b);
+}
+
 /** As seis condições do quadro "Condições para inclusão", na ordem do protótipo. */
 export function condicoesInclusao(
   estudo: Estudo,

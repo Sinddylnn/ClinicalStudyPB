@@ -33,7 +33,7 @@ const csrf = (token: string): Rota => () => ({
 
 beforeEach(() => {
   descartarTokenCsrf();
-  registrarTratadoresSessao({ naoAutenticado: undefined, acessoNegado: undefined });
+  registrarTratadoresSessao({ naoAutenticado: undefined, acessoNegado: undefined, trocaSenhaObrigatoria: undefined });
 });
 
 // <-------------------CONVERSÃO DE ERROS------------------->
@@ -215,5 +215,42 @@ describe('tratadores de sessão', () => {
     await api.get('/usuarios').catch(() => undefined);
 
     expect(acessoNegado).toHaveBeenCalledOnce();
+  });
+
+  it('não trata ACESSO_NEGADO como troca de senha pendente', async () => {
+    const trocaSenhaObrigatoria = vi.fn();
+    registrarTratadoresSessao({ trocaSenhaObrigatoria, acessoNegado: vi.fn() });
+    simularBackend({
+      'GET /usuarios': () => ({
+        status: 403,
+        data: { codigo: 'ACESSO_NEGADO', mensagem: 'Seu perfil não permite esta operação.' },
+      }),
+    });
+
+    await api.get('/usuarios').catch(() => undefined);
+
+    expect(trocaSenhaObrigatoria).not.toHaveBeenCalled();
+  });
+
+  it('avisa a troca de senha pendente (403 TROCA_SENHA_OBRIGATORIA) sem tratar como acesso negado', async () => {
+    const acessoNegado = vi.fn();
+    const trocaSenhaObrigatoria = vi.fn();
+    const naoAutenticado = vi.fn();
+    registrarTratadoresSessao({ acessoNegado, trocaSenhaObrigatoria, naoAutenticado });
+    simularBackend({
+      'GET /estudos': () => ({
+        status: 403,
+        data: { codigo: 'TROCA_SENHA_OBRIGATORIA', mensagem: 'Troque a senha inicial para continuar.' },
+      }),
+    });
+
+    const erro = await api.get('/estudos').catch((e) => e);
+
+    expect(trocaSenhaObrigatoria).toHaveBeenCalledOnce();
+    expect(acessoNegado).not.toHaveBeenCalled();
+    expect(naoAutenticado).not.toHaveBeenCalled();
+    // A tela que fez a chamada ainda recebe o erro
+    expect(erro).toBeInstanceOf(ErroRequisicao);
+    expect(erro).toMatchObject({ status: 403, codigo: 'TROCA_SENHA_OBRIGATORIA' });
   });
 });

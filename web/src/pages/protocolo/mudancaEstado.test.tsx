@@ -16,6 +16,7 @@ const PESQUISADORA: UsuarioSessao = {
   nome: 'Paula Pesquisadora',
   email: 'paula.pesquisadora@exemplo.com',
   perfil: 'PESQUISADOR',
+  deveTrocarSenha: false,
 };
 
 const ESTUDO: Estudo = {

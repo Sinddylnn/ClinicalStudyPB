@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router';
 import RotaProtegida from './RotaProtegida';
+import { ROTA_ALTERAR_SENHA } from './caminhos';
 import Inicio from '../pages/Inicio';
 import AcessoNegado from '../pages/AcessoNegado';
 import NaoEncontrada from '../pages/NaoEncontrada';
@@ -21,6 +22,7 @@ import PainelIndicadores from '../pages/painel/PainelIndicadores';
 import ListaUsuarios from '../pages/usuarios/ListaUsuarios';
 import NovoUsuario from '../pages/usuarios/NovoUsuario';
 import EditarUsuario from '../pages/usuarios/EditarUsuario';
+import AlterarSenha from '../pages/conta/AlterarSenha';
 
 // <-------------------ROTAS DA APLICAÇÃO------------------->
 export default function AppRoutes() {
@@ -33,6 +35,8 @@ export default function AppRoutes() {
       {/* <-------------------ROTAS AUTENTICADAS-------------------> */}
       <Route element={<RotaProtegida />}>
         <Route path="/" element={<Inicio />} />
+        {/* Troca da própria senha, para os quatro perfis; obrigatória no primeiro acesso */}
+        <Route path={ROTA_ALTERAR_SENHA} element={<AlterarSenha />} />
       </Route>
 
       {/* <-------------------ADMINISTRADOR-------------------> */}

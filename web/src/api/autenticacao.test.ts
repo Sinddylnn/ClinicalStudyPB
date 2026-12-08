@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { login, logout, sessaoAtual, type UsuarioSessao } from './autenticacao';
+import { alterarSenha, login, logout, sessaoAtual, type UsuarioSessao } from './autenticacao';
 import { api, descartarTokenCsrf, registrarTratadoresSessao } from './cliente';
 import { ErroRequisicao } from './erros';
 
@@ -29,11 +29,12 @@ const PAULA: UsuarioSessao = {
   nome: 'Paula Pesquisadora',
   email: 'paula@exemplo.com',
   perfil: 'PESQUISADOR',
+  deveTrocarSenha: false,
 };
 
 beforeEach(() => {
   descartarTokenCsrf();
-  registrarTratadoresSessao({ naoAutenticado: undefined, acessoNegado: undefined });
+  registrarTratadoresSessao({ naoAutenticado: undefined, acessoNegado: undefined, trocaSenhaObrigatoria: undefined });
 });
 
 // <-------------------LOGIN------------------->
@@ -76,6 +77,40 @@ describe('logout', () => {
     await logout();
 
     expect(chamadas.find((c) => c.url === '/auth/logout')?.headers.get('X-CSRF-TOKEN')).toBe('abc');
+  });
+});
+
+// <-------------------TROCA DE SENHA------------------->
+describe('alterarSenha', () => {
+  it('envia PUT /auth/senha com as senhas exatas e o token CSRF, e devolve a sessão', async () => {
+    const chamadas = simularBackend({
+      'GET /auth/csrf': CSRF,
+      'PUT /auth/senha': { status: 200, data: PAULA },
+    });
+
+    const sessao = await alterarSenha(' inicial-123 ', 'nova senha 456 ');
+
+    expect(sessao).toEqual(PAULA);
+    const put = chamadas.find((c) => c.url === '/auth/senha');
+    expect(put?.method).toBe('put');
+    // Sem aparar e sem a confirmação, que fica só na tela
+    expect(JSON.parse(put?.data)).toEqual({ senhaAtual: ' inicial-123 ', novaSenha: 'nova senha 456 ' });
+    expect(put?.headers.get('X-CSRF-TOKEN')).toBe('abc');
+  });
+
+  it('repassa SENHA_ATUAL_INCORRETA como ErroRequisicao (400)', async () => {
+    simularBackend({
+      'GET /auth/csrf': CSRF,
+      'PUT /auth/senha': {
+        status: 400,
+        data: { codigo: 'SENHA_ATUAL_INCORRETA', mensagem: 'A senha atual está incorreta.' },
+      },
+    });
+
+    const erro = await alterarSenha('errada-123', 'nova-senha-456').catch((e) => e);
+
+    expect(erro).toBeInstanceOf(ErroRequisicao);
+    expect(erro).toMatchObject({ status: 400, codigo: 'SENHA_ATUAL_INCORRETA' });
   });
 });
 

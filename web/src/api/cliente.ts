@@ -70,6 +70,7 @@ api.interceptors.request.use(async (config) => {
 type TratadoresSessao = {
   naoAutenticado?: () => void; // 401: sessão ausente, expirada ou conta desativada
   acessoNegado?: () => void; // 403: autenticado, mas sem permissão
+  trocaSenhaObrigatoria?: () => void; // 403: a senha inicial ainda precisa ser trocada
 };
 
 const tratadores: TratadoresSessao = {};
@@ -100,7 +101,9 @@ api.interceptors.response.use(
     // No login, 401 significa credenciais inválidas, e não sessão expirada
     const ehLogin = config?.url === '/auth/login';
     if (erroRequisicao.status === 401 && !ehLogin) tratadores.naoAutenticado?.();
+    // Códigos distintos: a troca pendente não é falta de permissão
     if (erroRequisicao.codigo === 'ACESSO_NEGADO') tratadores.acessoNegado?.();
+    if (erroRequisicao.codigo === 'TROCA_SENHA_OBRIGATORIA') tratadores.trocaSenhaObrigatoria?.();
 
     return Promise.reject(erroRequisicao);
   },

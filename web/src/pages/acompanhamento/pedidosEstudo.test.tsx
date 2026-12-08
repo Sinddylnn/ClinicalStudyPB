@@ -12,7 +12,7 @@ import PedidosEstudo from './PedidosEstudo';
 // Hoje é 30/11/2026 (12:00 em Recife); o estudo vai de 20/10 a 20/12/2026
 const AGORA = '2026-11-30T15:00:00Z';
 
-const COORDENADOR: UsuarioSessao = { id: 3, nome: 'Carlos Coordenador', email: 'carlos@exemplo.com', perfil: 'COORDENADOR' };
+const COORDENADOR: UsuarioSessao = { id: 3, nome: 'Carlos Coordenador', email: 'carlos@exemplo.com', perfil: 'COORDENADOR', deveTrocarSenha: false };
 
 const ESTUDO: Estudo = {
   id: 3,

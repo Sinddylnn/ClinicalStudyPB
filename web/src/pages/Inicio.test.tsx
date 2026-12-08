@@ -8,7 +8,7 @@ import Inicio from './Inicio';
 
 // <-------------------SIMULAÇÕES------------------->
 function usuarioCom(perfil: PerfilUsuario, nome: string): UsuarioSessao {
-  return { id: 1, nome, email: 'conta@exemplo.com', perfil };
+  return { id: 1, nome, email: 'conta@exemplo.com', perfil, deveTrocarSenha: false };
 }
 
 function renderizarCom(usuario: UsuarioSessao) {
@@ -20,6 +20,7 @@ function renderizarCom(usuario: UsuarioSessao) {
     entrar: async () => undefined,
     sair: async () => undefined,
     atualizarSessao: async () => undefined,
+    atualizarUsuario: () => undefined,
   };
   render(
     <MemoryRouter>
