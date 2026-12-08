@@ -15,7 +15,7 @@ O sistema permite gerenciar usuários, cadastrar estudos, organizar o recrutamen
 | Administrador | Gerencia as contas de usuário. |
 | Pesquisador | Cadastra estudos, configura protocolos e gerencia seus estudos. |
 | Coordenador | Atua nos estudos aos quais está vinculado e conduz o recrutamento. |
-| Participante | Representa a pessoa incluída no estudo. O aplicativo mobile ainda é um protótipo. |
+| Participante | Representa a pessoa incluída no estudo. Pelo aplicativo, consulta os seus estudos e visitas, confirma presença e pede reagendamento ou retirada. |
 
 O desenvolvimento está organizado em três releases e seis sprints. As funcionalidades serão entregues gradualmente, seguindo os requisitos da disciplina e o planejamento registrado no Azure DevOps.
 
@@ -118,11 +118,15 @@ Os modelos estão separados para tornar legíveis dois conjuntos relacionados do
   <img src="docs/diagramas/08_sequencia_cadastro.png" alt="Sequência do cadastro" width="70%">
 </p>
 
+Os fluxos da Release 2 têm diagramas de sequência próprios, das telas até o banco: [visitas](docs/diagramas/13_sequencia_visitas.png), [resultados e retirada](docs/diagramas/14_sequencia_resultados_retirada.png), [pedidos do participante](docs/diagramas/16_sequencia_pedidos_participante.png) e [painel e relatório](docs/diagramas/17_sequencia_painel_relatorio.png).
+
 <br>
 
 ---
 
 ## Funcionalidades desenvolvidas
+
+### Release 1
 
 A tabela resume os requisitos da Release 1. As capturas e descrições detalhadas estão organizadas na pasta de evidências e no [README da Release 1](releases/release1/README.md).
 
@@ -141,7 +145,30 @@ A tabela resume os requisitos da Release 1. As capturas e descrições detalhada
 | RF11 | Incluir candidatos elegíveis, respeitando o consentimento e o limite de vagas. | Concluído | [Condições de inclusão atendidas](releases/release1/evidencias/web/32-inclusao-condicoes-atendidas.png), [participante incluído](releases/release1/evidencias/web/33-participante-incluido.png), [consentimento recusado](releases/release1/evidencias/web/41-inclusao-consentimento-recusado.png), [candidato inelegível](releases/release1/evidencias/web/42-inclusao-candidato-inelegivel.png), [e-mail da conta diferente](releases/release1/evidencias/web/43-inclusao-email-diferente.png). |
 
 
-### Protótipo mobile (Expo)
+### Release 2
+
+A Release 2 trouxe o acompanhamento dos participantes na web e levou o participante para o aplicativo, que passou a consumir a API com a conta do participante. A tabela resume os requisitos. As descrições completas, as evidências de backend e o processo das sprints estão no [README da Release 2](releases/release2/README.md).
+
+| RF | Comportamento | Situação na Release 2 | Evidências |
+|---|---|---|---|
+| RF02 e RF03 (app) | Login, logout e acesso restrito ao participante no aplicativo. | Concluído | [Login no app](releases/release2/evidencias/mobile/03-rf02-login-sucesso.jpeg), [pesquisador bloqueado](releases/release2/evidencias/mobile/05-rf02-acesso-pesquisador-bloqueado.jpeg). |
+| RF12 | Agendar e reagendar visitas a partir das visitas previstas do protocolo. | Concluído | [Visita agendada](releases/release2/evidencias/web/04-rf12-agendamento-sucesso.png), [visita já agendada](releases/release2/evidencias/web/05-rf12-agendamento-erro-duplicado.png). |
+| RF13 | Registrar realização, ausência e cancelamento, com correção justificada. | Concluído | [Correção registrada](releases/release2/evidencias/web/12-rf13-correcao-sucesso.png), [cancelamento sem motivo](releases/release2/evidencias/web/08-rf13-cancelamento-erro-motivo.png). |
+| RF14 | Registrar resultados fictícios das atividades de uma visita realizada. | Concluído | [Resultados salvos](releases/release2/evidencias/web/27-rf14-resultados-sucesso.png), [visita não realizada](releases/release2/evidencias/web/29-rf14-resultados-visita-nao-realizada.png). |
+| RF15 | Consultar o histórico do participante em ordem cronológica. | Concluído | [Histórico](releases/release2/evidencias/web/30-rf15-historico-pesquisador.png), [participante não encontrado](releases/release2/evidencias/web/31-rf15-historico-nao-encontrado.png). |
+| RF16 | Registrar a retirada do participante, com motivo obrigatório. | Concluído | [Retirada registrada](releases/release2/evidencias/web/22-rf16-retirada-sucesso.png), [motivo obrigatório](releases/release2/evidencias/web/20-rf16-retirada-erro-motivo-obrigatorio.png). |
+| RF17 | Consultar os estudos do participante no app. | Concluído | [Participação ativa](releases/release2/evidencias/mobile/08-rf17-estudos-participacao-ativa.jpeg), [falha ao carregar](releases/release2/evidencias/mobile/20-rf17-estudos-erro-carregamento.jpeg). |
+| RF18 | Consultar as próximas visitas e o histórico de comparecimento no app. | Concluído | [Visita agendada](releases/release2/evidencias/mobile/11-rf18-visitas-visita-agendada.jpeg), [histórico](releases/release2/evidencias/mobile/12-rf18-visitas-historico-visitas-canceladas.jpeg). |
+| RF19 | Confirmar presença e pedir reagendamento pelo app, com resposta do coordenador na web. | Concluído | [Presença confirmada](releases/release2/evidencias/mobile/24-rf19-confirmar-presenca-confirmada-sucesso.jpeg), [pedidos na web](releases/release2/evidencias/web/37-rf19-rf20-pedidos-do-estudo.png), [recusa sem justificativa](releases/release2/evidencias/web/38-rf19-recusa-erro-justificativa.png). |
+| RF20 | Pedir a retirada voluntária pelo app, concluída pelo coordenador na web. | Concluído | [Pedido pendente](releases/release2/evidencias/mobile/39-rf20-retirada-pedido-pendente-com-motivo-sucesso.jpeg), [retirada concluída na web](releases/release2/evidencias/web/44-rf20-conclusao-sucesso.png). |
+| RF21 | Painel com seis indicadores por estudo. | Concluído | [Painel do pesquisador](releases/release2/evidencias/web/66-rf21-painel-pesquisador.png), [estudo não encontrado](releases/release2/evidencias/web/70-rf21-estudo-nao-encontrado.png), [administrador sem acesso](releases/release2/evidencias/web/71-rf21-rf22-administrador-acesso-negado.png). |
+| RF22 | Relatório simplificado do estudo em PDF. | Concluído | [Relatório baixado](releases/release2/evidencias/web/68-rf22-relatorio-baixado.png), [PDF aberto](releases/release2/evidencias/web/69-rf22-relatorio-pdf.png). |
+
+Na Sprint 4, o RF01, o RF02 e o RF11 ganharam a troca de senha, com troca obrigatória no primeiro acesso ([tela](releases/release2/evidencias/web/52-rf02-primeiro-acesso-troca-obrigatoria.png)), o aviso de nome divergente na inclusão ([aviso](releases/release2/evidencias/web/64-rf11-inclusao-aviso-nome-divergente.png)) e o bloqueio da troca de e-mail de participante com participação ([erro](releases/release2/evidencias/web/61-rf01-email-com-vinculos.png)).
+
+A auditoria das operações (D12) ficou fora do escopo da Release 2, por acordo com a professora.
+
+### Protótipo mobile da Release 1 (Expo)
 
 Na Release 1, foi preparada uma versão navegável do aplicativo mobile com Expo. Vale ressaltar que as telas abaixo registram a estrutura inicial e servem de protótipo para as funcionalidades mobile previstas para as próximas sprints.
 Nesta entrega, o aplicativo ainda não consome a API, por isso, as capturas demonstram a execução e a navegação entre telas.
@@ -161,7 +188,7 @@ Nesta entrega, o aplicativo ainda não consome a API, por isso, as capturas demo
 
 | Componente | Tecnologia e versão |
 |---|---|
-| Backend | Java 21, Spring Boot 4.1.1, Maven Wrapper 3.9.16 |
+| Backend | Java 21, Spring Boot 4.1.1, Maven Wrapper 3.9.16, PDFBox 3.0.8 (relatório em PDF) |
 | Web | React 19.2.3, TypeScript 6.0.3, Vite 8.3.5, Node.js 24.22.0 |
 | Testes web | Vitest 5.0.5 e Testing Library |
 | Mobile | React Native 0.88.0, Expo 58.0.17, React 19.3.0, TypeScript 6.0.3, Node.js 24.11.1 |
@@ -198,6 +225,8 @@ Nesta entrega, o aplicativo ainda não consome a API, por isso, as capturas demo
     │   └── 📁 sprints/       Planning, review e burndown de cada sprint
     │
     ├── 📁 release2/          
+    │   ├── 📁 evidencias/    Capturas e relatórios (web, mobile, backend) e tabela de testes
+    │   └── 📁 sprints/       Planning, review e burndown de cada sprint
     │
     └── 📁 release3/       
 ```
@@ -219,7 +248,7 @@ docker compose --profile web up -d --build --wait
 
 Acesse a web em <http://localhost:5173> e o Swagger em <http://localhost:8080/swagger-ui.html>. O Compose fornece as variáveis de ambiente. Para personalizar portas ou credenciais, copie `.env.example` para `.env` antes de iniciar os serviços. Use apenas credenciais fictícias no ambiente local.
 
-A configuração do Compose define `VITE_ESTUDOS_API=real`. Protocolo e recrutamento têm seletores próprios e podem permanecer simulados.
+O Compose usa a API real para estudos, protocolo, candidatos e acompanhamento. O seletor do painel e do relatório (`VITE_PAINEL_API`) ainda não está no Compose, então essas telas ficam simuladas nele; para usá-las com o backend, execute a web fora do Docker com `VITE_PAINEL_API=real` no `web/.env`, como descrito no [guia de execução web](docs/execucao/guia-execucao-web.md).
 
 ### Credenciais fictícias para demonstração
 
@@ -277,7 +306,7 @@ Acesse <http://localhost:5173>. O backend precisa estar ativo para autenticaçã
 
 
 #### Mobile
-Para executar o protótipo mobile, abra um emulador Android ou conecte um celular com Expo Go:
+Para executar o aplicativo, abra um emulador Android ou conecte um celular com Expo Go:
 
 ```bash
 cd mobile
@@ -285,14 +314,27 @@ npm ci
 npx expo start --android
 ```
 
-Em um dispositivo físico, use `npx expo start` e leia o QR code com Expo Go. O mobile ainda não consome a API. Consulte o [guia de execução com Docker](docs/execucao/execucao-docker.md) para detalhes de configuração, logs e solução de problemas.
+Em um dispositivo físico, use `npx expo start` e leia o QR code com Expo Go. O aplicativo consome a API pelo endereço de `EXPO_PUBLIC_API_URL`; sem a variável, usa `http://10.0.2.2:8080` no emulador Android. Para entrar, use a conta de participante acima. O [guia de execução mobile](docs/execucao/guia-execucao-mobile.md) explica como apontar um celular físico para o backend. Consulte o [guia de execução com Docker](docs/execucao/execucao-docker.md) para detalhes de configuração, logs e solução de problemas.
 
 ---
 
 ## Testes, cobertura e evidências
 
 
-Os resultados abaixo são os registrados nas evidências da Release 1. É importante ressaltar que são execuções distintas e não devem ser somadas como se fossem uma única rodada de testes.
+Os resultados abaixo são os registrados nas evidências de cada release. É importante ressaltar que são execuções distintas e não devem ser somadas como se fossem uma única rodada de testes.
+
+### Release 2
+
+| Módulo | Resultado registrado | Evidência |
+|---|---|---|
+| Backend | 1.001 testes aprovados na Sprint 4 (886 da suíte padrão e 115 de integração), sem falhas. Cobertura JaCoCo de 98,59% das linhas e 98,47% das linhas dos services. | [Suíte](releases/release2/evidencias/backend/spring/testes-spring-suite-completa-sprint04.png) e [JaCoCo](releases/release2/evidencias/backend/jacoco/cobertura-jacoco-sprint04.png) |
+| Web | 822 testes em 53 arquivos, com 99,53% das linhas cobertas. | [Execução](releases/release2/evidencias/web/62-senha-testes.png) e [cobertura](releases/release2/evidencias/web/63-senha-cobertura.png) |
+| Mobile | 105 testes Jest em 9 suítes e 4 fluxos E2E com Maestro (login, confirmação de presença, reagendamento e retirada). | [Jest](releases/release2/evidencias/mobile/48-testes-mobile-todos-sucesso.png) e [Maestro](releases/release2/evidencias/mobile/47-rf20-maestro-retirada-sucesso.png) |
+| API | Coleção Postman das Releases 1 e 2 com 282 testes e zero falhas, e 38 cenários manuais no Swagger. | [Relatório Postman](releases/release2/evidencias/backend/postman/relatorio-execucao.md) |
+
+O detalhamento por teste está na [tabela de testes da Release 2](releases/release2/evidencias/tabela-de-testes.md).
+
+### Release 1
 
 | Módulo | Resultado registrado | Evidência |
 |---|---|---|
@@ -329,7 +371,7 @@ docker compose --profile test stop db-test
 
 Não use o banco de desenvolvimento para testes de persistência. As instruções detalhadas estão nos guias de [configuração do protocolo](docs/api/configuracao-protocolo.md) e [consentimento e inclusão](docs/api/consentimento-inclusao.md).
 
-O GitHub Actions está configurado para backend e web. Na entrega da release 1, tivemos um problema: os jobs não foram iniciados pelo GitHub devido a um problema de cobrança da conta. Os resultados listados acima foram verificados antes desse impedimento. 
+O GitHub Actions executa três jobs em todo pull request e em todo push na `main`: backend (build, testes e cobertura), web (testes, cobertura e build) e mobile (testes de componentes). Na entrega da Release 1, os jobs não foram iniciados pelo GitHub devido a um problema de cobrança da conta, e os resultados daquela release foram verificados antes desse impedimento.
 
 ---
 
