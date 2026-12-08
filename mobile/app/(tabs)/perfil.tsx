@@ -1,23 +1,33 @@
 import React from 'react';
-import { StyleSheet, Text, View, SafeAreaView, Platform, StatusBar, Pressable } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
 
 function iniciais(nome: string): string {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return '';
+
   const primeira = partes[0][0];
   const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
   return (primeira + ultima).toUpperCase();
 }
 
-// PARTICIPANTE -> Participante
 function nomeDoPerfil(perfil: string): string {
   return perfil.charAt(0) + perfil.slice(1).toLowerCase();
 }
 
 export default function PerfilScreen() {
   const { sessao, sair } = useAuth();
+  const router = useRouter();
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -28,29 +38,45 @@ export default function PerfilScreen() {
         </View>
 
         <View style={styles.contentContainer}>
-          {/* Dados da conta */}
           <View style={styles.card}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{iniciais(sessao?.nome ?? '')}</Text>
             </View>
+
             <View style={styles.userInfo}>
               <Text style={styles.userName}>{sessao?.nome}</Text>
               <Text style={styles.userEmail}>{sessao?.email}</Text>
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>{nomeDoPerfil(sessao?.perfil ?? '')}</Text>
+                <Text style={styles.badgeText}>
+                  {nomeDoPerfil(sessao?.perfil ?? '')}
+                </Text>
               </View>
             </View>
           </View>
 
-          {/* Ações */}
           <View style={[styles.card, styles.listCard]}>
-            {/* RF19/RF20 entram na Sprint 4: por enquanto a linha não navega */}
+            {/* A navegação de Minhas solicitações está prevista para a Sprint 4. */}
             <View style={styles.row}>
               <Ionicons name="document-text-outline" size={18} color="#0E5F67" />
               <Text style={styles.rowText}>Minhas solicitações</Text>
               <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
             </View>
+
             <View style={styles.divider} />
+
+            <Pressable
+              testID="botao-alterar-senha"
+              accessibilityRole="button"
+              onPress={() => router.push('/alterar-senha')}
+              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            >
+              <Ionicons name="lock-closed-outline" size={18} color="#0E5F67" />
+              <Text style={styles.rowText}>Alterar senha</Text>
+              <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+            </Pressable>
+
+            <View style={styles.divider} />
+
             <Pressable
               testID="botao-sair"
               accessibilityRole="button"
@@ -63,11 +89,10 @@ export default function PerfilScreen() {
             </Pressable>
           </View>
 
-          {/* Aviso */}
           <View style={styles.infoBox}>
             <Ionicons name="information-circle-outline" size={16} color="#0E7C86" />
             <Text style={styles.infoText}>
-              Para alterar seus dados, fale com a equipe do estudo.
+              Para atualizar seu nome ou e-mail, fale com a equipe do estudo.
             </Text>
           </View>
         </View>
@@ -131,7 +156,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFBEB',
   },
   badgeText: { fontSize: 11, fontWeight: '600', color: '#B45309' },
-
   listCard: { flexDirection: 'column', alignItems: 'stretch', padding: 0 },
   row: {
     flexDirection: 'row',
@@ -144,7 +168,6 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, fontSize: 14, color: '#1E293B' },
   rowTextDanger: { color: '#DC2626', fontWeight: '500' },
   divider: { height: 1, backgroundColor: '#E2E8F0' },
-
   infoBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
