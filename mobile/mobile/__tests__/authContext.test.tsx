@@ -101,4 +101,14 @@ describe('Sessão do participante (AuthProvider)', () => {
     expect(result.current.autenticado).toBe(false);
     expect(result.current.sessao).toBeNull();
   });
+
+    it('ao abrir o app, recusa a sessão recuperada de outro perfil', async () => {
+    authMock.consultarSessao.mockResolvedValue(COORDENADOR);
+    const { result } = await montar();
+
+    expect(result.current.autenticado).toBe(false);
+    expect(result.current.sessao).toBeNull();
+    expect(result.current.aviso).toBe('PERFIL_NAO_PARTICIPANTE');
+    expect(authMock.logout).toHaveBeenCalledTimes(1);
+  });
 });
