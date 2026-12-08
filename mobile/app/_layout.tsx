@@ -43,7 +43,8 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
-  const { autenticado, restaurando } = useAuth();
+  const { autenticado, restaurando, sessao } = useAuth();
+  const trocaObrigatoria = sessao?.deveTrocarSenha === true;
 
   // Esconde a splash só depois de saber se há uma sessão ativa
   useEffect(() => {
@@ -58,9 +59,17 @@ function RootLayoutNav() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Protected guard={autenticado}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          <Stack.Protected guard={!trocaObrigatoria}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          </Stack.Protected>
+
+          <Stack.Screen
+            name="alterar-senha"
+            options={{ headerShown: false, gestureEnabled: false }}
+          />
         </Stack.Protected>
+
         <Stack.Protected guard={!autenticado}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
         </Stack.Protected>
