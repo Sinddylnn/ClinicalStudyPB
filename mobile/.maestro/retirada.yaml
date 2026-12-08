@@ -20,7 +20,7 @@ env:
 - extendedWaitUntil:
     visible: "Meus estudos"
     timeout: 10000
-# O estudo ativo fica no fim da lista: rola até ele aparecer
+# Os estudos aparecem do mais recente para o mais antigo: rola até o estudo aparecer
 - scrollUntilVisible:
     element: ".*${ESTUDO}.*"
     direction: DOWN

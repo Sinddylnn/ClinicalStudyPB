@@ -909,6 +909,74 @@ Como na Sprint 3, a barra superior mostra a conta do backend ("Coordenador Demo"
 **Mostra:** a tela "Acesso negado" (Erro 403) com a conta "Pesquisador Demo", com a mensagem "Seu perfil não tem permissão para acessar esta página." e o botão "Voltar ao início". A captura segue o passo 4 do roteiro do pesquisador, com o endereço `/estudos/3/pedidos`, que não aparece na imagem.
 **Comprova:** RF19 e RF20. Só o coordenador responde aos pedidos dos participantes. O pesquisador não vê o botão "Pedidos" e não abre a tela pelo endereço.
 
+## Evidências do painel e do relatório (Sprint 4)
+
+Diferente das evidências 34 a 47, estas capturas usam a **API real**. O banco e o backend rodaram no Docker (`docker compose up -d --build`), e a web com `npm run dev` e as cinco variáveis `VITE_*_API=real`, incluindo `VITE_PAINEL_API=real`. Entramos com as contas de demonstração do [guia do Docker](execucao-docker.md).
+
+O estudo fictício "Qualidade do sono em idosos" (id 9 no banco local) foi preparado pela API, no mesmo caminho do E2E:
+
+- o pesquisador cadastrou o estudo com o "Coordenador Demo", um critério de inclusão e duas visitas previstas, e abriu o recrutamento;
+- o coordenador cadastrou cinco candidatos e incluiu três deles (Maria Souza, João Pereira e Lúcia Ramos). Os outros dois ficaram sem inclusão: Pedro Nunes, inelegível, e Rita Gomes, sem avaliação;
+- Maria e João tiveram a visita inicial registrada como realizada e a visita de acompanhamento agendada;
+- Lúcia foi retirada do estudo.
+
+Os valores esperados no painel são **5 candidatos, 3 incluídos, 2 ativos, 1 retirado, 2 visitas realizadas e 2 pendentes**.
+
+## RF21 e RF22: painel de indicadores e relatório
+
+### Sucesso
+
+#### 66. Painel do pesquisador
+
+![Painel de indicadores do pesquisador](../../releases/release2/evidencias/web/66-rf21-painel-pesquisador.png)
+
+**Mostra:** a tela "Painel de indicadores" com a conta "Pesquisador Demo" e o estudo "Qualidade do sono em idosos" escolhido, em Recrutamento, de 07/12/2026 a 05/06/2027. Em "Recrutamento": 5 candidatos cadastrados, 3 participantes incluídos ("3 de 20 vagas preenchidas"), 2 ativos e 1 retirado. Em "Visitas": 2 realizadas e 2 pendentes. No topo, os botões "Atualizar" e "Baixar relatório (PDF)".
+**Comprova:** RF21. O pesquisador responsável vê as contagens do estudo vindas do backend (`GET /estudos/9/indicadores`). "Participantes incluídos" mantém Lúcia Ramos, retirada depois da inclusão, como explica o aviso no fim da tela.
+
+#### 67. Painel do coordenador
+
+![Painel de indicadores do coordenador](../../releases/release2/evidencias/web/67-rf21-painel-coordenador.png)
+
+**Mostra:** o mesmo painel com a conta "Coordenador Demo", com o menu do coordenador ("Estudos" em vez de "Meus estudos") e as mesmas seis contagens.
+**Comprova:** RF21. O coordenador vinculado ao estudo também consulta o painel e vê os mesmos números do pesquisador.
+
+#### 68. Relatório baixado
+
+![Notificação de relatório baixado](../../releases/release2/evidencias/web/68-rf22-relatorio-baixado.png)
+
+**Mostra:** o painel do pesquisador depois do clique em "Baixar relatório (PDF)", com a notificação "Relatório baixado: relatorio-estudo-9.pdf." no canto superior direito.
+**Comprova:** RF22. A web pede o PDF ao backend (`GET /estudos/9/relatorio`), salva o arquivo com o nome enviado pelo servidor e avisa o usuário.
+
+#### 69. PDF do relatório
+
+![Relatório em PDF aberto no navegador](../../releases/release2/evidencias/web/69-rf22-relatorio-pdf.png)
+
+**Mostra:** o arquivo `relatorio-estudo-9.pdf` aberto no Edge. O título é "ClinicalStudyPB - Relatório do estudo", seguido do identificador 9, do título do estudo, do estado "Recrutamento" e da data de geração em UTC. Abaixo vêm as seções "Recrutamento e participantes" (5, 3, 2 e 1) e "Situação das visitas" (2 realizadas e 2 pendentes).
+**Comprova:** RF22. O relatório traz as mesmas contagens do painel, só com dados agregados, sem nomes nem e-mails dos participantes.
+
+### Erro e acesso negado
+
+#### 70. Estudo não encontrado
+
+![Painel com estudo não encontrado](../../releases/release2/evidencias/web/70-rf21-estudo-nao-encontrado.png)
+
+**Mostra:** o painel do pesquisador aberto pelo endereço `/painel?estudo=999`, que não aparece na imagem. A lista mostra "Escolha um estudo", e o cartão diz "Estudo não encontrado" e "O estudo não existe ou não está vinculado a você. Escolha outro estudo na lista." Não aparecem contagens nem o botão do relatório.
+**Comprova:** RF21. Um estudo inexistente ou fora do vínculo do usuário não mostra dados. O backend responde 404, e a web orienta a escolher outro estudo.
+
+#### 71. Administrador sem acesso ao painel
+
+![Acesso negado ao administrador](../../releases/release2/evidencias/web/71-rf21-rf22-administrador-acesso-negado.png)
+
+**Mostra:** a tela "Acesso negado" (Erro 403) com a conta "Administrador Demo", depois de abrir `/painel` pelo endereço. O menu do administrador tem só "Início" e "Usuários", sem o item Painel.
+**Comprova:** RF21 e RF22. O painel e o relatório são só do pesquisador e do coordenador. O administrador não vê o item no menu e não abre a tela pelo endereço.
+
+#### 72. Participante sem acesso ao painel
+
+![Acesso negado ao participante](../../releases/release2/evidencias/web/72-rf21-rf22-participante-acesso-negado.png)
+
+**Mostra:** a mesma tela "Acesso negado" (Erro 403) com a conta "Participante Demo", depois de abrir `/painel`. O menu do participante tem só "Início".
+**Comprova:** RF21 e RF22. O participante também não consulta o painel nem o relatório pela web.
+
 ## Testes e cobertura da Sprint 4
 
 #### 48. Testes
