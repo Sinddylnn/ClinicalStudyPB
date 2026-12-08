@@ -4,9 +4,9 @@ Lista dos testes e evidências da Release 2.
 
 ## 1. Testes automatizados do backend (Spring)
 
-Cada linha identifica um caso automatizado Spring existente no projeto. Vale ressaltar que as capturas de execução comprovam a execução das classes nelas listadas, mas não necessariamente de todas as classes cadastradas nesta seção uma vez que a maioria já foi testada na release anterior ou durante o desenvolvimento contínuo. 
+Cada linha identifica um caso catalogado nesta tabela. O total de linhas do catálogo não corresponde ao total que o Maven reporta, pois o runner contabiliza execuções e inclui as combinações dos testes parametrizados. A captura da regressão completa comprova a seleção conjunta das classes `*Test` e `*IT`; as execuções separadas ajudam a identificar cada grupo.
 
-As evidências foram organizadas por requisito: [RF12](backend/spring/rf12-testes-spring.png), [RF13](backend/spring/rf13-testes-spring.png), [RF14](backend/spring/rf14-testes-spring.png), [RF15](backend/spring/rf15-testes-spring.png), [RF16](backend/spring/rf16-testes-spring.png), [RF17](backend/spring/rf17-testes-spring.png), [RF18](backend/spring/rf18-testes-spring.png), [RF19](backend/spring/rf19-testes-spring.png), [RF20](backend/spring/rf20-testes-spring.png), [RF21](backend/spring/rf21-testes-spring.png) e [RF22](backend/spring/rf22-testes-spring.png).
+As evidências por requisito: [RF07](backend/spring/rf07-testes-spring.png), [RF12](backend/spring/rf12-testes-spring.png), [RF13](backend/spring/rf13-testes-spring.png), [RF14](backend/spring/rf14-testes-spring.png), [RF15](backend/spring/rf15-testes-spring.png), [RF16](backend/spring/rf16-testes-spring.png), [RF17](backend/spring/rf17-testes-spring.png), [RF18](backend/spring/rf18-testes-spring.png), [RF19](backend/spring/rf19-testes-spring.png), [RF20](backend/spring/rf20-testes-spring.png), [RF21](backend/spring/rf21-testes-spring.png) e [RF22](backend/spring/rf22-testes-spring.png). As capturas de regressão da Release 2: [verify](backend/spring/testes-spring-verify-release2.png), [integração](backend/spring/testes-spring-integracao-release2.png) e [seleção conjunta](backend/spring/testes-spring-suite-completa-release2.png).
 
 No IntelliJ é possível executar cada classe de Teste diretamente pela tabela, clicando no ícone de 'run'.
 
@@ -313,18 +313,16 @@ No IntelliJ é possível executar cada classe de Teste diretamente pela tabela, 
 | SPR-299 | RF22 | Integração (PostgreSQL) | `IndicadoresPainelIT` | Relatório de estudo em recrutamento contabiliza candidatos sem inclusão para os dois perfis autorizados | Sucesso | Aprovado |
 | SPR-300 | RF22 | Integração (PostgreSQL) | `IndicadoresPainelIT` | PDF contém indicadores agregados sem expor nomes, e-mails ou motivos individuais de retirada | Sucesso | Aprovado |
 
-**Total:** 300 casos Spring cadastrados. Histórico da Sprint 3: 263 casos, dos quais 239 com execução indicada pelas capturas e 24 sem captura correspondente. Sprint 4: 37 novos casos aprovados, com evidências por requisito e regressão completa. Os resultados históricos das linhas anteriores foram preservados.
+**Total:** 300 casos Spring catalogados nesta tabela. As capturas antigas da Sprint 3 não comprovavam individualmente 24 casos das classes `AcompanhamentoPersistenciaIT` (7), `ResultadoAtividadePersistenciaIT` (5), `ParticipacaoConsultaControllerTest` (5) e `DocumentacaoApiTest` (7). Essas classes foram executadas na regressão completa da Release 2, que selecionou todas as classes `*Test` e `*IT`: 950 testes padrão e 123 testes de integração, totalizando 1.073, sem falhas, erros ou ignorados. Assim, os casos passam a ter comprovação na regressão da Release 2, embora não tivessem captura própria na Sprint 3.
 
 Os IDs SPR-264 a SPR-300 correspondem às novas execuções de teste, incluindo as novas combinações dos testes parametrizados. Em RF20, os cenários já existentes de recrutamento e perfil PARTICIPANTE também foram reforçados, sem contá-los novamente como casos novos.
 
-**Histórico da Sprint 3 — classes sem comprovação nas capturas daquela sprint:** `AcompanhamentoPersistenciaIT` (7 casos), `ResultadoAtividadePersistenciaIT` (5), `ParticipacaoConsultaControllerTest` (5) e `DocumentacaoApiTest` (7). Para marcar esses casos como aprovados, anexar a execução das respectivas classes e conferir os resultados. Os testes de integração `*IT` exigem o ambiente de banco de testes.
+**Cobertura do backend (JaCoCo) - Sprint 3 (histórico):** execução completa via `./mvnw -B test "-Dtest=*IT"` e `./mvnw -B verify` totalizou **586 testes sem falhas** (`0` erros, `0` falhas), com **97,7%** de cobertura total de linhas (`1891` de `1936`) e **98,1%** nos pacotes de serviço (`1010` de `1030`, meta mínima de `80%`).
+Evidências históricas: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-sprint03.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint03.png).
 
-**Cobertura do backend (JaCoCo) — Sprint 3 (histórico):** execução completa via `./mvnw -B test "-Dtest=*IT"` e `./mvnw -B verify` totalizou **586 testes sem falhas** (`0` erros, `0` falhas), com **97,7%** de cobertura total de linhas (`1891` de `1936`) e **98,1%** nos pacotes de serviço (`1010` de `1030`, meta mínima de `80%`).
-Evidência: [cobertura-jacoco.png](backend/jacoco/cobertura-jacoco.png).
+**Cobertura do backend (JaCoCo) — regressão completa da Release 2:** 1.073 testes, sendo 950 padrão e 123 de integração, sem falhas, erros ou ignorados; 98,58% das linhas, 98,42% das linhas dos serviços, 98,12% das instruções, 90,54% dos branches, 98,07% dos métodos e 100,00% das classes. Os limites configurados no JaCoCo foram atendidos. Evidências: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-release2.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-release2.png). A medição anterior da Sprint 4, com 1.001 testes, fica como histórico: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint04.png).
 
-**Cobertura do backend (JaCoCo) — Sprint 4:** 1.001 testes aprovados (886 da suíte padrão e 115 de integração), 0 falhas, 0 erros e 0 ignorados; 98,59% das linhas, 98,47% das linhas dos services, 98,11% das instruções, 89,96% dos branches, 98,18% dos métodos e 100,00% das classes. Limites do JaCoCo atendidos.
-
-Evidências: [suíte padrão](backend/spring/testes-spring-suite-completa-sprint04.png), [integração](backend/spring/testes-spring-integracao-sprint04.png), [JaCoCo](backend/jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint04.png).
+Evidências das execuções: [suíte padrão](backend/spring/testes-spring-verify-release2.png), [integração](backend/spring/testes-spring-integracao-release2.png) e [seleção conjunta](backend/spring/testes-spring-suite-completa-release2.png).
 
 ## 2. Testes manuais (Swagger)
 

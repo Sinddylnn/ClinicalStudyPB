@@ -2,6 +2,8 @@
 
 Este roteiro descreve a execução dos testes do backend da Release 2 e a organização das evidências. Os resultados Spring e Swagger estão na [tabela de testes](../tabela-de-testes.md); o [relatório do Postman](postman/relatorio-execucao.md) registra somente execuções dessa ferramenta.
 
+O backend tem uma suíte automatizada, organizada em testes padrão (`*Test`) e testes de integração (`*IT`). Não são duas suítes independentes nem duas categorias definidas apenas pelo nível de escopo: há testes unitários de serviços e testes de API com Spring/MockMvc entre os `*Test`; os `*IT` exercitam a integração com PostgreSQL real, incluindo persistência, migrações e constraints.
+
 ## 1. Regra por requisito
 
 Para cada requisito com teste executado, registre:
@@ -36,15 +38,18 @@ releases/release2/evidencias/backend/
 ├── spring/
 │   ├── rf07-testes-spring.png
 │   ├── rf12-testes-spring.png ... rf22-testes-spring.png
-│   ├── testes-spring-suite-completa-sprint04.png
-│   └── testes-spring-integracao-sprint04.png
+│   ├── testes-spring-verify-release2.png
+│   ├── testes-spring-integracao-release2.png
+│   └── testes-spring-suite-completa-release2.png
 ├── swagger/
 │   └── rf07, rf12/ ... rf22/ (prints 01-rfXX-descricao.png e roteiro.md)
 ├── jacoco/
-│   ├── cobertura-jacoco.png (Sprint 3)
-│   ├── resumo-cobertura-terminal.png (Sprint 3)
+│   ├── cobertura-jacoco-sprint03.png
+│   ├── resumo-cobertura-terminal-sprint03.png
 │   ├── cobertura-jacoco-sprint04.png
-│   └── resumo-cobertura-terminal-sprint04.png
+│   ├── resumo-cobertura-terminal-sprint04.png
+│   ├── cobertura-jacoco-release2.png
+│   └── resumo-cobertura-terminal-release2.png
 └── postman/
     ├── rf12/ ... rf18/     (prints 01-rfXX-descricao.png)
     ├── rf19/, rf20/, rf21/ e rf22/       (pedidos do participante, painel e relatório, prints 01-rfXX-descricao.png)
@@ -82,20 +87,25 @@ No PowerShell, coloque o argumento `-Dtest` entre aspas. A captura deve mostrar 
 | RF21 | `IndicadoresPainelServiceTest`, `IndicadoresPainelControllerTest`, `IndicadoresPainelIT` | `rf21-testes-spring.png` |
 | RF22 | `RelatorioEstudoServiceTest`, `RelatorioEstudoControllerTest`, `IndicadoresPainelIT` | `rf22-testes-spring.png` |
 
-Exemplo: `./mvnw "-Dtest=VisitaAgendadaControllerTest,VisitaAgendadaServiceTest" test`. A suíte completa, com os testes de banco, usa `./mvnw -B verify "-Dtest=*Test,*IT"` e as variáveis `CLINICALSTUDYPB_TEST_DB_*` do banco de testes.
+O Maven Surefire seleciona por padrão classes `*Test`, por isso `./mvnw verify` executa os testes padrão, mas não seleciona as classes `*IT`. O projeto não configura o Failsafe para descobrir e executar `*IT` automaticamente. O CI separa as execuções para controlar o banco PostgreSQL: roda `./mvnw -B test "-Dtest=*IT"` com o banco de testes e depois `./mvnw -B verify` para o build, os testes padrão e as verificações JaCoCo.
 
-**Histórico da Sprint 3 e regularização na Sprint 4:** as classes `AcompanhamentoPersistenciaIT` (7 casos), `ResultadoAtividadePersistenciaIT` (5), `ParticipacaoConsultaControllerTest` (5) e `DocumentacaoApiTest` (7) não tinham captura própria na Sprint 3. Elas foram executadas na regressão completa da Sprint 4, com 886 testes na [suíte padrão](backend/spring/testes-spring-suite-completa-sprint04.png) e 115 na [suíte de integração](backend/spring/testes-spring-integracao-sprint04.png), e os 24 casos passam a constar como comprovados por essas capturas.
+Para executar as duas categorias em uma chamada e incluir os testes de integração na verificação de cobertura, use o seletor explícito para ambas e a fase `verify`. Os `*IT` exigem as variáveis `CLINICALSTUDYPB_TEST_DB_*` apontando para o PostgreSQL descartável. Limitar o pool Hikari a quatro conexões por contexto evita exceder o limite de conexões do PostgreSQL durante a criação de vários contextos Spring. O CI também configura o pool com máximo de quatro conexões e uma conexão ociosa mínima para os testes de integração:
 
-### Execução da Sprint 4 - RF19 a RF22
+```bash
+./mvnw -B clean '-Dtest=*Test,*IT' -Dspring.datasource.hikari.maximum-pool-size=4 verify
+```
 
-| Requisito | Testes aprovados | Evidência |
+`test` executa os testes, mas não alcança as metas `verify` onde o JaCoCo gera o relatório e verifica a cobertura. Portanto, o comando combinado com `test` é útil para confirmar a contagem, mas use `verify` para a validação completa e cobertura.
+
+### Regressão completa da Release 2
+
+| Execução | Resultado | Evidência |
 |---|---:|---|
-| RF19 | 202 | [Spring](spring/rf19-testes-spring.png) |
-| RF20 | 146 | [Spring](spring/rf20-testes-spring.png) |
-| RF21 | 43 | [Spring](spring/rf21-testes-spring.png) |
-| RF22 | 37 | [Spring](spring/rf22-testes-spring.png) |
+| Testes padrão, `./mvnw -B clean verify` | 950 testes, 0 falhas, 0 erros, 0 ignorados; `BUILD SUCCESS` | [Execução verify](spring/testes-spring-verify-release2.png) |
+| Integração PostgreSQL, `./mvnw -B test "-Dtest=*IT"` | 123 testes, 0 falhas, 0 erros, 0 ignorados; `BUILD SUCCESS` | [Execução *IT](spring/testes-spring-integracao-release2.png) |
+| Seleção conjunta, `./mvnw test "-Dtest=*Test,*IT"` | 1.073 testes, 0 falhas, 0 erros, 0 ignorados; `BUILD SUCCESS` | [Execução conjunta](spring/testes-spring-suite-completa-release2.png) |
 
-As execuções específicas compartilham classes; seus totais não devem ser somados. A regressão foi executada com `mvnw.cmd -B clean verify` e `mvnw.cmd -B "-Dtest=*IT" test`, com PostgreSQL 17.11 isolado e as variáveis `CLINICALSTUDYPB_TEST_DB_*` configuradas. As capturas nativas do CMD mostram 886 testes na [suíte padrão](spring/testes-spring-suite-completa-sprint04.png) e 115 na [suíte de integração](spring/testes-spring-integracao-sprint04.png), todos aprovados, sem falhas, erros ou testes ignorados. Foram acrescentados 37 casos (31 da suíte padrão e 6 de integração).
+As contagens confirmam que 950 testes padrão mais 123 de integração resultam nos 1.073 testes da seleção conjunta. A captura conjunta usa a fase `test`; a execução completa com `verify` e pool limitado também foi validada, gerando a cobertura indicada na seção 8. As imagens dos resultados antigos da Sprint 4 foram substituídas pelas evidências atuais da Release 2.
 
 
 ## 6. Swagger
@@ -151,21 +161,21 @@ A execução completa da suíte do backend (`./mvnw -B verify` após `./mvnw -B 
 - **Cobertura total de linhas:** **97,7%** (`1891` de `1936` linhas cobertas).
 - **Cobertura dos pacotes de negócio (`.service`, meta mínima de 80%):** **98,1%** (`1010` de `1030` linhas cobertas) - com `estudos.service` em **97%** de instruções, `recrutamento.service` em **95%** e `usuarios.service` em **97%**.
 
-Evidência: [cobertura-jacoco.png](jacoco/cobertura-jacoco.png)
+Evidências históricas da Sprint 3: [relatório JaCoCo](jacoco/cobertura-jacoco-sprint03.png) e [resumo do terminal](jacoco/resumo-cobertura-terminal-sprint03.png).
 
-### Sprint 4 — RF19 a RF22
+### Release 2 — regressão completa
 
-A regressão completa do commit `3a86d544a3b56403c7753c420e9b0caa4c1580c1` totalizou **1.001 testes aprovados** (886 da suíte padrão e 115 de integração), com 0 falhas, 0 erros e 0 ignorados. O relatório acumula as duas execuções.
+A execução conjunta mais recente totalizou **1.073 testes**, sendo 950 testes padrão e 123 de integração, sem falhas, erros ou testes ignorados. O JaCoCo foi gerado com ambas as categorias selecionadas e os limites configurados foram atendidos.
 
 | Métrica | Cobertura |
 |---|---:|
-| Instruções | 98,11% |
-| Branches | 89,96% |
-| Linhas | 98,59% |
-| Métodos | 98,18% |
+| Instruções | 98,12% |
+| Branches | 90,54% |
+| Linhas | 98,58% |
+| Métodos | 98,07% |
 | Classes | 100,00% |
-| Linhas dos pacotes de serviço | 98,47% |
+| Linhas dos pacotes de serviço | 98,42% |
 
 Os limites configurados no JaCoCo foram atendidos. A cobertura indica código executado, não ausência de defeitos. As medições das Sprints 3 e 4 correspondem a versões distintas do projeto.
 
-Evidências: [relatório JaCoCo da Sprint 4](jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal da Sprint 4](jacoco/resumo-cobertura-terminal-sprint04.png).
+Evidências da regressão completa da Release 2: [relatório JaCoCo](jacoco/cobertura-jacoco-release2.png) e [resumo do terminal](jacoco/resumo-cobertura-terminal-release2.png). A medição anterior da Sprint 4, com 1.001 testes, permanece como histórico e não representa os percentuais atuais: [relatório JaCoCo](jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](jacoco/resumo-cobertura-terminal-sprint04.png).
