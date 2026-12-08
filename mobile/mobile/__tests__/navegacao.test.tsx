@@ -13,17 +13,14 @@ jest.mock('expo-splash-screen', () => ({
   hideAsync: jest.fn(),
 }));
 
-jest.mock('expo-splash-screen', () => ({
-  preventAutoHideAsync: jest.fn(),
-  hideAsync: jest.fn(),
-}));
-
 // Simula um participante já logado: com as rotas protegidas, o app abriria no login
 jest.mock('../../contexts/AuthContext', () => ({
   AuthProvider: ({ children }: any) => children,
   useAuth: () => ({
-    sessao: { id: 1, nome: 'Maria Souza', email: 'maria.souza@exemplo.com', perfil: 'PARTICIPANTE' },
+    sessao: { id: 1, nome: 'Maria Souza', email: 'maria.souza@exemplo.com', perfil: 'PARTICIPANTE', deveTrocarSenha: false },
     autenticado: true,
+    restaurando: false,
+    alterarSenha: jest.fn(async () => undefined),
     entrar: jest.fn(),
     sair: jest.fn(),
   }),
@@ -35,9 +32,6 @@ jest.mock('../../services/participanteService', () => ({
   listarProximasVisitas: jest.fn(async () => []),
   listarHistoricoVisitas: jest.fn(async () => []),
 }));
-
-// A primeira execução compila o app inteiro e pode passar de 5 segundos
-jest.setTimeout(30000);
 
 // A primeira execução compila o app inteiro e pode passar de 5 segundos
 jest.setTimeout(30000);
@@ -92,6 +86,31 @@ describe('Estrutura inicial do app (Sprint 1)', () => {
 
     await fireEvent.press(screen.getByText('Estudos'));
     expect(screen.getByText('Meus estudos')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Início'));
+    expect(screen.getByText('Olá!')).toBeTruthy();
+  });
+  it('mantém as quatro abas no formulário e no cartão de senha alterada', async () => {
+    await renderRouter(APP);
+
+    await fireEvent.press(screen.getByText('Perfil'));
+    await fireEvent.press(screen.getByTestId('botao-alterar-senha'));
+
+    expect(screen.getByText('Segurança da sua conta')).toBeTruthy();
+    ['Início', 'Estudos', 'Visitas', 'Perfil'].forEach((rotulo) => {
+      expect(screen.getByText(rotulo)).toBeTruthy();
+    });
+
+    await fireEvent.changeText(screen.getByTestId('campo-senhaAtual'), 'senha-antiga');
+    await fireEvent.changeText(screen.getByTestId('campo-novaSenha'), 'nova-senha');
+    await fireEvent.changeText(screen.getByTestId('campo-confirmacao'), 'nova-senha');
+    await fireEvent.press(screen.getByRole('button', { name: 'Salvar senha' }));
+
+    expect(await screen.findByTestId('cartao-senha-alterada')).toBeTruthy();
+    expect(screen.queryByTestId('campo-novaSenha')).toBeNull();
+    ['Início', 'Estudos', 'Visitas', 'Perfil'].forEach((rotulo) => {
+      expect(screen.getByText(rotulo)).toBeTruthy();
+    });
 
     await fireEvent.press(screen.getByText('Início'));
     expect(screen.getByText('Olá!')).toBeTruthy();
