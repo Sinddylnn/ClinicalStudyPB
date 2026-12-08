@@ -8,7 +8,7 @@ import { useUsuarioLogado } from '../../autenticacao/contextoAutenticacao';
 import BarraNavegacao from '../../components/BarraNavegacao';
 import Icone from '../../components/icones';
 import type { AvisoCadastro } from '../estudos/ListaEstudos';
-import { condicoesInclusao, mesmoEmail } from './inclusao';
+import { condicoesInclusao, mesmoEmail, mesmoNome } from './inclusao';
 import '../../estilos/comum.css';
 import '../estudos/estudos.css';
 import './recrutamento.css';
@@ -94,6 +94,11 @@ export default function InclusaoCandidato({
   const liberada = condicoes.length > 0 && condicoes.every((c) => c.atendida);
   const emailDiferente = Boolean(conta && dados && !mesmoEmail(conta.email, dados.candidato.email));
   const incluido = Boolean(dados?.candidato.dataInclusao);
+  // Só avisa, sem bloquear: nomes podem variar (abreviações, nome social) e quem decide é o coordenador
+  const nomeDiferente = Boolean(conta && dados && !incluido && !mesmoNome(conta.nome, dados.candidato.nome));
+  const descricaoConta = [emailDiferente ? 'erro-conta' : 'ajuda-conta', nomeDiferente && 'aviso-nome-conta']
+    .filter(Boolean)
+    .join(' ');
   const podeCorrigir = estudo?.estado === 'RECRUTAMENTO' && !incluido;
 
   const enviar = async (evento: FormEvent<HTMLFormElement>) => {
@@ -205,7 +210,7 @@ export default function InclusaoCandidato({
                       id="inclusao-conta"
                       aria-required
                       aria-invalid={emailDiferente}
-                      aria-describedby={emailDiferente ? 'erro-conta' : 'ajuda-conta'}
+                      aria-describedby={descricaoConta}
                       value={contaId}
                       disabled={incluido || enviando}
                       onChange={(e) => {
@@ -236,6 +241,15 @@ export default function InclusaoCandidato({
                       </span>
                     )}
                   </span>
+                  {nomeDiferente && conta && dados && (
+                    <p id="aviso-nome-conta" className="aviso aviso-alerta inclusao-aviso-nome">
+                      <Icone nome="alerta" />
+                      <span className="aviso-texto">
+                        O nome da conta ({conta.nome}) é diferente do nome do candidato ({dados.candidato.nome}).
+                        Confira se é a mesma pessoa antes de incluir.
+                      </span>
+                    </p>
+                  )}
                 </div>
               </section>
 
