@@ -166,7 +166,8 @@ export default function EstudosScreen() {
   const carregar = useCallback(async () => {
     try {
       const [lista, visitas] = await Promise.all([listarEstudos(), proximasOuVazio()]);
-      setEstudos(lista);
+      // A API devolve na ordem de inclusão (mais antigo primeiro); aqui o mais novo vem no topo
+      setEstudos([...lista].reverse());
       setProximas(proximaPorEstudo(visitas));
       setErro(false);
     } catch {
