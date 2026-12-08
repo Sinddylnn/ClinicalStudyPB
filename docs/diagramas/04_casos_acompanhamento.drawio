@@ -70,25 +70,25 @@
         <mxCell id="15" parent="1" style="shape=text;rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=none;strokeWidth=2;fontColor=#17212B;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="Pesquisador" vertex="1">
           <mxGeometry height="64" width="170" x="15" y="750" as="geometry" />
         </mxCell>
-        <mxCell id="16" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#9E9E9E;dashed=1;dashPattern=8 4;fontColor=#6B7280;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Agendar visitas" vertex="1">
+        <mxCell id="16" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;dashed=0;fontColor=#17212B;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Agendar visitas" vertex="1">
           <mxGeometry height="100" width="310" x="280" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="17" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#9E9E9E;dashed=1;dashPattern=8 4;fontColor=#6B7280;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Registrar visita" vertex="1">
+        <mxCell id="17" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;dashed=0;fontColor=#17212B;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Registrar visita" vertex="1">
           <mxGeometry height="100" width="310" x="635" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="18" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#9E9E9E;dashed=1;dashPattern=8 4;fontColor=#6B7280;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Registrar avaliações" vertex="1">
+        <mxCell id="18" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;dashed=0;fontColor=#17212B;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Registrar avaliações" vertex="1">
           <mxGeometry height="100" width="310" x="280" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="19" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#9E9E9E;dashed=1;dashPattern=8 4;fontColor=#6B7280;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Registrar retirada" vertex="1">
+        <mxCell id="19" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;dashed=0;fontColor=#17212B;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Registrar retirada" vertex="1">
           <mxGeometry height="100" width="310" x="635" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="20" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#9E9E9E;dashed=1;dashPattern=8 4;fontColor=#6B7280;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Consultar histórico" vertex="1">
+        <mxCell id="20" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;dashed=0;fontColor=#17212B;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 3»&#xa;Consultar histórico" vertex="1">
           <mxGeometry height="100" width="310" x="280" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="21" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#9E9E9E;dashed=1;dashPattern=8 4;fontColor=#6B7280;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 4»&#xa;Consultar painel" vertex="1">
+        <mxCell id="21" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;dashed=0;fontColor=#17212B;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 4»&#xa;Consultar painel" vertex="1">
           <mxGeometry height="100" width="310" x="635" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="22" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#9E9E9E;dashed=1;dashPattern=8 4;fontColor=#6B7280;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 4»&#xa;Gerar relatório" vertex="1">
+        <mxCell id="22" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;dashed=0;fontColor=#17212B;strokeWidth=2;fontFamily=Arial;fontSize=22;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 4»&#xa;Gerar relatório" vertex="1">
           <mxGeometry height="100" width="310" x="280" y="692" as="geometry" />
         </mxCell>
         <mxCell id="23" edge="1" parent="1" style="edgeStyle=none;html=0;rounded=0;strokeColor=#465867;strokeWidth=2;endArrow=none;endFill=1;startArrow=none;startFill=1;dashed=0;fontFamily=Arial;fontSize=20;fontColor=#17212B;labelBackgroundColor=#FFFFFF;" value="">
@@ -162,7 +162,7 @@
           </mxGeometry>
         </mxCell>
         
-              <mxCell id="rev-34" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#F5F5F5;strokeColor=#9E9E9E;dashed=1;dashPattern=8 4;fontColor=#6B7280;strokeWidth=2;fontFamily=Arial;fontSize=19;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 4»&#xa;Responder pedidos de&#xa;reagendamento e retirada" vertex="1">
+              <mxCell id="rev-34" parent="1" style="shape=ellipse;rounded=0;whiteSpace=wrap;html=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;dashed=0;fontColor=#17212B;strokeWidth=2;fontFamily=Arial;fontSize=19;fontStyle=0;align=center;verticalAlign=middle;spacing=4;" value="«Sprint 4»&#xa;Responder pedidos de&#xa;reagendamento e retirada" vertex="1">
           <mxGeometry height="100" width="310" x="635" y="692" as="geometry" />
         </mxCell>
         <mxCell id="rev-35" edge="1" parent="1" style="edgeStyle=none;jumpStyle=arc;jumpSize=14;html=0;rounded=0;strokeColor=#465867;strokeWidth=2;endArrow=none;endFill=1;startArrow=none;startFill=1;dashed=0;fontFamily=Arial;fontSize=20;fontColor=#17212B;labelBackgroundColor=#FFFFFF;" value="">

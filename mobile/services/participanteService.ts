@@ -13,18 +13,17 @@ export type EstudoParticipante = {
   dataInicio: string; // AAAA-MM-DD
   dataFim: string; // AAAA-MM-DD
   situacaoParticipacao: SituacaoParticipacao;
-  dataInclusao?: string | null; // T103; AAAA-MM-DD ou instante ISO
-  dataRetirada?: string | null; // CONFIRMAR o nome do campo com ParticipanteEstudoResposta.java
+  dataInclusao?: string | null; // instante ISO (Instant)
+  dataRetirada?: string | null; // a API ainda não envia: pedido ao backend (task 4058)
   solicitacoesRetirada?: PedidoRetirada[];
 };
 
-// CONFIRMAR os campos com SolicitacaoRetiradaParticipanteResposta.java
 export type PedidoRetirada = {
   id: number;
   situacao: SituacaoPedido; // PENDENTE ou CONCLUIDA
+  motivo?: string | null;
   solicitadaEm: string;
   encerradaEm?: string | null;
-  motivo?: string | null;
 };
 
 // GET /participante/estudos: o servidor identifica o participante pela sessão
@@ -64,6 +63,7 @@ export type PedidoReagendamento = {
 // Formato usado pela tela
 export type VisitaParticipante = {
   id: number;
+  estudoId?: number;
   estudoTitulo: string;
   titulo: string; // nome da visita prevista
   dataHora: string; // instante ISO com Z; a tela formata no fuso America/Recife
@@ -97,6 +97,7 @@ function maisRecente(pedidos: PedidoReagendamento[] = []): PedidoReagendamento |
 function paraVisita(d: VisitaApi): VisitaParticipante {
   return {
     id: d.visitaAgendadaId,
+    estudoId: d.estudoId,
     estudoTitulo: d.tituloEstudo,
     titulo: d.nomeVisita,
     dataHora: d.dataHora,
