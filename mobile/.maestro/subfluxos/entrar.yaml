@@ -1,0 +1,84 @@
+appId: host.exp.exponent
+---
+# Subfluxo compartilhado: abre o app no Expo Go e entra como participante.
+# Não roda sozinho: é chamado pelos outros fluxos com "runFlow".
+# Variáveis esperadas: APP_URL, EMAIL e SENHA (herdadas do fluxo que chama).
+
+- launchApp
+- openLink: ${APP_URL}
+
+# Espera o app abrir (ou o aviso do Expo Go): a primeira abertura compila o projeto
+- extendedWaitUntil:
+    visible: "Continue|Go home|Entrar na sua conta|Aplicativo do participante"
+    timeout: 120000
+
+# O Expo Go mostra um aviso ("Continue") e, depois, o menu de desenvolvedor.
+# Os dois escondem o app, então fecha um e o outro, se estiverem na tela.
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"
+
+# O menu pode reaparecer depois da compilação: espera um pouco e fecha de novo
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"
+
+- extendedWaitUntil:
+    visible: "Entrar na sua conta|Aplicativo do participante"
+    timeout: 120000
+
+# Se uma sessão anterior ainda estiver ativa, sai antes de começar
+- runFlow:
+    when:
+      visible: "Aplicativo do participante"
+    commands:
+      - tapOn: "Perfil"
+      - tapOn:
+          id: "botao-sair"
+
+# Espera a tela de login estabilizar
+- extendedWaitUntil:
+    visible: "Entrar na sua conta"
+    timeout: 30000
+
+# Última chance de fechar o aviso e o menu antes de digitar
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - tapOn: "Close"
+
+# Login
+- tapOn:
+    id: "campo-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "campo-senha"
+- inputText: ${SENHA}
+- hideKeyboard
+- tapOn:
+    id: "botao-entrar"
+- extendedWaitUntil:
+    visible: "Aplicativo do participante"
+    timeout: 20000

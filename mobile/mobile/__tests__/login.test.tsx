@@ -62,6 +62,7 @@ describe('Tela de login', () => {
     expect(screen.getByTestId('campo-senha')).toBeTruthy();
     expect(screen.getByTestId('botao-entrar')).toBeTruthy();
     expect(screen.queryByTestId('erro-login')).toBeNull();
+    expect(screen.queryByTestId('aviso-sessao-expirada')).toBeNull();
   });
 
   it('mostra o aviso de credenciais inválidas com os campos vazios, sem chamar a API', async () => {

@@ -1,0 +1,65 @@
+appId: host.exp.exponent
+env:
+  # Emulador Android. No celular por USB, use o IP do computador:
+  #   -e APP_URL=exp://192.168.0.6:8081
+  APP_URL: exp://10.0.2.2:8081
+  HORA_REAGENDAMENTO: "09:00"
+  MOTIVO: "Consulta no mesmo horário"
+---
+# Fluxo E2E do RF19: pedido de reagendamento de uma visita agendada.
+# Antes: backend no ar, "npx expo start" rodando e o Expo Go aberto no emulador.
+# O participante precisa ter uma visita futura AGENDADA sem pedido pendente.
+# DATA_REAGENDAMENTO (DD/MM/AAAA) deve ser uma data futura aceita pelo estudo.
+# Execução:
+#   maestro test -e EMAIL=<email> -e SENHA=<senha> -e DATA_REAGENDAMENTO=<DD/MM/AAAA> .maestro/reagendamento.yaml
+
+- runFlow: subfluxos/entrar.yaml
+
+- tapOn: "Visitas"
+- extendedWaitUntil:
+    visible: "Próximas visitas e comparecimento"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "botao-pedir-reagendamento"
+    timeout: 15000
+
+# Abre o pedido e tenta enviar sem preencher: a validação aparece e nada é enviado
+- tapOn:
+    id: "botao-pedir-reagendamento"
+- extendedWaitUntil:
+    visible: "Novo pedido de reagendamento"
+    timeout: 10000
+- tapOn:
+    id: "botao-enviar-reagendamento"
+- assertVisible: "Informe a nova data no formato DD/MM/AAAA."
+
+# Data válida e hora vazia: pede a hora
+- tapOn:
+    id: "campo-data-reagendamento"
+- inputText: ${DATA_REAGENDAMENTO}
+- hideKeyboard
+- tapOn:
+    id: "botao-enviar-reagendamento"
+- assertVisible: "Informe a nova hora no formato HH:mm."
+
+# Preenche a hora e o motivo (opcional) e envia
+- tapOn:
+    id: "campo-hora-reagendamento"
+- inputText: ${HORA_REAGENDAMENTO}
+- tapOn:
+    id: "campo-motivo-reagendamento"
+- inputText: ${MOTIVO}
+- hideKeyboard
+- tapOn:
+    id: "botao-enviar-reagendamento"
+
+# O pedido fica pendente e o botão de novo pedido some
+- extendedWaitUntil:
+    visible: "Pedido de reagendamento"
+    timeout: 15000
+- assertVisible: "Pendente"
+- assertVisible: "Motivo: ${MOTIVO}"
+- assertVisible: "Aguardando resposta do coordenador."
+- assertNotVisible:
+    id: "botao-pedir-reagendamento"
