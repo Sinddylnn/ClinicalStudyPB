@@ -1,4 +1,4 @@
-# RF21 — Painel de indicadores
+# RF21: Painel de indicadores
 
 ## 1. Objetivo
 

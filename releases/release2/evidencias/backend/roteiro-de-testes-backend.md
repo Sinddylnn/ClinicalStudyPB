@@ -25,6 +25,7 @@ Para cada requisito com teste executado, registre:
 | RF20: retirada voluntária | Luiz | Solicitar e concluir retirada | Solicitação duplicada (409) ou conclusão repetida (400) |
 | RF21: painel de indicadores | Luiz | Coordenador consultar indicadores | Participante sem permissão (403) |
 | RF22: relatório PDF | Luiz | Pesquisador baixar relatório PDF | Consulta sem autenticação (401) |
+| RF07: encerramento com solicitação pendente | Georis | Encerrar o estudo depois de concluir o pedido | Encerrar com pedido pendente (400) |
 
 Os testes do Postman são de responsabilidade da Gabriela.
 
@@ -33,11 +34,12 @@ Os testes do Postman são de responsabilidade da Gabriela.
 ```text
 releases/release2/evidencias/backend/
 ├── spring/
+│   ├── rf07-testes-spring.png
 │   ├── rf12-testes-spring.png ... rf22-testes-spring.png
 │   ├── testes-spring-suite-completa-sprint04.png
 │   └── testes-spring-integracao-sprint04.png
 ├── swagger/
-│   └── rf12/ ... rf22/ (prints 01-rfXX-descricao.png e roteiro.md)
+│   └── rf07, rf12/ ... rf22/ (prints 01-rfXX-descricao.png e roteiro.md)
 ├── jacoco/
 │   ├── cobertura-jacoco.png (Sprint 3)
 │   ├── resumo-cobertura-terminal.png (Sprint 3)
@@ -69,6 +71,7 @@ No PowerShell, coloque o argumento `-Dtest` entre aspas. A captura deve mostrar 
 
 | Requisito | Classes de teste | Arquivo do print |
 |---|---|---|
+| RF07 | `EstudoControllerTest`, `EstudoServiceTest`, `ParticipantePedidosPersistenciaIT`, `ParticipantePedidosConcorrenciaIT`, `DocumentacaoApiTest` | `rf07-testes-spring.png` |
 | RF12 e RF13 | `VisitaAgendadaControllerTest`, `VisitaAgendadaServiceTest` | `rf12-testes-spring.png`, `rf13-testes-spring.png` |
 | RF14 | `ResultadoAtividadeControllerTest`, `ResultadoAtividadeServiceTest` | `rf14-testes-spring.png` |
 | RF15 | `HistoricoParticipacaoControllerTest`, `HistoricoParticipacaoServiceTest` | `rf15-testes-spring.png` |
@@ -81,9 +84,9 @@ No PowerShell, coloque o argumento `-Dtest` entre aspas. A captura deve mostrar 
 
 Exemplo: `./mvnw "-Dtest=VisitaAgendadaControllerTest,VisitaAgendadaServiceTest" test`. A suíte completa, com os testes de banco, usa `./mvnw -B verify "-Dtest=*Test,*IT"` e as variáveis `CLINICALSTUDYPB_TEST_DB_*` do banco de testes.
 
-**Histórico da Sprint 3 — execuções sem captura correspondente:** as classes `ParticipacaoConsultaControllerTest`, `DocumentacaoApiTest`, `AcompanhamentoPersistenciaIT` e `ResultadoAtividadePersistenciaIT` aparecem na tabelona, mas não nos prints Spring anexados. Por isso, seus 24 casos estão identificados como **Não comprovado** até haver evidência de execução. Um comando listado neste roteiro não substitui a captura nem comprova que a classe foi executada.
+**Histórico da Sprint 3 e regularização na Sprint 4:** as classes `AcompanhamentoPersistenciaIT` (7 casos), `ResultadoAtividadePersistenciaIT` (5), `ParticipacaoConsultaControllerTest` (5) e `DocumentacaoApiTest` (7) não tinham captura própria na Sprint 3. Elas foram executadas na regressão completa da Sprint 4, com 886 testes na [suíte padrão](backend/spring/testes-spring-suite-completa-sprint04.png) e 115 na [suíte de integração](backend/spring/testes-spring-integracao-sprint04.png), e os 24 casos passam a constar como comprovados por essas capturas.
 
-### Execução da Sprint 4 — RF19 a RF22
+### Execução da Sprint 4 - RF19 a RF22
 
 | Requisito | Testes aprovados | Evidência |
 |---|---:|---|
@@ -94,16 +97,17 @@ Exemplo: `./mvnw "-Dtest=VisitaAgendadaControllerTest,VisitaAgendadaServiceTest"
 
 As execuções específicas compartilham classes; seus totais não devem ser somados. A regressão foi executada com `mvnw.cmd -B clean verify` e `mvnw.cmd -B "-Dtest=*IT" test`, com PostgreSQL 17.11 isolado e as variáveis `CLINICALSTUDYPB_TEST_DB_*` configuradas. As capturas nativas do CMD mostram 886 testes na [suíte padrão](spring/testes-spring-suite-completa-sprint04.png) e 115 na [suíte de integração](spring/testes-spring-integracao-sprint04.png), todos aprovados, sem falhas, erros ou testes ignorados. Foram acrescentados 37 casos (31 da suíte padrão e 6 de integração).
 
-Os registros da Sprint 3 acima foram preservados como histórico; a execução completa da Sprint 4 está documentada separadamente. Os roteiros RF19 a RF22 usam dados fictícios das migrations V4 e V13 em banco descartável, com IDs descobertos pela API.
 
 ## 6. Swagger
 
 Nos prints, registre a requisição executada e sua resposta, com endpoint, status HTTP e JSON; a seção "Example Value" sozinha não comprova o teste. Quando necessário, autentique-se como coordenador ou participante pelo fluxo de CSRF e login descrito na documentação. Os dados são fictícios. Cada cenário registrado na tabela aponta para sua captura e para o roteiro correspondente em `swagger/rfXX/`.
 
-Os roteiros Swagger estão em `swagger/rf12/roteiro.md` a `swagger/rf22/roteiro.md`. São 24 cenários da Sprint 3 e 14 da Sprint 4, totalizando **38 cenários cadastrados com capturas**.
+Os roteiros Swagger estão em `swagger/rf07/roteiro.md`, `swagger/rf12/roteiro.md` a `swagger/rf22/roteiro.md`. 24 cenários da Sprint 3 e 17 da Sprint 4, totalizando **41 cenários cadastrados com capturas**.
 
 | Requisito | Cenários da Sprint 4 | Roteiro |
 |---|---:|---|
+| RF07 | 2 | [Encerramento com solicitação pendente](swagger/rf07/roteiro.md) |
+| RF17 | 1 | [Estudo retirado com data da retirada](swagger/rf17/roteiro.md) |
 | RF19 | 6 | [Confirmação e reagendamento](swagger/rf19/roteiro.md) |
 | RF20 | 4 | [Retirada voluntária](swagger/rf20/roteiro.md) |
 | RF21 | 2 | [Painel de indicadores](swagger/rf21/roteiro.md) |

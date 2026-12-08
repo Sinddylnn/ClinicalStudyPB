@@ -36,7 +36,7 @@ Não registrar senha, cookie de sessão ou token CSRF neste arquivo ou nas captu
 3. Confirme que o login respondeu `200`.
 4. Execute [`GET /participante/estudos`](http://localhost:8080/participante/estudos).
 
-**Resultado esperado:** `200 OK`, com os estudos vinculados à conta. Cada item pode incluir `estudoId`, `titulo`, `objetivo`, `estado`, `dataInicio`, `dataFim` e `situacaoParticipacao`. Estudos dos quais a pessoa se retirou continuam na lista, identificados como `RETIRADA`.
+**Resultado esperado:** **Resultado esperado:** `200 OK`, com os estudos vinculados à conta. Cada item inclui `estudoId`, `titulo`, `objetivo`, `estado`, `dataInicio`, `dataFim`, `situacaoParticipacao`, `dataInclusao` e `dataRetirada`. A `dataRetirada` é `null` enquanto a participação está `ATIVA`. Estudos dos quais a pessoa se retirou continuam na lista, identificados como `RETIRADA`. 
 
 **Resultado observado:** `200 OK`, com estudo vinculado listado na resposta.
 
@@ -63,6 +63,21 @@ Execute [`GET /participante/estudos`](http://localhost:8080/participante/estudos
 [Ver captura da resposta 401](02-rf17-estudos-erro-perfil.png)
 
 > Para testar especificamente um perfil incorreto, faça login como coordenador e espere `403 Forbidden`. Essa captura comprova ausência de autenticação (`401`), não erro de perfil.
+
+## Cenário 3: estudo retirado exibe a data da retirada
+
+Depois que o coordenador conclui a retirada (RF16 ou RF20), execute [`GET /participante/estudos`](http://localhost:8080/participante/estudos) com a conta do participante.
+
+**Resultado esperado:** `200 OK`, com `situacaoParticipacao` igual a `RETIRADA` e `dataRetirada` preenchida com o instante em que o coordenador registrou a retirada.
+
+**Resultado observado:** `200 OK`, com a participação `RETIRADA` e a data da retirada na resposta.
+
+**Evidência:**
+
+![Estudo retirado com a data da retirada](03-rf17-estudos-retirada-data.png)
+
+[Ver captura do estudo retirado](03-rf17-estudos-retirada-data.png)
+
 
 ## Testes automatizados Spring
 

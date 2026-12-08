@@ -1,4 +1,4 @@
-# RF22 — Relatório PDF
+# RF22: Relatório PDF
 
 ## 1. Objetivo
 
