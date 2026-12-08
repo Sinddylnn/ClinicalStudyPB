@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -9,7 +9,8 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import AlterarSenhaScreen, { CartaoSenhaAlterada } from '../../components/AlterarSenhaScreen';
 import { useAuth } from '../../contexts/AuthContext';
 
 function iniciais(nome: string): string {
@@ -28,6 +29,21 @@ function nomeDoPerfil(perfil: string): string {
 export default function PerfilScreen() {
   const { sessao, sair } = useAuth();
   const router = useRouter();
+  const { senhaAlterada } = useLocalSearchParams<{ senhaAlterada?: string }>();
+  const [editandoSenha, setEditandoSenha] = useState(false);
+
+  // Limpa o formulário ao navegar para outra aba.
+  useFocusEffect(
+    useCallback(() => {
+      return () => setEditandoSenha(false);
+    }, []),
+  );
+
+  const voltarAoPerfil = useCallback(() => setEditandoSenha(false), []);
+
+  if (editandoSenha) {
+    return <AlterarSenhaScreen aoVoltar={voltarAoPerfil} />;
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -38,6 +54,8 @@ export default function PerfilScreen() {
         </View>
 
         <View style={styles.contentContainer}>
+          {senhaAlterada === '1' && <CartaoSenhaAlterada />}
+
           <View style={styles.card}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{iniciais(sessao?.nome ?? '')}</Text>
@@ -67,7 +85,10 @@ export default function PerfilScreen() {
             <Pressable
               testID="botao-alterar-senha"
               accessibilityRole="button"
-              onPress={() => router.push('/alterar-senha')}
+              onPress={() => {
+                router.setParams({ senhaAlterada: undefined });
+                setEditandoSenha(true);
+              }}
               style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             >
               <Ionicons name="lock-closed-outline" size={18} color="#0E5F67" />
@@ -180,3 +201,4 @@ const styles = StyleSheet.create({
   },
   infoText: { flex: 1, fontSize: 12, lineHeight: 17, color: '#0E5F67' },
 });
+
