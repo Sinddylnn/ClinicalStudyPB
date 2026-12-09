@@ -2,8 +2,6 @@
 
 Este guia explica como rodar o aplicativo do participante (React Native + Expo) integrado ao backend (Spring Boot) e ao banco de dados, no emulador ou no celular.
 
-> Os trechos marcados com **[PREENCHER]** dependem de informações da equipe (por exemplo, o login de teste) e não devem ser versionados com dados reais.
-
 ---
 
 ## 1. Visão geral
@@ -12,7 +10,7 @@ Para o login funcionar, três partes precisam estar no ar ao mesmo tempo:
 
 | Parte | Como roda | Porta |
 |---|---|---|
-| Banco de dados e backend | Docker (`docker compose`), na pasta `backend` | 8080 (API) |
+| Banco de dados e backend | Docker (`docker compose`), na raiz do repositório | 8080 (API) |
 | Aplicativo mobile | Expo, na pasta `mobile` | 8081 (Metro) |
 | Emulador ou celular | Android Studio ou app Expo Go | — |
 
@@ -76,11 +74,10 @@ Esse erro significa que o Docker não está rodando. Abra o Docker Desktop e ten
 
 ### 4.2 Subir os serviços
 
-Na pasta `backend`:
+Na raiz do repositório, onde está o `docker-compose.yml`:
 
 ```powershell
-cd backend
-docker compose up -d
+docker compose up -d --build --wait
 ```
 
 Na primeira vez pode demorar alguns minutos, porque o Docker baixa e constrói as imagens.
@@ -117,7 +114,7 @@ Em outro terminal, na pasta `mobile` (a que contém o `package.json` e a pasta `
 
 ```powershell
 cd mobile
-npm install
+npm ci
 ```
 
 Rode esse comando sempre dentro da pasta `mobile`. Se for rodado na raiz do repositório, o Expo não encontra o `package.json`.
@@ -195,7 +192,7 @@ npx expo start --tunnel
 
 ## 8. Testar o login e o logout
 
-O aplicativo abre na tela de login. Não existe cadastro pelo app: a conta de participante é criada pela equipe (administrador, pela aplicação web).
+Ao abrir, o app consulta `GET /auth/sessao`. Uma sessão válida de participante é restaurada. Sem sessão ativa, o app mostra **Entrar**. O administrador cria as contas de participante pela aplicação web.
 
 Use a conta de participante de teste fornecida pela equipe:
 
@@ -251,15 +248,39 @@ docker compose up -d --wait
 | 1 | Tocar em **Entrar** com os campos vazios | Aviso "E-mail ou senha inválidos. Confira os dados e tente novamente." (o app não chama a API) |
 | 2 | Informar um e-mail sem formato válido | O mesmo aviso, porque o backend recusa o formato e o app mostra a mensagem genérica |
 | 3 | Informar e-mail e senha incorretos | O mesmo aviso |
-| 4 | Informar o login correto | O app abre nas abas (Início, Estudos, Visitas, Perfil) |
+| 4 | Informar o login correto | O app abre as abas se a conta estiver liberada. Com troca de senha pendente, abre o formulário de alteração |
 | 5 | Abrir a aba **Perfil** | Nome, e-mail e o selo "Participante" |
 | 6 | Tocar em **Sair** | Volta para a tela de login |
 | 7 | Entrar de novo | O login funciona novamente |
 | 8 | Tentar entrar com o backend desligado | Aviso "Não foi possível entrar agora. Tente novamente." |
 
-Ao fechar o aplicativo por completo, a sessão em memória é perdida e o app volta ao login. Isso é esperado nesta versão.
+### Sessão e troca de senha
 
-Tire capturas de tela dos casos de sucesso e de erro para as evidências da sprint.
+1. Entre com uma conta de teste e reabra o app. Com o cookie de sessão válido, o app restaura as abas. Depois de tocar em **Sair**, reabra e confira a tela **Entrar**.
+2. Com uma conta de participante que exige troca de senha, entre e confira se o formulário abre com as abas bloqueadas. Reabra com a sessão ainda ativa e verifique o mesmo bloqueio. Após salvar, o app libera as abas.
+3. Para testar a troca voluntária, use uma conta descartável. Abra **Perfil → Alterar senha**, valide senha atual incorreta e confirmação diferente, depois salve uma nova senha válida. Confira o cartão **Senha alterada**, a sessão ativa e a barra inferior disponível.
+4. Se um serviço retornar `403 TROCA_SENHA_OBRIGATORIA`, o app reconsulta `/auth/sessao`. Quando o servidor confirma a pendência, o app abre o formulário obrigatório.
+
+### Testes da Sprint 4
+
+Na pasta `mobile`, execute a suíte Jest com cobertura:
+
+```powershell
+npm test -- --coverage --runInBand
+```
+
+Para os fluxos Maestro, mantenha o backend e o Metro ativos e o Expo Go disponível no emulador Android. Use uma conta com acesso às abas e informe os dados de teste nas variáveis de ambiente locais.
+
+```powershell
+maestro test -e "EMAIL=$env:EMAIL" -e "SENHA=$env:SENHA" .maestro/login-navegacao-logout.yaml
+maestro test -e "EMAIL=$env:EMAIL" -e "SENHA=$env:SENHA" .maestro/confirmacao-presenca.yaml
+maestro test -e "EMAIL=$env:EMAIL" -e "SENHA=$env:SENHA" -e "DATA_REAGENDAMENTO=$env:DATA_REAGENDAMENTO" .maestro/reagendamento.yaml
+maestro test -e "EMAIL=$env:EMAIL" -e "SENHA=$env:SENHA" -e "ESTUDO=$env:ESTUDO" .maestro/retirada.yaml
+```
+
+A confirmação exige uma visita futura agendada ainda sem confirmação. Para o reagendamento, use uma visita sem pedido pendente e uma nova data válida no formato `DD/MM/AAAA`. Para a retirada, use o título exato do estudo e uma participação ativa sem retirada pendente. Esses fluxos alteram os dados do backend. Use contas dedicadas ou restaure o ambiente de demonstração entre execuções quando precisar repetir o mesmo cenário.
+
+As capturas e os resultados ficam na [tabela de evidências da Release 2](../../releases/release2/evidencias/tabela-de-testes.md#46-mobile-sprint-4).
 
 ---
 
@@ -274,8 +295,8 @@ Tire capturas de tela dos casos de sucesso e de erro para as evidências da spri
 | Login funciona no emulador e não no celular | `.env` ausente ou firewall | Criar o `.env` com o IP do Wi-Fi e liberar a porta 8080 no firewall |
 | Swagger não abre no celular | Redes diferentes ou firewall | Usar a mesma rede Wi-Fi e liberar a porta 8080 de entrada (TCP) |
 | "E-mail ou senha inválidos" com a conta certa | Conta inexistente no banco ou desativada | Confirmar com a equipe que a conta de participante existe e está ativa |
-| App abre direto nas abas | Layout raiz desatualizado ou cache | Conferir `app/_layout.tsx` e reiniciar com `npx expo start -c` |
-| Erro vermelho de módulo não encontrado | Arquivo fora do lugar ou dependências ausentes | Rodar `npm install` na pasta `mobile` e conferir `config`, `contexts` e `services` |
+| App abre direto nas abas | Sessão de participante ainda válida | Tocar em **Sair** no Perfil para testar o login novamente |
+| Erro vermelho de módulo não encontrado | Arquivo fora do lugar ou dependências ausentes | Rodar `npm ci` na pasta `mobile` e conferir `config`, `contexts` e `services` |
 | Android bloqueia a conexão HTTP | Tráfego sem HTTPS em build de release | Em desenvolvimento (Expo Go ou dev build) costuma funcionar; em release é preciso permitir tráfego em texto claro |
 
 ### Firewall do Windows
@@ -295,7 +316,7 @@ Se o Windows exibir um aviso pedindo permissão para Java ou Docker, permita.
 
 Pare o Expo com `Ctrl + C` no terminal do mobile.
 
-Para parar o banco e o backend, na pasta `backend`:
+Para parar o banco e o backend, na raiz do repositório:
 
 ```powershell
 docker compose down
@@ -313,10 +334,10 @@ docker compose stop
 
 | O que | Onde | Comando |
 |---|---|---|
-| Subir banco e backend | `backend` | `docker compose up -d` |
-| Ver o estado dos serviços | `backend` | `docker compose ps` |
-| Ver os logs | `backend` | `docker compose logs -f` |
-| Instalar dependências | `mobile` | `npm install` |
+| Subir banco e backend | Raiz | `docker compose up -d --build --wait` |
+| Ver o estado dos serviços | Raiz | `docker compose ps` |
+| Ver os logs | Raiz | `docker compose logs -f` |
+| Instalar dependências | `mobile` | `npm ci` |
 | Iniciar o app | `mobile` | `npx expo start -c` |
 | Descobrir o IP | qualquer | `ipconfig` |
-| Parar os serviços | `backend` | `docker compose down` |
+| Parar os serviços | Raiz | `docker compose down` |
