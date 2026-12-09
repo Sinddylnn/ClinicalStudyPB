@@ -1007,7 +1007,7 @@ A única pasta em vermelho continua sendo `src`, com 0%, por causa do `App.tsx`,
 
 ## Evidências da troca de senha e do aviso de nome
 
-Estas capturas usam a **API real**: o banco e o backend rodaram no Docker (`docker compose up -d --build`), e a web com `npm run dev` e as cinco variáveis `VITE_*_API=real`. Só há dados fictícios. A conta "Coordenador Fictício" foi criada pelo administrador na tela de usuários. Para o aviso de nome, os candidatos e as contas de participante, também fictícios, foram cadastrados no "Estudo de teste de inclusão", em Recrutamento. A feature complementa o RF01, o RF02 e o RF11, conforme as seções 9.2 e 9.3 da [modelagem da troca de senha e dos vínculos da conta](../modelagem/feat_mudanca_senha.md).
+Estas capturas usam a **API real**: o banco e o backend rodaram no Docker (`docker compose up -d --build`), e a web com `npm run dev` e as cinco variáveis `VITE_*_API=real`. Só há dados fictícios. A conta "Coordenador Fictício" foi criada pelo administrador na tela de usuários. Para o aviso de nome, os candidatos e as contas de participante, também fictícios, foram cadastrados no "Estudo de teste de inclusão", em Recrutamento. A feature complementa o RF01, o RF02 e o RF11, conforme as seções 9.2 e 9.3 da [modelagem da troca de senha e dos vínculos da conta](../modelagem/feat-mudanca-senha.md).
 
 ### Primeiro acesso com troca obrigatória (RF01 e RF02)
 
