@@ -121,6 +121,13 @@
   border-color: #b6e0e3;
 }
 
+/* Atenção em âmbar, sem bloquear: dados fictícios (RF14) e nome divergente (RF11) */
+.pagina-interna .aviso-alerta {
+  color: #92400e;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
 /* Notificação após salvar: canto superior direito, logo abaixo da barra */
 .notificacao {
   position: fixed;

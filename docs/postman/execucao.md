@@ -129,4 +129,4 @@ A coleção cria usuários, estudos e candidatos de teste com e-mails únicos (t
 
 A coleção cobre autenticação, usuários, estudos, mudança de estado, protocolo (critérios, visitas e atividades), candidatos, elegibilidade, consentimento e inclusão, cada um com exemplos válidos e inválidos e a resposta esperada nos testes. Cada requisição traz um exemplo de resposta salvo; as mensagens de erro desses exemplos são ilustrativas.
 
-Algumas respostas de consulta (por exemplo, condições de inclusão) não têm corpo descrito no OpenAPI; nesses casos os testes verificam só o status. A coleção deve ser mantida alinhada ao contrato em `http://localhost:8080/v3/api-docs`. As regras de mudança de estado estão descritas em [mudança de estado](../estados-estudo.md).
+Algumas respostas de consulta (por exemplo, condições de inclusão) não têm corpo descrito no OpenAPI; nesses casos os testes verificam só o status. A coleção deve ser mantida alinhada ao contrato em `http://localhost:8080/v3/api-docs`. As regras de mudança de estado estão descritas em [mudança de estado](../modelagem/estados-estudo.md).

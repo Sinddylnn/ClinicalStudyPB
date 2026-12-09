@@ -4,9 +4,9 @@ Lista dos testes e evidências da Release 2.
 
 ## 1. Testes automatizados do backend (Spring)
 
-Cada linha identifica um caso automatizado Spring existente no projeto. Vale ressaltar que as capturas de execução comprovam a execução das classes nelas listadas, mas não necessariamente de todas as classes cadastradas nesta seção uma vez que a maioria já foi testada na release anterior ou durante o desenvolvimento contínuo. 
+Cada linha identifica um caso catalogado nesta tabela. O total de linhas do catálogo não corresponde ao total que o Maven reporta, pois o runner contabiliza execuções e inclui as combinações dos testes parametrizados. A captura da regressão completa comprova a seleção conjunta das classes `*Test` e `*IT`; as execuções separadas ajudam a identificar cada grupo.
 
-As evidências foram organizadas por requisito: [RF12](backend/spring/rf12-testes-spring.png), [RF13](backend/spring/rf13-testes-spring.png), [RF14](backend/spring/rf14-testes-spring.png), [RF15](backend/spring/rf15-testes-spring.png), [RF16](backend/spring/rf16-testes-spring.png), [RF17](backend/spring/rf17-testes-spring.png), [RF18](backend/spring/rf18-testes-spring.png), [RF19](backend/spring/rf19-testes-spring.png), [RF20](backend/spring/rf20-testes-spring.png), [RF21](backend/spring/rf21-testes-spring.png) e [RF22](backend/spring/rf22-testes-spring.png).
+As evidências por requisito: [RF07](backend/spring/rf07-testes-spring.png), [RF12](backend/spring/rf12-testes-spring.png), [RF13](backend/spring/rf13-testes-spring.png), [RF14](backend/spring/rf14-testes-spring.png), [RF15](backend/spring/rf15-testes-spring.png), [RF16](backend/spring/rf16-testes-spring.png), [RF17](backend/spring/rf17-testes-spring.png), [RF18](backend/spring/rf18-testes-spring.png), [RF19](backend/spring/rf19-testes-spring.png), [RF20](backend/spring/rf20-testes-spring.png), [RF21](backend/spring/rf21-testes-spring.png) e [RF22](backend/spring/rf22-testes-spring.png). As capturas de regressão da Release 2: [verify](backend/spring/testes-spring-verify-release2.png), [integração](backend/spring/testes-spring-integracao-release2.png) e [seleção conjunta](backend/spring/testes-spring-suite-completa-release2.png).
 
 No IntelliJ é possível executar cada classe de Teste diretamente pela tabela, clicando no ícone de 'run'.
 
@@ -313,18 +313,16 @@ No IntelliJ é possível executar cada classe de Teste diretamente pela tabela, 
 | SPR-299 | RF22 | Integração (PostgreSQL) | `IndicadoresPainelIT` | Relatório de estudo em recrutamento contabiliza candidatos sem inclusão para os dois perfis autorizados | Sucesso | Aprovado |
 | SPR-300 | RF22 | Integração (PostgreSQL) | `IndicadoresPainelIT` | PDF contém indicadores agregados sem expor nomes, e-mails ou motivos individuais de retirada | Sucesso | Aprovado |
 
-**Total:** 300 casos Spring cadastrados. Histórico da Sprint 3: 263 casos, dos quais 239 com execução indicada pelas capturas e 24 sem captura correspondente. Sprint 4: 37 novos casos aprovados, com evidências por requisito e regressão completa. Os resultados históricos das linhas anteriores foram preservados.
+**Total:** 300 casos Spring catalogados nesta tabela. Os 24 casos sem captura individual na Sprint 3 foram executados na regressão completa da Release 2 (950 testes padrão, 123 de integração, 1.073 combinados). O total da execução aparece nas capturas de `backend/spring/`, sem que elas comprovem individualmente quais classes foram executadas.
 
 Os IDs SPR-264 a SPR-300 correspondem às novas execuções de teste, incluindo as novas combinações dos testes parametrizados. Em RF20, os cenários já existentes de recrutamento e perfil PARTICIPANTE também foram reforçados, sem contá-los novamente como casos novos.
 
-**Histórico da Sprint 3 — classes sem comprovação nas capturas daquela sprint:** `AcompanhamentoPersistenciaIT` (7 casos), `ResultadoAtividadePersistenciaIT` (5), `ParticipacaoConsultaControllerTest` (5) e `DocumentacaoApiTest` (7). Para marcar esses casos como aprovados, anexar a execução das respectivas classes e conferir os resultados. Os testes de integração `*IT` exigem o ambiente de banco de testes.
+**Cobertura do backend (JaCoCo) - Sprint 3 (histórico):** execução completa via `./mvnw -B test "-Dtest=*IT"` e `./mvnw -B verify` totalizou **586 testes sem falhas** (`0` erros, `0` falhas), com **97,7%** de cobertura total de linhas (`1891` de `1936`) e **98,1%** nos pacotes de serviço (`1010` de `1030`, meta mínima de `80%`).
+Evidências históricas: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-sprint03.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint03.png).
 
-**Cobertura do backend (JaCoCo) — Sprint 3 (histórico):** execução completa via `./mvnw -B test "-Dtest=*IT"` e `./mvnw -B verify` totalizou **586 testes sem falhas** (`0` erros, `0` falhas), com **97,7%** de cobertura total de linhas (`1891` de `1936`) e **98,1%** nos pacotes de serviço (`1010` de `1030`, meta mínima de `80%`).
-Evidência: [cobertura-jacoco.png](backend/jacoco/cobertura-jacoco.png).
+**Cobertura do backend (JaCoCo): regressão completa da Release 2:** 1.073 testes, sendo 950 padrão e 123 de integração, sem falhas, erros ou ignorados; 98,58% das linhas, 98,42% das linhas dos serviços, 98,12% das instruções, 90,54% dos branches, 98,07% dos métodos e 100,00% das classes. Os limites configurados no JaCoCo foram atendidos. Evidências: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-release2.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-release2.png). A medição anterior da Sprint 4, com 1.001 testes, fica como histórico: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint04.png).
 
-**Cobertura do backend (JaCoCo) — Sprint 4:** 1.001 testes aprovados (886 da suíte padrão e 115 de integração), 0 falhas, 0 erros e 0 ignorados; 98,59% das linhas, 98,47% das linhas dos services, 98,11% das instruções, 89,96% dos branches, 98,18% dos métodos e 100,00% das classes. Limites do JaCoCo atendidos.
-
-Evidências: [suíte padrão](backend/spring/testes-spring-suite-completa-sprint04.png), [integração](backend/spring/testes-spring-integracao-sprint04.png), [JaCoCo](backend/jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint04.png).
+Evidências das execuções: [suíte padrão](backend/spring/testes-spring-verify-release2.png), [integração](backend/spring/testes-spring-integracao-release2.png) e [seleção conjunta](backend/spring/testes-spring-suite-completa-release2.png).
 
 ## 2. Testes manuais (Swagger)
 
@@ -348,7 +346,7 @@ Para cada requisito, ao menos um cenário de sucesso e um de erro, com a requisi
 | SWG-014 | RF15 | Participante tenta consultar histórico de gestão | `GET /estudos/{estudoId}/participacoes/{participacaoId}/historico` | 403 Forbidden, código `ACESSO_NEGADO` | Luiz | Aprovado | [02-rf15-historico-erro-acesso.png](backend/swagger/rf15/02-rf15-historico-erro-acesso.png) |
 | SWG-015 | RF16 | Registrar retirada do participante | `POST /estudos/{estudoId}/participacoes/{participacaoId}/retirada` | 200 OK | Georis | Aprovado | [01-rf16-retirada-sucesso.png](backend/swagger/rf16/01-rf16-retirada-sucesso.png) |
 | SWG-016 | RF16 | Tentar retirar novamente a participação | `POST /estudos/{estudoId}/participacoes/{participacaoId}/retirada` | 400 Bad Request, código PARTICIPACAO_JA_RETIRADA | Georis | Aprovado | [03-rf16-retirada-erro-ja-retirada.png](backend/swagger/rf16/03-rf16-retirada-erro-ja-retirada.png) |
-| SWG-017 | RF17 | Participante consulta seus estudos | `GET /participante/estudos` | 200 OK | Georis | Aprovado | [01-rf17-consulta-estudos-sucesso.png](backend/swagger/rf17/01-rf17-consulta-estudos-sucesso.png) |
+| SWG-017 | RF17 | Participante consulta seus estudos | `GET /participante/estudos` | 200 OK, com `dataInclusao`, `dataRetirada` nula enquanto a participação está `ATIVA` e `solicitacoesRetirada` | Georis | Aprovado | [01-rf17-consulta-estudos-sucesso.png](backend/swagger/rf17/01-rf17-consulta-estudos-sucesso.png) |
 | SWG-018 | RF17 | Consulta sem sessão autenticada | `GET /participante/estudos` | 401 Unauthorized, código AUTENTICACAO_NECESSARIA | Georis | Aprovado | [02-rf17-estudos-erro-perfil.png](backend/swagger/rf17/02-rf17-estudos-erro-perfil.png) |
 | SWG-019 | RF18 | Consultar próximas visitas | `GET /participante/visitas/proximas` | 200 OK | Georis | Aprovado | [01-rf18-proximas-sucesso.png](backend/swagger/rf18/01-rf18-proximas-sucesso.png) |
 | SWG-020 | RF18 | Consultar histórico sem visitas finalizadas na resposta | `GET /participante/visitas/historico` | 200 OK, lista vazia (`[]`) | Georis | Aprovado | [02-rf18-historico-sucesso.png](backend/swagger/rf18/02-rf18-historico-sucesso.png) |
@@ -370,8 +368,11 @@ Para cada requisito, ao menos um cenário de sucesso e um de erro, com a requisi
 | SWG-036 | RF21 | Participante tenta consultar indicadores | `GET /estudos/{estudoId}/indicadores` | 403 Forbidden, ACESSO_NEGADO | Luiz | Aprovado | [02-rf21-indicadores-erro-acesso.png](backend/swagger/rf21/02-rf21-indicadores-erro-acesso.png) |
 | SWG-037 | RF22 | Pesquisador solicita relatório PDF | `GET /estudos/{estudoId}/relatorio` | 200 OK, application/pdf, arquivo para download | Luiz | Aprovado | [01-rf22-relatorio-sucesso.png](backend/swagger/rf22/01-rf22-relatorio-sucesso.png) |
 | SWG-038 | RF22 | Solicitar relatório sem autenticação | `GET /estudos/{estudoId}/relatorio` | 401 Unauthorized, AUTENTICACAO_NECESSARIA | Luiz | Aprovado | [02-rf22-relatorio-erro-autenticacao.png](backend/swagger/rf22/02-rf22-relatorio-erro-autenticacao.png) |
+| SWG-039 | RF17 | Estudo retirado exibe a data da retirada | `GET /participante/estudos` | 200 OK, situação `RETIRADA` e `dataRetirada` preenchida | Georis | Aprovado | [03-rf17-estudos-retirada-data.png](backend/swagger/rf17/03-rf17-estudos-retirada-data.png) |
+| SWG-040 | RF07 | Encerrar estudo com pedido de retirada pendente | `PATCH /estudos/{estudoId}/estado` | 400 Bad Request, código `SOLICITACOES_PENDENTES` | Georis | Aprovado | [01-rf07-encerramento-erro-solicitacao-pendente.png](backend/swagger/rf07/01-rf07-encerramento-erro-solicitacao-pendente.png) |
+| SWG-041 | RF07 | Encerrar estudo depois de concluir o pedido | `PATCH /estudos/{estudoId}/estado` | 200 OK, estado `ENCERRADO` | Georis | Aprovado | [02-rf07-encerramento-sucesso.png](backend/swagger/rf07/02-rf07-encerramento-sucesso.png) |
 
-**Total:** 38 cenários Swagger cadastrados (24 da Sprint 3 e 14 da Sprint 4). Os IDs anteriores foram preservados.
+**Total:** 41 cenários Swagger cadastrados (24 da Sprint 3 e 17 da Sprint 4). Os IDs anteriores foram preservados.
 
 **Observações sobre a comprovação Swagger:** a evidência do SWG-020 retorna `200 OK` com `[]`, demonstrando a resposta válida de uma consulta sem itens. No SWG-024, a captura comprova o cancelamento da visita pendente; a preservação de visitas já finalizadas deve ser verificada separadamente (a regra também é coberta por testes de serviço). Os IDs SWG-022 a SWG-024 foram acrescentados sem renumerar os registros anteriores.
 
@@ -502,10 +503,10 @@ Testes de serviços, regras e telas com Vitest e Testing Library, em `web/src`. 
 |---|---|---|---|---|---|
 | WEB-001 | RF12 a RF16 | `web/src/api/acompanhamento.test.ts` | Serviço real do acompanhamento: rotas e métodos da lista, do histórico, do registro e da correção de visitas, dos resultados e da retirada, com token CSRF e repasse dos erros do backend | 18 | Aprovado |
 | WEB-002 | RF12 a RF16 | `web/src/api/acompanhamentoSimulado.test.ts` | Serviço simulado do acompanhamento: agendamento, registro e correção das visitas, resultados, histórico e retirada, com as mesmas regras e códigos de erro do backend | 54 | Aprovado |
-| WEB-003 | RF02 | `web/src/api/autenticacao.test.ts` | Login, logout com token CSRF e consulta da sessão atual | 6 | Aprovado |
+| WEB-003 | RF02 | `web/src/api/autenticacao.test.ts` | Login, logout com token CSRF, consulta da sessão atual e troca da própria senha (`PUT /auth/senha`), com repasse do SENHA_ATUAL_INCORRETA | 8 | Aprovado |
 | WEB-004 | RF08 a RF11 | `web/src/api/candidatos.test.ts` | Serviço real dos candidatos: cadastro, elegibilidade, consentimento e inclusão, com repasse das recusas do backend | 13 | Aprovado |
 | WEB-005 | RF08 a RF11 | `web/src/api/candidatosSimulado.test.ts` | Serviço simulado dos candidatos: cadastro, elegibilidade, consentimento e inclusão | 24 | Aprovado |
-| WEB-006 | Geral | `web/src/api/cliente.test.ts` | Cliente HTTP: conversão dos erros da API, token CSRF e tratadores de sessão (401 e 403) | 12 | Aprovado |
+| WEB-006 | Geral | `web/src/api/cliente.test.ts` | Cliente HTTP: conversão dos erros da API, token CSRF e tratadores de sessão (401, 403 e o 403 TROCA_SENHA_OBRIGATORIA, separado do acesso negado) | 14 | Aprovado |
 | WEB-007 | RF04, RF07 | `web/src/api/estudos.test.ts` | Serviço real dos estudos: listagem, cadastro, mudança de estado e atribuição de coordenador | 10 | Aprovado |
 | WEB-008 | RF04, RF07 | `web/src/api/estudosSimulado.test.ts` | Serviço simulado dos estudos: cadastro, mudança de estado com as pendências do backend e atribuição de coordenador | 18 | Aprovado |
 | WEB-009 | RF21 | `web/src/api/painel.test.ts` | Serviço do painel de indicadores no modo real e no simulado: contagens de incluídos, ativos, retirados e visitas realizadas e pendentes, e 404 do estudo fora do vínculo | 6 | Aprovado |
@@ -517,43 +518,45 @@ Testes de serviços, regras e telas com Vitest e Testing Library, em `web/src`. 
 | WEB-015 | RF12, RF15, RF16 | `web/src/api/recursosAcompanhamento.test.ts` | Recursos do acompanhamento ligados no modo real e no simulado | 2 | Aprovado |
 | WEB-016 | RF22 | `web/src/api/relatorio.test.ts` | Serviço do relatório do estudo: download do PDF com o nome do arquivo, leitura dos erros que chegam como arquivo e relatório simulado com as contagens do painel | 13 | Aprovado |
 | WEB-017 | RF01 | `web/src/api/usuarios.test.ts` | Serviço de usuários: listagem, cadastro, edição, desativação e reativação | 6 | Aprovado |
-| WEB-018 | RF02, RF03 | `web/src/autenticacao/autenticacao.test.tsx` | Rota protegida, sessão expirada, acesso negado, revalidação da sessão e saída | 18 | Aprovado |
-| WEB-019 | RF12 | `web/src/pages/acompanhamento/agendamento.test.ts` | Regras do agendamento: datas no fuso de Recife, limites do período e validação dos campos | 9 | Aprovado |
-| WEB-020 | RF12, RF13, RF19 | `web/src/pages/acompanhamento/agendamentoVisitas.test.tsx` | Tela de agendamento: agendar e reagendar visitas, registrar realização, ausência e cancelamento, corrigir com justificativa e mostrar a presença confirmada | 44 | Aprovado |
-| WEB-021 | RF16 | `web/src/pages/acompanhamento/dialogoRetirada.test.tsx` | Diálogo de retirada: consequências, motivo obrigatório e contador de caracteres | 11 | Aprovado |
-| WEB-022 | RF15 | `web/src/pages/acompanhamento/historico.test.ts` | Ordem cronológica do histórico e nome de quem registrou | 4 | Aprovado |
-| WEB-023 | RF15, RF16, RF19 | `web/src/pages/acompanhamento/historicoParticipante.test.tsx` | Tela do histórico: visitas, motivos, correções, resultados, presença confirmada e retirada pelo histórico | 26 | Aprovado |
-| WEB-024 | RF12, RF16, RF19, RF20 | `web/src/pages/acompanhamento/participantesEstudo.test.tsx` | Lista de participantes: ações por perfil e estado do estudo, consulta do pesquisador, retirada e botão "Pedidos" com a quantidade de pendentes | 18 | Aprovado |
-| WEB-025 | RF19 | `web/src/pages/acompanhamento/pedidos.test.ts` | Regras dos pedidos: justificativa da recusa de 1 a 500 caracteres e texto da quantidade de pendentes | 2 | Aprovado |
-| WEB-026 | RF19, RF20 | `web/src/pages/acompanhamento/pedidosEstudo.test.tsx` | Tela de pedidos do estudo: listagem por tipo, aprovação com validação da data, recusa com justificativa, conclusão da retirada, pedido já respondido e estudo encerrado | 21 | Aprovado |
-| WEB-027 | RF13 | `web/src/pages/acompanhamento/registroVisita.test.ts` | Regras do registro: motivo, justificativa, dia da visita e situações registráveis e corrigíveis | 11 | Aprovado |
-| WEB-028 | RF14 | `web/src/pages/acompanhamento/resultados.test.ts` | Regras dos resultados: limite de 1.000 caracteres e o que registrar ou editar | 4 | Aprovado |
-| WEB-029 | RF14 | `web/src/pages/acompanhamento/resultadosVisita.test.tsx` | Tela de resultados: um campo por atividade, registro, edição e bloqueio em visita não realizada | 14 | Aprovado |
-| WEB-030 | RF16 | `web/src/pages/acompanhamento/retirada.test.ts` | Regras da retirada: motivo obrigatório até 500 caracteres e quando a retirada é permitida | 2 | Aprovado |
-| WEB-031 | RF04 | `web/src/pages/estudos/estudos.test.tsx` | Lista e cadastro de estudos | 19 | Aprovado |
-| WEB-032 | RF07 | `web/src/pages/estudos/transicoes.test.ts` | Transições de estado, justificativa de encerramento e pendências do recrutamento | 31 | Aprovado |
-| WEB-033 | RF04 | `web/src/pages/estudos/validacao.test.ts` | Validação dos campos do estudo e formatação de datas | 14 | Aprovado |
-| WEB-034 | RF03 | `web/src/pages/Inicio.test.tsx` | Tela inicial com os atalhos de cada perfil | 6 | Aprovado |
-| WEB-035 | RF02 | `web/src/pages/login/Login.test.tsx` | Tela de login: campos vazios, credenciais inválidas e falha de conexão | 7 | Aprovado |
-| WEB-036 | RF21, RF22 | `web/src/pages/painel/painelIndicadores.test.tsx` | Tela do painel: escolha do estudo, contagens, atualização, estados vazio, de erro e de não encontrado, e download do relatório | 26 | Aprovado |
-| WEB-037 | RF22 | `web/src/pages/painel/salvarArquivo.test.ts` | Salvamento do relatório baixado por um link temporário com o nome do arquivo | 1 | Aprovado |
-| WEB-038 | Geral | `web/src/pages/protocolo/coordenador.test.tsx` | Atribuição e troca do coordenador na aba Resumo | 8 | Aprovado |
-| WEB-039 | RF07 | `web/src/pages/protocolo/mudancaEstado.test.tsx` | Mudança de estado do estudo pela tela, com confirmação e recusas do backend | 11 | Aprovado |
-| WEB-040 | RF05 a RF07 | `web/src/pages/protocolo/protocolo.test.tsx` | Tela do protocolo: abas, critérios e acesso aos participantes incluídos | 22 | Aprovado |
-| WEB-041 | RF06 | `web/src/pages/protocolo/visitas.test.tsx` | Aba Visitas: visitas previstas, atividades e pendências do recrutamento | 15 | Aprovado |
-| WEB-042 | RF10 | `web/src/pages/recrutamento/consentimentoCandidato.test.tsx` | Tela de consentimento: resposta obrigatória, observação e correção | 13 | Aprovado |
-| WEB-043 | RF09 | `web/src/pages/recrutamento/elegibilidade.test.ts` | Cálculo da elegibilidade e resumo da avaliação | 7 | Aprovado |
-| WEB-044 | RF09 | `web/src/pages/recrutamento/elegibilidadeCandidato.test.tsx` | Tela de elegibilidade: respostas por critério e resultado da avaliação | 13 | Aprovado |
-| WEB-045 | RF10, RF11 | `web/src/pages/recrutamento/inclusao.test.ts` | Condições da inclusão, validação do consentimento e próxima etapa do candidato | 12 | Aprovado |
-| WEB-046 | RF11 | `web/src/pages/recrutamento/inclusaoCandidato.test.tsx` | Tela de inclusão: seis condições, conta com o mesmo e-mail e bloqueios | 12 | Aprovado |
-| WEB-047 | RF08 | `web/src/pages/recrutamento/recrutamento.test.tsx` | Tela de recrutamento e cadastro de candidato | 17 | Aprovado |
-| WEB-048 | RF08 | `web/src/pages/recrutamento/validacao.test.ts` | Validação do nome e do e-mail do candidato | 11 | Aprovado |
-| WEB-049 | RF01 | `web/src/pages/usuarios/usuarios.test.tsx` | Telas de usuários: lista, cadastro, edição, desativação, reativação e a própria conta do administrador | 35 | Aprovado |
-| WEB-050 | RF01 | `web/src/pages/usuarios/validacao.test.ts` | Validação dos campos do usuário e erros do servidor por campo | 12 | Aprovado |
-| WEB-051 | RF03, RF19, RF20, RF21 | `web/src/routes/AppRoutes.test.tsx` | Rotas da aplicação, página não encontrada e acesso por perfil, incluindo as rotas novas dos pedidos e do painel | 26 | Aprovado |
+| WEB-018 | RF02, RF03 | `web/src/autenticacao/autenticacao.test.tsx` | Rota protegida, sessão expirada, acesso negado, revalidação da sessão, saída e troca de senha obrigatória (qualquer rota leva a `/conta/senha` até a troca) | 28 | Aprovado |
+| WEB-019 | RF02, RF03 | `web/src/components/BarraNavegacao.test.tsx` | Barra de navegação: "Alterar senha" no menu da conta dos quatro perfis e modo restrito com a troca pendente, só com a marca e "Sair" | 8 | Aprovado |
+| WEB-020 | RF12 | `web/src/pages/acompanhamento/agendamento.test.ts` | Regras do agendamento: datas no fuso de Recife, limites do período e validação dos campos | 9 | Aprovado |
+| WEB-021 | RF12, RF13, RF19 | `web/src/pages/acompanhamento/agendamentoVisitas.test.tsx` | Tela de agendamento: agendar e reagendar visitas, registrar realização, ausência e cancelamento, corrigir com justificativa e mostrar a presença confirmada | 44 | Aprovado |
+| WEB-022 | RF16 | `web/src/pages/acompanhamento/dialogoRetirada.test.tsx` | Diálogo de retirada: consequências, motivo obrigatório e contador de caracteres | 11 | Aprovado |
+| WEB-023 | RF15 | `web/src/pages/acompanhamento/historico.test.ts` | Ordem cronológica do histórico e nome de quem registrou | 4 | Aprovado |
+| WEB-024 | RF15, RF16, RF19 | `web/src/pages/acompanhamento/historicoParticipante.test.tsx` | Tela do histórico: visitas, motivos, correções, resultados, presença confirmada e retirada pelo histórico | 26 | Aprovado |
+| WEB-025 | RF12, RF16, RF19, RF20 | `web/src/pages/acompanhamento/participantesEstudo.test.tsx` | Lista de participantes: ações por perfil e estado do estudo, consulta do pesquisador, retirada e botão "Pedidos" com a quantidade de pendentes | 18 | Aprovado |
+| WEB-026 | RF19 | `web/src/pages/acompanhamento/pedidos.test.ts` | Regras dos pedidos: justificativa da recusa de 1 a 500 caracteres e texto da quantidade de pendentes | 2 | Aprovado |
+| WEB-027 | RF19, RF20 | `web/src/pages/acompanhamento/pedidosEstudo.test.tsx` | Tela de pedidos do estudo: listagem por tipo, aprovação com validação da data, recusa com justificativa, conclusão da retirada, pedido já respondido e estudo encerrado | 21 | Aprovado |
+| WEB-028 | RF13 | `web/src/pages/acompanhamento/registroVisita.test.ts` | Regras do registro: motivo, justificativa, dia da visita e situações registráveis e corrigíveis | 11 | Aprovado |
+| WEB-029 | RF14 | `web/src/pages/acompanhamento/resultados.test.ts` | Regras dos resultados: limite de 1.000 caracteres e o que registrar ou editar | 4 | Aprovado |
+| WEB-030 | RF14 | `web/src/pages/acompanhamento/resultadosVisita.test.tsx` | Tela de resultados: um campo por atividade, registro, edição e bloqueio em visita não realizada | 14 | Aprovado |
+| WEB-031 | RF16 | `web/src/pages/acompanhamento/retirada.test.ts` | Regras da retirada: motivo obrigatório até 500 caracteres e quando a retirada é permitida | 2 | Aprovado |
+| WEB-032 | RF02 | `web/src/pages/conta/alterarSenha.test.tsx` | Tela de troca de senha: campos vazios, mínimo de 8 caracteres, máximo de 72 bytes, confirmação diferente e nova igual à atual, erros da API no campo certo, sucesso com a sessão atualizada e os modos obrigatório e voluntário | 22 | Aprovado |
+| WEB-033 | RF04 | `web/src/pages/estudos/estudos.test.tsx` | Lista e cadastro de estudos | 19 | Aprovado |
+| WEB-034 | RF07 | `web/src/pages/estudos/transicoes.test.ts` | Transições de estado, justificativa de encerramento e pendências do recrutamento | 31 | Aprovado |
+| WEB-035 | RF04 | `web/src/pages/estudos/validacao.test.ts` | Validação dos campos do estudo e formatação de datas | 14 | Aprovado |
+| WEB-036 | RF03 | `web/src/pages/Inicio.test.tsx` | Tela inicial com os atalhos de cada perfil | 6 | Aprovado |
+| WEB-037 | RF02 | `web/src/pages/login/Login.test.tsx` | Tela de login: campos vazios, credenciais inválidas e falha de conexão | 7 | Aprovado |
+| WEB-038 | RF21, RF22 | `web/src/pages/painel/painelIndicadores.test.tsx` | Tela do painel: escolha do estudo, contagens, atualização, estados vazio, de erro e de não encontrado, e download do relatório | 26 | Aprovado |
+| WEB-039 | RF22 | `web/src/pages/painel/salvarArquivo.test.ts` | Salvamento do relatório baixado por um link temporário com o nome do arquivo | 1 | Aprovado |
+| WEB-040 | Geral | `web/src/pages/protocolo/coordenador.test.tsx` | Atribuição e troca do coordenador na aba Resumo | 8 | Aprovado |
+| WEB-041 | RF07 | `web/src/pages/protocolo/mudancaEstado.test.tsx` | Mudança de estado do estudo pela tela, com confirmação e recusas do backend | 11 | Aprovado |
+| WEB-042 | RF05 a RF07 | `web/src/pages/protocolo/protocolo.test.tsx` | Tela do protocolo: abas, critérios e acesso aos participantes incluídos | 22 | Aprovado |
+| WEB-043 | RF06 | `web/src/pages/protocolo/visitas.test.tsx` | Aba Visitas: visitas previstas, atividades e pendências do recrutamento | 15 | Aprovado |
+| WEB-044 | RF10 | `web/src/pages/recrutamento/consentimentoCandidato.test.tsx` | Tela de consentimento: resposta obrigatória, observação e correção | 13 | Aprovado |
+| WEB-045 | RF09 | `web/src/pages/recrutamento/elegibilidade.test.ts` | Cálculo da elegibilidade e resumo da avaliação | 7 | Aprovado |
+| WEB-046 | RF09 | `web/src/pages/recrutamento/elegibilidadeCandidato.test.tsx` | Tela de elegibilidade: respostas por critério e resultado da avaliação | 13 | Aprovado |
+| WEB-047 | RF10, RF11 | `web/src/pages/recrutamento/inclusao.test.ts` | Condições da inclusão, comparação dos nomes do aviso de nome divergente (ignora maiúsculas, acentos e espaços), validação do consentimento e próxima etapa do candidato | 17 | Aprovado |
+| WEB-048 | RF11 | `web/src/pages/recrutamento/inclusaoCandidato.test.tsx` | Tela de inclusão: seis condições, conta com o mesmo e-mail, aviso de nome divergente sem bloquear a inclusão e bloqueios | 17 | Aprovado |
+| WEB-049 | RF08 | `web/src/pages/recrutamento/recrutamento.test.tsx` | Tela de recrutamento e cadastro de candidato | 17 | Aprovado |
+| WEB-050 | RF08 | `web/src/pages/recrutamento/validacao.test.ts` | Validação do nome e do e-mail do candidato | 11 | Aprovado |
+| WEB-051 | RF01 | `web/src/pages/usuarios/usuarios.test.tsx` | Telas de usuários: lista, cadastro, edição, desativação, reativação, a própria conta do administrador e a mensagem do EMAIL_COM_VINCULOS na edição | 36 | Aprovado |
+| WEB-052 | RF01 | `web/src/pages/usuarios/validacao.test.ts` | Validação dos campos do usuário e erros do servidor por campo | 12 | Aprovado |
+| WEB-053 | RF02, RF03, RF19, RF20, RF21 | `web/src/routes/AppRoutes.test.tsx` | Rotas da aplicação, página não encontrada e acesso por perfil, incluindo as rotas dos pedidos, do painel e da troca de senha (`/conta/senha`, nos modos obrigatório e voluntário) | 36 | Aprovado |
 
-**Total:** 51 arquivos e 757 testes passando (`npm test -- --run`). Cobertura de linhas: **99,49%** (`npm run test:coverage`).
-Evidências: [execução dos testes](web/48-sprint4-testes.png) e [relatório de cobertura](web/49-sprint4-cobertura.png).
+**Total:** 53 arquivos e 822 testes passando (`npm test -- --run`). Cobertura de linhas: **99,53%** (`npm run test:coverage`).
+Evidências depois da troca de senha e do aviso de nome: [execução dos testes](web/62-senha-testes.png) e [relatório de cobertura](web/63-senha-cobertura.png). Ao fim da Sprint 4, antes dessa feature, eram 51 arquivos, 757 testes e 99,49%: [execução dos testes](web/48-sprint4-testes.png) e [relatório de cobertura](web/49-sprint4-cobertura.png).
 
 ### 4.2 Web (manuais)
 
@@ -612,6 +615,22 @@ Cada linha é um print da web. Os prints 01 a 15 (WEBM-001 a WEBM-014: RF12, RF1
 | WEBM-049 | RF21 | Painel com estudo inexistente no endereço (`?estudo=999`) | "Estudo não encontrado", sem contagens e sem o botão do relatório | Aprovado | [70-rf21-estudo-nao-encontrado.png](web/70-rf21-estudo-nao-encontrado.png) |
 | WEBM-050 | RF21, RF22 | Administrador abre `/painel` | Tela "Acesso negado" (Erro 403); o menu do administrador não tem o item Painel | Aprovado | [71-rf21-rf22-administrador-acesso-negado.png](web/71-rf21-rf22-administrador-acesso-negado.png) |
 | WEBM-051 | RF21, RF22 | Participante abre `/painel` | Tela "Acesso negado" (Erro 403); o menu do participante só tem Início | Aprovado | [72-rf21-rf22-participante-acesso-negado.png](web/72-rf21-rf22-participante-acesso-negado.png) |
+| WEBM-052 | RF01 | Administrador cadastra uma conta nova | Formulário "Novo usuário" com "Coordenador Fictício", e-mail fictício, senha inicial e perfil Coordenador | Aprovado | [50-rf01-cadastro-conta-nova.png](web/50-rf01-cadastro-conta-nova.png) |
+| WEBM-053 | RF01 | Conta nova criada | Notificação "Usuário cadastrado com sucesso." e "Coordenador Fictício" destacado na lista, Ativo | Aprovado | [51-rf01-conta-criada.png](web/51-rf01-conta-criada.png) |
+| WEBM-054 | RF01, RF02 | Primeiro acesso da conta nova | Tela "Alterar senha" no modo obrigatório, com o aviso da senha inicial criada pelo administrador e a barra sem menu principal | Aprovado | [52-rf02-primeiro-acesso-troca-obrigatoria.png](web/52-rf02-primeiro-acesso-troca-obrigatoria.png) |
+| WEBM-055 | RF02 | Menu da conta no primeiro acesso | Menu da conta só com "Sair", sem "Alterar senha" e sem os links de navegação | Aprovado | [53-rf02-primeiro-acesso-menu-restrito.png](web/53-rf02-primeiro-acesso-menu-restrito.png) |
+| WEBM-056 | RF02 | Troca com nova senha curta e confirmação diferente | "A nova senha deve ter pelo menos 8 caracteres." e "A confirmação não é igual à nova senha.", sem enviar | Aprovado | [54-rf02-troca-erros-validacao.png](web/54-rf02-troca-erros-validacao.png) |
+| WEBM-057 | RF02 | Troca com senha atual incorreta | "A senha atual está incorreta." no campo da senha atual (400 `SENHA_ATUAL_INCORRETA`), com a sessão mantida | Aprovado | [55-rf02-troca-senha-atual-incorreta.png](web/55-rf02-troca-senha-atual-incorreta.png) |
+| WEBM-058 | RF02 | Troca com nova senha igual à atual | "A nova senha deve ser diferente da senha atual." no campo da nova senha | Aprovado | [56-rf02-troca-nova-igual-atual.png](web/56-rf02-troca-nova-igual-atual.png) |
+| WEBM-059 | RF02 | Troca obrigatória concluída | Notificação "Senha alterada." e página inicial do coordenador com o menu completo | Aprovado | [57-rf02-troca-sucesso.png](web/57-rf02-troca-sucesso.png) |
+| WEBM-060 | RF02 | Novo login com a nova senha | Página inicial direto, sem pedir a troca de novo | Aprovado | [58-rf02-login-nova-senha.png](web/58-rf02-login-nova-senha.png) |
+| WEBM-061 | RF02 | Menu da conta sem troca pendente | Menu da conta do "Coordenador Demo" com "Alterar senha" e "Sair" | Aprovado | [59-rf02-menu-alterar-senha.png](web/59-rf02-menu-alterar-senha.png) |
+| WEBM-062 | RF02 | Tela de troca voluntária | "Alterar senha" com trilha, menu principal e botão "Cancelar", sem o aviso do primeiro acesso | Aprovado | [60-rf02-troca-voluntaria.png](web/60-rf02-troca-voluntaria.png) |
+| WEBM-063 | RF01 | Administrador troca o e-mail de participante com participação | "Não é possível alterar o e-mail de uma conta com participação em estudo." (400 `EMAIL_COM_VINCULOS`), com os dados digitados mantidos | Aprovado | [61-rf01-email-com-vinculos.png](web/61-rf01-email-com-vinculos.png) |
+| WEBM-064 | RF11 | Inclusão com conta de mesmo e-mail e nome diferente | Aviso "O nome da conta (Ana Lima) é diferente do nome do candidato (Ana Teste). Confira se é a mesma pessoa antes de incluir.", com "Incluir participante" habilitado | Aprovado | [64-rf11-inclusao-aviso-nome-divergente.png](web/64-rf11-inclusao-aviso-nome-divergente.png) |
+| WEBM-065 | RF11 | Inclusão com nomes que só diferem em maiúsculas e acentos | Conta "bruno cóstá" para o candidato "Bruno Costa", sem aviso de nome | Aprovado | [65-rf11-inclusao-nome-sem-aviso.png](web/65-rf11-inclusao-nome-sem-aviso.png) |
+
+As linhas WEBM-052 a WEBM-065 (prints 50 a 61, 64 e 65) são da troca de senha, do bloqueio da troca de e-mail com vínculo e do aviso de nome divergente (RF01, RF02 e RF11). Elas foram feitas com a API real, com as cinco variáveis `VITE_*_API=real`, o login pelo backend local do Docker e só dados fictícios. Os cenários estão na seção "Evidências da troca de senha e do aviso de nome" do [guia de execução da web](../../../docs/execucao/guia-execucao-web.md). Os prints 62 e 63 são da 4.1.
 
 ### 4.3 Web (E2E)
 
@@ -666,3 +685,20 @@ Cada linha é um print do aplicativo no emulador Android, com o backend real. O 
 | MOBM-015 | RF18 | Histórico com visitas canceladas | Aba Histórico com contadores e visitas "Cancelada" | Aprovado | [12-rf18-visitas-historico-visitas-canceladas.jpeg](mobile/12-rf18-visitas-historico-visitas-canceladas.jpeg) |
 | MOBM-016 | RF18 | Falha ao carregar, aba Próximas | Aviso "Não foi possível carregar suas visitas. Tente novamente." | Aprovado | [21-rf18-visitas-proximas-erro-carregamento.jpeg](mobile/21-rf18-visitas-proximas-erro-carregamento.jpeg) |
 | MOBM-017 | RF18 | Falha ao carregar, aba Histórico | Mesmo aviso, com os dados da última carga mantidos | Aprovado | [22-rf18-visitas-historico-erro-carregamento.jpeg](mobile/22-rf18-visitas-historico-erro-carregamento.jpeg) |
+
+### 4.6 Mobile (Sprint 4)
+
+As seções 4.4 e 4.5 registram a Sprint 3. Os arquivos Jest da versão atual ficam em `mobile/mobile/__tests__`. O [guia de execução mobile](../../../docs/execucao/guia-execucao-mobile.md) descreve a preparação da API, os roteiros de sessão e troca de senha e os comandos do Maestro.
+
+| ID | Requisito | Cenário registrado | Evidências |
+|---|---|---|---|
+| MOBM-018 | RF19 | Confirmação de visita agendada, confirmação persistida e visita indisponível | [Agendada](mobile/23-rf19-confirmar-presenca-visita-agendada-sucesso.jpeg), [confirmada](mobile/24-rf19-confirmar-presenca-confirmada-sucesso.jpeg), [indisponível](mobile/25-rf19-confirmar-presenca-visita-indisponivel-erro.jpeg), [Jest](mobile/26-rf19-teste-visitas.png), [Maestro](mobile/45-rf19-maestro-confirmacao-presenca-sucesso.png) |
+| MOBM-019 | RF19 | Pedido de reagendamento, resposta do coordenador e validação de data e hora | [Visitas confirmadas](mobile/27-rf19-reagendamento-visitas-confirmadas-sucesso.jpeg), [formulário](mobile/28-rf19-reagendamento-formulario-preenchido.jpeg), [pedido pendente](mobile/29-rf19-reagendamento-pedido-pendente-sucesso.jpeg), [aprovação](mobile/30-rf19-reagendamento-aprovado-sucesso.jpeg), [confirmação na nova data](mobile/31-rf19-reagendamento-confirmacao-nova-data-sucesso.jpeg), [recusa](mobile/32-rf19-reagendamento-recusado-sucesso.jpeg), [data inválida](mobile/33-rf19-reagendamento-data-invalida-erro.jpeg), [hora inválida](mobile/34-rf19-reagendamento-hora-invalida-erro.jpeg), [Maestro](mobile/46-rf19-maestro-reagendamento-sucesso.png) |
+| MOBM-020 | RF20 | Solicitação de retirada, motivo opcional, pedido pendente e conclusão | [Estudo com visita agendada](mobile/36-rf20-retirada-estudo-ativo-visita-agendada-sucesso.jpeg), [visita confirmada](mobile/37-rf20-retirada-estudo-ativo-visita-confirmada-sucesso.jpeg), [confirmação](mobile/38-rf20-retirada-confirmacao-motivo-opcional-sucesso.jpeg), [pedido com motivo](mobile/39-rf20-retirada-pedido-pendente-com-motivo-sucesso.jpeg), [retirada concluída](mobile/40-rf20-retirada-concluida-estudo-retirado-sucesso.jpeg), [detalhe após retirada](mobile/44-rf20-detalhe-estudo-retirado-sucesso.jpeg), [Maestro](mobile/47-rf20-maestro-retirada-sucesso.png) |
+| MOBM-021 | RF17 | Card com inclusão e próxima visita, data de saída e ordenação dos estudos | [Participação ativa](mobile/42-rf17-card-estudo-inclusao-proxima-visita-sucesso.jpeg), [retirada](mobile/43-rf17-card-estudo-retirado-saida-sucesso.jpeg), [ordenação](mobile/49-rf17-lista-estudos-mais-recente-primeiro-sucesso.jpeg) |
+| MOBM-022 | Geral | Texto da tela inicial | [Captura](mobile/50-home-texto-proximas-sprints-sucesso.jpeg) |
+| MOBM-023 | RF02 | Troca voluntária de senha pelo Perfil | [Atalho](mobile/51-rf02-alterar-senha-atalho-perfil.jpeg), [formulário vazio](mobile/52-rf02-alterar-senha-formulario-vazio.jpeg), [senha oculta](mobile/53-rf02-alterar-senha-nova-senha-ocult.jpeg), [senha visível](mobile/54-rf02-alterar-senha-nova-senha-visivel.jpeg), [formulário preenchido](mobile/55-rf02-alterar-senha-formulario-preenchido.jpeg), [sucesso](mobile/56-rf02-alterar-senha-sucesso.jpeg) |
+| MOBM-024 | RF02 | Validações da troca de senha | [Campos obrigatórios](mobile/57-rf02-alterar-senha-erro-campos-obrigatorios.jpeg), [confirmação vazia com senhas iguais](mobile/58-rf02-alterar-senha-erro-senha-igual-e-confirmacao-vazia.jpeg), [nova senha igual à atual](mobile/59-rf02-alterar-senha-erro-nova-senha-igual-a-atual.jpeg), [senha atual incorreta](mobile/60-rf02-alterar-senha-erro-senha-atual-incorreta.jpeg), [nova senha curta](mobile/61-rf02-alterar-senha-erro-nova-senha-curta.jpeg) |
+| MOBM-025 | Geral | Execuções da suíte Jest durante a sprint | [Captura 35](mobile/35-testes-mobile-todos-sucesso.jpg), [captura 41](mobile/41-testes-mobile-todos-sucesso.jpg), [captura 48](mobile/48-testes-mobile-todos-sucesso.png), [cobertura com 124 testes](mobile/62-mobile-jest-cobertura-geral-124-testes.png) |
+
+**Regressão após a revisão da PR #108.** Em 08/12/2026, sobre o código de `b7d26fc`, o comando `npm test -- --coverage --runInBand`, executado na pasta `mobile`, aprovou **124 testes em 11 suítes**, com **88,21% de cobertura de linhas** ([captura da cobertura](mobile/62-mobile-jest-cobertura-geral-124-testes.png)). Os testes cobrem a restauração de sessão, a rejeição de outro perfil, o bloqueio das abas com troca pendente e a reconsulta após o `403 TROCA_SENHA_OBRIGATORIA`. As capturas manuais e de Maestro acima são das execuções já registradas na sprint.

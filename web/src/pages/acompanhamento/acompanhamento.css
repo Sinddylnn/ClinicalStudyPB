@@ -162,13 +162,6 @@
   gap: 16px;
 }
 
-/* Aviso fixo de dados fictícios (RF14), em âmbar para não passar despercebido */
-.pagina-interna .aviso-alerta {
-  color: #92400e;
-  background: #fffbeb;
-  border-color: #fde68a;
-}
-
 .resultados-cartao {
   display: flex;
   flex-direction: column;

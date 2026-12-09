@@ -473,14 +473,7 @@
   color: var(--texto-suave);
 }
 
-/* Aviso de nome divergente (RF11): atenção em âmbar, sem bloquear a inclusão.
-   Mesmas cores do .aviso-alerta do acompanhamento, que esta tela não importa */
-.pagina-interna .aviso-alerta {
-  color: #92400e;
-  background: #fffbeb;
-  border-color: #fde68a;
-}
-
+/* Aviso de nome divergente (RF11); as cores vêm de .aviso-alerta em estilos/comum.css */
 .inclusao-aviso-nome {
   margin-top: 4px;
 }

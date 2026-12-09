@@ -98,7 +98,7 @@ solicitações pertencem à Release 2 e deverão integrar a validação de encer
 quando seus módulos existirem.
 
 O contrato, as limitações e os comandos de teste estão em
-[mudança de estado do estudo](estados-estudo.md).
+[mudança de estado do estudo](modelagem/estados-estudo.md).
 
 ## Ajustes aprovados na revisão de integração - 26/10/2026
 
@@ -195,7 +195,7 @@ entrega da Release 1 em 09/11/2026.
 
 `SNAPSHOT` é um sufixo do Maven que permanece durante o desenvolvimento. Sua
 remoção e a criação da tag `release2` e da GitHub Release ficam para o fechamento
-da Release 2 pela equipe, nas tasks T134 e T135.
+da Release 2 pela equipe, nas tasks 4088 e 4089.
 
 Registro histórico da Release 1: a revisão inicial registrou que classes criadas
 por Georis em 23/10 conservavam sua data de criação, e que classes novas daquela
@@ -204,7 +204,7 @@ e versões continuam aplicáveis conforme a política atual.
 
 
 
-### 03/11/2026 - Revisão da configuração do protocolo (AB#3392 e AB#3395)
+### 03/11/2026 - Revisão da configuração do protocolo (task 3392 e task 3395)
 
 A configuração recebeu edição e remoção de critérios, visitas previstas e
 atividades, além da consulta da declaração de ausência de exclusões. As leituras
@@ -216,7 +216,7 @@ conforme a modelagem. A exclusão de uma visita aproveita a cascata já definida
 na V6, sem modificar migrações. As rotas e os cuidados para a integração da web
 estão em [Configuração do protocolo](api/configuracao-protocolo.md).
 
-### 04/11/2026 - Consultas e preservação da elegibilidade (AB#3396 e AB#3397)
+### 04/11/2026 - Consultas e preservação da elegibilidade (task 3396 e task 3397)
 
 O pesquisador responsável pode consultar candidatos e elegibilidade dos próprios
 estudos. Cadastro e avaliação continuam exclusivos do coordenador vinculado.
@@ -224,11 +224,11 @@ estudos. Cadastro e avaliação continuam exclusivos do coordenador vinculado.
 A participação passa a referenciar o candidato por uma nova migração V9.
 A avaliação não pode ser alterada após a inclusão, mesmo durante o recrutamento.
 A verificação usa o bloqueio do estudo compartilhado com a futura inclusão da
-task AB#3423. As regras de integração estão em
+task task 3423. As regras de integração estão em
 [Recrutamento e elegibilidade](api/recrutamento-e-elegibilidade.md).
 
 
-### 04/11/2026 - Consentimento e inclusão (AB#3423)
+### 04/11/2026 - Consentimento e inclusão (task 3423)
 
 RF10 e RF11 passam a utilizar o candidato e a avaliação já existentes. A V10
 registra respostas e correções de consentimento sem sobrescrever o histórico.
@@ -287,7 +287,7 @@ inclusive para participações retiradas. O backend também expõe
 `presencaConfirmadaEm` ao coordenador em `VisitaAgendadaResposta` e no item
 `VISITA` do histórico (D-M), para a web mostrar a confirmação na lista e no histórico.
 
-## 30/11/2026 - Relatório PDF do estudo (AB#4062)
+## 30/11/2026 - Relatório PDF do estudo (task 4062)
 
 A RF22 disponibiliza `GET /estudos/{estudoId}/relatorio` ao pesquisador
 responsável e ao coordenador vinculado. A geração utiliza Apache PDFBox 3.0.8
@@ -303,7 +303,7 @@ O download utiliza `application/pdf`, `Content-Disposition` e
 
 ## 02/12/2026 - Troca de senha, primeiro acesso e vínculos da conta (RF01, RF02 e RF11)
 
-Decisões definidas na [modelagem da mudança de senha](modelagem/feat_mudanca_senha.md#10-decisões-desta-modelagem), que complementam o Kickoff:
+Decisões definidas na [modelagem da mudança de senha](modelagem/feat-mudanca-senha.md#10-decisões-desta-modelagem), que complementam o Kickoff:
 
 | ID | Decisão | Motivo |
 |---|---|---|
@@ -352,7 +352,7 @@ leitura e está disponível ao pesquisador responsável e ao coordenador vincula
 administradores não têm acesso. No RF22, conforme D11, o relatório reutiliza a
 consulta do painel e mantém as mesmas contagens, o filtro pelo estudo e as
 permissões. A geração do PDF no backend já estava registrada em 30/11/2026
-(AB#4062).
+(task 4062).
 
 ### 06/12/2026 - Javadoc e versão da Release 2 (task [4059](https://dev.azure.com/engsw2/TEAM3/_workitems/edit/4059))
 
@@ -367,7 +367,7 @@ em `1.0`. O `@since` de métodos introduzidos nas Sprints 3 e 4 usa `2.0`, e o
 dos métodos anteriores a 10/11/2026 permanece em `1.0`. O projeto e o contrato
 OpenAPI passam a `2.0-SNAPSHOT` e `2.0`, respectivamente. O sufixo `SNAPSHOT`
 será removido no fechamento da release; a tag `release2` e a GitHub Release
-continuam pendentes da equipe (T134 e T135).
+continuam pendentes da equipe (tasks 4088 e 4089).
 
 ## 07/12/2026 - dataRetirada em /participante/estudos (extra, sem task)
 
