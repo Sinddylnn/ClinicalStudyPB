@@ -8,6 +8,7 @@ export type Sessao = {
   nome: string;
   email: string;
   perfil: PerfilUsuario;
+  deveTrocarSenha: boolean;
 };
 
 // 401 em POST /auth/login (CREDENCIAIS_INVALIDAS)
@@ -82,6 +83,10 @@ export function definirAoExpirar(fn: (() => void) | null) {
   aoExpirar = fn;
 }
 
+let aoExigirTrocaSenha: (() => Promise<void>) | null = null;
+export function definirAoExigirTrocaSenha(fn: (() => Promise<void>) | null) {
+  aoExigirTrocaSenha = fn;
+}
 
 export async function requisitar(caminho: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetchComTimeout(`${API_URL}${caminho}`, {
@@ -90,6 +95,12 @@ export async function requisitar(caminho: string, init: RequestInit = {}): Promi
     headers: { Accept: 'application/json', ...(init.headers as Record<string, string>) },
   });
   if (res.status === 401) aoExpirar?.();
+  if (res.status === 403 && aoExigirTrocaSenha) {
+    const erro = await res.clone().json().catch(() => null);
+    if (erro?.codigo === 'TROCA_SENHA_OBRIGATORIA') {
+      await aoExigirTrocaSenha?.();
+    }
+  }
   return res;
 }
 
@@ -122,4 +133,49 @@ export async function requisitarAlteracao(
       [csrf.headerName]: csrf.token,
     },
   });
+}
+
+type CampoSenhaApi = 'senhaAtual' | 'novaSenha';
+
+type ErroSenhaApi = {
+  codigo?: string;
+  errosCampos?: Partial<Record<CampoSenhaApi, string>>;
+};
+
+export class AlteracaoSenhaError extends Error {
+  constructor(
+    public readonly codigo: string,
+    public readonly errosCampos: ErroSenhaApi['errosCampos'] = {},
+  ) {
+    super(codigo);
+    this.name = 'AlteracaoSenhaError';
+  }
+}
+
+export async function alterarSenha(
+  senhaAtual: string,
+  novaSenha: string,
+): Promise<Sessao> {
+  const resposta = await requisitarAlteracao('/auth/senha', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ senhaAtual, novaSenha }),
+  });
+
+  if (resposta.ok) return resposta.json();
+
+  const erro: ErroSenhaApi | null = await resposta.json().catch(() => null);
+
+  if (resposta.status === 403 && erro?.codigo === 'CSRF_INVALIDO') {
+    // O Spring pode rejeitar o CSRF antes de verificar a autenticação.
+    if ((await consultarSessao()) === null) {
+      aoExpirar?.();
+      throw new AlteracaoSenhaError('AUTENTICACAO_NECESSARIA');
+    }
+  }
+
+  throw new AlteracaoSenhaError(
+    erro?.codigo ?? 'FALHA_ALTERACAO_SENHA',
+    erro?.errosCampos,
+  );
 }

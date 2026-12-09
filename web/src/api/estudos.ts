@@ -3,7 +3,7 @@ import { servicoCoordenadoresSimulado, servicoEstudosSimulado } from './estudosS
 
 // <-------------------CONTRATO DE ESTUDOS------------------->
 // Espelha EstudoCadastroEntrada, EstudoResposta e AlteracaoEstadoEntrada do backend (docs/openapi.md;
-// mudança de estado no PR #26, docs/estados-estudo.md).
+// mudança de estado no PR #26, docs/modelagem/estados-estudo.md).
 export type EstadoEstudo = 'PLANEJAMENTO' | 'RECRUTAMENTO' | 'EXECUCAO' | 'ENCERRADO';
 
 /** Dados enviados em POST /estudos. Datas no formato AAAA-MM-DD. */

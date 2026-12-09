@@ -1,4 +1,4 @@
-# RF20 — Retirada voluntária
+# RF20: Retirada voluntária
 
 ## 1. Objetivo
 

@@ -4,9 +4,9 @@ Lista dos testes e evidências da Release 2.
 
 ## 1. Testes automatizados do backend (Spring)
 
-Cada linha identifica um caso automatizado Spring existente no projeto. Vale ressaltar que as capturas de execução comprovam a execução das classes nelas listadas, mas não necessariamente de todas as classes cadastradas nesta seção uma vez que a maioria já foi testada na release anterior ou durante o desenvolvimento contínuo. 
+Cada linha identifica um caso catalogado nesta tabela. O total de linhas do catálogo não corresponde ao total que o Maven reporta, pois o runner contabiliza execuções e inclui as combinações dos testes parametrizados. A captura da regressão completa comprova a seleção conjunta das classes `*Test` e `*IT`; as execuções separadas ajudam a identificar cada grupo.
 
-As evidências foram organizadas por requisito: [RF12](backend/spring/rf12-testes-spring.png), [RF13](backend/spring/rf13-testes-spring.png), [RF14](backend/spring/rf14-testes-spring.png), [RF15](backend/spring/rf15-testes-spring.png), [RF16](backend/spring/rf16-testes-spring.png), [RF17](backend/spring/rf17-testes-spring.png), [RF18](backend/spring/rf18-testes-spring.png), [RF19](backend/spring/rf19-testes-spring.png), [RF20](backend/spring/rf20-testes-spring.png), [RF21](backend/spring/rf21-testes-spring.png) e [RF22](backend/spring/rf22-testes-spring.png).
+As evidências por requisito: [RF07](backend/spring/rf07-testes-spring.png), [RF12](backend/spring/rf12-testes-spring.png), [RF13](backend/spring/rf13-testes-spring.png), [RF14](backend/spring/rf14-testes-spring.png), [RF15](backend/spring/rf15-testes-spring.png), [RF16](backend/spring/rf16-testes-spring.png), [RF17](backend/spring/rf17-testes-spring.png), [RF18](backend/spring/rf18-testes-spring.png), [RF19](backend/spring/rf19-testes-spring.png), [RF20](backend/spring/rf20-testes-spring.png), [RF21](backend/spring/rf21-testes-spring.png) e [RF22](backend/spring/rf22-testes-spring.png). As capturas de regressão da Release 2: [verify](backend/spring/testes-spring-verify-release2.png), [integração](backend/spring/testes-spring-integracao-release2.png) e [seleção conjunta](backend/spring/testes-spring-suite-completa-release2.png).
 
 No IntelliJ é possível executar cada classe de Teste diretamente pela tabela, clicando no ícone de 'run'.
 
@@ -313,18 +313,16 @@ No IntelliJ é possível executar cada classe de Teste diretamente pela tabela, 
 | SPR-299 | RF22 | Integração (PostgreSQL) | `IndicadoresPainelIT` | Relatório de estudo em recrutamento contabiliza candidatos sem inclusão para os dois perfis autorizados | Sucesso | Aprovado |
 | SPR-300 | RF22 | Integração (PostgreSQL) | `IndicadoresPainelIT` | PDF contém indicadores agregados sem expor nomes, e-mails ou motivos individuais de retirada | Sucesso | Aprovado |
 
-**Total:** 300 casos Spring cadastrados. Histórico da Sprint 3: 263 casos, dos quais 239 com execução indicada pelas capturas e 24 sem captura correspondente. Sprint 4: 37 novos casos aprovados, com evidências por requisito e regressão completa. Os resultados históricos das linhas anteriores foram preservados.
+**Total:** 300 casos Spring catalogados nesta tabela. Os 24 casos sem captura individual na Sprint 3 foram executados na regressão completa da Release 2 (950 testes padrão, 123 de integração, 1.073 combinados). O total da execução aparece nas capturas de `backend/spring/`, sem que elas comprovem individualmente quais classes foram executadas.
 
 Os IDs SPR-264 a SPR-300 correspondem às novas execuções de teste, incluindo as novas combinações dos testes parametrizados. Em RF20, os cenários já existentes de recrutamento e perfil PARTICIPANTE também foram reforçados, sem contá-los novamente como casos novos.
 
-**Histórico da Sprint 3 — classes sem comprovação nas capturas daquela sprint:** `AcompanhamentoPersistenciaIT` (7 casos), `ResultadoAtividadePersistenciaIT` (5), `ParticipacaoConsultaControllerTest` (5) e `DocumentacaoApiTest` (7). Para marcar esses casos como aprovados, anexar a execução das respectivas classes e conferir os resultados. Os testes de integração `*IT` exigem o ambiente de banco de testes.
+**Cobertura do backend (JaCoCo) - Sprint 3 (histórico):** execução completa via `./mvnw -B test "-Dtest=*IT"` e `./mvnw -B verify` totalizou **586 testes sem falhas** (`0` erros, `0` falhas), com **97,7%** de cobertura total de linhas (`1891` de `1936`) e **98,1%** nos pacotes de serviço (`1010` de `1030`, meta mínima de `80%`).
+Evidências históricas: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-sprint03.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint03.png).
 
-**Cobertura do backend (JaCoCo) — Sprint 3 (histórico):** execução completa via `./mvnw -B test "-Dtest=*IT"` e `./mvnw -B verify` totalizou **586 testes sem falhas** (`0` erros, `0` falhas), com **97,7%** de cobertura total de linhas (`1891` de `1936`) e **98,1%** nos pacotes de serviço (`1010` de `1030`, meta mínima de `80%`).
-Evidência: [cobertura-jacoco.png](backend/jacoco/cobertura-jacoco.png).
+**Cobertura do backend (JaCoCo): regressão completa da Release 2:** 1.073 testes, sendo 950 padrão e 123 de integração, sem falhas, erros ou ignorados; 98,58% das linhas, 98,42% das linhas dos serviços, 98,12% das instruções, 90,54% dos branches, 98,07% dos métodos e 100,00% das classes. Os limites configurados no JaCoCo foram atendidos. Evidências: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-release2.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-release2.png). A medição anterior da Sprint 4, com 1.001 testes, fica como histórico: [relatório JaCoCo](backend/jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint04.png).
 
-**Cobertura do backend (JaCoCo) — Sprint 4:** 1.001 testes aprovados (886 da suíte padrão e 115 de integração), 0 falhas, 0 erros e 0 ignorados; 98,59% das linhas, 98,47% das linhas dos services, 98,11% das instruções, 89,96% dos branches, 98,18% dos métodos e 100,00% das classes. Limites do JaCoCo atendidos.
-
-Evidências: [suíte padrão](backend/spring/testes-spring-suite-completa-sprint04.png), [integração](backend/spring/testes-spring-integracao-sprint04.png), [JaCoCo](backend/jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](backend/jacoco/resumo-cobertura-terminal-sprint04.png).
+Evidências das execuções: [suíte padrão](backend/spring/testes-spring-verify-release2.png), [integração](backend/spring/testes-spring-integracao-release2.png) e [seleção conjunta](backend/spring/testes-spring-suite-completa-release2.png).
 
 ## 2. Testes manuais (Swagger)
 
@@ -348,7 +346,7 @@ Para cada requisito, ao menos um cenário de sucesso e um de erro, com a requisi
 | SWG-014 | RF15 | Participante tenta consultar histórico de gestão | `GET /estudos/{estudoId}/participacoes/{participacaoId}/historico` | 403 Forbidden, código `ACESSO_NEGADO` | Luiz | Aprovado | [02-rf15-historico-erro-acesso.png](backend/swagger/rf15/02-rf15-historico-erro-acesso.png) |
 | SWG-015 | RF16 | Registrar retirada do participante | `POST /estudos/{estudoId}/participacoes/{participacaoId}/retirada` | 200 OK | Georis | Aprovado | [01-rf16-retirada-sucesso.png](backend/swagger/rf16/01-rf16-retirada-sucesso.png) |
 | SWG-016 | RF16 | Tentar retirar novamente a participação | `POST /estudos/{estudoId}/participacoes/{participacaoId}/retirada` | 400 Bad Request, código PARTICIPACAO_JA_RETIRADA | Georis | Aprovado | [03-rf16-retirada-erro-ja-retirada.png](backend/swagger/rf16/03-rf16-retirada-erro-ja-retirada.png) |
-| SWG-017 | RF17 | Participante consulta seus estudos | `GET /participante/estudos` | 200 OK | Georis | Aprovado | [01-rf17-consulta-estudos-sucesso.png](backend/swagger/rf17/01-rf17-consulta-estudos-sucesso.png) |
+| SWG-017 | RF17 | Participante consulta seus estudos | `GET /participante/estudos` | 200 OK, com `dataInclusao`, `dataRetirada` nula enquanto a participação está `ATIVA` e `solicitacoesRetirada` | Georis | Aprovado | [01-rf17-consulta-estudos-sucesso.png](backend/swagger/rf17/01-rf17-consulta-estudos-sucesso.png) |
 | SWG-018 | RF17 | Consulta sem sessão autenticada | `GET /participante/estudos` | 401 Unauthorized, código AUTENTICACAO_NECESSARIA | Georis | Aprovado | [02-rf17-estudos-erro-perfil.png](backend/swagger/rf17/02-rf17-estudos-erro-perfil.png) |
 | SWG-019 | RF18 | Consultar próximas visitas | `GET /participante/visitas/proximas` | 200 OK | Georis | Aprovado | [01-rf18-proximas-sucesso.png](backend/swagger/rf18/01-rf18-proximas-sucesso.png) |
 | SWG-020 | RF18 | Consultar histórico sem visitas finalizadas na resposta | `GET /participante/visitas/historico` | 200 OK, lista vazia (`[]`) | Georis | Aprovado | [02-rf18-historico-sucesso.png](backend/swagger/rf18/02-rf18-historico-sucesso.png) |
@@ -370,8 +368,11 @@ Para cada requisito, ao menos um cenário de sucesso e um de erro, com a requisi
 | SWG-036 | RF21 | Participante tenta consultar indicadores | `GET /estudos/{estudoId}/indicadores` | 403 Forbidden, ACESSO_NEGADO | Luiz | Aprovado | [02-rf21-indicadores-erro-acesso.png](backend/swagger/rf21/02-rf21-indicadores-erro-acesso.png) |
 | SWG-037 | RF22 | Pesquisador solicita relatório PDF | `GET /estudos/{estudoId}/relatorio` | 200 OK, application/pdf, arquivo para download | Luiz | Aprovado | [01-rf22-relatorio-sucesso.png](backend/swagger/rf22/01-rf22-relatorio-sucesso.png) |
 | SWG-038 | RF22 | Solicitar relatório sem autenticação | `GET /estudos/{estudoId}/relatorio` | 401 Unauthorized, AUTENTICACAO_NECESSARIA | Luiz | Aprovado | [02-rf22-relatorio-erro-autenticacao.png](backend/swagger/rf22/02-rf22-relatorio-erro-autenticacao.png) |
+| SWG-039 | RF17 | Estudo retirado exibe a data da retirada | `GET /participante/estudos` | 200 OK, situação `RETIRADA` e `dataRetirada` preenchida | Georis | Aprovado | [03-rf17-estudos-retirada-data.png](backend/swagger/rf17/03-rf17-estudos-retirada-data.png) |
+| SWG-040 | RF07 | Encerrar estudo com pedido de retirada pendente | `PATCH /estudos/{estudoId}/estado` | 400 Bad Request, código `SOLICITACOES_PENDENTES` | Georis | Aprovado | [01-rf07-encerramento-erro-solicitacao-pendente.png](backend/swagger/rf07/01-rf07-encerramento-erro-solicitacao-pendente.png) |
+| SWG-041 | RF07 | Encerrar estudo depois de concluir o pedido | `PATCH /estudos/{estudoId}/estado` | 200 OK, estado `ENCERRADO` | Georis | Aprovado | [02-rf07-encerramento-sucesso.png](backend/swagger/rf07/02-rf07-encerramento-sucesso.png) |
 
-**Total:** 38 cenários Swagger cadastrados (24 da Sprint 3 e 14 da Sprint 4). Os IDs anteriores foram preservados.
+**Total:** 41 cenários Swagger cadastrados (24 da Sprint 3 e 17 da Sprint 4). Os IDs anteriores foram preservados.
 
 **Observações sobre a comprovação Swagger:** a evidência do SWG-020 retorna `200 OK` com `[]`, demonstrando a resposta válida de uma consulta sem itens. No SWG-024, a captura comprova o cancelamento da visita pendente; a preservação de visitas já finalizadas deve ser verificada separadamente (a regra também é coberta por testes de serviço). Os IDs SWG-022 a SWG-024 foram acrescentados sem renumerar os registros anteriores.
 
