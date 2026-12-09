@@ -7,7 +7,7 @@ Validar, pela API, que o pesquisador responsável não encerra um estudo em Exec
 ## 2. Pré-requisitos
 
 - Backend em execução e banco PostgreSQL 17.11 descartável, recém-criado (`docker compose down -v`), com as migrations V1 a V14 aplicadas.
-- Contas demonstrativas da V4 (pesquisador, coordenador e participante) e estudo fictício da V13, em Execução, com a participação `ATIVA` e visitas `AGENDADA`.
+- Contas demonstrativas da V4 (pesquisador, coordenador e participante) e estudo 1, "Estudo de Acompanhamento Cardiovascular", em Execução, com uma participação `ATIVA` e uma solicitação de retirada `PENDENTE`. A V4 cria o estudo em `PLANEJAMENTO`; prepare o estado e a participação antes de executar este roteiro.
 - Sessões separadas por perfil. A cada troca de perfil: `POST /auth/logout`, `GET /auth/csrf` e `POST /auth/login`, com o token no cabeçalho `X-CSRF-TOKEN` nas operações `POST` e `PATCH`.
 - Swagger UI em `http://localhost:8080/swagger-ui.html`.
 
@@ -15,10 +15,10 @@ Validar, pela API, que o pesquisador responsável não encerra um estudo em Exec
 
 | Dado                        | Valor                                                                                                   |
 | --------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Estudo                      | Estudo de Demonstração do Participante (V13). O `estudoId` é descoberto em `GET /participante/estudos`. |
+| Estudo                      | Estudo 1, "Estudo de Acompanhamento Cardiovascular", criado pela V4. |
 | Perfil que encerra          | `PESQUISADOR` responsável pelo estudo                                                                   |
 | Perfil que conclui o pedido | `COORDENADOR` vinculado ao estudo                                                                       |
-| Perfil que pede a retirada  | `PARTICIPANTE` da V13                                                                                   |
+| Perfil que pede a retirada  | `PARTICIPANTE` demonstrativo da V4                                                                      |
 
 Não registrar senha, cookie de sessão ou token CSRF neste arquivo nem nas capturas. Todos os dados são fictícios.
 
@@ -29,7 +29,7 @@ Não registrar senha, cookie de sessão ou token CSRF neste arquivo nem nas capt
 ### Preparação: pedido de retirada pendente
 
 - Perfil: PARTICIPANTE.
-- Endpoint: `POST /participante/estudos/{estudoId}/retirada-solicitacoes`.
+- Endpoint: `POST /participante/estudos/1/retirada-solicitacoes`.
 - Resultado : HTTP 201, com `situacao` igual a `PENDENTE`.
 
 Corpo enviado:
@@ -44,7 +44,7 @@ Corpo enviado:
 
 - Perfil: PESQUISADOR.
 - Endpoint: `PATCH /estudos/{estudoId}/estado`.
-- Resultado esperado: HTTP 400 / `SOLICITACOES_PENDENTES`, mesmo havendo visitas `AGENDADA`, pois as solicitações pendentes são verificadas antes das visitas.
+- Resultado esperado: HTTP 400 / `SOLICITACOES_PENDENTES`.
 - Resultado obtido: HTTP 400, conforme a captura.
 
 Corpo enviado:
@@ -89,7 +89,8 @@ Corpo enviado:
 
 ```json
 {
-  "estado": "ENCERRADO"
+  "estado": "ENCERRADO",
+  "justificativaEncerramento": "Estudo não recebeu verba."
 }
 ```
 

@@ -36,7 +36,7 @@ Não registrar senha, cookie de sessão ou token CSRF neste arquivo ou nas captu
 3. Confirme que o login respondeu `200`.
 4. Execute [`GET /participante/estudos`](http://localhost:8080/participante/estudos).
 
-**Resultado esperado:** `200 OK`, com os estudos vinculados à conta. Cada item inclui `estudoId`, `titulo`, `objetivo`, `estado`, `dataInicio`, `dataFim`, `situacaoParticipacao`, `dataInclusao` e `dataRetirada`. A `dataRetirada` é `null` enquanto a participação está `ATIVA`. Estudos dos quais a pessoa se retirou continuam na lista, identificados como `RETIRADA`. 
+**Resultado esperado:** `200 OK`, com os estudos vinculados à conta. Cada item inclui `estudoId`, `titulo`, `objetivo`, `estado`, `dataInicio`, `dataFim`, `situacaoParticipacao`, `dataInclusao`, `dataRetirada` e `solicitacoesRetirada`. A `dataRetirada` é `null` enquanto a participação está `ATIVA`. Estudos dos quais a pessoa se retirou continuam na lista, identificados como `RETIRADA`.
 
 **Resultado observado:** `200 OK`, com estudo vinculado listado na resposta.
 
