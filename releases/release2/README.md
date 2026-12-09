@@ -27,7 +27,7 @@ Web, aplicativo e backend usam a mesma API e os mesmos dados persistidos: uma vi
 | RF21 | Painel de indicadores por estudo | 4 | Concluído | O pesquisador responsável e o coordenador vinculado veem seis contagens do estudo: candidatos, incluídos, ativos, retirados, visitas realizadas e visitas pendentes. |
 | RF22 | Relatório simplificado em PDF | 4 | Concluído | O mesmo público do painel baixa um PDF com a identificação e o estado do estudo, a data de geração em UTC e as mesmas seis contagens. |
 
-Na Sprint 4, a equipe também complementou o RF01, o RF02 e o RF11 com a troca da própria senha, a troca obrigatória no primeiro acesso, o aviso de nome divergente na inclusão e o bloqueio da troca de e-mail de participante com participação, conforme a [modelagem da troca de senha](../../docs/modelagem/feat_mudanca_senha.md).
+Na Sprint 4, a equipe também complementou o RF01, o RF02 e o RF11 com a troca da própria senha, a troca obrigatória no primeiro acesso, o aviso de nome divergente na inclusão e o bloqueio da troca de e-mail de participante com participação, conforme a [modelagem da troca de senha](../../docs/modelagem/feat-mudanca-senha.md).
 
 A auditoria das operações (D12) ficou fora do escopo da Release 2, por acordo com a professora na Sprint 3.
 
@@ -96,8 +96,10 @@ As capturas do painel e do relatório (66 a 72) usam a API real (`VITE_PAINEL_AP
 
 | Fluxo | Sucesso | Erro ou validação |
 |---|---|---|
-| Troca de senha (RF01 e RF02) | [Conta criada](evidencias/web/51-rf01-conta-criada.png) • [Troca obrigatória](evidencias/web/52-rf02-primeiro-acesso-troca-obrigatoria.png) • [Menu restrito](evidencias/web/53-rf02-primeiro-acesso-menu-restrito.png) • [Troca concluída](evidencias/web/57-rf02-troca-sucesso.png) • [Login com a nova senha](evidencias/web/58-rf02-login-nova-senha.png) • [Troca voluntária](evidencias/web/60-rf02-troca-voluntaria.png) | [Senha curta e confirmação diferente](evidencias/web/54-rf02-troca-erros-validacao.png) • [Senha atual incorreta](evidencias/web/55-rf02-troca-senha-atual-incorreta.png) • [Nova igual à atual](evidencias/web/56-rf02-troca-nova-igual-atual.png) |
+| Troca de senha (RF01 e RF02) | [Cadastro da conta](evidencias/web/50-rf01-cadastro-conta-nova.png) • [Conta criada](evidencias/web/51-rf01-conta-criada.png) • [Troca obrigatória](evidencias/web/52-rf02-primeiro-acesso-troca-obrigatoria.png) • [Menu restrito](evidencias/web/53-rf02-primeiro-acesso-menu-restrito.png) • [Troca concluída](evidencias/web/57-rf02-troca-sucesso.png) • [Login com a nova senha](evidencias/web/58-rf02-login-nova-senha.png) • [Menu com Alterar senha](evidencias/web/59-rf02-menu-alterar-senha.png) • [Troca voluntária](evidencias/web/60-rf02-troca-voluntaria.png) | [Senha curta e confirmação diferente](evidencias/web/54-rf02-troca-erros-validacao.png) • [Senha atual incorreta](evidencias/web/55-rf02-troca-senha-atual-incorreta.png) • [Nova igual à atual](evidencias/web/56-rf02-troca-nova-igual-atual.png) |
 | Vínculos da conta (RF01 e RF11) | [Nome divergente com aviso](evidencias/web/64-rf11-inclusao-aviso-nome-divergente.png) • [Nome sem aviso](evidencias/web/65-rf11-inclusao-nome-sem-aviso.png) | [E-mail com participação](evidencias/web/61-rf01-email-com-vinculos.png) |
+
+As capturas da troca de senha e do aviso de nome (50 a 65) usam a API real, com contas e candidatos fictícios.
 
 #### Testes da web
 Testes de componentes e de serviços com Vitest e Testing Library e E2E com Playwright.
@@ -115,6 +117,7 @@ Na Release 2, o aplicativo deixou de ser um protótipo e passou a consumir a API
 - **Visitas (RF18):** abas de próximas visitas e de histórico de comparecimento.
 - **Confirmação de presença e reagendamento (RF19):** na visita futura agendada, o participante confirma presença ou pede uma nova data com motivo opcional, e acompanha a resposta do coordenador.
 - **Retirada voluntária (RF20):** no detalhe do estudo, "Solicitar retirada do estudo" abre a confirmação com motivo opcional, e o pedido fica pendente até o coordenador concluí-lo.
+- **Troca de senha (complemento do RF02):** "Alterar senha" na aba Perfil, que passou a ter só essa opção e "Sair", com validação dos campos e o cartão "Senha alterada" ao salvar. Na troca obrigatória, as abas só são liberadas depois que a API confirma a alteração.
 
 #### Evidências do mobile
 
@@ -126,6 +129,7 @@ Na Release 2, o aplicativo deixou de ser um protótipo e passou a consumir a API
 | Confirmação de presença (RF19) | [Visita agendada](evidencias/mobile/23-rf19-confirmar-presenca-visita-agendada-sucesso.jpeg) • [Presença confirmada](evidencias/mobile/24-rf19-confirmar-presenca-confirmada-sucesso.jpeg) | [Visita indisponível](evidencias/mobile/25-rf19-confirmar-presenca-visita-indisponivel-erro.jpeg) |
 | Reagendamento (RF19) | [Formulário](evidencias/mobile/28-rf19-reagendamento-formulario-preenchido.jpeg) • [Pedido pendente](evidencias/mobile/29-rf19-reagendamento-pedido-pendente-sucesso.jpeg) • [Aprovado](evidencias/mobile/30-rf19-reagendamento-aprovado-sucesso.jpeg) • [Nova data](evidencias/mobile/31-rf19-reagendamento-confirmacao-nova-data-sucesso.jpeg) • [Recusado](evidencias/mobile/32-rf19-reagendamento-recusado-sucesso.jpeg) | [Data inválida](evidencias/mobile/33-rf19-reagendamento-data-invalida-erro.jpeg) • [Hora inválida](evidencias/mobile/34-rf19-reagendamento-hora-invalida-erro.jpeg) |
 | Retirada voluntária (RF20) | [Estudo ativo](evidencias/mobile/36-rf20-retirada-estudo-ativo-visita-agendada-sucesso.jpeg) • [Confirmação com motivo](evidencias/mobile/38-rf20-retirada-confirmacao-motivo-opcional-sucesso.jpeg) • [Pedido pendente](evidencias/mobile/39-rf20-retirada-pedido-pendente-com-motivo-sucesso.jpeg) • [Retirada concluída](evidencias/mobile/40-rf20-retirada-concluida-estudo-retirado-sucesso.jpeg) • [Detalhe do estudo retirado](evidencias/mobile/44-rf20-detalhe-estudo-retirado-sucesso.jpeg) | |
+| Troca de senha (RF02) | [Atalho no Perfil](evidencias/mobile/51-rf02-alterar-senha-atalho-perfil.jpeg) • [Perfil só com Alterar senha e Sair](evidencias/mobile/63-mobile-perfil-sem-minhas-solicitacoes.jpeg) • [Formulário preenchido](evidencias/mobile/55-rf02-alterar-senha-formulario-preenchido.jpeg) • [Senha alterada](evidencias/mobile/56-rf02-alterar-senha-sucesso.jpeg) | [Campos obrigatórios](evidencias/mobile/57-rf02-alterar-senha-erro-campos-obrigatorios.jpeg) • [Nova igual à atual](evidencias/mobile/59-rf02-alterar-senha-erro-nova-senha-igual-a-atual.jpeg) • [Senha atual incorreta](evidencias/mobile/60-rf02-alterar-senha-erro-senha-atual-incorreta.jpeg) • [Nova senha curta](evidencias/mobile/61-rf02-alterar-senha-erro-nova-senha-curta.jpeg) |
 | E2E com Maestro (RF19 e RF20) | [Confirmação de presença](evidencias/mobile/45-rf19-maestro-confirmacao-presenca-sucesso.png) • [Reagendamento](evidencias/mobile/46-rf19-maestro-reagendamento-sucesso.png) • [Retirada](evidencias/mobile/47-rf20-maestro-retirada-sucesso.png) | |
 
 Roteiro da sessão no Android: [roteiro-rf02-validacao-sessao.md](evidencias/mobile/roteiro-rf02-validacao-sessao.md).
@@ -158,11 +162,11 @@ Documentação: [contrato do acompanhamento (RF12 a RF22)](../../docs/api/acompa
 
 | Evidência | Comprovação |
 |---|---|
-| [Testes por requisito](evidencias/backend/spring/) (RF12 a RF22) | Testes Spring de cada requisito executados sem falhas. |
-| [Suíte padrão](evidencias/backend/spring/testes-spring-suite-completa-sprint04.png) e [integração](evidencias/backend/spring/testes-spring-integracao-sprint04.png) | 1.001 testes aprovados na Sprint 4 (886 da suíte padrão e 115 de integração). |
-| [Cobertura JaCoCo](evidencias/backend/jacoco/cobertura-jacoco-sprint04.png) e [resumo](evidencias/backend/jacoco/resumo-cobertura-terminal-sprint04.png) | 98,59% das linhas e 98,47% das linhas dos services. |
-| [Swagger](evidencias/backend/swagger/) | 38 cenários manuais das rotas novas. |
-| [Postman](evidencias/backend/postman/relatorio-execucao.md) | Coleção das Releases 1 e 2 com 282 testes e 0 falhas. |
+| [Testes por requisito](evidencias/backend/spring/) (RF07 e RF12 a RF22) | Testes Spring de cada requisito executados sem falhas. |
+| [Suíte padrão](evidencias/backend/spring/testes-spring-suite-completa-release2.png) e [integração](evidencias/backend/spring/testes-spring-integracao-release2.png) | 1.073 testes aprovados na Release 2 (950 da suíte padrão e 123 de integração). |
+| [Cobertura JaCoCo](evidencias/backend/jacoco/cobertura-jacoco-release2.png) e [resumo](evidencias/backend/jacoco/resumo-cobertura-terminal-release2.png) | 98,58% das linhas e 98,42% das linhas dos services. |
+| [Swagger](evidencias/backend/swagger/) | 41 cenários manuais das rotas novas. |
+| [Postman](evidencias/backend/postman/relatorio-execucao.md) | Coleção das Releases 1 e 2 com 270 requisições e 499 testes, 0 falhas. |
 
 ### 3.4 Diagramas
 
@@ -191,10 +195,10 @@ Não houve troca das tecnologias definidas no Kickoff. Dentro do mesmo stack, a 
 
 As execuções abaixo são distintas e não devem ser somadas. O detalhamento por teste está na [tabela de testes da Release 2](evidencias/tabela-de-testes.md).
 
-- **Backend:** 1.001 testes aprovados na Sprint 4 (886 da suíte padrão e 115 de integração), sem falhas, erros nem ignorados. Cobertura JaCoCo de 98,59% das linhas e 98,47% das linhas dos services, acima do mínimo de 80%. Na Sprint 3, foram 586 testes, com 97,7% das linhas. [Suíte](evidencias/backend/spring/testes-spring-suite-completa-sprint04.png) • [JaCoCo](evidencias/backend/jacoco/cobertura-jacoco-sprint04.png)
-- **API:** coleção Postman com 180 requisições e 282 testes, 0 falhas, e 38 cenários manuais no Swagger. [Relatório Postman](evidencias/backend/postman/relatorio-execucao.md)
+- **Backend:** 1.073 testes aprovados na Release 2 (950 da suíte padrão e 123 de integração), sem falhas, erros nem ignorados. Cobertura JaCoCo de 98,58% das linhas e 98,42% das linhas dos services, acima do mínimo de 80%. Na Sprint 3, foram 586 testes, com 97,7% das linhas. [Suíte](evidencias/backend/spring/testes-spring-suite-completa-release2.png) • [JaCoCo](evidencias/backend/jacoco/cobertura-jacoco-release2.png)
+- **API:** coleção Postman com 270 requisições e 499 testes, 0 falhas, e 41 cenários manuais no Swagger. [Relatório Postman](evidencias/backend/postman/relatorio-execucao.md)
 - **Web:** 822 testes em 53 arquivos na Sprint 4, com 99,53% das linhas cobertas. Na Sprint 3, foram 642 testes, com 99,4% das linhas, e 3 cenários E2E com Playwright. [Execução da Sprint 4](evidencias/web/62-senha-testes.png) • [Cobertura da Sprint 4](evidencias/web/63-senha-cobertura.png) • [E2E](evidencias/web/e2e/07-e2e-execucao.png)
-- **Mobile:** 105 testes Jest aprovados em 9 suítes na Sprint 4 (39 na Sprint 3), depois da unificação dos testes repetidos, e 4 fluxos E2E com Maestro: login, navegação e logout, confirmação de presença, reagendamento e retirada. [Jest da Sprint 4](evidencias/mobile/48-testes-mobile-todos-sucesso.png) • [Maestro: login](evidencias/mobile/15-rf02-e2e-maestro-login-navegacao-logout.png) • [Maestro: retirada](evidencias/mobile/47-rf20-maestro-retirada-sucesso.png)
+- **Mobile:** 124 testes Jest aprovados em 11 suítes na Sprint 4 (39 na Sprint 3), com 88,21% das linhas cobertas, depois da unificação dos testes repetidos e da troca de senha, e 4 fluxos E2E com Maestro: login, navegação e logout, confirmação de presença, reagendamento e retirada. [Jest da Sprint 4](evidencias/mobile/62-mobile-jest-cobertura-geral-124-testes.png) • [Maestro: login](evidencias/mobile/15-rf02-e2e-maestro-login-navegacao-logout.png) • [Maestro: retirada](evidencias/mobile/47-rf20-maestro-retirada-sucesso.png)
 
 _Testes, documentação e revisão de código são responsabilidades compartilhadas por toda a equipe._
 

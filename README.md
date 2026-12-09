@@ -327,10 +327,10 @@ Os resultados abaixo são os registrados nas evidências de cada release. É imp
 
 | Módulo | Resultado registrado | Evidência |
 |---|---|---|
-| Backend | 1.001 testes aprovados na Sprint 4 (886 da suíte padrão e 115 de integração), sem falhas. Cobertura JaCoCo de 98,59% das linhas e 98,47% das linhas dos services. | [Suíte](releases/release2/evidencias/backend/spring/testes-spring-suite-completa-sprint04.png) e [JaCoCo](releases/release2/evidencias/backend/jacoco/cobertura-jacoco-sprint04.png) |
+| Backend | 1.073 testes aprovados na Release 2 (950 da suíte padrão e 123 de integração), sem falhas. Cobertura JaCoCo de 98,58% das linhas e 98,42% das linhas dos services. | [Suíte](releases/release2/evidencias/backend/spring/testes-spring-suite-completa-release2.png) e [JaCoCo](releases/release2/evidencias/backend/jacoco/cobertura-jacoco-release2.png) |
 | Web | 822 testes em 53 arquivos, com 99,53% das linhas cobertas. | [Execução](releases/release2/evidencias/web/62-senha-testes.png) e [cobertura](releases/release2/evidencias/web/63-senha-cobertura.png) |
-| Mobile | 105 testes Jest em 9 suítes e 4 fluxos E2E com Maestro (login, confirmação de presença, reagendamento e retirada). | [Jest](releases/release2/evidencias/mobile/48-testes-mobile-todos-sucesso.png) e [Maestro](releases/release2/evidencias/mobile/47-rf20-maestro-retirada-sucesso.png) |
-| API | Coleção Postman das Releases 1 e 2 com 282 testes e zero falhas, e 38 cenários manuais no Swagger. | [Relatório Postman](releases/release2/evidencias/backend/postman/relatorio-execucao.md) |
+| Mobile | 124 testes Jest em 11 suítes, com 88,21% das linhas, e 4 fluxos E2E com Maestro (login, confirmação de presença, reagendamento e retirada). | [Jest](releases/release2/evidencias/mobile/62-mobile-jest-cobertura-geral-124-testes.png) e [Maestro](releases/release2/evidencias/mobile/47-rf20-maestro-retirada-sucesso.png) |
+| API | Coleção Postman das Releases 1 e 2 com 270 requisições e 499 testes, zero falhas, e 41 cenários manuais no Swagger. | [Relatório Postman](releases/release2/evidencias/backend/postman/relatorio-execucao.md) |
 
 O detalhamento por teste está na [tabela de testes da Release 2](releases/release2/evidencias/tabela-de-testes.md).
 
