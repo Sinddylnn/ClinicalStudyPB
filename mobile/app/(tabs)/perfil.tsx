@@ -73,15 +73,6 @@ export default function PerfilScreen() {
           </View>
 
           <View style={[styles.card, styles.listCard]}>
-            {/* A navegação de Minhas solicitações está prevista para a Sprint 4. */}
-            <View style={styles.row}>
-              <Ionicons name="document-text-outline" size={18} color="#0E5F67" />
-              <Text style={styles.rowText}>Minhas solicitações</Text>
-              <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
-            </View>
-
-            <View style={styles.divider} />
-
             <Pressable
               testID="botao-alterar-senha"
               accessibilityRole="button"
