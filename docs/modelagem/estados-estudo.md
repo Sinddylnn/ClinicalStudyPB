@@ -98,7 +98,7 @@ Os testes PostgreSQL exigem um banco exclusivo de testes e as variáveis `CLINIC
 
 O novo `EstudoEstadoPersistenciaIT` confere commits e rollbacks por novas consultas, transições com configurações reais, atualização de um banco V4 e bloqueio entre transações concorrentes. Como prepara registros com commit, deve ser executado apenas no banco de testes. Os testes `*IT` não entram automaticamente no comando padrão `verify` desta branch.
 
-A [coleção Postman](postman/ClinicalStudyPB.postman_collection.json) inclui exemplos de estado antes do logout do pesquisador. Eles usam o estudo recém-criado pela coleção e terminam encerrando esse estudo, com verificações de reabertura e atribuição de coordenador bloqueadas. A coleção não inventa um protocolo completo para contornar os cadastros ainda pendentes.
+A [coleção Postman](../postman/ClinicalStudyPB.postman_collection.json) inclui exemplos de estado antes do logout do pesquisador. Eles usam o estudo recém-criado pela coleção e terminam encerrando esse estudo, com verificações de reabertura e atribuição de coordenador bloqueadas. A coleção não inventa um protocolo completo para contornar os cadastros ainda pendentes.
 
 ### Validação realizada em 29/10/2026
 

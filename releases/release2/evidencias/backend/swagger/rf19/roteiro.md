@@ -1,4 +1,4 @@
-# RF19 — Confirmação e reagendamento
+# RF19: Confirmação e reagendamento
 
 ## 1. Objetivo
 
