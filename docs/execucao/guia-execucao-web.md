@@ -145,6 +145,7 @@ Abra **http://localhost:5173**.
 
 - `npm ci` instala as versões exatas do `package-lock.json`. Só é preciso na primeira vez ou quando as dependências mudarem.
 - As chamadas para `/api` vão ao backend em `http://localhost:8080` pelo proxy do Vite, sem o prefixo. Por exemplo, `/api/usuarios` chega ao backend como `/usuarios`. O proxy fica em `web/vite.config.ts`.
+- Os campos de data e hora (agendar visita, aprovar reagendamento e cadastrar estudo) são nativos do navegador e aparecem no idioma configurado nele. Se aparecerem como mm/dd/aaaa ou com AM/PM, confira o idioma do navegador (no Chrome: `chrome://settings/languages`). As datas exibidas pelo sistema já são sempre dd/mm/aaaa.
 
 ### Dados reais ou simulados
 
@@ -995,6 +996,151 @@ Os valores esperados no painel são **5 candidatos, 3 incluídos, 2 ativos, 1 re
 | Escopo                                          | Linhas cobertas |
 | ----------------------------------------------- | --------------- |
 | Toda a web                                      | **99,49%**      |
+| Acompanhamento (`src/pages/acompanhamento`)     | 99,72%          |
+| Painel e relatório (`src/pages/painel`)         | 100%            |
+| Configuração do estudo (`src/pages/protocolo`)  | 99,26%          |
+| Estudos (`src/pages/estudos`)                   | 100%            |
+| Recrutamento (`src/pages/recrutamento`)         | 99,5%           |
+| Serviços da API (`src/api`)                     | 99,88%          |
+
+A única pasta em vermelho continua sendo `src`, com 0%, por causa do `App.tsx`, explicado na evidência 18 da Release 1.
+
+## Evidências da troca de senha e do aviso de nome
+
+Estas capturas usam a **API real**: o banco e o backend rodaram no Docker (`docker compose up -d --build`), e a web com `npm run dev` e as cinco variáveis `VITE_*_API=real`. Só há dados fictícios. A conta "Coordenador Fictício" foi criada pelo administrador na tela de usuários. Para o aviso de nome, os candidatos e as contas de participante, também fictícios, foram cadastrados no "Estudo de teste de inclusão", em Recrutamento. A feature complementa o RF01, o RF02 e o RF11, conforme as seções 9.2 e 9.3 da [modelagem da troca de senha e dos vínculos da conta](../modelagem/feat-mudanca-senha.md).
+
+### Primeiro acesso com troca obrigatória (RF01 e RF02)
+
+#### 50. Cadastro da conta nova
+
+![Cadastro da conta Coordenador Fictício](../../releases/release2/evidencias/web/50-rf01-cadastro-conta-nova.png)
+
+**Mostra:** a tela "Novo usuário" com a conta "Administrador Demo". O formulário está preenchido com o nome "Coordenador Fictício", o e-mail `ficticio@clinicalstudypb.test`, a senha inicial oculta e o perfil "Coordenador", antes do clique em "Salvar usuário".
+**Comprova:** RF01. O administrador cria a conta com uma senha inicial, que deve ser passada à pessoa por um canal seguro.
+
+#### 51. Conta criada
+
+![Conta Coordenador Fictício na lista de usuários](../../releases/release2/evidencias/web/51-rf01-conta-criada.png)
+
+**Mostra:** a lista "Usuários" com a notificação "Usuário cadastrado com sucesso." e a linha de "Coordenador Fictício" destacada, com o perfil Coordenador e a situação "Ativo". As abas mostram 5 contas, todas ativas.
+**Comprova:** RF01. A conta nova já fica ativa. No backend, ela nasce com a troca de senha pendente (`deveTrocarSenha = true`).
+
+#### 52. Troca obrigatória no primeiro acesso
+
+![Tela de troca obrigatória da senha](../../releases/release2/evidencias/web/52-rf02-primeiro-acesso-troca-obrigatoria.png)
+
+**Mostra:** a tela "Alterar senha" centralizada, logo depois do primeiro login de "Coordenador Fictício", com o subtítulo "Defina uma senha pessoal para continuar." e o aviso "Sua senha inicial foi criada pelo administrador. Para usar o sistema, troque-a por uma senha que só você conheça.". Os campos são "Senha atual", "Nova senha" (com a dica "Pelo menos 8 caracteres, diferente da senha atual.") e "Confirmar nova senha", e o único botão é "Salvar nova senha". A barra superior tem só a marca e a conta, sem o menu principal.
+**Comprova:** RF02. Enquanto a troca estiver pendente, a web leva qualquer rota para `/conta/senha`. O bloqueio de verdade fica no backend, que responde 403 `TROCA_SENHA_OBRIGATORIA` às outras rotas.
+
+#### 53. Menu restrito no primeiro acesso
+
+![Menu da conta só com Sair](../../releases/release2/evidencias/web/53-rf02-primeiro-acesso-menu-restrito.png)
+
+**Mostra:** a mesma tela com o menu da conta aberto: o nome "Coordenador Fictício", o e-mail `ficticio@clinicalstudypb.test` e só a opção "Sair".
+**Comprova:** RF02. Com a troca pendente, a pessoa só pode trocar a senha ou sair. Não há "Alterar senha" no menu nem links para outras telas.
+
+#### 54. Erros de validação
+
+![Troca com nova senha curta e confirmação diferente](../../releases/release2/evidencias/web/54-rf02-troca-erros-validacao.png)
+
+**Mostra:** o alerta "Não foi possível alterar a senha. Confira os campos destacados.", com "Nova senha" destacada e a mensagem "A nova senha deve ter pelo menos 8 caracteres." e "Confirmar nova senha" destacada com "A confirmação não é igual à nova senha.".
+**Comprova:** RF02. A web valida o tamanho mínimo e a confirmação antes de enviar. A confirmação é conferida só na tela e não vai para a API.
+
+#### 55. Senha atual incorreta
+
+![Troca com senha atual incorreta](../../releases/release2/evidencias/web/55-rf02-troca-senha-atual-incorreta.png)
+
+**Mostra:** o mesmo alerta da tela, agora com o campo "Senha atual" destacado e a mensagem "A senha atual está incorreta.". Os campos da nova senha e da confirmação não têm erro.
+**Comprova:** RF02. O backend responde 400 `SENHA_ATUAL_INCORRETA`, e a web mostra o erro no campo certo, sem encerrar a sessão.
+
+#### 56. Nova senha igual à atual
+
+![Troca com nova senha igual à atual](../../releases/release2/evidencias/web/56-rf02-troca-nova-igual-atual.png)
+
+**Mostra:** o alerta da tela e o campo "Nova senha" destacado com a mensagem "A nova senha deve ser diferente da senha atual.".
+**Comprova:** RF02. A nova senha precisa ser diferente da atual. A web confere antes de enviar, e o backend também recusa com `SENHA_NOVA_IGUAL_ATUAL`.
+
+#### 57. Troca concluída
+
+![Página inicial depois da troca](../../releases/release2/evidencias/web/57-rf02-troca-sucesso.png)
+
+**Mostra:** a página inicial "Olá, Coordenador" com a notificação "Senha alterada.". A barra passa a mostrar o menu do coordenador ("Início", "Estudos" e "Painel") e as "Ações rápidas" "Ver estudos" e "Ver painel de indicadores".
+**Comprova:** RF02. A troca grava a nova senha, encerra a pendência e libera as telas na mesma sessão, sem novo login.
+
+#### 58. Login com a nova senha
+
+![Página inicial depois de entrar com a nova senha](../../releases/release2/evidencias/web/58-rf02-login-nova-senha.png)
+
+**Mostra:** a mesma página inicial de "Coordenador Fictício", sem notificação, depois de sair e entrar de novo com a nova senha. O menu completo aparece direto.
+**Comprova:** RF02. Depois da troca, a conta entra normalmente, sem pedir a troca de novo.
+
+### Troca voluntária (RF02)
+
+#### 59. Menu com Alterar senha
+
+![Menu da conta com Alterar senha](../../releases/release2/evidencias/web/59-rf02-menu-alterar-senha.png)
+
+**Mostra:** a página inicial com a conta "Coordenador Demo", que não tem troca pendente, e o menu da conta aberto com o e-mail `coordenador@clinicalstudypb.test` e as opções "Alterar senha" e "Sair".
+**Comprova:** RF02. Sem pendência, qualquer perfil pode trocar a própria senha pelo menu da conta.
+
+#### 60. Tela de troca voluntária
+
+![Tela de troca voluntária da senha](../../releases/release2/evidencias/web/60-rf02-troca-voluntaria.png)
+
+**Mostra:** a tela "Alterar senha" no modo voluntário, alinhada às outras telas internas: trilha "Início > Alterar senha", o menu principal do coordenador, o subtítulo "Informe a senha atual e escolha uma nova senha." e os mesmos três campos, com os botões "Cancelar" e "Salvar nova senha". Não aparece o aviso do primeiro acesso.
+**Comprova:** RF02. A troca voluntária usa as mesmas regras da obrigatória, mas a pessoa pode desistir e continuar navegando.
+
+### E-mail de conta com participação (RF01)
+
+#### 61. Troca de e-mail recusada
+
+![Edição de usuário com EMAIL_COM_VINCULOS](../../releases/release2/evidencias/web/61-rf01-email-com-vinculos.png)
+
+**Mostra:** a tela "Editar usuário" com a conta "Administrador Demo". O e-mail do "Participante Demo" foi trocado para `participantedemo@clinicalstudypb.test`, e, depois de "Salvar alterações", o formulário mostra "Não é possível alterar o e-mail de uma conta com participação em estudo.". Os dados digitados continuam no formulário.
+**Comprova:** RF01. O backend recusa com 400 `EMAIL_COM_VINCULOS` a troca de e-mail de um participante que já tem participação em estudo, porque o e-mail liga a conta ao candidato na inclusão. Nome e perfil continuam editáveis.
+
+### Aviso de nome divergente na inclusão (RF11)
+
+#### 64. Nome da conta diferente do candidato
+
+![Inclusão com aviso de nome divergente](../../releases/release2/evidencias/web/64-rf11-inclusao-aviso-nome-divergente.png)
+
+**Mostra:** a tela "Incluir participante" da candidata "Ana Teste" (`ana.teste@exemplo.com`) no "Estudo de teste de inclusão", com a conta "Coordenador Demo". A conta escolhida é "Ana Lima • ana.teste@exemplo.com", e abaixo aparece o aviso "O nome da conta (Ana Lima) é diferente do nome do candidato (Ana Teste). Confira se é a mesma pessoa antes de incluir.". Em "Condições para inclusão", as seis condições estão atendidas ("Tudo certo"), e o botão "Incluir participante" continua habilitado.
+**Comprova:** RF11. A conta ainda precisa ter o mesmo e-mail do candidato. Quando os nomes diferem, a web só avisa o coordenador, sem bloquear a inclusão.
+
+#### 65. Nomes iguais sem aviso
+
+![Inclusão sem aviso de nome](../../releases/release2/evidencias/web/65-rf11-inclusao-nome-sem-aviso.png)
+
+**Mostra:** a mesma tela para o candidato "Bruno Costa" (`bruno.teste@exemplo.com`), com a conta "bruno cóstá • bruno.teste@exemplo.com". Não aparece aviso de nome, e as seis condições estão atendidas.
+**Comprova:** RF11. A comparação dos nomes ignora maiúsculas, acentos e espaços, então nomes que só diferem nisso não geram aviso.
+
+### Testes e cobertura
+
+#### 62. Testes
+
+![Resultado do npm test depois da troca de senha](../../releases/release2/evidencias/web/62-senha-testes.png)
+
+**Mostra:** o fim da execução do `npm test -- --run`: **53 arquivos e 822 testes passando**. Na parte visível da lista aparecem arquivos que ganharam testes nesta feature, como `src/api/autenticacao.test.ts` (8 testes), `src/api/cliente.test.ts` (14) e `src/pages/recrutamento/inclusao.test.ts` (17).
+**Comprova:** a troca de senha, o modo restrito da barra, o tratamento do `TROCA_SENHA_OBRIGATORIA`, a mensagem do `EMAIL_COM_VINCULOS` e o aviso de nome têm testes automatizados (Vitest e Testing Library). Os arquivos novos são `src/pages/conta/alterarSenha.test.tsx` e `src/components/BarraNavegacao.test.tsx`. A lista completa, com o número de testes de cada arquivo, está na seção 4.1 da [tabela de testes](../../releases/release2/evidencias/tabela-de-testes.md).
+
+#### 63. Cobertura
+
+![Relatório de cobertura em HTML depois da troca de senha](../../releases/release2/evidencias/web/63-senha-cobertura.png)
+
+**Mostra:** o relatório em HTML do Istanbul (`web/coverage/index.html`), com o total e a cobertura de cada pasta, incluindo a nova pasta `src/pages/conta`.
+**Comprova:** a cobertura da web depois da troca de senha e do aviso de nome:
+
+| Escopo                                          | Linhas cobertas |
+| ----------------------------------------------- | --------------- |
+| Toda a web                                      | **99,53%**      |
+| Troca de senha (`src/pages/conta`)              | 100%            |
+| Autenticação (`src/autenticacao`)               | 96,11%          |
+| Componentes, como a barra (`src/components`)    | 98,52%          |
+| Rotas (`src/routes`)                            | 100%            |
+| Usuários (`src/pages/usuarios`)                 | 99,56%          |
+| Login (`src/pages/login`)                       | 100%            |
+| Início e páginas de erro (`src/pages`)         | 100%            |
 | Acompanhamento (`src/pages/acompanhamento`)     | 99,72%          |
 | Painel e relatório (`src/pages/painel`)         | 100%            |
 | Configuração do estudo (`src/pages/protocolo`)  | 99,26%          |

@@ -503,10 +503,10 @@ Testes de serviços, regras e telas com Vitest e Testing Library, em `web/src`. 
 |---|---|---|---|---|---|
 | WEB-001 | RF12 a RF16 | `web/src/api/acompanhamento.test.ts` | Serviço real do acompanhamento: rotas e métodos da lista, do histórico, do registro e da correção de visitas, dos resultados e da retirada, com token CSRF e repasse dos erros do backend | 18 | Aprovado |
 | WEB-002 | RF12 a RF16 | `web/src/api/acompanhamentoSimulado.test.ts` | Serviço simulado do acompanhamento: agendamento, registro e correção das visitas, resultados, histórico e retirada, com as mesmas regras e códigos de erro do backend | 54 | Aprovado |
-| WEB-003 | RF02 | `web/src/api/autenticacao.test.ts` | Login, logout com token CSRF e consulta da sessão atual | 6 | Aprovado |
+| WEB-003 | RF02 | `web/src/api/autenticacao.test.ts` | Login, logout com token CSRF, consulta da sessão atual e troca da própria senha (`PUT /auth/senha`), com repasse do SENHA_ATUAL_INCORRETA | 8 | Aprovado |
 | WEB-004 | RF08 a RF11 | `web/src/api/candidatos.test.ts` | Serviço real dos candidatos: cadastro, elegibilidade, consentimento e inclusão, com repasse das recusas do backend | 13 | Aprovado |
 | WEB-005 | RF08 a RF11 | `web/src/api/candidatosSimulado.test.ts` | Serviço simulado dos candidatos: cadastro, elegibilidade, consentimento e inclusão | 24 | Aprovado |
-| WEB-006 | Geral | `web/src/api/cliente.test.ts` | Cliente HTTP: conversão dos erros da API, token CSRF e tratadores de sessão (401 e 403) | 12 | Aprovado |
+| WEB-006 | Geral | `web/src/api/cliente.test.ts` | Cliente HTTP: conversão dos erros da API, token CSRF e tratadores de sessão (401, 403 e o 403 TROCA_SENHA_OBRIGATORIA, separado do acesso negado) | 14 | Aprovado |
 | WEB-007 | RF04, RF07 | `web/src/api/estudos.test.ts` | Serviço real dos estudos: listagem, cadastro, mudança de estado e atribuição de coordenador | 10 | Aprovado |
 | WEB-008 | RF04, RF07 | `web/src/api/estudosSimulado.test.ts` | Serviço simulado dos estudos: cadastro, mudança de estado com as pendências do backend e atribuição de coordenador | 18 | Aprovado |
 | WEB-009 | RF21 | `web/src/api/painel.test.ts` | Serviço do painel de indicadores no modo real e no simulado: contagens de incluídos, ativos, retirados e visitas realizadas e pendentes, e 404 do estudo fora do vínculo | 6 | Aprovado |
@@ -518,43 +518,45 @@ Testes de serviços, regras e telas com Vitest e Testing Library, em `web/src`. 
 | WEB-015 | RF12, RF15, RF16 | `web/src/api/recursosAcompanhamento.test.ts` | Recursos do acompanhamento ligados no modo real e no simulado | 2 | Aprovado |
 | WEB-016 | RF22 | `web/src/api/relatorio.test.ts` | Serviço do relatório do estudo: download do PDF com o nome do arquivo, leitura dos erros que chegam como arquivo e relatório simulado com as contagens do painel | 13 | Aprovado |
 | WEB-017 | RF01 | `web/src/api/usuarios.test.ts` | Serviço de usuários: listagem, cadastro, edição, desativação e reativação | 6 | Aprovado |
-| WEB-018 | RF02, RF03 | `web/src/autenticacao/autenticacao.test.tsx` | Rota protegida, sessão expirada, acesso negado, revalidação da sessão e saída | 18 | Aprovado |
-| WEB-019 | RF12 | `web/src/pages/acompanhamento/agendamento.test.ts` | Regras do agendamento: datas no fuso de Recife, limites do período e validação dos campos | 9 | Aprovado |
-| WEB-020 | RF12, RF13, RF19 | `web/src/pages/acompanhamento/agendamentoVisitas.test.tsx` | Tela de agendamento: agendar e reagendar visitas, registrar realização, ausência e cancelamento, corrigir com justificativa e mostrar a presença confirmada | 44 | Aprovado |
-| WEB-021 | RF16 | `web/src/pages/acompanhamento/dialogoRetirada.test.tsx` | Diálogo de retirada: consequências, motivo obrigatório e contador de caracteres | 11 | Aprovado |
-| WEB-022 | RF15 | `web/src/pages/acompanhamento/historico.test.ts` | Ordem cronológica do histórico e nome de quem registrou | 4 | Aprovado |
-| WEB-023 | RF15, RF16, RF19 | `web/src/pages/acompanhamento/historicoParticipante.test.tsx` | Tela do histórico: visitas, motivos, correções, resultados, presença confirmada e retirada pelo histórico | 26 | Aprovado |
-| WEB-024 | RF12, RF16, RF19, RF20 | `web/src/pages/acompanhamento/participantesEstudo.test.tsx` | Lista de participantes: ações por perfil e estado do estudo, consulta do pesquisador, retirada e botão "Pedidos" com a quantidade de pendentes | 18 | Aprovado |
-| WEB-025 | RF19 | `web/src/pages/acompanhamento/pedidos.test.ts` | Regras dos pedidos: justificativa da recusa de 1 a 500 caracteres e texto da quantidade de pendentes | 2 | Aprovado |
-| WEB-026 | RF19, RF20 | `web/src/pages/acompanhamento/pedidosEstudo.test.tsx` | Tela de pedidos do estudo: listagem por tipo, aprovação com validação da data, recusa com justificativa, conclusão da retirada, pedido já respondido e estudo encerrado | 21 | Aprovado |
-| WEB-027 | RF13 | `web/src/pages/acompanhamento/registroVisita.test.ts` | Regras do registro: motivo, justificativa, dia da visita e situações registráveis e corrigíveis | 11 | Aprovado |
-| WEB-028 | RF14 | `web/src/pages/acompanhamento/resultados.test.ts` | Regras dos resultados: limite de 1.000 caracteres e o que registrar ou editar | 4 | Aprovado |
-| WEB-029 | RF14 | `web/src/pages/acompanhamento/resultadosVisita.test.tsx` | Tela de resultados: um campo por atividade, registro, edição e bloqueio em visita não realizada | 14 | Aprovado |
-| WEB-030 | RF16 | `web/src/pages/acompanhamento/retirada.test.ts` | Regras da retirada: motivo obrigatório até 500 caracteres e quando a retirada é permitida | 2 | Aprovado |
-| WEB-031 | RF04 | `web/src/pages/estudos/estudos.test.tsx` | Lista e cadastro de estudos | 19 | Aprovado |
-| WEB-032 | RF07 | `web/src/pages/estudos/transicoes.test.ts` | Transições de estado, justificativa de encerramento e pendências do recrutamento | 31 | Aprovado |
-| WEB-033 | RF04 | `web/src/pages/estudos/validacao.test.ts` | Validação dos campos do estudo e formatação de datas | 14 | Aprovado |
-| WEB-034 | RF03 | `web/src/pages/Inicio.test.tsx` | Tela inicial com os atalhos de cada perfil | 6 | Aprovado |
-| WEB-035 | RF02 | `web/src/pages/login/Login.test.tsx` | Tela de login: campos vazios, credenciais inválidas e falha de conexão | 7 | Aprovado |
-| WEB-036 | RF21, RF22 | `web/src/pages/painel/painelIndicadores.test.tsx` | Tela do painel: escolha do estudo, contagens, atualização, estados vazio, de erro e de não encontrado, e download do relatório | 26 | Aprovado |
-| WEB-037 | RF22 | `web/src/pages/painel/salvarArquivo.test.ts` | Salvamento do relatório baixado por um link temporário com o nome do arquivo | 1 | Aprovado |
-| WEB-038 | Geral | `web/src/pages/protocolo/coordenador.test.tsx` | Atribuição e troca do coordenador na aba Resumo | 8 | Aprovado |
-| WEB-039 | RF07 | `web/src/pages/protocolo/mudancaEstado.test.tsx` | Mudança de estado do estudo pela tela, com confirmação e recusas do backend | 11 | Aprovado |
-| WEB-040 | RF05 a RF07 | `web/src/pages/protocolo/protocolo.test.tsx` | Tela do protocolo: abas, critérios e acesso aos participantes incluídos | 22 | Aprovado |
-| WEB-041 | RF06 | `web/src/pages/protocolo/visitas.test.tsx` | Aba Visitas: visitas previstas, atividades e pendências do recrutamento | 15 | Aprovado |
-| WEB-042 | RF10 | `web/src/pages/recrutamento/consentimentoCandidato.test.tsx` | Tela de consentimento: resposta obrigatória, observação e correção | 13 | Aprovado |
-| WEB-043 | RF09 | `web/src/pages/recrutamento/elegibilidade.test.ts` | Cálculo da elegibilidade e resumo da avaliação | 7 | Aprovado |
-| WEB-044 | RF09 | `web/src/pages/recrutamento/elegibilidadeCandidato.test.tsx` | Tela de elegibilidade: respostas por critério e resultado da avaliação | 13 | Aprovado |
-| WEB-045 | RF10, RF11 | `web/src/pages/recrutamento/inclusao.test.ts` | Condições da inclusão, validação do consentimento e próxima etapa do candidato | 12 | Aprovado |
-| WEB-046 | RF11 | `web/src/pages/recrutamento/inclusaoCandidato.test.tsx` | Tela de inclusão: seis condições, conta com o mesmo e-mail e bloqueios | 12 | Aprovado |
-| WEB-047 | RF08 | `web/src/pages/recrutamento/recrutamento.test.tsx` | Tela de recrutamento e cadastro de candidato | 17 | Aprovado |
-| WEB-048 | RF08 | `web/src/pages/recrutamento/validacao.test.ts` | Validação do nome e do e-mail do candidato | 11 | Aprovado |
-| WEB-049 | RF01 | `web/src/pages/usuarios/usuarios.test.tsx` | Telas de usuários: lista, cadastro, edição, desativação, reativação e a própria conta do administrador | 35 | Aprovado |
-| WEB-050 | RF01 | `web/src/pages/usuarios/validacao.test.ts` | Validação dos campos do usuário e erros do servidor por campo | 12 | Aprovado |
-| WEB-051 | RF03, RF19, RF20, RF21 | `web/src/routes/AppRoutes.test.tsx` | Rotas da aplicação, página não encontrada e acesso por perfil, incluindo as rotas novas dos pedidos e do painel | 26 | Aprovado |
+| WEB-018 | RF02, RF03 | `web/src/autenticacao/autenticacao.test.tsx` | Rota protegida, sessão expirada, acesso negado, revalidação da sessão, saída e troca de senha obrigatória (qualquer rota leva a `/conta/senha` até a troca) | 28 | Aprovado |
+| WEB-019 | RF02, RF03 | `web/src/components/BarraNavegacao.test.tsx` | Barra de navegação: "Alterar senha" no menu da conta dos quatro perfis e modo restrito com a troca pendente, só com a marca e "Sair" | 8 | Aprovado |
+| WEB-020 | RF12 | `web/src/pages/acompanhamento/agendamento.test.ts` | Regras do agendamento: datas no fuso de Recife, limites do período e validação dos campos | 9 | Aprovado |
+| WEB-021 | RF12, RF13, RF19 | `web/src/pages/acompanhamento/agendamentoVisitas.test.tsx` | Tela de agendamento: agendar e reagendar visitas, registrar realização, ausência e cancelamento, corrigir com justificativa e mostrar a presença confirmada | 44 | Aprovado |
+| WEB-022 | RF16 | `web/src/pages/acompanhamento/dialogoRetirada.test.tsx` | Diálogo de retirada: consequências, motivo obrigatório e contador de caracteres | 11 | Aprovado |
+| WEB-023 | RF15 | `web/src/pages/acompanhamento/historico.test.ts` | Ordem cronológica do histórico e nome de quem registrou | 4 | Aprovado |
+| WEB-024 | RF15, RF16, RF19 | `web/src/pages/acompanhamento/historicoParticipante.test.tsx` | Tela do histórico: visitas, motivos, correções, resultados, presença confirmada e retirada pelo histórico | 26 | Aprovado |
+| WEB-025 | RF12, RF16, RF19, RF20 | `web/src/pages/acompanhamento/participantesEstudo.test.tsx` | Lista de participantes: ações por perfil e estado do estudo, consulta do pesquisador, retirada e botão "Pedidos" com a quantidade de pendentes | 18 | Aprovado |
+| WEB-026 | RF19 | `web/src/pages/acompanhamento/pedidos.test.ts` | Regras dos pedidos: justificativa da recusa de 1 a 500 caracteres e texto da quantidade de pendentes | 2 | Aprovado |
+| WEB-027 | RF19, RF20 | `web/src/pages/acompanhamento/pedidosEstudo.test.tsx` | Tela de pedidos do estudo: listagem por tipo, aprovação com validação da data, recusa com justificativa, conclusão da retirada, pedido já respondido e estudo encerrado | 21 | Aprovado |
+| WEB-028 | RF13 | `web/src/pages/acompanhamento/registroVisita.test.ts` | Regras do registro: motivo, justificativa, dia da visita e situações registráveis e corrigíveis | 11 | Aprovado |
+| WEB-029 | RF14 | `web/src/pages/acompanhamento/resultados.test.ts` | Regras dos resultados: limite de 1.000 caracteres e o que registrar ou editar | 4 | Aprovado |
+| WEB-030 | RF14 | `web/src/pages/acompanhamento/resultadosVisita.test.tsx` | Tela de resultados: um campo por atividade, registro, edição e bloqueio em visita não realizada | 14 | Aprovado |
+| WEB-031 | RF16 | `web/src/pages/acompanhamento/retirada.test.ts` | Regras da retirada: motivo obrigatório até 500 caracteres e quando a retirada é permitida | 2 | Aprovado |
+| WEB-032 | RF02 | `web/src/pages/conta/alterarSenha.test.tsx` | Tela de troca de senha: campos vazios, mínimo de 8 caracteres, máximo de 72 bytes, confirmação diferente e nova igual à atual, erros da API no campo certo, sucesso com a sessão atualizada e os modos obrigatório e voluntário | 22 | Aprovado |
+| WEB-033 | RF04 | `web/src/pages/estudos/estudos.test.tsx` | Lista e cadastro de estudos | 19 | Aprovado |
+| WEB-034 | RF07 | `web/src/pages/estudos/transicoes.test.ts` | Transições de estado, justificativa de encerramento e pendências do recrutamento | 31 | Aprovado |
+| WEB-035 | RF04 | `web/src/pages/estudos/validacao.test.ts` | Validação dos campos do estudo e formatação de datas | 14 | Aprovado |
+| WEB-036 | RF03 | `web/src/pages/Inicio.test.tsx` | Tela inicial com os atalhos de cada perfil | 6 | Aprovado |
+| WEB-037 | RF02 | `web/src/pages/login/Login.test.tsx` | Tela de login: campos vazios, credenciais inválidas e falha de conexão | 7 | Aprovado |
+| WEB-038 | RF21, RF22 | `web/src/pages/painel/painelIndicadores.test.tsx` | Tela do painel: escolha do estudo, contagens, atualização, estados vazio, de erro e de não encontrado, e download do relatório | 26 | Aprovado |
+| WEB-039 | RF22 | `web/src/pages/painel/salvarArquivo.test.ts` | Salvamento do relatório baixado por um link temporário com o nome do arquivo | 1 | Aprovado |
+| WEB-040 | Geral | `web/src/pages/protocolo/coordenador.test.tsx` | Atribuição e troca do coordenador na aba Resumo | 8 | Aprovado |
+| WEB-041 | RF07 | `web/src/pages/protocolo/mudancaEstado.test.tsx` | Mudança de estado do estudo pela tela, com confirmação e recusas do backend | 11 | Aprovado |
+| WEB-042 | RF05 a RF07 | `web/src/pages/protocolo/protocolo.test.tsx` | Tela do protocolo: abas, critérios e acesso aos participantes incluídos | 22 | Aprovado |
+| WEB-043 | RF06 | `web/src/pages/protocolo/visitas.test.tsx` | Aba Visitas: visitas previstas, atividades e pendências do recrutamento | 15 | Aprovado |
+| WEB-044 | RF10 | `web/src/pages/recrutamento/consentimentoCandidato.test.tsx` | Tela de consentimento: resposta obrigatória, observação e correção | 13 | Aprovado |
+| WEB-045 | RF09 | `web/src/pages/recrutamento/elegibilidade.test.ts` | Cálculo da elegibilidade e resumo da avaliação | 7 | Aprovado |
+| WEB-046 | RF09 | `web/src/pages/recrutamento/elegibilidadeCandidato.test.tsx` | Tela de elegibilidade: respostas por critério e resultado da avaliação | 13 | Aprovado |
+| WEB-047 | RF10, RF11 | `web/src/pages/recrutamento/inclusao.test.ts` | Condições da inclusão, comparação dos nomes do aviso de nome divergente (ignora maiúsculas, acentos e espaços), validação do consentimento e próxima etapa do candidato | 17 | Aprovado |
+| WEB-048 | RF11 | `web/src/pages/recrutamento/inclusaoCandidato.test.tsx` | Tela de inclusão: seis condições, conta com o mesmo e-mail, aviso de nome divergente sem bloquear a inclusão e bloqueios | 17 | Aprovado |
+| WEB-049 | RF08 | `web/src/pages/recrutamento/recrutamento.test.tsx` | Tela de recrutamento e cadastro de candidato | 17 | Aprovado |
+| WEB-050 | RF08 | `web/src/pages/recrutamento/validacao.test.ts` | Validação do nome e do e-mail do candidato | 11 | Aprovado |
+| WEB-051 | RF01 | `web/src/pages/usuarios/usuarios.test.tsx` | Telas de usuários: lista, cadastro, edição, desativação, reativação, a própria conta do administrador e a mensagem do EMAIL_COM_VINCULOS na edição | 36 | Aprovado |
+| WEB-052 | RF01 | `web/src/pages/usuarios/validacao.test.ts` | Validação dos campos do usuário e erros do servidor por campo | 12 | Aprovado |
+| WEB-053 | RF02, RF03, RF19, RF20, RF21 | `web/src/routes/AppRoutes.test.tsx` | Rotas da aplicação, página não encontrada e acesso por perfil, incluindo as rotas dos pedidos, do painel e da troca de senha (`/conta/senha`, nos modos obrigatório e voluntário) | 36 | Aprovado |
 
-**Total:** 51 arquivos e 757 testes passando (`npm test -- --run`). Cobertura de linhas: **99,49%** (`npm run test:coverage`).
-Evidências: [execução dos testes](web/48-sprint4-testes.png) e [relatório de cobertura](web/49-sprint4-cobertura.png).
+**Total:** 53 arquivos e 822 testes passando (`npm test -- --run`). Cobertura de linhas: **99,53%** (`npm run test:coverage`).
+Evidências depois da troca de senha e do aviso de nome: [execução dos testes](web/62-senha-testes.png) e [relatório de cobertura](web/63-senha-cobertura.png). Ao fim da Sprint 4, antes dessa feature, eram 51 arquivos, 757 testes e 99,49%: [execução dos testes](web/48-sprint4-testes.png) e [relatório de cobertura](web/49-sprint4-cobertura.png).
 
 ### 4.2 Web (manuais)
 
@@ -613,6 +615,22 @@ Cada linha é um print da web. Os prints 01 a 15 (WEBM-001 a WEBM-014: RF12, RF1
 | WEBM-049 | RF21 | Painel com estudo inexistente no endereço (`?estudo=999`) | "Estudo não encontrado", sem contagens e sem o botão do relatório | Aprovado | [70-rf21-estudo-nao-encontrado.png](web/70-rf21-estudo-nao-encontrado.png) |
 | WEBM-050 | RF21, RF22 | Administrador abre `/painel` | Tela "Acesso negado" (Erro 403); o menu do administrador não tem o item Painel | Aprovado | [71-rf21-rf22-administrador-acesso-negado.png](web/71-rf21-rf22-administrador-acesso-negado.png) |
 | WEBM-051 | RF21, RF22 | Participante abre `/painel` | Tela "Acesso negado" (Erro 403); o menu do participante só tem Início | Aprovado | [72-rf21-rf22-participante-acesso-negado.png](web/72-rf21-rf22-participante-acesso-negado.png) |
+| WEBM-052 | RF01 | Administrador cadastra uma conta nova | Formulário "Novo usuário" com "Coordenador Fictício", e-mail fictício, senha inicial e perfil Coordenador | Aprovado | [50-rf01-cadastro-conta-nova.png](web/50-rf01-cadastro-conta-nova.png) |
+| WEBM-053 | RF01 | Conta nova criada | Notificação "Usuário cadastrado com sucesso." e "Coordenador Fictício" destacado na lista, Ativo | Aprovado | [51-rf01-conta-criada.png](web/51-rf01-conta-criada.png) |
+| WEBM-054 | RF01, RF02 | Primeiro acesso da conta nova | Tela "Alterar senha" no modo obrigatório, com o aviso da senha inicial criada pelo administrador e a barra sem menu principal | Aprovado | [52-rf02-primeiro-acesso-troca-obrigatoria.png](web/52-rf02-primeiro-acesso-troca-obrigatoria.png) |
+| WEBM-055 | RF02 | Menu da conta no primeiro acesso | Menu da conta só com "Sair", sem "Alterar senha" e sem os links de navegação | Aprovado | [53-rf02-primeiro-acesso-menu-restrito.png](web/53-rf02-primeiro-acesso-menu-restrito.png) |
+| WEBM-056 | RF02 | Troca com nova senha curta e confirmação diferente | "A nova senha deve ter pelo menos 8 caracteres." e "A confirmação não é igual à nova senha.", sem enviar | Aprovado | [54-rf02-troca-erros-validacao.png](web/54-rf02-troca-erros-validacao.png) |
+| WEBM-057 | RF02 | Troca com senha atual incorreta | "A senha atual está incorreta." no campo da senha atual (400 `SENHA_ATUAL_INCORRETA`), com a sessão mantida | Aprovado | [55-rf02-troca-senha-atual-incorreta.png](web/55-rf02-troca-senha-atual-incorreta.png) |
+| WEBM-058 | RF02 | Troca com nova senha igual à atual | "A nova senha deve ser diferente da senha atual." no campo da nova senha | Aprovado | [56-rf02-troca-nova-igual-atual.png](web/56-rf02-troca-nova-igual-atual.png) |
+| WEBM-059 | RF02 | Troca obrigatória concluída | Notificação "Senha alterada." e página inicial do coordenador com o menu completo | Aprovado | [57-rf02-troca-sucesso.png](web/57-rf02-troca-sucesso.png) |
+| WEBM-060 | RF02 | Novo login com a nova senha | Página inicial direto, sem pedir a troca de novo | Aprovado | [58-rf02-login-nova-senha.png](web/58-rf02-login-nova-senha.png) |
+| WEBM-061 | RF02 | Menu da conta sem troca pendente | Menu da conta do "Coordenador Demo" com "Alterar senha" e "Sair" | Aprovado | [59-rf02-menu-alterar-senha.png](web/59-rf02-menu-alterar-senha.png) |
+| WEBM-062 | RF02 | Tela de troca voluntária | "Alterar senha" com trilha, menu principal e botão "Cancelar", sem o aviso do primeiro acesso | Aprovado | [60-rf02-troca-voluntaria.png](web/60-rf02-troca-voluntaria.png) |
+| WEBM-063 | RF01 | Administrador troca o e-mail de participante com participação | "Não é possível alterar o e-mail de uma conta com participação em estudo." (400 `EMAIL_COM_VINCULOS`), com os dados digitados mantidos | Aprovado | [61-rf01-email-com-vinculos.png](web/61-rf01-email-com-vinculos.png) |
+| WEBM-064 | RF11 | Inclusão com conta de mesmo e-mail e nome diferente | Aviso "O nome da conta (Ana Lima) é diferente do nome do candidato (Ana Teste). Confira se é a mesma pessoa antes de incluir.", com "Incluir participante" habilitado | Aprovado | [64-rf11-inclusao-aviso-nome-divergente.png](web/64-rf11-inclusao-aviso-nome-divergente.png) |
+| WEBM-065 | RF11 | Inclusão com nomes que só diferem em maiúsculas e acentos | Conta "bruno cóstá" para o candidato "Bruno Costa", sem aviso de nome | Aprovado | [65-rf11-inclusao-nome-sem-aviso.png](web/65-rf11-inclusao-nome-sem-aviso.png) |
+
+As linhas WEBM-052 a WEBM-065 (prints 50 a 61, 64 e 65) são da troca de senha, do bloqueio da troca de e-mail com vínculo e do aviso de nome divergente (RF01, RF02 e RF11). Elas foram feitas com a API real, com as cinco variáveis `VITE_*_API=real`, o login pelo backend local do Docker e só dados fictícios. Os cenários estão na seção "Evidências da troca de senha e do aviso de nome" do [guia de execução da web](../../../docs/execucao/guia-execucao-web.md). Os prints 62 e 63 são da 4.1.
 
 ### 4.3 Web (E2E)
 
