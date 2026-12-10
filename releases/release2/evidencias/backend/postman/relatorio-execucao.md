@@ -14,7 +14,7 @@ A coleção [`docs/postman/ClinicalStudyPB.postman_collection.json`](../../../..
 | Aprovados | 499 |
 | Falhas | 0 |
 | Erros | 0 |
-| Duração | 5 min 28 s |
+| Duração | 2 min 36 s |
 | Evidência | [Execução completa](runner/Release2_Postman_Execucao_Completa_499_testes_0_falhas.png) |
 
 A execução base da Release 1, com 102 testes, continua registrada em [00-runner-base-release1.png](runner/00-runner-base-release1.png).
@@ -41,7 +41,7 @@ A execução base da Release 1, com 102 testes, continua registrada em [00-runne
 - **Pedidos:** a visita do participante é reagendada para o futuro antes dos pedidos. A mesma visita recebe três pedidos de reagendamento em sequência: um recusado, um aprovado (a data da visita muda e a confirmação de presença é limpa) e um que fica pendente até a retirada, que o cancela. O pedido de retirada é concluído pela retirada direta do coordenador. Um segundo participante e um coordenador sem vínculo com o estudo, criados pelo Administrador durante a execução, comprovam o 404 para dados de outra pessoa.
 - **Painel:** as seis contagens são conferidas com valores exatos em três momentos: com uma visita ausente (que não conta como realizada nem como pendente), com visita pendente e depois da retirada (total histórico preservado). Para os casos sem vínculo com o estudo, o Administrador cria, durante a execução, um pesquisador e um coordenador que não pertencem a ele.
 - **Relatório:** os testes conferem o tipo `application/pdf`, o anexo com o nome completo `relatorio-estudo-{id}.pdf` (com o id do estudo consultado), o cabeçalho `no-store`, o `Content-Length` presente e maior que zero e o início `%PDF-` do arquivo.
-- **Primeiro acesso:** o backend exige a troca de senha no primeiro login das contas criadas pelo administrador. A coleção faz a troca por script (senha temporária e volta à original) quando o login responde `deveTrocarSenha: true`. Isso aumentou a duração de 2 min 32 s (execução de 05/12) para 5 min 28 s, sem mudar o total de requisições nem de testes.
+- **Primeiro acesso:** o backend exige a troca de senha no primeiro login das contas criadas pelo administrador. A coleção faz a troca por script (senha temporária e volta à original) quando o login responde `deveTrocarSenha: true`, sem mudar o total de requisições nem de testes. Cada troca adiciona menos de 1 segundo. Se ela falhar, um teste chamado "Primeiro acesso: troca de senha concluída" reprova no Runner e a variável `falhaPrimeiroAcesso` guarda o motivo.
 - **Datas da participação:** a consulta de estudos do participante confere `dataInclusao` e `dataRetirada` (nula enquanto a participação está ATIVA e preenchida, igual ou posterior à inclusão, depois da retirada).
 
 ## Limitações conhecidas

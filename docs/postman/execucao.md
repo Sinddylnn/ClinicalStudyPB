@@ -92,7 +92,7 @@ Se você já tinha uma versão antiga da coleção, renomeie ou apague a antiga 
 
 **Resultado esperado:** 270 requisições, 499 testes aprovados, 0 falhas.
 
-A execução leva cerca de 5 minutos, porque cada login de conta nova inclui a troca de senha do primeiro acesso.
+A execução leva em torno de 3 minutos, conforme a máquina.
 
 A coleção cria usuários, estudos e candidatos de teste com e-mails únicos (timestamp), então pode ser executada várias vezes seguidas. Os ids criados ficam gravados no ambiente durante a execução.
 
