@@ -60,6 +60,7 @@ A sprint manteve o cronograma com prazo por task e dependências explícitas, ad
 - Casos de uso do acompanhamento e do participante marcados como implementados.
 - Evidências da web, do mobile e do backend (Spring, JaCoCo, Swagger e Postman) em `releases/release2/evidencias/`.
 - Tabela de testes da Release 2 atualizada.
+- Relatório da regressão em ambiente limpo da Release 2.
 - README da Release 2 e README principal atualizados.
 - Planning e Review da Sprint 4.
 
@@ -72,6 +73,7 @@ A sprint manteve o cronograma com prazo por task e dependências explícitas, ad
 - **Web:** 822 testes aprovados em 53 arquivos, com **99,53%** de cobertura de linhas, e 8 cenários E2E com Playwright: os 3 de agendamento e registro de visitas da Sprint 3 e 5 novos, de pedidos do participante e do painel.
 - **Mobile:** 124 testes aprovados em 11 suítes, com **88,21%** de cobertura de linhas, e 4 fluxos E2E com Maestro (login, confirmação de presença, reagendamento e retirada).
 - **GitHub Actions:** jobs de backend, web e mobile executados em todo pull request.
+- **Regressão em ambiente limpo:** em 10/12, com todas as PRs da sprint na `main`, a coleção do Postman, os testes da web e do mobile e o E2E da web foram executados de novo com o banco recriado do zero, todos sem falhas. [Relatório da regressão](../../evidencias/regressao/regressao-ambiente-limpo.md)
 
 O detalhamento por teste e os links para as evidências estão na [tabela de testes da Release 2](../../evidencias/tabela-de-testes.md).
 
