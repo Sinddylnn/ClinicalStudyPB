@@ -199,6 +199,7 @@ As execuções abaixo são distintas e não devem ser somadas. O detalhamento po
 - **API:** coleção Postman com 270 requisições e 499 testes, 0 falhas, e 41 cenários manuais no Swagger. [Relatório Postman](evidencias/backend/postman/relatorio-execucao.md)
 - **Web:** 822 testes em 53 arquivos na Sprint 4, com 99,53% das linhas cobertas, e 8 cenários E2E com Playwright. Na Sprint 3, foram 642 testes, com 99,4% das linhas, e 3 cenários E2E. [Execução da Sprint 4](evidencias/web/62-senha-testes.png) • [Cobertura da Sprint 4](evidencias/web/63-senha-cobertura.png) • [E2E](evidencias/web/e2e/07-e2e-execucao.png)
 - **Mobile:** 124 testes Jest aprovados em 11 suítes na Sprint 4 (39 na Sprint 3), com 88,21% das linhas cobertas, depois da unificação dos testes repetidos e da troca de senha, e 4 fluxos E2E com Maestro: login, navegação e logout, confirmação de presença, reagendamento e retirada. [Jest da Sprint 4](evidencias/mobile/62-mobile-jest-cobertura-geral-124-testes.png) • [Maestro: login](evidencias/mobile/15-rf02-e2e-maestro-login-navegacao-logout.png) • [Maestro: retirada](evidencias/mobile/47-rf20-maestro-retirada-sucesso.png)
+- **Regressão em ambiente limpo:** Postman, web, mobile e E2E executados com o banco recriado, todos sem falhas. [Relatório](evidencias/regressao/regressao-ambiente-limpo.md)
 
 _Testes, documentação e revisão de código são responsabilidades compartilhadas por toda a equipe._
 
