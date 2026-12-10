@@ -126,15 +126,15 @@ As capturas mostram as respostas reais, com tokens ocultados. O PDF da RF22 tem 
 
 ## 7. Postman
 
-A coleção `docs/postman/ClinicalStudyPB.postman_collection.json` reúne as pastas **1 a 7 e 14** (Release 1) e as pastas **8 a 13** (**RF12 a RF22** e sessão do app), com 270 requisições e 499 testes.
+A coleção `docs/postman/ClinicalStudyPB.postman_collection.json` reúne as pastas **1 a 7 e 14** (Release 1) e as pastas **8 a 13** (**RF12 a RF22** e sessão do app), com 270 requisições e 499 testes. Ela roda inteira no Collection Runner, com o ambiente `Local`, e cada pasta faz o login do perfil de que precisa. A coleção não depende de IDs fixos e troca sozinha a senha do primeiro acesso das contas criadas pelo administrador.
 
-| Item                 | Como fazer                                                                                                                                                                                                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Coleção              | Manter atualizadas em `docs/postman/ClinicalStudyPB.postman_collection.json` as pastas da Release 2 (pastas **8 a 13**, cobrindo agendamento, situação/correção, resultados, histórico, retirada, consultas do participante, pedidos do participante, painel e relatório) |
-| Execução             | Importar a coleção e o ambiente `Local` (`docs/postman/Local.postman_environment.json`); cada pasta faz o login do perfil de que precisa e a coleção não depende de IDs fixos.                                                                                            |
-| Prints por requisito | Runner mostrando a pasta do requisito, em `postman/rfXX/`, com o nome `01-rfXX-descricao.png`                                                                                                                                                                             |
-| Execução completa    | Print do Runner com a execução em `postman/runner/`                                                                                                                                                                                                                       |
-| Relatório            | `postman/relatorio-execucao.md`, tomando como referência o formato da Release 1 ([relatório da Release 1](../../../release1/evidencias/backend/postman/relatorio-execucao.md)) e registrando as condições reais de execução da Release 2                                  |
+| Item | Como fica |
+|---|---|
+| Coleção | `docs/postman/ClinicalStudyPB.postman_collection.json`, com as pastas da Release 2 (8 a 13): agendamento, situação e correção, resultados, histórico, retirada, consultas do participante, pedidos do participante, painel e relatório |
+| Execução | Importa-se a coleção e o ambiente `Local` (`docs/postman/Local.postman_environment.json`) e roda-se a coleção inteira no Runner, com Iterations 1 e Delay 0. O passo a passo está em [execucao.md](../../../../docs/postman/execucao.md) |
+| Prints por requisito | Capturas das requisições de cada requisito, em `postman/rfXX/`, com o nome `01-rfXX-descricao.png` |
+| Execução completa | Print do Runner com o resultado (499 testes, 0 falhas), em `postman/runner/` |
+| Relatório | [relatorio-execucao.md](postman/relatorio-execucao.md), com a data, a duração e as condições da execução. O formato segue o do [relatório da Release 1](../../../release1/evidencias/backend/postman/relatorio-execucao.md) |
 
 Rotas cobertas:
 
