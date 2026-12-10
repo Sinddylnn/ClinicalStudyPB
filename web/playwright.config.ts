@@ -35,6 +35,7 @@ export default defineConfig({
       VITE_CANDIDATOS_API: 'real',
       VITE_PROTOCOLO_API: 'real',
       VITE_ACOMPANHAMENTO_API: 'real',
+      VITE_PAINEL_API: 'real',
     },
   },
 });
