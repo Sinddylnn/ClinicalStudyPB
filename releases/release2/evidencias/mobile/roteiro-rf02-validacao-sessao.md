@@ -110,7 +110,7 @@ proteção CSRF.
 
 <p align="center">
   <img
-    src="botao-teste-api-mobile.jpeg"
+    src="16-rf02-api-botao-teste.jpeg"
     alt="Tela inicial do aplicativo com o botão de teste da sessão da API"
     width="300"
   />
@@ -124,7 +124,7 @@ proteção CSRF.
 
 <p align="center">
   <img
-    src="resultado-roteiro-api-mobile.jpeg"
+    src="17-rf02-api-resultado-roteiro.jpeg"
     alt="Resultado do roteiro completo de autenticação no aplicativo"
     width="300"
   />
@@ -138,7 +138,7 @@ proteção CSRF.
 
 <p align="center">
   <img
-    src="teste_persistencia-cookie-mobile.jpeg"
+    src="18-rf02-sessao-persistencia-cookie.jpeg"
     alt="Sessão autenticada após fechar e reabrir o aplicativo"
     width="300"
   />
