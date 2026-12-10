@@ -1152,12 +1152,12 @@ A única pasta em vermelho continua sendo `src`, com 0%, por causa do `App.tsx`,
 
 ## Testes E2E (Playwright)
 
-Os testes E2E abrem o navegador, entram como coordenador e percorrem o agendamento e o registro de visitas com o backend real. Os dados são fictícios e criados pela própria suíte, então ela pode rodar várias vezes.
+Os testes E2E abrem o navegador, entram como coordenador e percorrem, com o backend real, o agendamento e o registro de visitas (`acompanhamento.e2e.ts`) e os pedidos do participante e o painel de indicadores (`pedidos-painel.e2e.ts`). Os dados são fictícios e criados pela própria suíte, então ela pode rodar várias vezes. As contas novas passam pela troca de senha do primeiro acesso (`PUT /auth/senha`) antes do login, como exige o backend.
 
 1. Na raiz do projeto, suba o banco e o backend: `docker compose up -d --build`. Confirme `http://localhost:8080/auth/csrf` com `200`.
 2. Por padrão, a suíte usa `admin@example.test`. Com o banco de demonstração, defina `E2E_ADMIN_EMAIL=admin@clinicalstudypb.test` e `E2E_ADMIN_SENHA=Demo@123` antes de rodar.
 3. Na pasta `web`, na primeira vez: `npm ci` e `npx playwright install chromium`.
-4. Execute `npm run e2e`. O Vite sobe sozinho na porta 5173 com `VITE_*_API=real`.
+4. Execute `npm run e2e`. O Vite sobe sozinho na porta 5173 com `VITE_*_API=real`, inclusive `VITE_PAINEL_API`, para o painel usar o backend. Espera-se **8 testes passando**.
 5. Os prints dos cenários ficam em `web/test-results/capturas/` e o relatório HTML em `web/playwright-report/` (`npx playwright show-report`). As duas pastas são ignoradas pelo Git.
 
 Os E2E não rodam no GitHub Actions porque exigem o backend e o banco. Os testes do Vitest continuam sendo executados com `npm test`.

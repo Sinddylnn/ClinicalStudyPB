@@ -634,15 +634,20 @@ As linhas WEBM-052 a WEBM-065 (prints 50 a 61, 64 e 65) são da troca de senha, 
 
 ### 4.3 Web (E2E)
 
-Fluxo do coordenador na web com Playwright e o backend real, em `web/e2e/acompanhamento.e2e.ts`. Os dados são criados pela API a cada execução (`web/e2e/api.ts`). Procedimento no [guia de execução da web](../../../docs/execucao/guia-execucao-web.md).
+Fluxo do coordenador na web com Playwright e o backend real, em `web/e2e/acompanhamento.e2e.ts` e `web/e2e/pedidos-painel.e2e.ts`. Os dados são criados pela API a cada execução (`web/e2e/api.ts`), inclusive a troca de senha do primeiro acesso das contas novas. Os pedidos do participante (reagendamento e retirada) também são feitos pela API, como o aplicativo faria. Procedimento no [guia de execução da web](../../../docs/execucao/guia-execucao-web.md).
 
 | ID | Requisito | Cenário | Esperado | Responsável | Resultado | Evidência |
 |---|---|---|---|---|---|---|
 | E2E-001 | RF12, RF13 | Coordenador agenda uma visita e registra a realização | Notificação "Visita inicial agendada para ...", visita "Agendada"; depois "Visita inicial registrada como realizada." e visita "Realizada" | Gabriela | Aprovado | [02-rf12-e2e-agendamento-sucesso.png](web/e2e/02-rf12-e2e-agendamento-sucesso.png) e [04-rf13-e2e-registro-sucesso.png](web/e2e/04-rf13-e2e-registro-sucesso.png) |
 | E2E-002 | RF12 | Agendamento com data anterior a hoje | Mensagem "A data da visita não pode ser anterior a hoje." | Gabriela | Aprovado | [05-rf12-e2e-agendamento-erro-data.png](web/e2e/05-rf12-e2e-agendamento-erro-data.png) |
 | E2E-003 | RF12 | Visita prevista já agendada | Mensagem "Já existe um agendamento pendente para essa visita." (código `VISITA_JA_AGENDADA`) | Gabriela | Aprovado | [06-rf12-e2e-agendamento-erro-duplicado.png](web/e2e/06-rf12-e2e-agendamento-erro-duplicado.png) |
+| E2E-004 | RF19, RF20 | Coordenador recusa o reagendamento e a justificativa é obrigatória | Tela "Pedidos do estudo" com o pedido de reagendamento (data desejada e motivo) e o de retirada; recusa sem justificativa mostra "Informe a justificativa da recusa."; com justificativa, notificação "Pedido de reagendamento de Participante E2E recusado." e "Nenhum pedido pendente" em Reagendamento | Gabriela | Aprovado | [08-rf19-e2e-pedidos-pendentes.png](web/e2e/08-rf19-e2e-pedidos-pendentes.png), [09-rf19-e2e-recusa-erro-justificativa.png](web/e2e/09-rf19-e2e-recusa-erro-justificativa.png) e [10-rf19-e2e-recusa-sucesso.png](web/e2e/10-rf19-e2e-recusa-sucesso.png) |
+| E2E-005 | RF19 | Coordenador aprova o reagendamento com a data desejada | Diálogo "Aprovar o reagendamento?" com a hora desejada (14:00) já preenchida; notificação "Reagendamento de Participante E2E aprovado: Visita inicial em ..." e "Nenhum pedido pendente" em Reagendamento | Gabriela | Aprovado | [11-rf19-e2e-aprovacao-dialogo.png](web/e2e/11-rf19-e2e-aprovacao-dialogo.png) e [12-rf19-e2e-aprovacao-sucesso.png](web/e2e/12-rf19-e2e-aprovacao-sucesso.png) |
+| E2E-006 | RF21 | Painel com participação ativa e visita pendente | 1 candidato, 1 incluído, 1 ativo, 0 retirados, 0 visitas realizadas e 1 pendente | Gabriela | Aprovado | [13-rf21-e2e-painel-antes-retirada.png](web/e2e/13-rf21-e2e-painel-antes-retirada.png) |
+| E2E-007 | RF20 | Coordenador conclui o pedido de retirada | Diálogo "Concluir a retirada?" com o motivo do participante; notificação "Retirada de Participante E2E concluída." e "Nenhum pedido pendente" em Retirada | Gabriela | Aprovado | [14-rf20-e2e-conclusao-dialogo.png](web/e2e/14-rf20-e2e-conclusao-dialogo.png) e [15-rf20-e2e-conclusao-sucesso.png](web/e2e/15-rf20-e2e-conclusao-sucesso.png) |
+| E2E-008 | RF20, RF21 | Painel depois da retirada | Total de incluídos preservado (1), 0 ativos, 1 retirado e 0 visitas pendentes | Gabriela | Aprovado | [16-rf21-e2e-painel-apos-retirada.png](web/e2e/16-rf21-e2e-painel-apos-retirada.png) |
 
-**Total:** 3 cenários E2E, 3 passando (`npm run e2e`). Evidência da execução: [07-e2e-execucao.png](web/e2e/07-e2e-execucao.png).
+**Total:** 8 cenários E2E, 8 passando (`npm run e2e`). Evidência da execução: [07-e2e-execucao.png](web/e2e/07-e2e-execucao.png).
 
 ### 4.4 Mobile (automatizados)
 
