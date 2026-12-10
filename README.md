@@ -328,7 +328,7 @@ Os resultados abaixo são os registrados nas evidências de cada release. É imp
 | Módulo | Resultado registrado | Evidência |
 |---|---|---|
 | Backend | 1.073 testes aprovados na Release 2 (950 da suíte padrão e 123 de integração), sem falhas. Cobertura JaCoCo de 98,58% das linhas e 98,42% das linhas dos services. | [Suíte](releases/release2/evidencias/backend/spring/testes-spring-suite-completa-release2.png) e [JaCoCo](releases/release2/evidencias/backend/jacoco/cobertura-jacoco-release2.png) |
-| Web | 822 testes em 53 arquivos, com 99,53% das linhas cobertas. | [Execução](releases/release2/evidencias/web/62-senha-testes.png) e [cobertura](releases/release2/evidencias/web/63-senha-cobertura.png) |
+| Web | 822 testes em 53 arquivos, com 99,53% das linhas cobertas, e 8 cenários E2E com Playwright. | [Execução](releases/release2/evidencias/web/62-senha-testes.png), [cobertura](releases/release2/evidencias/web/63-senha-cobertura.png) e [E2E](releases/release2/evidencias/web/e2e/07-e2e-execucao.png) |
 | Mobile | 124 testes Jest em 11 suítes, com 88,21% das linhas, e 4 fluxos E2E com Maestro (login, confirmação de presença, reagendamento e retirada). | [Jest](releases/release2/evidencias/mobile/62-mobile-jest-cobertura-geral-124-testes.png) e [Maestro](releases/release2/evidencias/mobile/47-rf20-maestro-retirada-sucesso.png) |
 | API | Coleção Postman das Releases 1 e 2 com 270 requisições e 499 testes, zero falhas, e 41 cenários manuais no Swagger. | [Relatório Postman](releases/release2/evidencias/backend/postman/relatorio-execucao.md) |
 
