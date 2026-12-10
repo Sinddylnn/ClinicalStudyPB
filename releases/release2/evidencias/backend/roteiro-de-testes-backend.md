@@ -178,3 +178,7 @@ A execução conjunta mais recente totalizou **1.073 testes**, sendo 950 testes 
 Os limites configurados no JaCoCo foram atendidos. A cobertura indica código executado, não ausência de defeitos. As medições das Sprints 3 e 4 correspondem a versões distintas do projeto.
 
 Evidências da regressão completa da Release 2: [relatório JaCoCo](jacoco/cobertura-jacoco-release2.png) e [resumo do terminal](jacoco/resumo-cobertura-terminal-release2.png). A medição anterior da Sprint 4, com 1.001 testes, permanece como histórico e não representa os percentuais atuais: [relatório JaCoCo](jacoco/cobertura-jacoco-sprint04.png) e [resumo do terminal](jacoco/resumo-cobertura-terminal-sprint04.png).
+
+### Verificação final no CI
+
+A execução do CI na `main` em 09/12/2026 (commit `7d4d7c4`, job "Backend (build, testes e cobertura)") terminou com sucesso e confirmou a cobertura do backend: **98,6%** das linhas (2.503 de 2.538) e **98,5%** das linhas dos pacotes de serviço (1.368 de 1.389), acima da meta mínima de 80%. Os valores diferem dos da regressão da Release 2 (98,58% e 98,42%) por uma linha a mais coberta em `recrutamento.service`; instruções e branches permanecem idênticos. As medições anteriores ficam como registro histórico. Evidência: [resumo do CI](jacoco/ci-cobertura-main-release2.png).
