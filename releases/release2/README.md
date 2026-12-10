@@ -217,7 +217,7 @@ A Sprint 3 entregou o acompanhamento dos participantes na web (RF12 a RF16) e o 
 - [Burndown](sprints/sprint03/burndown-chart-sprint3.png)
 
 ### Sprint 4 (24/11 a 10/12)
-A Sprint 4 entregou as ações do participante no app (RF19 e RF20), as respostas do coordenador na web, o painel de indicadores e o relatório em PDF (RF21 e RF22), além dos ajustes recomendados na Review da Sprint 3: dados de demonstração, data de inclusão no app, testes do mobile no CI, formato brasileiro de data e hora e Javadoc do backend. O prazo foi estendido de 07/12 para 10/12/2026. O cronograma com prazo por task foi mantido, e o trabalho restante ficou abaixo da linha ideal do burndown a partir de 27/11. A sprint foi encerrada em 10/12/2026 com 0 horas restantes no Azure.
+A Sprint 4 entregou as ações do participante no app (RF19 e RF20), as respostas do coordenador na web, o painel de indicadores e o relatório em PDF (RF21 e RF22), além dos ajustes recomendados na Review da Sprint 3: dados de demonstração, data de inclusão no app, testes do mobile no CI, formato brasileiro de data e hora e Javadoc do backend. A professora estendeu o prazo de 07/12 para 10/12/2026. O cronograma com prazo por task foi mantido, e o trabalho restante ficou abaixo da linha ideal do burndown a partir de 27/11. A sprint foi encerrada em 10/12/2026 com 0 horas restantes no Azure.
 
 - [Planning](sprints/sprint04/planning.md)
 - [Review](sprints/sprint04/review.md)

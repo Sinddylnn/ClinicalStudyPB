@@ -5,11 +5,11 @@
 | Projeto | ClinicalStudyPB - Engenharia de Software II, UEPB, 2026.2 |
 | Product Owner da Sprint | Sinddy Lorranny Nobrega Nascimento |
 | Início planejado | 24/11/2026 |
-| Término planejado | 07/12/2026, estendido para 10/12/2026 |
+| Término planejado | 07/12/2026, estendido pela professora para 10/12/2026 |
 | Duração planejada | 2 semanas |
 | Esforço planejado | 150 horas: 144 h de atividades dos PBIs + 6 h de reunião de acompanhamento |
 
-O período planejado da Sprint 4 foi de 24/11 a 07/12/2026. Durante a sprint, o prazo foi estendido para 10/12/2026, data de entrega da Release 2. Os resultados finais estão documentados na [Review da Sprint](review.md).
+O período planejado da Sprint 4 foi de 24/11 a 07/12/2026. Durante a sprint, a professora estendeu o prazo para 10/12/2026, data de entrega da Release 2. Os resultados finais estão documentados na [Review da Sprint](review.md).
 
 As atividades, os responsáveis e as estimativas estão organizados nas tabelas a seguir, conforme o planejamento registrado no Azure DevOps.
 

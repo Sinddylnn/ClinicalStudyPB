@@ -4,7 +4,7 @@
 |---|---|
 | Projeto | ClinicalStudyPB - Engenharia de Software II, UEPB, 2026.2 |
 | Product Owner da Sprint | Sinddy Lorranny Nobrega Nascimento |
-| Período planejado | 24/11/2026 a 07/12/2026, estendido para 10/12/2026 |
+| Período planejado | 24/11/2026 a 07/12/2026, estendido pela professora para 10/12/2026 |
 | Situação | Concluída em 10/12/2026, com a entrega da Release 2 |
 | Release | Release 2 |
 
@@ -20,7 +20,7 @@ No aplicativo, o participante passou a agir sobre a própria participação:
 
 Na web, o coordenador passou a responder a esses pedidos, e o pesquisador e o coordenador ganharam o painel de indicadores e o relatório simplificado em PDF por estudo.
 
-A sprint manteve o cronograma com prazo por task e dependências explícitas, adotado na Sprint 3. Web e mobile avançaram com serviços simulados enquanto os endpoints eram construídos e passaram para a API real assim que cada um ficou pronto. O prazo foi estendido de 07/12 para 10/12/2026, para concluir a integração, a revisão das evidências e a documentação da Release 2.
+A sprint manteve o cronograma com prazo por task e dependências explícitas, adotado na Sprint 3. Web e mobile avançaram com serviços simulados enquanto os endpoints eram construídos e passaram para a API real assim que cada um ficou pronto. A professora estendeu o prazo de entrega de 07/12 para 10/12/2026, e a equipe usou os dias a mais para concluir a integração, a revisão das evidências e a documentação da Release 2.
 
 ## O que foi entregue
 
