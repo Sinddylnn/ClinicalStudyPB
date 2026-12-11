@@ -40,7 +40,7 @@ A sprint manteve o cronograma com prazo por task e dependências explícitas, ad
 
 - Tela de pedidos do estudo, com aprovação e recusa dos reagendamentos e conclusão das retiradas voluntárias.
 - Confirmação de presença na lista de visitas e no histórico.
-- Botão "Agendar visitas" renomeado para "Visitas" e data e hora no formato brasileiro.
+- Botão "Agendar visitas" renomeado para "Gerenciar visitas" e o de salvar para "Salvar visita"; formato de data e hora verificado, com orientação no guia sobre os campos nativos do navegador.
 - Correção do teste instável de sessão expirada.
 - Painel de indicadores com escolha do estudo (RF21) e download do relatório em PDF (RF22).
 - Testes de componentes das telas novas, evidências com a API real e guia de execução web atualizado.
