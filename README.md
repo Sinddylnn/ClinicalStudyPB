@@ -13,13 +13,13 @@ O sistema permite gerenciar usuários, cadastrar estudos, organizar o recrutamen
 | Perfil | Responsabilidade |
 |---|---|
 | Administrador | Gerencia as contas de usuário. |
-| Pesquisador | Cadastra estudos, configura protocolos e gerencia seus estudos. |
-| Coordenador | Atua nos estudos aos quais está vinculado e conduz o recrutamento. |
+| Pesquisador | Cadastra estudos, configura protocolos, acompanha os seus estudos pelo painel e consulta o histórico dos participantes. |
+| Coordenador | Atua nos estudos aos quais está vinculado: conduz o recrutamento, agenda e registra visitas, responde aos pedidos dos participantes e acompanha o painel. |
 | Participante | Representa a pessoa incluída no estudo. Pelo aplicativo, consulta os seus estudos e visitas, confirma presença e pede reagendamento ou retirada. |
 
-O desenvolvimento está organizado em três releases e seis sprints. As funcionalidades serão entregues gradualmente, seguindo os requisitos da disciplina e o planejamento registrado no Azure DevOps.
+O desenvolvimento está organizado em três releases e seis sprints. As funcionalidades são entregues gradualmente, seguindo os requisitos da disciplina e o planejamento registrado no Azure DevOps.
 
-Como se trata de um projeto acadêmico, serão utilizados dados fictícios. O sistema não realiza diagnósticos nem decisões clínicas automatizadas.
+Como se trata de um projeto acadêmico, são utilizados dados fictícios. O sistema não realiza diagnósticos nem decisões clínicas automatizadas.
 
 ### Equipe
 
@@ -31,9 +31,9 @@ por manter fixos os papéis disponíveis até o final do projeto, a única alter
 | Georis Samuel | Tech Leader / Gerente | 
 | Luiz Inácio| Desenvolvedor Backend |
 | Suelle Maciel | Desenvolvedora Web (Web 1) |
-| Sinddy Nóbrega | Desenvolvedor Web (Web 2) |
+| Sinddy Nóbrega | Desenvolvedora Web (Web 2) |
 | Horlan Lacerda | Desenvolvedor Mobile |
-| Gabriela Almeida | QA / DevOps | 
+| Gabriela Andrade | QA / DevOps | 
 
 ---
 
@@ -190,9 +190,9 @@ Nesta entrega, o aplicativo ainda não consome a API, por isso, as capturas demo
 |---|---|
 | Backend | Java 21, Spring Boot 4.1.1, Maven Wrapper 3.9.16, PDFBox 3.0.8 (relatório em PDF) |
 | Web | React 19.2.3, TypeScript 6.0.3, Vite 8.3.5, Node.js 24.22.0 |
-| Testes web | Vitest 5.0.5 e Testing Library |
+| Testes web | Vitest 5.0.5, Testing Library e Playwright 1.65.1 (E2E) |
 | Mobile | React Native 0.88.0, Expo 58.0.17, React 19.3.0, TypeScript 6.0.3, Node.js 24.11.1 |
-| Testes mobile | Jest 30.5.2, Jest Expo 58.0.12 e React Native Testing Library 14.1.0 |
+| Testes mobile | Jest 30.5.2, Jest Expo 58.0.12, React Native Testing Library 14.1.0 e Maestro (E2E) |
 | Banco de dados | PostgreSQL 17.11 e Flyway |
 | Ambiente local | Docker e Docker Compose v2.20 ou superior |
 | API | OpenAPI e Swagger UI |
@@ -231,7 +231,7 @@ Nesta entrega, o aplicativo ainda não consome a API, por isso, as capturas demo
     └── 📁 release3/       
 ```
 
-Gabriela apoia os testes integrados e prepara o ambiente com Docker Compose e a automação com GitHub Actions. Cada integrante também é responsável por testar e documentar o que implementa.
+Gabriela apoia os testes integrados (Postman, Playwright e regressão em ambiente limpo) e prepara o ambiente com Docker Compose e a automação com GitHub Actions. Cada integrante também é responsável por testar e documentar o que implementa.
 
 
 ---
@@ -331,8 +331,11 @@ Os resultados abaixo são os registrados nas evidências de cada release. É imp
 | Web | 822 testes em 53 arquivos, com 99,53% das linhas cobertas, e 8 cenários E2E com Playwright. | [Execução](releases/release2/evidencias/web/62-senha-testes.png), [cobertura](releases/release2/evidencias/web/63-senha-cobertura.png) e [E2E](releases/release2/evidencias/web/e2e/07-e2e-execucao.png) |
 | Mobile | 124 testes Jest em 11 suítes, com 88,21% das linhas, e 4 fluxos E2E com Maestro (login, confirmação de presença, reagendamento e retirada). | [Jest](releases/release2/evidencias/mobile/62-mobile-jest-cobertura-geral-124-testes.png) e [Maestro](releases/release2/evidencias/mobile/47-rf20-maestro-retirada-sucesso.png) |
 | API | Coleção Postman das Releases 1 e 2 com 270 requisições e 499 testes, zero falhas, e 41 cenários manuais no Swagger. | [Relatório Postman](releases/release2/evidencias/backend/postman/relatorio-execucao.md) |
+| Regressão | Postman, web, mobile e E2E executados em ambiente limpo, com o banco recriado, todos sem falhas. | [Relatório da regressão](releases/release2/evidencias/regressao/regressao-ambiente-limpo.md) |
 
 O detalhamento por teste está na [tabela de testes da Release 2](releases/release2/evidencias/tabela-de-testes.md).
+
+Para executar o E2E da web (Playwright), com o backend ativo e sem o perfil `web` do Docker em execução, use `cd web`, `npm ci`, `npx playwright install chromium` e `npm run e2e`. Os detalhes estão no [guia de execução web](docs/execucao/guia-execucao-web.md).
 
 ### Release 1
 
@@ -371,7 +374,7 @@ docker compose --profile test stop db-test
 
 Não use o banco de desenvolvimento para testes de persistência. As instruções detalhadas estão nos guias de [configuração do protocolo](docs/api/configuracao-protocolo.md) e [consentimento e inclusão](docs/api/consentimento-inclusao.md).
 
-O GitHub Actions executa três jobs em todo pull request e em todo push na `main`: backend (build, testes e cobertura), web (testes, cobertura e build) e mobile (testes de componentes). Na entrega da Release 1, os jobs não foram iniciados pelo GitHub devido a um problema de cobrança da conta, e os resultados daquela release foram verificados antes desse impedimento.
+O GitHub Actions executa três jobs em todo pull request e em todo push na `main`: backend (build, testes e cobertura), web (testes, cobertura e build) e mobile (testes de componentes). Na entrega da Release 1, os jobs não foram iniciados pelo GitHub devido a um problema de cobrança da conta, e os resultados daquela release foram verificados antes desse impedimento. Na Release 2, os jobs voltaram a executar normalmente em todo pull request e em todo push na `main`.
 
 ---
 
