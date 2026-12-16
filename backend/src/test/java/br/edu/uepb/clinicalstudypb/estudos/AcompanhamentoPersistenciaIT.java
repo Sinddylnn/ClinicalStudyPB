@@ -174,7 +174,8 @@ class AcompanhamentoPersistenciaIT {
         Instant agora = Instant.parse("2026-11-11T12:00:00Z");
         Usuario participante = conta(PerfilUsuario.PARTICIPANTE);
         Usuario coordenador = conta(PerfilUsuario.COORDENADOR);
-        Estudo estudo = new Estudo("Estudo de acompanhamento", "Objetivo fictício", coordenador,
+        Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
+        Estudo estudo = new Estudo("Estudo de acompanhamento", "Objetivo fictício", pesquisador,
                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 1), 10);
         estudo.atribuirCoordenador(coordenador);
         Protocolo protocolo = new Protocolo(estudo, false);
@@ -310,7 +311,8 @@ class AcompanhamentoPersistenciaIT {
         Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Usuario participante = conta(PerfilUsuario.PARTICIPANTE);
         Usuario coordenador = conta(PerfilUsuario.COORDENADOR);
-        Estudo estudo = new Estudo("Estudo de retirada", "Objetivo fictício", coordenador,
+        Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
+        Estudo estudo = new Estudo("Estudo de retirada", "Objetivo fictício", pesquisador,
                 LocalDate.now().minusDays(5), LocalDate.now().plusDays(60), 10);
         estudo.atribuirCoordenador(coordenador);
         estudo.alterarEstado(EstadoEstudo.RECRUTAMENTO, null);
@@ -1196,7 +1198,8 @@ class AcompanhamentoPersistenciaIT {
     private CenarioPedidos cenarioDePedidos(Instant agora) {
         Usuario participante = conta(PerfilUsuario.PARTICIPANTE);
         Usuario coordenador = conta(PerfilUsuario.COORDENADOR);
-        Estudo estudo = new Estudo("Estudo de pedidos", "Objetivo fictício", coordenador,
+        Usuario pesquisador = conta(PerfilUsuario.PESQUISADOR);
+        Estudo estudo = new Estudo("Estudo de pedidos", "Objetivo fictício", pesquisador,
                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 31), 10);
         estudo.atribuirCoordenador(coordenador);
         entidades.persist(estudo);
